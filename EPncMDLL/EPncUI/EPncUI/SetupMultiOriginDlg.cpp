@@ -107,7 +107,7 @@ void CSetupMultiOriginDlg::PreInitDialog()
 	CRect	rcWnd;
 
 	GetClientRect( &CUIrectSMO );
-	MoveWindow(0,0,1025,621);
+	MoveWindow(0,0,1281,653);
 
 	//////////////////////////////////////////////////////////////////////////
 	strImageFilePath.Format( _T("%s\\Background_setup.bmp"), pResourcePath_ );

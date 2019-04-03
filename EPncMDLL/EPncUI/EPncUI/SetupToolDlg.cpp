@@ -246,8 +246,6 @@ BOOL CSetupToolDlg::OnInitDialog()
 	//////////////////////////////////////////////////////////////////////////
 	// Related Tool List 
 	lbRelTool_.SetFont( &fntRelToolList_, TRUE );
-// 	lbRelTool_.AddString( _T("M140+M144") );
-// 	lbRelTool_.AddString( _T("M141+M145") );
 	((CButton*)GetDlgItem(IDC_BUTTON_REGISTER_RELATED_TOOL))->SetFont( &fntButton_, TRUE );
 	((CButton*)GetDlgItem(IDC_BUTTON_REMOVE_RELATED_TOOL))->SetFont( &fntButton_, TRUE );
 
@@ -1446,7 +1444,7 @@ void CSetupToolDlg::PreInitDialog()
 	CRect	rcWnd;
 
 	GetClientRect( &CUIrectSetT );
-	MoveWindow(0,0,1025,621);
+	MoveWindow(0,0,1281,653);
 	GetClientRect( &rcWnd );
 
 	//////////////////////////////////////////////////////////////////////////

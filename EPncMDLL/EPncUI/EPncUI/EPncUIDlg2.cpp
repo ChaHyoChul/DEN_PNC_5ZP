@@ -69,7 +69,7 @@ void CEPncUIDlg2::PreInitDialog()
 	GetClientRect( &CUICRect_m );
 
 	//프로그램 창 크기를 1024 X 768 변경 (embedded pc와 pc 에서 사이즈/비율이 다르게 나와서 변경함) 
-	MoveWindow(100,100, 1024,768);
+	MoveWindow(100,100, 1280, 800);
 	GetClientRect( &rcWnd );
 	GetWindowRect( &rcWnd );
 

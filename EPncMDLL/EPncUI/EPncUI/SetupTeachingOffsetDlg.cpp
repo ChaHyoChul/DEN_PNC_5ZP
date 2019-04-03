@@ -61,12 +61,12 @@ BOOL CSetupTeachingOffsetDlg::OnInitDialog()
 	CRect rcTemp;
 
 	GetClientRect( &CUIrectSTOff );
-	MoveWindow(0,0,647,435);
+	MoveWindow(0,0,808,455);
 	GetClientRect( &rcTemp );
 	
 	int		nNumRow = 2;
 	CString strRowName[] = { _T("Name"), _T("Value") };
-	int		nRowWidth[] = { 280, 120, 90, 90, 90, 90, 90 };
+	int		nRowWidth[] = { 300, 150, 90, 90, 90, 90, 90 };
 
 	hcutil::GetControlPos2( IDC_STATIC_TEACHING_OTION_TITLE_AREA, this, &rcTemp, &CUIrectSTOff, TRUE );
 	pTitleBarWnd_ = new CTitleBarWnd();
@@ -82,8 +82,8 @@ BOOL CSetupTeachingOffsetDlg::OnInitDialog()
 
 	pOptionDataListBox_ = new COptionDataListBox();
 	pOptionDataListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pOptionDataListBox_->SetFontSize( 0, 15 );
-	pOptionDataListBox_->SetItemHeight( 30 );
+	pOptionDataListBox_->SetFontSize( 0, 16 );
+	pOptionDataListBox_->SetItemHeight( 35 );
 	pOptionDataListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pOptionDataListBox_->SetID( IDC_STATIC_OPTION );
 	pOptionDataListBox_->Create( WS_CHILD|WS_VISIBLE, rcTemp, this, IDC_STATIC_OPTION );

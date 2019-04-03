@@ -896,7 +896,7 @@ void CSetupAutoLoaderDlg::PreInitDialog()
 	strImageFilePath.Format( _T("%s\\Background_setup.bmp"), pResourcePath_ );
 
 	GetClientRect( &PCUIrectSAL );
-	MoveWindow(0,0,1023,619);
+	MoveWindow(0,0,1279,651);
 	GetClientRect( &rcWnd );
 
 	pCanvasCE_ = new hcutil::CCanvasCE();

@@ -103,9 +103,9 @@ void CPositionWnd::OnPaint()
 void CPositionWnd::calcLayout()
 {
 	const int HEIGHT = 24;
-	const int GAP = 5;
+	const int GAP = 10;
 	const int NAME_WIDTH = 20;
-	const int POSITION_WIDTH = 120;
+	const int POSITION_WIDTH = 145;
 	CRect	rcWnd;
 	CRect	rcTemp[pa::AXIS_NUM+1];
 

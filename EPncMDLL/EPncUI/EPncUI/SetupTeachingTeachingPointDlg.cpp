@@ -60,13 +60,14 @@ BOOL CSetupTeachingTeachingPointDlg::OnInitDialog()
 	CRect	rcTemp;
 
 	GetClientRect( &CUIrectSTTP );
-	MoveWindow(0,0,647,435);
+	MoveWindow(0,0,808, 455);
 	GetClientRect( &rcTemp );
 
 	int		nNumRow = pa::MODEL_INFO.GetNumAxis() + 1;
 	CString strRowName[] = { _T("Name"), _T("X"), _T("Y"), _T("Z"), _T("A"), _T("B") };
 // 	int		nRowWidth[] = {170, 90, 90, 90, 90, 90, 90 };
-	int		nRowWidth[] = {190, 85, 85, 85, 85, 85, 85 };
+//	int		nRowWidth[] = {190, 85, 85, 85, 85, 85, 85 };
+	int		nRowWidth[] = {190, 120, 120, 120, 120, 120, 120};
 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -85,8 +86,8 @@ BOOL CSetupTeachingTeachingPointDlg::OnInitDialog()
 
 	pTeachingPointListBox_ = new CPointDataListBox();
 	pTeachingPointListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pTeachingPointListBox_->SetFontSize( 0, 15 );
-	pTeachingPointListBox_->SetItemHeight( 30 );
+	pTeachingPointListBox_->SetFontSize( 0, 16 );
+	pTeachingPointListBox_->SetItemHeight( 35 );
 	pTeachingPointListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pTeachingPointListBox_->SetID( IDC_STATIC_TEACHING_POINT );
 	pTeachingPointListBox_->Create( WS_CHILD|WS_VISIBLE, rcTemp, this, IDC_STATIC_TEACHING_POINT );

@@ -640,7 +640,7 @@ void CSetupTerminalDlg::PreInitDialog()
 	strImageFilePath.Format( _T("%s\\Background_setup.bmp"), pResourcePath_ );
 
 	GetClientRect(&CUIrectST);
-	MoveWindow(0,0,1025,621);
+	MoveWindow(0,0,1281,653);
 	GetClientRect( &rcWnd );
 
 	pCanvasCE_ = new hcutil::CCanvasCE();
