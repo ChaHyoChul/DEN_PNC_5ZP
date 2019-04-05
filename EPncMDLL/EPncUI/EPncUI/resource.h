@@ -589,6 +589,8 @@
 #define IDC_BUTTON_V2_EXPAND            1396
 #define IDC_BUTTON_IO_1                 1396
 #define IDC_BUTTON_IO_2                 1397
+#define IDC_STATIC_                     1397
+#define IDC_STATIC_PROGRESS_PERCENT     1397
 #define IDC_STATIC_NUM_SELECTED_FILE_COLLAPSE 1398
 #define IDC_BUTTON_IO_3                 1398
 #define IDC_BUTTON_V2_COLLAPSE          1399

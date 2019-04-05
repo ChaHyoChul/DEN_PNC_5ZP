@@ -68,12 +68,12 @@ BOOL CSetupAutoLoaderTeachingDlg::OnInitDialog()
 	CRect rcTemp;
 
 	GetClientRect( &CUIrectSAT );
-	MoveWindow(0,0,717,437);
+	MoveWindow(0,0,895, 457);
 	GetClientRect( &rcTemp );
 
 	int		nNumRow = 2;
 	CString strRowName[] = { _T("Name"), _T("Value") };
-	int		nRowWidth[] = { 360, 120, 90, 90, 90, 90, 90 };
+	int		nRowWidth[] = { 360, 150, 90, 90, 90, 90, 90 };
 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -93,8 +93,8 @@ BOOL CSetupAutoLoaderTeachingDlg::OnInitDialog()
 	pTeachingDataListBox_ = new COptionDataListBox();
 	ASSERT( pTeachingDataListBox_ );
 	pTeachingDataListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pTeachingDataListBox_->SetFontSize( 8, 16 );
-	pTeachingDataListBox_->SetItemHeight( 30 );
+	pTeachingDataListBox_->SetFontSize( 0, 16 );
+	pTeachingDataListBox_->SetItemHeight( 35 );
 	pTeachingDataListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pTeachingDataListBox_->SetID( IDC_STATIC_LB_AREA );
 	pTeachingDataListBox_->Create( WS_CHILD|WS_VISIBLE, rcTemp, this, IDC_STATIC_LB_AREA );

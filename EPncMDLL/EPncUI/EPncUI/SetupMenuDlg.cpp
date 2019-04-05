@@ -152,7 +152,7 @@ void CSetupMenuDlg::PreInitDialog()
 	//////////////////////////////////////////////////////////////////////////
 	strImageFilePath.Format( _T("%s\\Background_setup.bmp"), pResourcePath_ );
 
-	MoveWindow(0,0, 1279,651);
+	MoveWindow(0,0, 1279,646);
 	GetClientRect( &rcWnd );
 
 	pCanvasCE_ = new hcutil::CCanvasCE();
@@ -262,7 +262,7 @@ void CSetupMenuDlg::reposbutton(CButton* Cbuttn)
 	int bottom=Cbuttonpos.bottom;
 	int left=Cbuttonpos.left;
 	int right=Cbuttonpos.right;
-	double newheight=651.0/671;
+	double newheight=646.0/671;
 	double newwidth=1279.0/878;
 
 	int newtop=(int)(top*newheight+0.5);

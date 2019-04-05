@@ -68,7 +68,7 @@ BOOL CSetupDlg::OnInitDialog()
 	CRect	rcWnd;
 
 	//MoveWindow(0,0, 1025,621);
-	MoveWindow(100,100, 1281,653);
+	MoveWindow(100,100, 1281,648);
 	
 	GetWindowRect( &rcWnd );
 	GetClientRect( &rcWnd );
@@ -105,7 +105,7 @@ BOOL CSetupDlg::OnInitDialog()
 	CenterWindow();
 	CRect rcTemp;
 	GetWindowRect( &rcTemp );
-	MoveWindow(rcTemp.left, rcTemp.top + 73, 1280, 653);
+	MoveWindow(rcTemp.left, rcTemp.top + 97, 1280, 648);
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
@@ -220,7 +220,7 @@ void CSetupDlg::ShowToolSetup()
 LRESULT CSetupDlg::OnWindowMove(WPARAM wparam, LPARAM lparam)
 {
 	LPPOINT ChangedPos=(LPPOINT)lparam;
-	MoveWindow(ChangedPos->x-1,ChangedPos->y+148, 1280,653);
+	MoveWindow(ChangedPos->x-1,ChangedPos->y+153, 1280,648);
 	((CSetupMultiOriginDlg*)hDlgMap_.GetDialog(_T("MultiOrg")))->PostMessage(WM_NOTIFY_WINDOW_MOVE, (WPARAM)0, (LPARAM)lparam );
 
 	return 0;

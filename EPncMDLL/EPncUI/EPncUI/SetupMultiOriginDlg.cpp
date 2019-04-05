@@ -107,7 +107,7 @@ void CSetupMultiOriginDlg::PreInitDialog()
 	CRect	rcWnd;
 
 	GetClientRect( &CUIrectSMO );
-	MoveWindow(0,0,1281,653);
+	MoveWindow(0,0,1281,648);
 
 	//////////////////////////////////////////////////////////////////////////
 	strImageFilePath.Format( _T("%s\\Background_setup.bmp"), pResourcePath_ );
@@ -842,39 +842,9 @@ void CSetupMultiOriginDlg::OnBnClickedButtonAutoTeach()
 		//////////////////////////////////////////////////////////////////////////
 		// 화면 갱신. 데이터가 변한것이 있으면 bIsModify를 TRUE로...
 		pa::SMultiOriginData* pMOD = pa::PPAStatus->GetMultiOriginData();
-		/*
-		for( int i = 0; i<hTempMultiOriginData_.nNumGCode; i++ )
-		{
-			for( int j = 0; j<hTempMultiOriginData_.hMultiOrigin[i].nNumSubCoord; j++ )
-			{
-				if( hTempMultiOriginData_.hMultiOrigin[i].fOffset[j][3] == pMOD->hMultiOrigin[i].fOffset[j][3] &&
-					hTempMultiOriginData_.hMultiOrigin[i].fOffset[j][4] == pMOD->hMultiOrigin[i].fOffset[j][4] &&
-					hTempMultiOriginData_.hMultiOrigin[i].fOffset[j][5] == pMOD->hMultiOrigin[i].fOffset[j][5] )
-				{
-					;
-				}
-				else 
-				{
-					bIsModify_ = TRUE;
-					break;
-				}
-			}
-			if( bIsModify_ == TRUE )
-			{
-				break;
-			}
-		}
-		*/
 		memcpy((void*)&hTempMultiOriginData_, (void*)(pa::PPAStatus->GetMultiOriginData()), sizeof(pa::SMultiOriginData) );
 
 		reflash_listbox();
-
-		// 저장 여부 확인 및 저장 
-// 		if( bIsModify_ == TRUE )
-// 		{
-// 			OnBnClickedButtonSav();
-// 		}
-
 	}
 	else 
 	{
@@ -884,7 +854,7 @@ void CSetupMultiOriginDlg::OnBnClickedButtonAutoTeach()
 
 		CRect	rcSetup;
 		this->GetWindowRect(&rcSetup);
-		((CSetupMultiOriginAutoTeachDlg*)pDlgMap_->GetDialog( _T("AUTO_TEACH") ))->MoveWindow(rcSetup.left+10,rcSetup.top+17,681,492);
+		((CSetupMultiOriginAutoTeachDlg*)pDlgMap_->GetDialog( _T("AUTO_TEACH") ))->MoveWindow(rcSetup.left+10,rcSetup.top+17,808,492);
 	}
 
 	((CButton*)GetDlgItem(IDC_BUTTON_AUTO_TEACH))->Invalidate();

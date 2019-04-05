@@ -490,7 +490,7 @@ void CSetupSystemDlg::PreInitDialog()
 	CDC*	pDC = GetDC();
 	CRect	rcWnd;
 	GetClientRect( &CUIrectSS );
-	MoveWindow(0,0,1279,651);
+	MoveWindow(0,0,1279,648);
 
 	//////////////////////////////////////////////////////////////////////////
 	strImageFilePath.Format( _T("%s\\Background_setup.bmp"), pResourcePath_ );

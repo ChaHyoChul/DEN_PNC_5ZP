@@ -19,6 +19,7 @@ CNCFileListBoxEx::CNCFileListBoxEx()
 	nItemHeight_ = 24; 
 
 	nPrevSelIndex_ = 0;
+	bShowAllSelectDlg_ = FALSE;
 }
 
 CNCFileListBoxEx::~CNCFileListBoxEx()
@@ -75,19 +76,18 @@ int CNCFileListBoxEx::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 	// Font 
 	hFont_.CreateFont( 
-		szFont_.cy, szFont_.cx, 
-		0, 0, FW_BOLD, //FW_BOLD, //FW_NORMAL, 
+		21, 0,
+		0, 0, FW_NORMAL, //FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
 		OUT_DEFAULT_PRECIS, 
 		CLIP_DEFAULT_PRECIS, 
 		DEFAULT_QUALITY, 
 		DEFAULT_PITCH, _T("Arial") );	//_T("Courier New") ); //_T("MS Sans Serif") );
-//	SetFont( &hFont_, TRUE );
 
 	hFontSelect_.CreateFont( 
-		szFont_.cy-2, szFont_.cx, 
-		0, 0, FW_BOLD, // FW_BOLD, //FW_NORMAL, 
+		22, 0, 
+		0, 0, FW_NORMAL, // FW_BOLD, //FW_NORMAL, 
 		TRUE, FALSE, FALSE, 
 		ANSI_CHARSET, 
 		OUT_DEFAULT_PRECIS, 
@@ -123,9 +123,9 @@ HBRUSH CNCFileListBoxEx::CtlColor(CDC* /*pDC*/, UINT /*nCtlColor*/)
 
 void CNCFileListBoxEx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 {
-	static const int nCharPerLine	= 60;		// 라인당 문자개수 40개 
+	static const int nCharPerLine	= 70;		// 라인당 문자개수 40개 
 	static const int nCheckBoxWidth = 20;		// 앞 Check 박스 영역 크기 
-	static const int nTimeWidth		= 86;
+	static const int nTimeWidth		= 101;
 	static const int nFileSizeWidth = 56;		// File 크기 출력 영역 크기 
 
 	CDC		hDC;
@@ -146,11 +146,11 @@ void CNCFileListBoxEx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 	clrPrevText	= hDC.SetTextColor( RGB(50, 50, 50) );
 	pOldFont	= hDC.SelectObject( &hFont_ );
 
-	int nFilePathWidth = rcItem.Width() - nCheckBoxWidth - 20 - nTimeWidth - nFileSizeWidth;
+	int nFilePathWidth = rcItem.Width() - nCheckBoxWidth - 28 - nTimeWidth - nFileSizeWidth;
 
-	rcCheckBox	= rcItem; rcCheckBox.left = rcItem.left + 10; rcCheckBox.right = rcCheckBox.left + nCheckBoxWidth;
-	rcCheckBoxGrid = rcItem; rcCheckBoxGrid.right = nCheckBoxWidth + 20;
-	rcTimeBox	= rcItem; rcTimeBox.left = rcCheckBox.right + 11; rcTimeBox.right = rcTimeBox.left + nTimeWidth;
+	rcCheckBox	= rcItem; rcCheckBox.left = rcItem.left + 14; rcCheckBox.right = rcCheckBox.left + nCheckBoxWidth;
+	rcCheckBoxGrid = rcItem; rcCheckBoxGrid.right = nCheckBoxWidth + 28;
+	rcTimeBox	= rcItem; rcTimeBox.left = rcCheckBoxGrid.right + 1; rcTimeBox.right = rcTimeBox.left + nTimeWidth;
 	rcFilePath  = rcItem; rcFilePath.left = rcTimeBox.right + 1; rcFilePath.right = rcFilePath.left + nFilePathWidth;
 	rcFileSize	= rcItem; rcFileSize.left = rcFilePath.right + 1; rcFileSize.right = rcFileSize.left + nFileSizeWidth - 3;
 	rcFileSelect= rcFilePath;
@@ -349,13 +349,13 @@ void CNCFileListBoxEx::OnLButtonUp(UINT nFlags, CPoint point)
 
 void CNCFileListBoxEx::Expand()
 {
-	MoveWindow( 180, 187, 662, 561 );
+	MoveWindow( 224, 190, 835, 576 );
 	ShowWindow( SW_SHOW );
 }
 
 void CNCFileListBoxEx::Collapse()
 {
-	MoveWindow( 180, 617, 662, 132 );
+	MoveWindow( 224, 643, 835, 144 );
 	ShowWindow( SW_SHOW );
 }
 

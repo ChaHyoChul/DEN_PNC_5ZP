@@ -139,7 +139,7 @@ BOOL CSetupAutoLoaderManualOperDlg::OnInitDialog()
 	//
 	CRect	rcTemp;
 	GetClientRect( &CUIrectSALM );
-	MoveWindow(0,0,717,437);
+	MoveWindow(0,0,895, 457);
 	GetClientRect( &rcTemp );
 
 	hcutil::GetControlPos2( IDC_STATIC_TITLE_AL_ROBOT, this, &rcTemp, &CUIrectSALM, TRUE );

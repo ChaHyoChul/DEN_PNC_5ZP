@@ -270,7 +270,7 @@ void CSetupTeachingDlg::PreInitDialog()
 
 	GetClientRect( &PCUIrectST );
 
-	MoveWindow(0,0,1281,653);
+	MoveWindow(0,0,1281,648);
 
 	GetClientRect( &rcWnd );
 
@@ -484,7 +484,7 @@ void CSetupTeachingDlg::reposbutton(CButton* Cbuttn)
 	//double newheight=619.0/671;
 	//double newwidth=1023.0/878;
 
-	double newheight=651.0/(PCUIrectST.bottom);
+	double newheight=646.0/(PCUIrectST.bottom);
 	double newwidth=1279.0/(PCUIrectST.right);
 
 
@@ -517,7 +517,7 @@ void CSetupTeachingDlg::reposstatic(CStatic* pstatic)
 	//double newheight=619.0/671;
 	//double newwidth=1023.0/878;
 
-	double newheight=651.0/(PCUIrectST.bottom);
+	double newheight=646.0/(PCUIrectST.bottom);
 	double newwidth=1279.0/(PCUIrectST.right);
 
 

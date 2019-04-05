@@ -29,6 +29,7 @@ CEPncUIDlg2::CEPncUIDlg2(CWnd* pParent /*=NULL*/)
 	bConnectedUsbMemory_ = FALSE;
 	m_brModelInfo.CreateSolidBrush(RGB(255, 255, 255));
 	m_brNCFileInfo.CreateSolidBrush(RGB(235, 234, 239));
+	m_brProgressPercent.CreateSolidBrush(RGB(120, 120, 132));
 	bToolButtonPressed_ = FALSE;
 	isUSBConnected_ = FALSE;
 }
@@ -55,6 +56,7 @@ BEGIN_MESSAGE_MAP(CEPncUIDlg2, CDialog)
 	ON_WM_MOVE()
 	ON_WM_CTLCOLOR()
 	ON_WM_DEVICECHANGE()
+	ON_WM_WINDOWPOSCHANGING()
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -68,11 +70,10 @@ void CEPncUIDlg2::PreInitDialog()
 	CRect	rcWnd;
 	GetClientRect( &CUICRect_m );
 
-	//프로그램 창 크기를 1024 X 768 변경 (embedded pc와 pc 에서 사이즈/비율이 다르게 나와서 변경함) 
+	//프로그램 창 크기를 1280 X 800 변경 (embedded pc와 pc 에서 사이즈/비율이 다르게 나와서 변경함) 
 	MoveWindow(100,100, 1280, 800);
 	GetClientRect( &rcWnd );
 	GetWindowRect( &rcWnd );
-
 
 	hFntStatusTitle_.CreateFont(
 		18, 0, 
@@ -95,16 +96,6 @@ void CEPncUIDlg2::PreInitDialog()
 		DEFAULT_PITCH, _T("Arial") );
 
 	hFntRate_.CreateFont( 
-		15, 0, 
-		0, 0, FW_BOLD, 
-		FALSE, FALSE, FALSE, 
-		ANSI_CHARSET, 
-		OUT_DEFAULT_PRECIS, 
-		CLIP_DEFAULT_PRECIS, 
-		DEFAULT_QUALITY, 
-		DEFAULT_PITCH, _T("Arial") );
-
-	hFntNcFile_.CreateFont( 
 		18, 0, 
 		0, 0, FW_BOLD, 
 		FALSE, FALSE, FALSE, 
@@ -114,8 +105,18 @@ void CEPncUIDlg2::PreInitDialog()
 		DEFAULT_QUALITY, 
 		DEFAULT_PITCH, _T("Arial") );
 
+	hFntNcFile_.CreateFont( 
+		20, 0, 
+		0, 0, FW_BOLD, 
+		FALSE, FALSE, FALSE, 
+		ANSI_CHARSET, 
+		OUT_DEFAULT_PRECIS, 
+		CLIP_DEFAULT_PRECIS, 
+		DEFAULT_QUALITY, 
+		DEFAULT_PITCH, _T("Arial") );
+
 	hFntModel_.CreateFont( 
-		50, 0, 
+		56, 0, 
 		0, 0, FW_SEMIBOLD, //FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		DEFAULT_CHARSET, 
@@ -219,9 +220,13 @@ void CEPncUIDlg2::init_status_layout()
 	rcStatusArea_[STATUS_MILLING_TIME_STATUS1_3] = rcTemp;
 
 	//////////////////////////////////////////////////////////////////////////
-	// Progressbar and Rate 
-	rcStatusArea_[STATUS_PROG_RATE1].SetRect( 206, 555, 780, 562 ); //206, 585, 780, 592 );			// progress bar
-	rcStatusArea_[STATUS_PROG_RATE2].SetRect( 788, 548, 826, 568 ); //788, 578, 826, 598 );			// rate text 
+	// Progressbar
+	rcStatusArea_[STATUS_PROG_RATE1].SetRect( 255, 578, 979, 588 ); //206, 585, 780, 592 );			// progress bar
+//	rcStatusArea_[STATUS_PROG_RATE2].SetRect( 1000, 568, 1050, 598 ); //788, 578, 826, 598 );
+	(CStatic*)GetDlgItem( IDC_STATIC_PROGRESS_PERCENT )->SetWindowPos( &wndTop, 993, 568, 50, 30, SWP_SHOWWINDOW | SWP_NOSIZE );
+
+	((CStatic*)GetDlgItem( IDC_STATIC_PROGRESS_PERCENT ))->SetFont(&hFntRate_, TRUE);
+	// rate text 
 
 	//////////////////////////////////////////////////////////////////////////
 	// Icon 
@@ -765,14 +770,15 @@ void CEPncUIDlg2::initialize_OperButtons()
 		pOperButtonsEx_[i]->Create( i, this, rcButtons[i], strFilePath );
 	}	
 
+	pOperButtonsEx_[OPER_BTN_COLLAPSE]->SetWindowPos( &wndTop, 224, 154, 0, 0, SWP_NOSIZE );
 	pOperButtonsEx_[OPER_BTN_COLLAPSE]->ShowWindow( SW_HIDE );
 
 	//////////////////////////////////////////////////////////////////////////
 	// VS로는 pixel 정확도가 안나온다.
-	pOperButtonsEx_[OPER_BTN_EXPAND]->SetWindowPos( &wndTop, 180, 585, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE );
-	pOperButtonsEx_[OPER_BTN_FLV_SELECT_ALL]->SetWindowPos( &wndTop, 300, 585, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE );
-	pOperButtonsEx_[OPER_BTN_FLV_DESELECT_ALL]->SetWindowPos( &wndTop, 420, 585, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE );
-	pOperButtonsEx_[OPER_BTN_FLV_COPY_TO_USB]->SetWindowPos( &wndTop, 540, 585, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE );
+ 	pOperButtonsEx_[OPER_BTN_EXPAND]->SetWindowPos( &wndTop, 224, 607, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE );
+ 	pOperButtonsEx_[OPER_BTN_FLV_SELECT_ALL]->SetWindowPos( &wndTop, 374, 607, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE );
+ 	pOperButtonsEx_[OPER_BTN_FLV_DESELECT_ALL]->SetWindowPos( &wndTop, 524, 607, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE );
+ 	pOperButtonsEx_[OPER_BTN_FLV_COPY_TO_USB]->SetWindowPos( &wndTop, 674, 607, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE );
 	//////////////////////////////////////////////////////////////////////////
 }
 
@@ -871,7 +877,7 @@ BOOL CEPncUIDlg2::initialize_NCFileListBox( CString& strErrMsg )
 	ASSERT( pNCFileListBoxEx_ );
 	pNCFileListBoxEx_->SetBackgroundColor( RGB(241, 241, 251) );
 	pNCFileListBoxEx_->SetFontSize( 0, 18 );
-	pNCFileListBoxEx_->SetItemHeight( 44 );
+	pNCFileListBoxEx_->SetItemHeight( 48 );
 	pNCFileListBoxEx_->Create( WS_CHILD | WS_VISIBLE, rcTemp, this, IDC_LISTBOX_NCFILE );
 
 	pNCFileListBoxEx_->UpdateFileList();
@@ -1052,7 +1058,7 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 
 		// PA Controller와 연결 끊기면 모든 버튼 disable
 		if( pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0 ) {
-			for( int i = 0; i<OPER_BTN_NUM; i++ )
+			for( int i = 0; i<OPER_BTN_PROGRAM_COLLAPSE; i++ )
 			{
 				pOperButtonsEx_[i]->SetEnable( FALSE );
 			}
@@ -2284,9 +2290,9 @@ void CEPncUIDlg2::doButtonExpand()
 		((CStatic*)GetDlgItem(IDC_STATIC_NUM_SELECTED_FILE_COLLAPSE))->ShowWindow( SW_SHOW );
 		((CStatic*)GetDlgItem(IDC_STATIC_NUM_SELECTED_FILE_EXPAND))->ShowWindow( SW_HIDE );
 
-		pOperButtonsEx_[OPER_BTN_FLV_SELECT_ALL]->SetWindowPos( &wndTop, 300, 154, 0, 0, SWP_NOSIZE );
-		pOperButtonsEx_[OPER_BTN_FLV_DESELECT_ALL]->SetWindowPos( &wndTop, 420, 154, 0, 0, SWP_NOSIZE );
-		pOperButtonsEx_[OPER_BTN_FLV_COPY_TO_USB]->SetWindowPos( &wndTop, 540, 154, 0, 0, SWP_NOSIZE );
+		pOperButtonsEx_[OPER_BTN_FLV_SELECT_ALL]->SetWindowPos( &wndTop, 374, 154, 0, 0, SWP_NOSIZE );
+		pOperButtonsEx_[OPER_BTN_FLV_DESELECT_ALL]->SetWindowPos( &wndTop, 524, 154, 0, 0, SWP_NOSIZE );
+		pOperButtonsEx_[OPER_BTN_FLV_COPY_TO_USB]->SetWindowPos( &wndTop, 674, 154, 0, 0, SWP_NOSIZE );
 
 		pNCFileListBoxEx_->Expand();
 		pNCFileListBoxEx_->Invalidate( FALSE );
@@ -2304,9 +2310,9 @@ void CEPncUIDlg2::doButtonCollapse()
 		((CStatic*)GetDlgItem(IDC_STATIC_NUM_SELECTED_FILE_COLLAPSE))->ShowWindow( SW_HIDE );
 		((CStatic*)GetDlgItem(IDC_STATIC_NUM_SELECTED_FILE_EXPAND))->ShowWindow( SW_SHOW );
 
-		pOperButtonsEx_[OPER_BTN_FLV_SELECT_ALL]->SetWindowPos( &wndTop, 300, 585, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE );
-		pOperButtonsEx_[OPER_BTN_FLV_DESELECT_ALL]->SetWindowPos( &wndTop, 420, 585, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE );
-		pOperButtonsEx_[OPER_BTN_FLV_COPY_TO_USB]->SetWindowPos( &wndTop, 540, 585, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE );	
+		pOperButtonsEx_[OPER_BTN_FLV_SELECT_ALL]->SetWindowPos( &wndTop, 374, 607, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE );
+		pOperButtonsEx_[OPER_BTN_FLV_DESELECT_ALL]->SetWindowPos( &wndTop, 524, 607, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE );
+		pOperButtonsEx_[OPER_BTN_FLV_COPY_TO_USB]->SetWindowPos( &wndTop, 674, 607, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE );	
 				
 		pNCFileListBoxEx_->Collapse();
 		pNCFileListBoxEx_->Invalidate( FALSE );
@@ -2315,10 +2321,45 @@ void CEPncUIDlg2::doButtonCollapse()
 
 void CEPncUIDlg2::doButtonCopyToUSB()
 {
+// 	CString strMsg;
+// 	strMsg.Format( _T("\"Copy\" To USB is currently not supported in PC Version.") );
+// 	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_WARM, strMsg );
+// 	CMsgDlgThread::GetInstance()->Wait();
+
+	CFileCopyDlg dlg;
+	int nNum = 0;
+	CString strFileName[100];
+
+	nNum = pNCFileListBoxEx_->GetUpDownSelectedFileName(strFileName);
 	CString strMsg;
-	strMsg.Format( _T("\"Copy\" To USB is currently not supported in PC Version.") );
-	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_WARM, strMsg );
-	CMsgDlgThread::GetInstance()->Wait();
+
+	if ( nNum == 0 )
+	{
+		strMsg.Format( _T("Please select files to 'copy to usb' by clicking each file's \ntitle and not by it's checkbox.") );
+		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_WARM, strMsg );
+		CMsgDlgThread::GetInstance()->Wait();
+	}
+
+	else if ( nNum > 0 )
+	{
+		if ( isUSBConnected_ )
+		{
+			CString strPath;
+			strPath.Format( _T("%s"),  strDriverName_ );
+
+			dlg.SetSrcFileName( strFileName, nNum );
+			dlg.SetSrcPath( pa::P_USB_NCFILE_PATH );
+			dlg.SetDstPath( strPath );
+			dlg.DoModal();
+		}
+
+		else
+		{
+			strMsg.Format( _T("USB cannot be found") );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_WARM, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+		}
+	}
 }
 
 void CEPncUIDlg2::doButtonFLVSelectAll()
@@ -3284,7 +3325,7 @@ void CEPncUIDlg2::updateProgressBarStatus()
 	static double	PREV_PERSENT = -10.0;
 
 	CRect	rcPROG_AREA = rcStatusArea_[STATUS_PROG_RATE1];
-	CRect	rcRATE_AREA = rcStatusArea_[STATUS_PROG_RATE2];
+//	CRect	rcRATE_AREA = rcStatusArea_[STATUS_PROG_RATE2];
 
 	int		nNCFileLoading  = pa::PNCFileMgr->GetCurrentWorkNCFileIndex();
 	BOOL	bIsFileLoading	= FALSE;
@@ -3349,21 +3390,12 @@ void CEPncUIDlg2::updateProgressBarStatus()
 		pLayer->FillSolidRect( &rcTemp, RGB(94, 208, 94) );
 
 		// 진행율 표시 - 문자 
-		COLORREF clrOld = pLayer->SetTextColor( RGB(224, 224, 224) );
-		int nPrevMode = pLayer->SetBkMode( TRANSPARENT );
-		CFont* pOldFont = (CFont *)pLayer->SelectObject( &hFntRate_ );
 		CString strRate;
 
 		strRate.Format( _T("%.0f%%"), PREV_PERSENT );
-		pLayer->Clear( rcRATE_AREA, FALSE );
-		pLayer->DrawText( strRate, &rcRATE_AREA, DT_SINGLELINE|DT_CENTER|DT_VCENTER );
-
-		pLayer->SetTextColor( clrOld );
-		pLayer->SetBkMode( nPrevMode );
-		pLayer->SelectObject( pOldFont );
+		((CStatic*)GetDlgItem(IDC_STATIC_PROGRESS_PERCENT))->SetWindowText( strRate );
 
 		InvalidateRect( rcPROG_AREA );
-		InvalidateRect( rcRATE_AREA );
 	} 
 }
 
@@ -3596,6 +3628,13 @@ HBRUSH CEPncUIDlg2::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 				pDC->SetTextColor(RGB(0, 0, 0));
 				return (HBRUSH)m_brNCFileInfo;
 			}
+
+			if (pWnd->GetDlgCtrlID() == IDC_STATIC_PROGRESS_PERCENT)
+			{
+				pDC->SetBkMode(TRANSPARENT);
+				pDC->SetTextColor(RGB(224, 224, 224));
+				return (HBRUSH)m_brProgressPercent;
+			}
 		}
 	}
 
@@ -3647,3 +3686,9 @@ BOOL CEPncUIDlg2::OnDeviceChange(UINT nEventType, DWORD dwData)
 	}
 	return TRUE;
 }
+
+void CEPncUIDlg2::OnWindowPosChanging(WINDOWPOS FAR* lpwndpos) 
+{ 
+	lpwndpos->flags |= SWP_NOMOVE; 
+	CDialog::OnWindowPosChanging(lpwndpos); 
+} 

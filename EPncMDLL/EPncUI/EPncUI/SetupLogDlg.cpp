@@ -212,7 +212,7 @@ void CSetupLogDlg::initialzie_titlebar()
 	CRect	rcTemp;
 	int		nNumRow = 2;
 	CString strRowName[] = { _T("Log File List"), _T("") };
-	int		nRowWidth[] = { 494, 494, 90, 90, 90, 90, 90 };
+	int		nRowWidth[] = { 600, 600, 90, 90, 90, 90, 90 };
 
 	hcutil::GetControlPos2( IDC_STATIC_TITLE, this, &rcTemp, &CUIrectSL, TRUE );
 	pTitleBarWnd_ = new CTitleBarWnd();
@@ -364,7 +364,7 @@ void CSetupLogDlg::PreInitDialog()
 	CDC*	pDC = GetDC();
 	CRect	rcWnd;
 	GetClientRect( &CUIrectSL );
-	MoveWindow(0,0,1281,653);
+	MoveWindow(0,0,1281,648);
 
 	//////////////////////////////////////////////////////////////////////////
 	strImageFilePath.Format( _T("%s\\Background_setup.bmp"), pResourcePath_ );

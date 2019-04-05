@@ -1444,7 +1444,7 @@ void CSetupToolDlg::PreInitDialog()
 	CRect	rcWnd;
 
 	GetClientRect( &CUIrectSetT );
-	MoveWindow(0,0,1281,653);
+	MoveWindow(0,0,1281,648);
 	GetClientRect( &rcWnd );
 
 	//////////////////////////////////////////////////////////////////////////

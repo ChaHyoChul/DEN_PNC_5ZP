@@ -283,7 +283,7 @@ BOOL CSetupAutoLoaderDlg::OnInitDialog()
 	hcutil::GetControlPos2( IDC_STATIC_AL_POS_AREA, this, &rcTemp, &PCUIrectSAL, TRUE );
 	pPositionTitleWnd_ = new CTitleBarWnd;
 	ASSERT( pPositionTitleWnd_ );
-	pPositionTitleWnd_->InitResource( CString(_T("Positiin")), pa::CLR_SETUP_AUTOLOADER, RGB(32, 32, 32), RGB(32, 32, 32), CSize(8, 16) );
+	pPositionTitleWnd_->InitResource( CString(_T("Position")), pa::CLR_SETUP_AUTOLOADER, RGB(32, 32, 32), RGB(32, 32, 32), CSize(8, 16) );
 	pPositionTitleWnd_->Create( this, rcTemp, IDC_STATIC_AL_POS_AREA );
 	pPositionTitleWnd_->SetWindowPos( &wndTop, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE );
 
@@ -896,7 +896,7 @@ void CSetupAutoLoaderDlg::PreInitDialog()
 	strImageFilePath.Format( _T("%s\\Background_setup.bmp"), pResourcePath_ );
 
 	GetClientRect( &PCUIrectSAL );
-	MoveWindow(0,0,1279,651);
+	MoveWindow(0,0,1279,648);
 	GetClientRect( &rcWnd );
 
 	pCanvasCE_ = new hcutil::CCanvasCE();

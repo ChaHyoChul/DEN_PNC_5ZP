@@ -110,7 +110,7 @@ BOOL CSetupTeachingAutoCalCoordOffsetDlg::OnInitDialog()
 	//
 	CRect rcTemp;
 	GetClientRect( &CUIrectSTAO );
-	MoveWindow(0,0,651,492);
+	MoveWindow(0,0,808,540);
 	GetClientRect( &rcTemp );
 
 
