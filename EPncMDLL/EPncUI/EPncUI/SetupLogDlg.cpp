@@ -212,7 +212,7 @@ void CSetupLogDlg::initialzie_titlebar()
 	CRect	rcTemp;
 	int		nNumRow = 2;
 	CString strRowName[] = { _T("Log File List"), _T("") };
-	int		nRowWidth[] = { 600, 600, 90, 90, 90, 90, 90 };
+	int		nRowWidth[] = { 620, 620, 90, 90, 90, 90, 90 };
 
 	hcutil::GetControlPos2( IDC_STATIC_TITLE, this, &rcTemp, &CUIrectSL, TRUE );
 	pTitleBarWnd_ = new CTitleBarWnd();
