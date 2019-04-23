@@ -316,6 +316,13 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		pa::PTool->ResetToolUsingTime( cmd.param.sp.param[0], dwtemp );
 		break;
 
+	case IPC_SUBCMD_CLEAR_TOOL_ERR:
+		strLog.Format( _T("IPC_SUBCMD_CLEAR_TOOL_ERR : %d"), cmd.param.sp.param[0] );
+		writeLog_IPC( strLog );
+
+		pa::PTool->ClearToolError( cmd.param.sp.param[0] );
+		break;
+
 	case IPC_SUBCMD_AUTOLOADER_REFILL:
 		strLog.Format( _T("IPC_SUBCMD_AUTOLOADER_REFILL") );
 		writeLog_IPC( strLog );

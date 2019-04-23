@@ -51,6 +51,8 @@ public:
 
 	void ResetToolUsingTime( int nToolNo, DWORD dwMaximumTime );
 
+	void ClearToolError( int nToolNo );
+
 	void AutoLoaderReFill();
 
 	void StopAutoLoaderReFill();

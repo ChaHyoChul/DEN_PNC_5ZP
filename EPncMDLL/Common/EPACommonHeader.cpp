@@ -110,6 +110,38 @@ CString STR_NC_FILESTATE[MAX_NCFILE_NUM] =
 	_T("Error")
 };
 
+#ifdef _TOOL_POCKET_8_
+CString STR_TOOL[TOOL_NUM] =
+{
+	_T("Tool 1"),
+	_T("Tool 2"),
+	_T("Tool 3"),
+	_T("Tool 4"),
+	_T("Tool 5"),
+	_T("Tool 6"),
+	_T("Tool 7"),
+	_T("Tool 8")
+};
+#endif
+
+#ifdef _TOOL_POCKET_12_
+CString STR_TOOL[TOOL_NUM] = 
+{
+	_T("Tool 1"),
+	_T("Tool 2"),
+	_T("Tool 3"),
+	_T("Tool 4"),
+	_T("Tool 5"),
+	_T("Tool 6"),
+	_T("Tool 7"),
+	_T("Tool 8"),
+	_T("Tool 9"),
+	_T("Tool 10"),
+	_T("Tool 11"),
+	_T("Tool 12")
+};
+#endif
+
 COLORREF CLR_NC_FILESTATE[NCFILE_STATE_NUM] =
 {
 	RGB( 200, 120,  80 ),	// Before

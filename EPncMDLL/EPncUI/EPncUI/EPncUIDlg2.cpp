@@ -3689,6 +3689,6 @@ BOOL CEPncUIDlg2::OnDeviceChange(UINT nEventType, DWORD dwData)
 
 void CEPncUIDlg2::OnWindowPosChanging(WINDOWPOS FAR* lpwndpos) 
 { 
-	lpwndpos->flags |= SWP_NOMOVE; 
+	//lpwndpos->flags |= SWP_NOMOVE; 
 	CDialog::OnWindowPosChanging(lpwndpos); 
 } 

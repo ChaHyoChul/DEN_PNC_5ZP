@@ -313,6 +313,19 @@ void CPncIpcClient::ResetToolUsingTime( int nToolNo, DWORD dwMaximumTime )
 	pIpcClient_->Write( &cmd );
 }
 
+void CPncIpcClient::ClearToolError( int nToolNo )
+{
+	pa::SIpcCommCommand cmd;
+
+	ASSERT( pIpcClient_ );
+
+	cmd.m_cmd				= pa::IPC_COMMAND_MANUAL;
+	cmd.param.sp.s_cmd		= pa::IPC_SUBCMD_CLEAR_TOOL_ERR;
+	cmd.param.sp.param[0]	= (char)nToolNo;
+
+	pIpcClient_->Write( &cmd );
+}
+
 void CPncIpcClient::AutoLoaderReFill()
 {
 	pa::SIpcCommCommand cmd;
