@@ -61,14 +61,14 @@ int CToolIndexDispWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	drawBackground();
 
 	fntText_.CreateFont( 
-		18, 8, 
+		16, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
 		OUT_DEFAULT_PRECIS, 
 		CLIP_DEFAULT_PRECIS, 
 		DEFAULT_QUALITY, 
-		DEFAULT_PITCH, _T("Courier New") );
+		DEFAULT_PITCH, _T("Arial") );
 
 	return 0;
 }
@@ -132,7 +132,7 @@ void CToolIndexDispWnd::drawBackground()
 
 void CToolIndexDispWnd::drawText()
 {
-	hcutil::CCanvasCELayer* pLayer = pCanvasCE_->GetCanvasCELayerMgr()->Get( 1 );
+	hcutil::CCanvasCELayer* pLayer = pCanvasCE_->GetCanvasCELayerMgr()->Get( 0 );
 	int nPrevBkMode = pLayer->SetBkMode( TRANSPARENT );
 	COLORREF	clrPrev = pLayer->SetTextColor( RGB(0, 0, 0) );
 	CFont		*pOldFont = (CFont*)pLayer->SelectObject( &fntText_ );
@@ -145,9 +145,9 @@ void CToolIndexDispWnd::drawText()
 	strUsageTime.Format(_T("Usage Time"));
 	strBackupTool.Format(_T("Backup Tool"));
 
-	pLayer->DrawText( strToolNum, &rcToolNumber_, DT_CENTER | DT_VCENTER );
-	pLayer->DrawText( strUsageTime, &rcUsageTime_, DT_CENTER | DT_VCENTER );
-	pLayer->DrawText( strBackupTool, &rcBackupTool_, DT_CENTER | DT_VCENTER );
+	pLayer->DrawText( strToolNum, &rcToolNumber_, DT_SINGLELINE | DT_CENTER | DT_VCENTER );
+	pLayer->DrawText( strUsageTime, &rcUsageTime_, DT_SINGLELINE | DT_CENTER | DT_VCENTER );
+	pLayer->DrawText( strBackupTool, &rcBackupTool_, DT_SINGLELINE | DT_CENTER | DT_VCENTER );
 
 	pLayer->SetBkMode( nPrevBkMode );
 	pLayer->SetTextColor( clrPrev );

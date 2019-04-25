@@ -50,7 +50,7 @@ int CToolDrawIndexWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	nObj_Pos[1] = rcWmd.Height() / 6;
 	
 	fntText_.CreateFont( 
-		18, 0, 
+		20, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -163,6 +163,9 @@ void CToolDrawIndexWnd::draw_object()
 	strText[0].Format(_T("Current"));
 	strText[1].Format(_T("Selected"));
 	strText[2].Format(_T("Error"));
+
+	pLayer = pCanvas_->GetCanvasCELayerMgr()->Get(0);
+	pOldFont = (CFont*)pLayer->SelectObject( &fntText_ );
 
 	for (int i = 0; i < 3; i++)
 	{

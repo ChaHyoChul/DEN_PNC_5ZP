@@ -51,16 +51,16 @@ class CToolDrawWnd : public CWnd
 #endif
 
 	hcutil::CCanvasCE	*pCanvas_;
+	hcutil::CCanvasCE	*pCanvas2_;
 	int nObj_Pos[2];	// [x : 0, y : 1]
 
 	void draw_object();
 	void draw_Layout();
-	void updateToolErrMsg();
 
-	CRect rcObj[ROW_NUM][COL_NUM];
-	CRect rcObjSel[ROW_NUM][COL_NUM];
-	CRect rcText[ROW_NUM][COL_NUM];
-	CRect rcText2[ROW_NUM][COL_NUM];
+	CRect rcObj[20][20];
+	CRect rcObjSel[20][20];
+	CRect rcText[20][20];
+	CRect rcText2[20][20];
 
 	int rowNum;
 	int colNum;

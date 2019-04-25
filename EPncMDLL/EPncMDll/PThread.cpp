@@ -1264,7 +1264,7 @@ pa::CPThread::EN_CHECK_NC_CODE pa::CPThread::checkNCCode( char* pNCCode, int* pn
 	// M140-M148 확인. 대체툴 기능을 사용할 경우, 대체 툴 번호로 교체 
 	// 사용할 수 있는 툴이 없을 경우, 에러 발생. 
 	// (nErrorToolNo에 대해서 에러를 발생한다)
-	if( CGCodeHelper::CheckM140_M147_ToolChange( pNCCode, pnErrorToolNo, pnToolNo ) == FALSE ) {
+	if( CGCodeHelper::Check_ToolChange( pNCCode, pnErrorToolNo, pnToolNo ) == FALSE ) {
 		return CHECK_NC_CODE_TOOL_OVERTIME;
 	}
 
@@ -3269,6 +3269,17 @@ NEXT_LINE:
 				IS_LAST_COMMAND = !IS_LAST_COMMAND;
 
 				//////////////////////////////////////////////////////////////////////////
+				// Tool Change 명령으로 M140-M147이 들어오면 T1-T8로 바꿔준다
+				if ( (STR_CMD[0] == 'M' || STR_CMD[0] == 'm') &&
+					 STR_CMD[1] == '1' && STR_CMD[2] == '4' && 
+					 STR_CMD[3] >= '0' && STR_CMD[3] <= '7')
+				{
+					STR_CMD[0] = 'T';
+					STR_CMD[1] = STR_CMD[3] + 1;
+					STR_CMD[2] = STR_CMD[3] = NULL;
+				}
+
+				//////////////////////////////////////////////////////////////////////////
 				// GCode를 확인한다. 주석문 제거. M30, M47등 확인 
 				int nToolNo = 0;
 				EN_CHECK_NC_CODE hCheckNCCode = checkNCCode( STR_CMD, &ERROR_TOOL_NO, &nToolNo );
@@ -4416,7 +4427,7 @@ void pa::CPThread::checkSpindleAirPurge()
 	static int nPREV_SPINDLE_RUN = -1;		// spindle stop:0 run:1
 	static int nPREV_M28 = -1;				// water pump/vacuum 상태 off:0 on:1
 	static int nPREV_AUTO_AIR_PURGE = 0;	// 0으로 초기화 
-	int d18 = 30;	// 30분 
+	int d18 = PConfig->pConfig_->nAirPurge_AutoOff_Time_Minute;	// SW Config에서 설정
 // 	int d18 = 3;	// 3분 => 테스트용으로 시간을 3분으로 줄였음  
 
 	//////////////////////////////////////////////////////////////////////////

@@ -50,6 +50,12 @@ int CToolDrawWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	pCanvas_->GetCanvasCELayerMgr()->Add( TRUE, RGB(1, 1, 0) );
 	//pCanvas_->GetCanvasCELayerMgr()->Get(0)->LoadImageFormFile( NULL, CPoint(0,0), CSize(rcWmd.Width(), rcWmd.Height()) ); // background Image
 
+	pCanvas2_ = new hcutil::CCanvasCE();
+	ASSERT( pCanvas2_ );
+	pCanvas2_->Create( this, pDC->GetSafeHdc(), rcWmd.Width(), rcWmd.Height(), RGB(250, 250, 250) );
+	pCanvas2_->GetCanvasCELayerMgr()->Add( TRUE, RGB(1, 1, 0) );
+	pCanvas2_->GetCanvasCELayerMgr()->Add( TRUE, RGB(1, 1, 0) );
+
 	nObj_Pos[0] = rcWmd.Width() / (COL_NUM + 1);	
 	nObj_Pos[1] = rcWmd.Height() / (ROW_NUM + 1);
 
@@ -59,7 +65,7 @@ int CToolDrawWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	hBrhErr.CreateSolidBrush( RGB(220, 128, 128) );
 
 	fntText_.CreateFont( 
-		14, 0, 
+		16, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -81,6 +87,11 @@ void CToolDrawWnd::OnDestroy()
 	if( pCanvas_ ) {
 		delete pCanvas_;
 		pCanvas_ = NULL;
+	}
+
+	if( pCanvas2_ ) {
+		delete pCanvas2_;
+		pCanvas2_ = NULL;
 	}
 
 	fntText_.DeleteObject();
@@ -163,10 +174,10 @@ void CToolDrawWnd::draw_object()
 			rcText[i][j].right	= rcObj[i][j].right;
 			rcText[i][j].bottom = rcObj[i][j].bottom;
 
-			rcText2[i][j].left	= rcObj[i][j].left - 20;
-			rcText2[i][j].top	= rcObj[i][j].bottom + 4;
-			rcText2[i][j].right	= rcObj[i][j].right + 20;
-			rcText2[i][j].bottom = rcObj[i][j].bottom + 20;
+			rcText2[i][j].left	= rcObj[i][j].right + 5;
+			rcText2[i][j].top	= rcObj[i][j].bottom - 20;
+			rcText2[i][j].right	= rcObj[i][j].right + 55;
+			rcText2[i][j].bottom = rcObj[i][j].bottom ;
 		}
 	}
 
@@ -214,7 +225,14 @@ void CToolDrawWnd::draw_object()
 	{
 		for (int j = 0; j < COL_NUM; j++)
 		{
-			strErrMsg[i][j] = ((CSetupToolDlg*)GetParent())->GetToolErrMsg(i + j*ROW_NUM);
+			if (!((CSetupToolDlg*)GetParent())->GetToolErrMsg(i + j*ROW_NUM).IsEmpty())
+			{
+				strErrMsg[i][j] = ((CSetupToolDlg*)GetParent())->GetToolErrMsg(i + j*ROW_NUM);
+			}
+			else
+			{
+				strErrMsg[i][j] = _T("           ");
+			}
 			bisError[i][j] = ((CSetupToolDlg*)GetParent())->GetToolErrStatus(i + j*ROW_NUM);
 		}
 	}
@@ -258,12 +276,16 @@ void CToolDrawWnd::draw_object()
 		}
 	}
 
+	pLayer = pCanvas_->GetCanvasCELayerMgr()->Get(0);
+	pOldFont = (CFont*)pLayer->SelectObject( &fntText_ );
+
 	for (int i = 0; i < ROW_NUM; i++)
 	{
 		for (int j = 0; j < COL_NUM; j++)
 		{
 			pLayer->SetTextColor(RGB(190, 64, 64));
-			pLayer->DrawText( strErrMsg[i][j], &rcText2[i][j], DT_SINGLELINE|DT_CENTER|DT_TOP );
+			pLayer->DrawText( strErrMsg[i][j], &rcText2[i][j], DT_SINGLELINE|DT_LEFT|DT_VCENTER );
+		    pLayer->Update(&rcText2[i][j], FALSE);
 		}
 	}
 

@@ -352,25 +352,40 @@ BOOL pa::CGCodeHelper::CheckM140_M147_ToolChange( char* pNCCode, int* pErrorTool
 }
 */
 
-BOOL pa::CGCodeHelper::CheckM140_M147_ToolChange( char* pNCCode, int* pErrorToolNo, int *pnToolNo )
+BOOL pa::CGCodeHelper::Check_ToolChange( char* pNCCode, int* pErrorToolNo, int *pnToolNo )
 {
-	static char* STR_NC_COMMAND[] = {
+	static char* STR_M_CODE[] = {
 		"M140", "M141", "M142", "M143", "M144", "M145", "M146", "M147",
 		"m140", "m141", "m142", "m143", "m144", "m145", "m146", "m147" 
 	};
 
+	static char* STR_T_CODE[] = {
+		"T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8",
+		"t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"
+	};
+
+	static char* STR_NC_COMMAND[] = {
+		"T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", 
+		"t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11", "t12" 
+	};
+
 	//////////////////////////////////////////////////////////////////////////
-	// 툴 사용시간 기능이나 연관툴 기능을 사용하지 않으면 리턴 
-// 	if( !( PTool->GetEnableToolUsageTime() || PTool->GetEnableRelatedTool() ) ) {
-// 		return TRUE;
-// 	}
+	// 명령에 M140-M147이 있는지 확인. 있으면 T명령으로 교체
+	BOOL	bFindMcode = FALSE;
+	int		toolNo = 0;
+	char*	pToolChangeCmd = NULL;
+	for( toolNo = 0; toolNo<16; toolNo++ ) {
+		pToolChangeCmd = strstr( pNCCode, STR_M_CODE[toolNo] );
+		if( pToolChangeCmd ) {
+			pNCCode = STR_T_CODE[toolNo];
+			break;
+		}
+	}
 
 	//////////////////////////////////////////////////////////////////////////
 	// 명령에 툴 체인지 명령이 있는지 확인 
 	BOOL	bFind = FALSE;
-	int		toolNo = 0;
-	char*	pToolChangeCmd = NULL;
-	for( toolNo = 0; toolNo<16; toolNo++ ) {
+	for( toolNo = 0; toolNo<24; toolNo++ ) {
 		pToolChangeCmd = strstr( pNCCode, STR_NC_COMMAND[toolNo] );
 		if( pToolChangeCmd ) {
 			bFind = TRUE;
@@ -384,7 +399,7 @@ BOOL pa::CGCodeHelper::CheckM140_M147_ToolChange( char* pNCCode, int* pErrorTool
 
 	//////////////////////////////////////////////////////////////////////////
 	// Tool 번호를 다시 계산 한다
-	toolNo %= 8;
+	toolNo %= pa::TOOL_NUM;
 	toolNo += 1;
 	if( pnToolNo ) {
 		*pnToolNo = toolNo;

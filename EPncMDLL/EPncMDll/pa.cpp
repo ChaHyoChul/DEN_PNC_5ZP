@@ -275,10 +275,21 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		PConfig->pConfig_->nEnableOperationLog, PConfig->pConfig_->nEnableIpcCommLog,
 		PConfig->pConfig_->nEnableThreadModeLog, PConfig->pConfig_->nEnableOpPenalLog, 
 		PConfig->pConfig_->nEnableExtLog, PConfig->pConfig_->nEnableErrLog );
+
+	int UsingSpindleAirPurge = PConfig->pConfig_->bUsingSpindleAirPurge;
+	int AirPurge_AutoOff_Time_Minute = PConfig->pConfig_->nAirPurge_AutoOff_Time_Minute;
+
+	CString strLogUsingSpindleAirPurge;
+	CString strAirPurge_AutoOff_Time_Minute;
+	strLogUsingSpindleAirPurge.Format(_T("UsingSpindleAirPurge : %d"), UsingSpindleAirPurge);
+	strAirPurge_AutoOff_Time_Minute.Format(_T("AirPurge_AutoOff_Time_Minute : %d"), AirPurge_AutoOff_Time_Minute);
+
 	if( P_LOG ) {
 		P_LOG->Initialize( 30 );
 		P_LOG->WriteLog( CLog::TYPE_OPER, 0, _T("<<< Start. EPncM.Dll >>>") );
 		P_LOG->WriteLog( CLog::TYPE_OPER, 1, theApp.P_VERSION );
+		P_LOG->WriteLog( CLog::TYPE_OPER, 1, strLogUsingSpindleAirPurge );
+		P_LOG->WriteLog( CLog::TYPE_OPER, 1, strAirPurge_AutoOff_Time_Minute );
 	}
 
 	P_LOG->EnableOperationLog( PConfig->pConfig_->nEnableOperationLog );
@@ -287,6 +298,8 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	P_LOG->EnableOpPanelLog( PConfig->pConfig_->nEnableOpPenalLog );
 	P_LOG->EnableExtLog( PConfig->pConfig_->nEnableExtLog );
 	P_LOG->EnableErrLog( PConfig->pConfig_->nEnableErrLog );
+
+
 
 	//////////////////////////////////////////////////////////////////////////
 	// 2016.12.14

@@ -16,7 +16,7 @@ CToolListBoxEx::CToolListBoxEx()
 {
 	clrBkgnd_ = RGB( 128, 128, 128 ); 
 
-	szFont_.SetSize( 16, 10 );
+	szFont_.SetSize( 0,18 );
 	nItemHeight_ = 24; 
 	nItemWidth_[0] = 30;
 	nItemWidth_[1] = 30;
@@ -193,13 +193,13 @@ void CToolListBoxEx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 	int		nPrevBkMode = hDC.SetBkMode( TRANSPARENT );
 
 	strData.Format( _T("%s"), pItemData[pa::NUM] );
-	hDC.DrawText( strData, &rcSubItem[0], DT_CENTER|DT_VCENTER );
+	hDC.DrawText( strData, &rcSubItem[0], DT_SINGLELINE | DT_CENTER|DT_VCENTER );
 
 	strData.Format( _T("%s"), pItemData[pa::TIME] );
-	hDC.DrawText( strData, &rcSubItem[1], DT_CENTER|DT_VCENTER );
+	hDC.DrawText( strData, &rcSubItem[1], DT_SINGLELINE | DT_CENTER|DT_VCENTER );
 
 	strData.Format( _T("%s"), pItemData[pa::BACKUP] );
-	hDC.DrawText( strData, &rcSubItem[2], DT_CENTER|DT_VCENTER );
+	hDC.DrawText( strData, &rcSubItem[2], DT_SINGLELINE | DT_CENTER|DT_VCENTER );
 
 	//////////////////////////////////////////////////////////////////////////
 	hDC.SetBkMode( nPrevBkMode );

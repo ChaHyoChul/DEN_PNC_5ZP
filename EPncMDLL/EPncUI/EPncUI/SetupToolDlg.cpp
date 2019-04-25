@@ -58,6 +58,7 @@ void CSetupToolDlg::StartPageWork()
 	setSpindleRPMOverride(100);
 	RedrawToolDrawing();
 	RedrawBackupTool();
+
 	//////////////////////////////////////////////////////////////////////////
 	// MAXXLinK Client로 변경된 데이터를 전송한다 
 //	SEND_MAXXLINK_DATA( maxxlink::SC_GET_RELATE_TOOL_INFO );
@@ -409,10 +410,10 @@ void CSetupToolDlg::updateToolErrMsg()
 {
 	static TCHAR *P_ERR_MSG[] = {
 		_T("Empty"),
-		_T("Tool Broken"),
-		_T("Tool Long"),
-		_T("Tool Short"),
-		_T("Unknown Tool")
+		_T("Broken"),
+		_T("Long"),
+		_T("Short"),
+		_T("Unknown")
 	};
 	static DWORD PREV_TOOL_ERR[pa::TOOL_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1};
 
@@ -762,7 +763,7 @@ void CSetupToolDlg::OnBnClickedButtonGetTool()
 		//////////////////////////////////////////////////////////////////////////	
 
 		char p[10];
-		sprintf(p, "M%d", nCurSel + 140);
+		sprintf(p, "T%d", nCurSel + 1);
 		PPNC_IPC_CLIENT->SendMDACommand(p);
 	}
 }
@@ -950,8 +951,7 @@ void CSetupToolDlg::OnBnClickedButtonEditTool()
 
 		for (int i = 0; i < pa::TOOL_NUM; i++)
 		{
-			// TODO: 툴이 8개 이상일 때, 툴 체인지 매크로 넣기
-			strTemp.Format(_T("M%d+"), 140 + i);
+			strTemp.Format(_T("T%d+"), 1 + i);
 			for (int j = 0; j < pa::TOOL_NUM; j++)
 			{
 				if (i == j)
@@ -961,7 +961,7 @@ void CSetupToolDlg::OnBnClickedButtonEditTool()
 
 				if (pa::PPAStatus->GetThreadState()->dwBackupToolMatrix_[i][j] == 1)
 				{
-					strTempPlus.Format(_T("M%d+"), 140 + j);
+					strTempPlus.Format(_T("T%d+"), 1 + j);
 					strTemp += strTempPlus;
 				}
 			}
@@ -985,6 +985,52 @@ void CSetupToolDlg::RedrawBackupTool()
 {
 	CString strBackupTool[pa::TOOL_NUM];
 	CString strBackupToolPlus;
+
+	// 기존 백업툴 데이터 불러오기
+	char	szTemp[128];
+	CString strTemp[20] = {_T(""), };
+	int nTemp[20] = {0, };
+	int nNum = pa::PTool->GetNumRelatedToolData();
+	for(int i = 0; i < nNum; i++)
+	{
+		// 파싱
+		memset( (void*)szTemp, 0, 128 );
+		pa::PTool->GetRelatedToolData(i, szTemp, 128);
+		char* szTempParsing = strtok(szTemp, "+");
+		int j = 0;
+		while(szTempParsing!=NULL){
+			strTemp[j] = szTempParsing;
+			// 숫자 추출
+			CString strNumber;
+			for (int k = 0; k < strTemp[j].GetLength(); k++)
+			{
+				char ch = strTemp[j].GetAt(k);
+				if (ch >= '0' && ch <= '9')
+				{
+					strNumber += ch;
+				}
+			}
+			nTemp[j] = _ttoi(strNumber);
+
+			szTempParsing = strtok(NULL,"+");
+			j++;
+		}
+
+		for (int k = 0; k < pa::TOOL_NUM; k++)
+		{
+			int m = 1;
+
+			if ( k == (nTemp[0] - 1) )
+			{
+				while (nTemp[m] != 0)
+				{
+					pa::PPAStatus->GetThreadState()->dwBackupToolMatrix_[k][nTemp[m] - 1] = 1;
+					m++;
+				}
+			}
+		}
+	}
+	////////////////////////////////////
 
 	for (int i = 0; i < pa::TOOL_NUM; i++)
 	{
