@@ -410,10 +410,181 @@ void CEPncUIDlg2::OnPaint()
 	}
 }
 
+#define WM_POINTERENTER		0x0249
+#define WM_POINTERUP		0x0247
+
 BOOL CEPncUIDlg2::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
+
+	if(pMsg->message == WM_POINTERENTER)
+	{
+		if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_EMO]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_EMO]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_EMO]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_SETUP]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_SETUP]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_SETUP]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_START]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_START]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_START]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_PAUSE]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_PAUSE]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_PAUSE]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_STOP]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_STOP]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_STOP]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_OPEN]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_OPEN]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_OPEN]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_READY_POS]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_READY_POS]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_READY_POS]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_TOOL]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_TOOL]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_TOOL]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_BLOCK]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_BLOCK]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_BLOCK]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_NCFILE_ADD]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_NCFILE_ADD]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_NCFILE_ADD]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_NCFILE_DELETE]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_NCFILE_DELETE]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_NCFILE_DELETE]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_NCFILE_UP]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_NCFILE_UP]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_NCFILE_UP]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_NCIFLE_DOWN]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_NCIFLE_DOWN]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_NCIFLE_DOWN]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_EXPAND]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_EXPAND]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_EXPAND]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_COLLAPSE]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_COLLAPSE]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_COLLAPSE]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_FLV_COPY_TO_USB]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_FLV_COPY_TO_USB]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_FLV_COPY_TO_USB]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_FLV_SELECT_ALL]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_FLV_SELECT_ALL]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_FLV_SELECT_ALL]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_FLV_DESELECT_ALL]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_FLV_DESELECT_ALL]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_FLV_DESELECT_ALL]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_PROGRAM_COLLAPSE]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_PROGRAM_CLOSE]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->update();
+		}
+	}
+
+	else if (pMsg->message == WM_POINTERUP)
+	{
+		for (int j = 0; j < OPER_BTN_NUM; j++)
+		{
+			pOperButtonsEx_[j]->bIsPress_ = FALSE;
+			pOperButtonsEx_[j]->update();
+		}
+ 	}
 
 	return CDialog::PreTranslateMessage(pMsg);
 }
@@ -3689,6 +3860,6 @@ BOOL CEPncUIDlg2::OnDeviceChange(UINT nEventType, DWORD dwData)
 
 void CEPncUIDlg2::OnWindowPosChanging(WINDOWPOS FAR* lpwndpos) 
 { 
-	//lpwndpos->flags |= SWP_NOMOVE; 
+	lpwndpos->flags |= SWP_NOMOVE; 
 	CDialog::OnWindowPosChanging(lpwndpos); 
 } 

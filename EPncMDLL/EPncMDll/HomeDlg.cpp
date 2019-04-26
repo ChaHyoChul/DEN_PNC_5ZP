@@ -104,7 +104,7 @@ BOOL CHomeDlg::OnInitDialog()
 {
 	CDialog::OnInitDialog();
 
-	SetWindowPos( &wndTopMost, 0, 0, 0, 0, SWP_NOSIZE );
+	::SetWindowPos( AfxGetMainWnd()->m_hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOSIZE );
 
 	brhBkgnd_.CreateSolidBrush( RGB(250, 250, 250) );
 	brhHome_[0].CreateSolidBrush( RGB(94, 204, 94) );

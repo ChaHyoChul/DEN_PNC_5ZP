@@ -133,6 +133,13 @@ void CToolListBoxEx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 
 	int nitemID = lpDrawItemStruct->itemID;
 
+	if (nitemID >= pa::TOOL_NUM)
+	{
+		SetTopIndex(pa::TOOL_NUM - 9);
+		SetCurSel(pa::TOOL_NUM - 1);
+		return;
+	}
+
 	int nTempLeft = 0;
 	for( int i = 0; i<nNumItem_; i++ ) {
 		rcSubItem[i] = rcItem;
@@ -211,6 +218,11 @@ void CToolListBoxEx::OnLButtonUp(UINT nFlags, CPoint point)
 	int nCurSel = GetCurSel();
 	int nCurSelSub = -1;
 	int	i;
+
+	if (nCurSel >= pa::TOOL_NUM )
+	{
+		nCurSel = pa::TOOL_NUM - 1;
+	}
 
 	if( nCurSel != -1 ) {
 

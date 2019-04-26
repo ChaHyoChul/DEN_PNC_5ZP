@@ -22,7 +22,7 @@ public:
 	CImgButtonEx2Run();
 	virtual ~CImgButtonEx2Run();
 
-protected:
+public:
 	virtual void after_create();
 	virtual void update();
 

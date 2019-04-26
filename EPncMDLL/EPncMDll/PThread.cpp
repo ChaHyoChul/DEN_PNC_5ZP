@@ -6280,7 +6280,7 @@ void pa::CPThread::doAutoTeaching_ToolPocket()
 		PAMotion->GET_MEASURE_RESULT();
 // 		strLog.Format( _T("result : %.5f"), CPAAsyncComm::F_TEMP_MEASURE_RESULT );
 // 		writeLog_AutoCal( strLog, TRUE );
-		F_MEASURE_RESULT[0][0] = CPAAsyncComm::F_TEMP_MEASURE_RESULT - (p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER]/2.0); 
+		F_MEASURE_RESULT[0][0] = CPAAsyncComm::F_TEMP_MEASURE_RESULT;
 		F_MEASURE_RESULT[0][1] = p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P1_YPOS];	//		PPAStatus->GetPAStatus()->fPosition[pa::AXIS_Y];
 		strLog.Format( _T("point 1 = [%.4f, %.4f]"), F_MEASURE_RESULT[0][0], F_MEASURE_RESULT[0][1] );
 		writeLog_AutoCal( strLog, TRUE );
@@ -6351,8 +6351,8 @@ void pa::CPThread::doAutoTeaching_ToolPocket()
 		PAMotion->GET_MEASURE_RESULT();
 // 		strLog.Format( _T("result : %.5f"), CPAAsyncComm::F_TEMP_MEASURE_RESULT );
 // 		writeLog_AutoCal( strLog, TRUE );
-		F_MEASURE_RESULT[1][0] = CPAAsyncComm::F_TEMP_MEASURE_RESULT - (p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER]/2.0); 
-		F_MEASURE_RESULT[1][1] = p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P2_YPOS];	// PPAStatus->GetPAStatus()->fPosition[pa::AXIS_Y];
+		F_MEASURE_RESULT[1][0] = CPAAsyncComm::F_TEMP_MEASURE_RESULT;
+		F_MEASURE_RESULT[1][1] = p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P2_YPOS];
 		strLog.Format( _T("point 2 = [%.4f, %.4f]"), F_MEASURE_RESULT[1][0], F_MEASURE_RESULT[1][1] );
 		writeLog_AutoCal( strLog, TRUE );
 		step = 52420;
@@ -6399,7 +6399,7 @@ void pa::CPThread::doAutoTeaching_ToolPocket()
 													// Y축 방향 측정의 경우, X축 방향이 Y축 측정 결과까지 이동한 후 멈춤 
 			PAMotion->DO_MEASURE( FALSE, 
 				pa::AXIS_Y, 
-				0.01, -0.001,
+				-0.01, 0.001,
 				(int)p->fParam[SAutoTeachToolPocketParam::PARAM_MOVESPEED_FOR_MEAS_POS],
 				measure_count, 
 				f1st_max_distance,
@@ -6419,8 +6419,8 @@ void pa::CPThread::doAutoTeaching_ToolPocket()
 		PAMotion->GET_MEASURE_RESULT();
 // 		strLog.Format( _T("result : %.5f"), CPAAsyncComm::F_TEMP_MEASURE_RESULT );
 // 		writeLog_AutoCal( strLog, TRUE );
-		F_MEASURE_RESULT[2][0] = p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P3_XPOS];	//PPAStatus->GetPAStatus()->fPosition[pa::AXIS_X];
-		F_MEASURE_RESULT[2][1] = CPAAsyncComm::F_TEMP_MEASURE_RESULT + (p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER]/2.0); 
+		F_MEASURE_RESULT[2][0] = p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P3_XPOS];
+		F_MEASURE_RESULT[2][1] = CPAAsyncComm::F_TEMP_MEASURE_RESULT;
 		strLog.Format( _T("point 3 = [%.4f, %.4f]"), F_MEASURE_RESULT[2][0], F_MEASURE_RESULT[2][1] );
 		writeLog_AutoCal( strLog, TRUE );
 		step = 52590;

@@ -81,7 +81,7 @@ BOOL CMsgDlg::OnInitDialog()
 	btnNO_.SetFont( &fntButton_, FALSE );
 	btnCANCEL_.SetFont( &fntButton_, FALSE );
 
-	SetWindowPos( &wndTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE );
+	::SetWindowPos( AfxGetMainWnd()->m_hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
 
 	CenterWindow( NULL );
 
