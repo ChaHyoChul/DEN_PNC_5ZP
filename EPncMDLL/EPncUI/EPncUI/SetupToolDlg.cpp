@@ -409,11 +409,11 @@ void CSetupToolDlg::initToolDrawIndexWnd()
 void CSetupToolDlg::updateToolErrMsg()
 {
 	static TCHAR *P_ERR_MSG[] = {
-		_T("Empty"),
-		_T("Broken"),
-		_T("Long"),
-		_T("Short"),
-		_T("Unknown")
+		_T("Empty   "),
+		_T("Broken  "),
+		_T("Long    "),
+		_T("Short   "),
+		_T("Unknown ")
 	};
 	static DWORD PREV_TOOL_ERR[pa::TOOL_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1};
 

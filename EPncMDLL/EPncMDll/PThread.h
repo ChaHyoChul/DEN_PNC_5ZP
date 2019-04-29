@@ -92,7 +92,8 @@ private:
 	BOOL doAutoCal_ZOrgOffset( BOOL bResetStep );				// 
 	BOOL doAutoCal_AB_Distance( BOOL bResetStep );				/// A, B축간 거리 측정 
 
-	void doAutoTeaching_ToolPocket();							// step : 52000 ~ 54000
+	void doAutoTeaching_ToolPocket8();
+	void doAutoTeaching_ToolPocket12();// step : 52000 ~ 54000
 	BOOL getCrossPoint( double A1[2], double A2[2], double B1[2], double Ret[2] );
 
 

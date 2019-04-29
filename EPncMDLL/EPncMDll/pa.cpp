@@ -184,7 +184,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 
 		//////////////////////////////////////////////////////////////////////////
 		// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
-		if( (GetTickCount() - dwTime) > 60*1000 )
+		if( (GetTickCount() - dwTime) > 10*1000 )
 		{
 		//	AfxMessageBox( _T("not 1") );
 			ShowConnectFailDialog( 1 );
@@ -198,14 +198,17 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		}
 		else if( conn_status == hcsock::ISocket::PENDING_CONNECT ) 
 		{
-			;	
+			// 다시 연결 시도 
+			PPAAsyncComm[0]->Connect( pIpAddr, nPortNo1 );
+			// 5초 대기 
+			Sleep( 1000 );;	
 		}
 		else if( conn_status == hcsock::ISocket::NOT_CONNECT ) 
 		{
 			// 다시 연결 시도 
 			PPAAsyncComm[0]->Connect( pIpAddr, nPortNo1 );
 			// 5초 대기 
-			Sleep( 5000 );	
+			Sleep( 1000 );	
 		}
 	}
 
@@ -218,7 +221,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 
 		//////////////////////////////////////////////////////////////////////////
 		// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
-		if( (GetTickCount() - dwTime) > 60*1000 )
+		if( (GetTickCount() - dwTime) > 10*1000 )
 		{
 		//	AfxMessageBox( _T("not 2") );
 			ShowConnectFailDialog( 2 );
@@ -232,7 +235,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		}
 		else if( conn_status == hcsock::ISocket::PENDING_CONNECT ) 
 		{
-			;	
+			PPAAsyncComm[1]->Connect( pIpAddr, nPortNo2 );
 		}
 		else if( conn_status == hcsock::ISocket::NOT_CONNECT ) 
 		{
@@ -241,7 +244,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		}
 
 		// 5초 대기 
-		Sleep( 5000 );	
+		Sleep( 1000 );	
 	}
 #endif
 
