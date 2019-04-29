@@ -49,6 +49,8 @@ public:
 	void SetMsg( CString& strMsg );
 
 	void SetLeftIcon( EN_ICON icon );
+
+	void SetTopmostPos();
 	
 	EN_RET GetRetCode() {
 		return hRet_;

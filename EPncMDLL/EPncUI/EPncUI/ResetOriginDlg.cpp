@@ -98,11 +98,12 @@ BOOL CResetOriginDlg::OnInitDialog()
 
 	//////////////////////////////////////////////////////////////////////////
 	// Center Window 
-	CRect rcWnd;
-	GetWindowRect( &rcWnd );
-	int xpos = 1024/2 - rcWnd.Width()/2;
-	int ypos = 768/2 - rcWnd.Height()/2;
-	SetWindowPos( &wndTopMost, xpos, ypos, 0, 0, SWP_NOSIZE|SWP_SHOWWINDOW );
+// 	CRect rcWnd;
+// 	GetWindowRect( &rcWnd );
+//  int xpos = 1024/2 - rcWnd.Width()/2;
+//	int ypos = 768/2 - rcWnd.Height()/2;
+// 	SetWindowPos( &wndTopMost, xpos, ypos, 0, 0, SWP_NOSIZE|SWP_SHOWWINDOW );
+	CenterWindow();
 	//////////////////////////////////////////////////////////////////////////
 
 	// 상태 업데이트 타이머 시작 

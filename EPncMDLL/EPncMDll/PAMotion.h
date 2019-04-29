@@ -142,7 +142,7 @@ public:
 	void WADR( char* pNewAddress );
 	void RRIOADR();
 	void WRIOADR( char* pNewAddress );
-	void ChangeIPAddress( char cBoard );		// 0:pa, 1:io
+	void ChangeIPAddress( EN_CHANGE_IP change_ip );
 	void UploadIPAddress();
 	//////////////////////////////////////////////////////////////////////////
 	//////////////////////////////////////////////////////////////////////////

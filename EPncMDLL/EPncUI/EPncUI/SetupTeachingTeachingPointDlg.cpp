@@ -143,15 +143,36 @@ LRESULT CSetupTeachingTeachingPointDlg::OnNotifyPointDataListBox(WPARAM wparam, 
 	{
 		return 0;
 	}
+	
+	if( nCurSel >= pa::TEACHING_POINT_NUM && nCurSelItem >= pa::MODEL_INFO.GetNumAxis() + 1 )
+	{
+		return 0;
+	}
 
 	dlg.SetIsFloatType( TRUE );
 	dlg.SetPrevNumber( pa::PSWConfig->GetConfigData()->fTeachingPoint[nCurSel][nCurSelItem] );
-	dlg.SetProperty( CNumericInputDlg::PROPERTY_CALC_BUTTON );
+
+	if (nCurSel < pa::TOOL_NUM && nCurSelItem == 2)
+	{
+		dlg.SetProperty( CNumericInputDlg::PROPERTY_INPUT_SAMEDATA | CNumericInputDlg::PROPERTY_CALC_BUTTON );
+	}
+	else
+	{
+		dlg.SetProperty( CNumericInputDlg::PROPERTY_CALC_BUTTON );
+	}
 
 	if( dlg.DoModal() == IDOK ) {
 //		double fVal = (double)_wtof( (LPCTSTR)dlg.GetNumber() );
 		double fVal = (double)hcutil::ToDouble( (TCHAR*)(LPCTSTR)dlg.GetNumber(), FALSE );
 		pa::PSWConfig->GetConfigData()->fTeachingPoint[nCurSel][nCurSelItem] = fVal;
+
+		if( dlg.GetEnterFollowingEnterySameData() == TRUE ) 
+		{ 
+			for( int i = 0; i<pa::TOOL_NUM; i++ ) 
+			{
+				pa::PSWConfig->GetConfigData()->fTeachingPoint[i][2] = fVal;
+			}
+		}
 	}
 
 	update_TeachingPointListBox();

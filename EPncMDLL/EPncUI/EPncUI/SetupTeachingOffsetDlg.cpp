@@ -138,6 +138,11 @@ LRESULT CSetupTeachingOffsetDlg::OnNotifyPointDataListBox(WPARAM wparam, LPARAM 
 		return 0;
 	}
 
+	if( nCurSel >= pa::OPTION_NUM && nCurSelItem >= 2 )
+	{
+		return 0;
+	}
+
 	dlg.SetIsFloatType( TRUE );
 	dlg.SetPrevNumber( pa::PSWConfig->GetConfigData()->fOptionData[nCurSel] );
 	dlg.SetProperty( CNumericInputDlg::PROPERTY_CALC_BUTTON );

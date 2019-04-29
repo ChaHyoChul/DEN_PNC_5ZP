@@ -422,6 +422,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\SetupSystemChangeIPManualDlg.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\SetupSystemDlg.cpp"
 				>
 			</File>
@@ -781,6 +785,10 @@
 			</File>
 			<File
 				RelativePath=".\SetupSystemChangeIPDlg.h"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupSystemChangeIPManualDlg.h"
 				>
 			</File>
 			<File

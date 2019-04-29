@@ -146,6 +146,11 @@ LRESULT CSetupTeachingCoordOffsetDlg::OnNotifyPointDataListBox(WPARAM wparam, LP
 		return 0;
 	}
 
+	if( nCurSel >= pa::COORD_NUM && nCurSelItem >= pa::MODEL_INFO.GetNumAxis() + 1 )
+	{
+		return 0;
+	}
+
 	dlg.SetIsFloatType( TRUE );
 	dlg.SetPrevNumber( pa::PSWConfig->GetConfigData()->fCoordOffset[nCurSel][nCurSelItem] );
 	dlg.SetProperty( CNumericInputDlg::PROPERTY_INPUT_SAMEDATA | CNumericInputDlg::PROPERTY_CALC_BUTTON );

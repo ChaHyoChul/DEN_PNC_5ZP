@@ -552,8 +552,8 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		strLog.Format( _T("IPC_SUBCMD_CHANGE_IP_ADDRESS") );
 		writeLog_IPC( strLog );
 		{
-			char cBoard = cmd.param.sp.param[0];
-			pa::PAMotion->ChangeIPAddress( cBoard );
+			EN_CHANGE_IP change_ip = (EN_CHANGE_IP)(cmd.param.sp.param[0]);
+			pa::PAMotion->ChangeIPAddress( change_ip );
 		}
 		break;
 	case IPC_SUBCMD_UPLOAD_IP_ADDRESS:

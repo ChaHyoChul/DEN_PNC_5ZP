@@ -940,7 +940,7 @@ void CPncIpcClient::CleanRoom( BOOL bOn )
 	pIpcClient_->Write( &cmd );
 }
 
-void CPncIpcClient::ChangeIPAddress( char cBoard )
+void CPncIpcClient::ChangeIPAddress( pa::EN_CHANGE_IP change_ip )
 {
 	pa::SIpcCommCommand cmd;
 
@@ -948,7 +948,7 @@ void CPncIpcClient::ChangeIPAddress( char cBoard )
 
 	cmd.m_cmd				= pa::IPC_COMMAND_MANUAL;
 	cmd.param.sp.s_cmd		= pa::IPC_SUBCMD_CHANGE_IP_ADDRESS;
-	cmd.param.sp.param[0]	= cBoard;
+	cmd.param.sp.param[0]	= change_ip;
 
 	pIpcClient_->Write( &cmd );
 }

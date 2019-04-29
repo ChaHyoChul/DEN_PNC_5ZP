@@ -81,7 +81,7 @@ BOOL CMsgDlg::OnInitDialog()
 	btnNO_.SetFont( &fntButton_, FALSE );
 	btnCANCEL_.SetFont( &fntButton_, FALSE );
 
-	::SetWindowPos( AfxGetMainWnd()->m_hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
+	SetWindowPos( &wndTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE );
 
 	CenterWindow( NULL );
 
@@ -202,6 +202,12 @@ void CMsgDlg::SetLeftIcon( EN_ICON icon )
 	default:
 		return ;
 	}
+}
+
+void CMsgDlg::SetTopmostPos()
+{
+	SetWindowPos( &wndTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE );
+	CenterWindow( NULL );
 }
 
 BOOL CMsgDlg::PreTranslateMessage(MSG* pMsg)

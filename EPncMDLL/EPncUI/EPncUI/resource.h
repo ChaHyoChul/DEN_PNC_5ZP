@@ -58,6 +58,7 @@
 #define IDD_DIALOG_SETUP_SYSTEM_CHAGE_IP 178
 #define IDD_DIALOG_SETUP_SYSTEM_ATCTEST 179
 #define IDD_DIALOG_RESET_ORIGIN         180
+#define IDD_DIALOG_SETUP_SYSTEM_CHAGE_IP_MANUAL 181
 #define IDC_BUTTON_EMG_RESET            1000
 #define IDC_BUTTON_HOME                 1001
 #define IDC_BUTTON_SINGLE_BATCH         1002
@@ -670,14 +671,24 @@
 #define IDC_STATIC_COLON                1467
 #define IDC_STATIC_COLON2               1468
 #define IDC_STATIC_DRAWING_INDEX_AREA	1469
+#define IDC_COMBO1                      1470
+#define IDC_COMBO_PRESET                1471
+#define IDC_STATIC_PRESET               1472
+#define IDC_STATIC_PC_IP                1473
+#define IDC_BUTTON_CHANGE_IP_MANUAL     1474
+#define IDC_BUTTON_PC_1                 1475
+#define IDC_BUTTON_PC_2                 1476
+#define IDC_BUTTON_PC_3                 1477
+#define IDC_BUTTON_PC_4                 1478
+#define IDC_BUTTON_MC_5                 1479
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        182
+#define _APS_NEXT_RESOURCE_VALUE        183
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1470
+#define _APS_NEXT_CONTROL_VALUE         1480
 #define _APS_NEXT_SYMED_VALUE           109
 #endif
 #endif
