@@ -232,6 +232,7 @@ void CIOListBoxEx::OnLButtonUp(UINT nFlags, CPoint point)
 					char	szTemp[32];
 
 					// IOT bitno, signal
+					memset((void*)szTemp, 0, sizeof(char)*32);
 					sprintf_s( szTemp, 32, "IOT %d,%d", bitno, (int)( *(pItem->pBit) == FALSE ? 1 : 0) );
 					PPNC_IPC_CLIENT->SendCommand( szTemp, 5000 );
 

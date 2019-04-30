@@ -27,6 +27,14 @@ CEPncUIDlg::CEPncUIDlg(CWnd* pParent /*=NULL*/)
 
  	pResourcePath_ = RESOURCE_PATH;
 	bConnectedUsbMemory_ = FALSE;
+
+	for (int i = 0; i>OPER_BTN_NUM; i++)
+	{
+		pOperButtonsEx_[i] = NULL;
+	}
+	pNCFileListBoxEx_ = NULL;
+	pAutoLoaderStateWnd_ = NULL;
+	pNCStateBarWnd_ = NULL;
 }
 
 void CEPncUIDlg::DoDataExchange(CDataExchange* pDX)

@@ -246,6 +246,8 @@ BOOL CSetupMenuDlg::OnInitDialog()
 	reposbutton ((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD));
 	((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetFont( &fntCheckBox_, FALSE );
 
+	((CButton*)GetDlgItem(IDC_BUTTON_SERVICE))->ShowWindow(SW_HIDE);
+
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
 }

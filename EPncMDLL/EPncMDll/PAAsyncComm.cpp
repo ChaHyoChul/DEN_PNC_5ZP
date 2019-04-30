@@ -1234,6 +1234,7 @@ void pa::CPAAsyncComm::parsing_rnd_status_data_each_set( char* p, EN_COMMAND cmd
 		if( cmd == CMD_RND_STATUS )
 		{
 			// filename 
+			int nLineNumber;
 			ptmp2 = strstr(ptmp1+1, ":");
 			memset((void*)(pRefPAStatus_->szCurrentFileName), 0, sizeof(char)*128);
 			memcpy((void*)(pRefPAStatus_->szCurrentFileName), ptmp1+1, (ptmp2-ptmp1-1));
@@ -1242,7 +1243,16 @@ void pa::CPAAsyncComm::parsing_rnd_status_data_each_set( char* p, EN_COMMAND cmd
 			ptmp2 = strstr(ptmp1+1, ":");
 			memset((void*)sztemp, 0, sizeof(char)*32);
 			memcpy((void*)sztemp, ptmp1+1, (ptmp2-ptmp1-1));
-			pRefPAStatus_->nBlockNumber = atoi(sztemp);
+			nLineNumber = atoi(sztemp);
+			if (pRefPAStatus_->nRunStatus == 0)
+			{
+				nLineNumber = 0;
+			}
+
+			if (pRefPAStatus_->nLineNumber < nLineNumber)
+			{
+				pRefPAStatus_->nLineNumber = nLineNumber;
+			}
 			//
 			ptmp1 = ptmp2;
 		}

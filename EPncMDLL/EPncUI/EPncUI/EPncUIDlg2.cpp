@@ -32,6 +32,20 @@ CEPncUIDlg2::CEPncUIDlg2(CWnd* pParent /*=NULL*/)
 	m_brProgressPercent.CreateSolidBrush(RGB(120, 120, 132));
 	bToolButtonPressed_ = FALSE;
 	isUSBConnected_ = FALSE;
+
+	for (int i = 0; i<OPER_BTN_NUM; i++)
+	{
+		pOperButtonsEx_[i] = NULL;
+	}
+	pNCFileListBoxEx_ = NULL;
+	pAutoLoaderStateWnd_ = NULL;
+
+	for (int i = 0; i<STATUS_ICON_NUM; i++)
+	{
+		pIconWnd_[i] = NULL;
+	}
+
+	NewPos = NULL;
 }
 
 CEPncUIDlg2::~CEPncUIDlg2()
@@ -271,7 +285,12 @@ BOOL CEPncUIDlg2::OnInitDialog()
 	// 따로 동기화 하지 않아도, 아래 함수가 끝나야 리턴된다 
 #ifdef __USE_EPNCM_DLL__
 	TRACE(_T("<1>\n"));
-	INITIALIZE_EPNCM_DLL();
+	int nRet = INITIALIZE_EPNCM_DLL();
+	if (nRet == 0)
+	{
+		CDialog::OnCancel();
+		return FALSE;
+	}
 	TRACE(_T("<2>\n"));
 #endif
 	//////////////////////////////////////////////////////////////////////////
@@ -387,7 +406,10 @@ void CEPncUIDlg2::OnDestroy()
 		pCanvasCE_ = NULL;
 	}
 
-	delete NewPos;
+	if (NewPos)
+	{
+		delete NewPos;
+	}
 
 	CDialog::OnDestroy();
 
@@ -1229,10 +1251,10 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 
 		// PA Controller와 연결 끊기면 모든 버튼 disable
 		if( pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0 ) {
-			for( int i = 0; i<OPER_BTN_PROGRAM_COLLAPSE; i++ )
-			{
-				pOperButtonsEx_[i]->SetEnable( FALSE );
-			}
+ 			for( int i = 0; i<OPER_BTN_PROGRAM_COLLAPSE; i++ )
+ 			{
+ 				pOperButtonsEx_[i]->SetEnable( FALSE );
+ 			}
 			return;
 		}
 
@@ -1704,6 +1726,21 @@ void CEPncUIDlg2::doButtonRunPause()
 	writeLog( _T("run button click") );
 	//////////////////////////////////////////////////////////////////////////
 
+	//////////////////////////////////////////////////////////////////////////
+	//Door가 열림 센서를 사용하고, 열린 상태로 가공을 시작할 경우, 멈춘다.
+	BOOL isUsingOpSensor = pa::PSWConfig->GetConfigData()->bUsingOpPanel;
+	BOOL isFrontDoorClosed = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20007_FrontDoorCheck];
+	if (isUsingOpSensor && !isFrontDoorClosed)
+	{
+		CString strMsg;
+		writeLog( _T("front door opened before start"));
+		strMsg.Format( _T("The front door is opened.\n\nPlease close the front door.") );
+		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
+		CMsgDlgThread::GetInstance()->Wait();
+		return;
+	}
+	//////////////////////////////////////////////////////////////////////////
+
 	if( run_mode == pa::RUNMODE_STOP ) 
 	{
 		// 열려 있는 파일이 없으면, Checking 된 파일을 찾는다 
@@ -1916,6 +1953,8 @@ void CEPncUIDlg2::doButtonOpen()
 	}
 
 	nPREV_MILLING_TIME_ = 999999999;
+
+	pNCFileListBoxEx_->UpdateFileList();
 }
 
 bool CEPncUIDlg2::WaitForFileToOpen(DWORD dwTimeout) 
@@ -2654,15 +2693,10 @@ void CEPncUIDlg2::updateButtonState()
 	int btn_blk[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0 };
 	int btn_sel[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0 };
 
-//	pmac::EN_RUNMODE	hRunMode = pmac::PState->GetThreadState()->hRunMode;
-// 	BOOL bOriginComplete = pmac::PState->GetThreadState()->bIsOriginComplete_;
-// 	BOOL bIsReady = (pmac::PState->GetPmacState()->nSysOut01_RunningState == 0) ? TRUE : FALSE;
-// 	int nIndex = 0;
-
 	pa::EN_RUNMODE	hRunMode = pa::PPAStatus->GetThreadState()->hRunMode;
 	BOOL	bOriginComplete = pa::PPAStatus->GetThreadState()->bIsOriginComplete_;
-//	BOOL	bIsReady = (pa::PPAStatus->GetPAStatus()->nRunStatus == pa::PA_RUN_STATUS_RUN );
 	BOOL	bIsReady = (pa::PPAStatus->GetPAStatus()->nRunStatus == pa::PA_RUN_STATUS_IDLE );
+	BOOL	bIsSpindleRun = (pa::PPAStatus->GetPAStatus()->nSpindleRun != 0);
 	int		nIndex = 0;
 
 #ifdef _HAS_MACHINE_
@@ -2896,7 +2930,7 @@ void CEPncUIDlg2::updateButtonState()
 			}
 			//////////////////////////////////////////////////////////////////////////
 			// Tool -> Collet 
-			btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+			btn_ena[nIndex] = ( bOriginComplete && bIsReady && !bIsSpindleRun && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
 #ifdef _PA_G2400_
 			btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT119_TOOL_CLAMP] != FALSE ) ? 0 : 1;
 #endif 
@@ -2945,7 +2979,7 @@ void CEPncUIDlg2::updateButtonState()
 			//////////////////////////////////////////////////////////////////////////
 			// Tool -> Return 
 			int tool_no = pa::PPAStatus->GetPAStatus()->nCurrentToolNo; 
-			btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP && tool_no != 0 ) ? 1 : 0;
+			btn_ena[nIndex] = ( bOriginComplete && bIsReady && !bIsSpindleRun && hRunMode == pa::RUNMODE_STOP && tool_no != 0 ) ? 1 : 0;
 			nIndex++;
 
 			//////////////////////////////////////////////////////////////////////////
@@ -3860,6 +3894,6 @@ BOOL CEPncUIDlg2::OnDeviceChange(UINT nEventType, DWORD dwData)
 
 void CEPncUIDlg2::OnWindowPosChanging(WINDOWPOS FAR* lpwndpos) 
 { 
-	lpwndpos->flags |= SWP_NOMOVE; 
+	//lpwndpos->flags |= SWP_NOMOVE; 
 	CDialog::OnWindowPosChanging(lpwndpos); 
 } 

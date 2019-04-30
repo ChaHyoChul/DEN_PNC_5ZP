@@ -1759,6 +1759,8 @@ void pa::CPThread::doToStop()
 	static int DELAY;
 	int& step = nStep_[RUNMODE_TOSTOP];
 
+	PPAStatus->GetPAStatus()->nLineNumber = 0;
+
 	//////////////////////////////////////////////////////////////////////////
 	static int PREV_STEP_NO = -1;
 	if( PREV_STEP_NO != step ) {
@@ -9395,6 +9397,8 @@ void pa::CPThread::logging_pa_status()
 	writeLog_AutoCal( strLog, TRUE );		
 	strLog.Format( _T("current_nccode_step_no : %d - %d"), pa::PPAStatus->GetThreadState()->nCurrentNCCodeStepNo, nErrorLineNo_ );		// 현재 가공중인 라인의 번호 
 	writeLog_AutoCal( strLog, TRUE );
+
+	PPAStatus->GetPAStatus()->nLineNumber = 0;
 
 	// 모터 상태 업로드 
 	//	- 응답 받는 부분에서 로그를 남긴다 

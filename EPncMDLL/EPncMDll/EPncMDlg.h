@@ -9,10 +9,16 @@ class CEPncMDlg : public CDialog
 
 private:
 	HANDLE hEvent_;
+	int isInitSuccess_;
 
 public:
 	CEPncMDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.
 	virtual ~CEPncMDlg();
+
+	int GetInitSuccess()
+	{
+		return isInitSuccess_;
+	}
 
 // 대화 상자 데이터입니다.
 	enum { IDD = 106 }; //IDD_DIALOG_EPNCM };

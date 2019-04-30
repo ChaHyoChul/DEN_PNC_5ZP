@@ -2100,16 +2100,6 @@ void pa::CPAMotion::ChangeIPAddress( EN_CHANGE_IP change_ip )
 
 		pa::PPAStatus->GetThreadState()->isPAIPChanged = TRUE;
 
-		strLog.Format( _T("pa controller %s -> %s"),
-			pa::PPAStatus->GetThreadState()->szPA_IP_ARRD,
-			strPAAddr );
-		PThread->writeLog_AutoCal( strLog, TRUE );
-		WADR( pa::PPAStatus->GetThreadState()->szNEW_PA_IP_ADDR );
-		Sleep(100);
-
-		// PAConfig.ini 설정 변경 
-		//	KeyName = PA
-		//	ValueName = IpAddr 
 		CString strConfigFilePath;
 		strConfigFilePath.Format( INI_PA_CONFIG_PATH ); //_T("\\SD Card\\EPnc\\Config\\PAConfig.ini") );
 
@@ -2117,8 +2107,16 @@ void pa::CPAMotion::ChangeIPAddress( EN_CHANGE_IP change_ip )
 		hIniFile.Open( strConfigFilePath );
 		hIniFile.SetValue( _T("PA"), _T("IpAddr"), strPAAddr );
 		hIniFile.Close();
+
+		strLog.Format( _T("pa controller %s -> %s"),
+			pa::PPAStatus->GetThreadState()->szPA_IP_ARRD,
+			strPAAddr );
+		PThread->writeLog_AutoCal( strLog, TRUE );
+		WADR( pa::PPAStatus->GetThreadState()->szNEW_PA_IP_ADDR );
+		Sleep(100);
+
 	}
-	else if( change_ip == PA_IP )
+	else if( change_ip == IO_IP )
 	{
 		// Cantops I/O 보드 
 		CString strIOAddr = hcutil::ASCII_TO_CSTRING( pa::PPAStatus->GetThreadState()->szNEW_CANTOPS_IP_ADDR );
@@ -2158,8 +2156,8 @@ void pa::CPAMotion::ChangeIPAddress( EN_CHANGE_IP change_ip )
 
 void pa::CPAMotion::UploadIPAddress()
 {
-	CString strTemp[2];
-	int count = hcsock::GET_IP_ADDRESS( strTemp, 2 );
+	CString strTemp[3];
+	int count = hcsock::GET_IP_ADDRESS( strTemp, 3 );
 	memset((void*)(pa::PPAStatus->GetThreadState()->szIpAddress), 0, sizeof(TCHAR)*64);
 	_stprintf_s( pa::PPAStatus->GetThreadState()->szIpAddress, 63, _T("%s / %s\n\n"), strTemp[0], strTemp[1] );
 	TRACE( pa::PPAStatus->GetThreadState()->szIpAddress );

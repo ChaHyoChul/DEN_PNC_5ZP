@@ -25,7 +25,7 @@ extern EPNCMDLL_API int nEPncMDll;
 EPNCMDLL_API int fnEPncMDll(void);
 *************************************************************************/
 
-EPNCMDLL_API void INITIALIZE_EPNCM_DLL(void);
+EPNCMDLL_API int INITIALIZE_EPNCM_DLL(void);
 EPNCMDLL_API void DESTORY_EPNCM_DLL(void);
 #include "Log.h"
 EPNCMDLL_API void WriteLog( CLog::EN_TYPE type, int code, LPCTSTR log_msg );

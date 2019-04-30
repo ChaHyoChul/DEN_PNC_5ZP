@@ -15,7 +15,7 @@ CEPncMDllApp::~CEPncMDllApp(void)
 }
 
 // App 객체를 초기화 한다 
-void CEPncMDllApp::Initialize()
+int CEPncMDllApp::Initialize()
 {
 	//////////////////////////////////////////////////////////////////////////
 	// 코드가 없으면, 다이얼로그를 만들 수 없다
@@ -37,9 +37,16 @@ void CEPncMDllApp::Initialize()
 	// Main Dialog를 생성 한다 
 	pMainDlg = new CEPncMDlg();
 	ASSERT(pMainDlg);
-	pMainDlg->Create(106/*IDD_DIALOG_EPNCM*/, NULL);
+//	pMainDlg->Create(106/*IDD_DIALOG_EPNCM*/, NULL);
+	BOOL b = pMainDlg->Create(106/*IDD_DIALOG_EPNCM*/, NULL);
 // 	pMainDlg->ShowWindow(SW_SHOW);
-	pMainDlg->ShowWindow(SW_HIDE);
+//	pMainDlg->ShowWindow(SW_HIDE);
+	if (pMainDlg->GetInitSuccess() != 0)
+	{
+		pMainDlg->ShowWindow(SW_HIDE);
+	}
+
+	return pMainDlg->GetInitSuccess();
 }
 
 // App 객체를 해제 한다

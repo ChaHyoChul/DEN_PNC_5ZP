@@ -94,7 +94,6 @@ BOOL CSetupSystemChangeIPDlg::OnInitDialog()
 	((CStatic*)GetDlgItem(IDC_STATIC_PRESET))->SetFont( &fntStatic_, TRUE );
 	((CStatic*)GetDlgItem(IDC_STATIC_MC_IP))->SetFont( &fntStatic_, TRUE );
 	((CStatic*)GetDlgItem(IDC_STATIC_IO_IP))->SetFont( &fntStatic_, TRUE );
-	((CStatic*)GetDlgItem(IDC_STATIC_PC_IP))->SetFont( &fntStatic_, TRUE );
 
 	((CComboBox*)GetDlgItem(IDC_COMBO_PRESET))->SetFont( &fntStatic_, TRUE );
 
@@ -118,6 +117,9 @@ BOOL CSetupSystemChangeIPDlg::OnInitDialog()
 	int xpos = 1024/2 - rcWnd.Width()/2;
 	int ypos = 768/2 - rcWnd.Height()/2;
 	SetWindowPos( &wndTopMost, xpos, ypos, 0, 0, SWP_NOSIZE|SWP_SHOWWINDOW );
+
+	CenterWindow();
+
 	//////////////////////////////////////////////////////////////////////////
 
 	return TRUE;  // return TRUE unless you set the focus to a control
@@ -152,7 +154,6 @@ void CSetupSystemChangeIPDlg::init_control_ip()
 
 	((CStatic*)GetDlgItem(IDC_STATIC_MC_IP))->SetWindowText( strPA_IP );
 	((CStatic*)GetDlgItem(IDC_STATIC_IO_IP))->SetWindowText( strIO_IP );
-	((CStatic*)GetDlgItem(IDC_STATIC_PC_IP))->SetWindowText( strPC_IP );
 	((CStatic*)GetDlgItem(IDC_STATIC_PRESET))->SetWindowText( strPreset );
 
 	CString strComboPreset;

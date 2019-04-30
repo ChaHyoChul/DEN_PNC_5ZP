@@ -177,7 +177,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	CString strDbg;
 
 	PPAAsyncComm[0]->Connect( pIpAddr, nPortNo1 );
-	Sleep( 5000 );
+	Sleep( 1000 );
 	while( TRUE )
 	{
 		hcsock::ISocket::EN_CONNECT_STATE conn_status = PPAAsyncComm[0]->GetConnectState();
@@ -188,6 +188,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		{
 		//	AfxMessageBox( _T("not 1") );
 			ShowConnectFailDialog( 1 );
+			return FALSE;
 		}
 		//////////////////////////////////////////////////////////////////////////
 
@@ -225,6 +226,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		{
 		//	AfxMessageBox( _T("not 2") );
 			ShowConnectFailDialog( 2 );
+			return FALSE;
 		}
 		//////////////////////////////////////////////////////////////////////////
 

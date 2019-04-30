@@ -41,8 +41,10 @@ int _tmain(int argc, TCHAR* argv[], TCHAR* envp[])
 //
 //////////////////////////////////////////////////////////////////////////
 
-EPNCMDLL_API void INITIALIZE_EPNCM_DLL(void)
+EPNCMDLL_API int INITIALIZE_EPNCM_DLL(void)
 {
+	int		nRet = 0;
+
 	TRACE(_T("START : void INITIALIZE_EPNCM_DLL(void)\n"));
 
 	//////////////////////////////////////////////////////////////////////////
@@ -50,11 +52,17 @@ EPNCMDLL_API void INITIALIZE_EPNCM_DLL(void)
 	AFX_MANAGE_STATE(AfxGetStaticModuleState());
 	//////////////////////////////////////////////////////////////////////////
 	
-	theApp.Initialize();
+	if (theApp.Initialize())
+	{
+		nRet = 1;
+		return nRet;
+	}
 
 	//////////////////////////////////////////////////////////////////////////
 
 	TRACE(_T("STOP : void INITIALIZE_EPNCM_DLL(void)\n"));
+
+	return nRet;
 }
 
 EPNCMDLL_API void DESTORY_EPNCM_DLL(void)
