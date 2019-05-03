@@ -818,7 +818,7 @@ void CEPncUIDlg2::initialize_OperButtons()
 		{
 			// Expand File List
 			_T("btn_expand"),
-			_T(""),
+			_T("btn_expand"),
 			_T("btn_expand_p"),
 			_T(""),
 			_T(""),
@@ -829,7 +829,7 @@ void CEPncUIDlg2::initialize_OperButtons()
 		{
 			// Collapse File List
 			_T("btn_collapse"),
-			_T(""),
+			_T("btn_collapse"),
 			_T("btn_collapse_p"),
 			_T(""),
 			_T(""),
@@ -840,7 +840,7 @@ void CEPncUIDlg2::initialize_OperButtons()
 		{
 			// Collapse File List
 			_T("btn_copy_to_usb"),
-			_T(""),
+			_T("btn_copy_to_usb"),
 			_T("btn_copy_to_usb_p"),
 			_T(""),
 			_T(""),
@@ -851,7 +851,7 @@ void CEPncUIDlg2::initialize_OperButtons()
 		{
 			// Select All
 			_T("btn_select_all"),
-			_T(""),
+			_T("btn_select_all"),
 			_T("btn_select_all_p"),
 			_T(""),
 			_T(""),
@@ -862,7 +862,7 @@ void CEPncUIDlg2::initialize_OperButtons()
 		{
 			// Deselect All
 			_T("btn_deselect_all"),
-			_T(""),
+			_T("btn_deselect_all"),
 			_T("btn_deselect_all_p"),
 			_T(""),
 			_T(""),
@@ -3894,6 +3894,6 @@ BOOL CEPncUIDlg2::OnDeviceChange(UINT nEventType, DWORD dwData)
 
 void CEPncUIDlg2::OnWindowPosChanging(WINDOWPOS FAR* lpwndpos) 
 { 
-	//lpwndpos->flags |= SWP_NOMOVE; 
+	lpwndpos->flags |= SWP_NOMOVE; 
 	CDialog::OnWindowPosChanging(lpwndpos); 
 } 

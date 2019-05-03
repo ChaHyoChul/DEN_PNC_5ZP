@@ -317,7 +317,7 @@ void CSetupSystemDlg::display_program_version()
 {
 	CString strTemp;
 
-	strTemp.Format( _T("EPncUI Version : %s"), pa::PPAStatus->GetThreadState()->szUIProgVersion );
+	strTemp.Format( _T("PNC Version : %s"), pa::PPAStatus->GetThreadState()->szUIProgVersion );
 	((CStatic *)GetDlgItem( IDC_STATIC_EPNCUI_VER ))->SetWindowText( strTemp );
 
 	strTemp.Format( _T("PA Controller Version : %s"), pa::PPAStatus->GetThreadState()->szPAControllerVersion );

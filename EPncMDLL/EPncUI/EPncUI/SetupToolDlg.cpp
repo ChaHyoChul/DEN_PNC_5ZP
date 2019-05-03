@@ -59,6 +59,9 @@ void CSetupToolDlg::StartPageWork()
 	RedrawToolDrawing();
 	RedrawBackupTool();
 
+	chkMaxToolUsageTime_.SetCheck( pa::PTool->GetEnableToolUsageTime() );
+	chkUsingBackupTool_.SetCheck( pa::PTool->GetEnableRelatedTool() );
+
 	//////////////////////////////////////////////////////////////////////////
 	// MAXXLinK Client로 변경된 데이터를 전송한다 
 //	SEND_MAXXLINK_DATA( maxxlink::SC_GET_RELATE_TOOL_INFO );
@@ -222,7 +225,7 @@ BOOL CSetupToolDlg::OnInitDialog()
 	hcutil::GetControlPos2( IDC_STATIC_TOOL_LIST_AREA, this, &rcTemp, &PCUIrectST, TRUE );
 	pToolListBox_ = new CToolListBoxEx();
 	pToolListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pToolListBox_->SetFontSize( 0, 15 );
+	pToolListBox_->SetFontSize( 0, 18 );
 	pToolListBox_->SetItemHeight( rcTemp.Height() / LIST_BOX_ROW_NUM );
 	pToolListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pToolListBox_->SetID( IDC_STATIC_TOOL_LIST_AREA );
@@ -415,7 +418,7 @@ void CSetupToolDlg::updateToolErrMsg()
 		_T("Short   "),
 		_T("Unknown ")
 	};
-	static DWORD PREV_TOOL_ERR[pa::TOOL_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1};
+	static DWORD PREV_TOOL_ERR[pa::TOOL_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 
 	for( int i = 0; i < pa::TOOL_NUM; i++ )
 	{
@@ -462,7 +465,7 @@ void CSetupToolDlg::updateToolErrMsg()
 		// 툴 사용 시간 초과하면 Tool Error처리
 		if ( dwMaximumTime!=0 && dwMaximumTime < dwUsingTime )
 		{
-			strErrMsg[i].Format( _T("Time Over") );
+			strErrMsg[i].Format( _T("Time") );
 			is_tool_error[i] = TRUE;
 		}
 	}
@@ -951,7 +954,7 @@ void CSetupToolDlg::OnBnClickedButtonEditTool()
 
 		for (int i = 0; i < pa::TOOL_NUM; i++)
 		{
-			strTemp.Format(_T("T%d+"), 1 + i);
+			strTemp.Format(_T("T%02d+"), 1 + i);
 			for (int j = 0; j < pa::TOOL_NUM; j++)
 			{
 				if (i == j)
@@ -961,7 +964,7 @@ void CSetupToolDlg::OnBnClickedButtonEditTool()
 
 				if (pa::PPAStatus->GetThreadState()->dwBackupToolMatrix_[i][j] == 1)
 				{
-					strTempPlus.Format(_T("T%d+"), 1 + j);
+					strTempPlus.Format(_T("T%02d+"), 1 + j);
 					strTemp += strTempPlus;
 				}
 			}

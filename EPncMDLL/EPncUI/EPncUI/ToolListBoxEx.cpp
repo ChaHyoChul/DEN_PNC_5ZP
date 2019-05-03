@@ -16,7 +16,7 @@ CToolListBoxEx::CToolListBoxEx()
 {
 	clrBkgnd_ = RGB( 128, 128, 128 ); 
 
-	szFont_.SetSize( 0,18 );
+	szFont_.SetSize( 16, 10 );
 	nItemHeight_ = 24; 
 	nItemWidth_[0] = 30;
 	nItemWidth_[1] = 30;

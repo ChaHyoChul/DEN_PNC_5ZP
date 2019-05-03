@@ -206,12 +206,13 @@ int pa::CPTool::GetNextRelatedToolNo( int nToolNo )
 	BOOL	bFind = FALSE;
 
 	memset((void*)szTemp, 0, sizeof(char)*32);
-	sprintf_s( szTemp, 32, "T%d", nToolNo );
+	sprintf_s( szTemp, 32, "T%02d", nToolNo );
 	int nNumRelatedToolData = pa::PTool->GetNumRelatedToolData();
 	for( index = 0; index<nNumRelatedToolData; index++ )
 	{
 		if( pToolData_->szRelateTool[index][0]==szTemp[0] &&
-			pToolData_->szRelateTool[index][1]==szTemp[1] )
+			pToolData_->szRelateTool[index][1]==szTemp[1] &&
+			pToolData_->szRelateTool[index][2]==szTemp[2])
 		{
 			bFind = TRUE;
 			break;
@@ -225,12 +226,13 @@ int pa::CPTool::GetNextRelatedToolNo( int nToolNo )
 	
 	// index 번째 데이터에서 다음 툴 번호를 찾는다 
 	int len = strlen( pToolData_->szRelateTool[index] );
-	int t = 4;
+	int t = 5;
 
 	if( len > t ) {
 		while( TRUE ) {
 			memset((void*)szTemp, 0, sizeof(char)*32);
 			szTemp[0] = pToolData_->szRelateTool[index][t++];
+			szTemp[1] = pToolData_->szRelateTool[index][t++];
 			toolNo = (int)atoi(szTemp);
 
 			// toolNo에 해당하는 툴의 사용율을 확인 한다 

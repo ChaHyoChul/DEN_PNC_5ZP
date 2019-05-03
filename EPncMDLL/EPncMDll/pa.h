@@ -107,6 +107,11 @@ enum EN_PNC_ERR
 
 	PNC_ERR_ABNORMAL_STOP						= 100,
 
+	PNC_ERR_Tool09								= 119,
+	PNC_ERR_Tool10								= 120,
+	PNC_ERR_Tool11								= 121,
+	PNC_ERR_Tool12								= 122,
+
 	PNC_ERR_NUM
 };
 

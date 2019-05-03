@@ -12,8 +12,8 @@ char pa::CGCodeHelper::szCheckCommands[32];				// 검사할 명령 코드
 double pa::CGCodeHelper::fCheckCommandData[2][32];		// 검사할 명령의 데이터 상/하한 
 
 /** 
- * Replace 명령을 파일에서 읽는다 
- */
+* Replace 명령을 파일에서 읽는다 
+*/
 BOOL pa::CGCodeHelper::LoadReplaceCommand( CString strConfigFilePath, CString& strErrMsg )
 {
 	CCEIniFile	hIniFile;
@@ -51,8 +51,8 @@ BOOL pa::CGCodeHelper::LoadReplaceCommand( CString strConfigFilePath, CString& s
 }
 
 /** 
- * Check Command 명령을 파일에서 읽는다 
- */
+* Check Command 명령을 파일에서 읽는다 
+*/
 BOOL pa::CGCodeHelper::LoadCheckCommand( CString strConfigFilePath, CString& strErrMsg )
 {
 	CCEIniFile	hIniFile;
@@ -77,23 +77,23 @@ BOOL pa::CGCodeHelper::LoadCheckCommand( CString strConfigFilePath, CString& str
 	for( int i = 0; i<nNumCheckCommand; i++ )
 	{
 		strKeyName.Format( _T("Command_%03d"), i );
-		
+
 		hIniFile.GetValue( strKeyName, _T("Command"), (CString*)&strCommand );
 		szCheckCommands[i] = strCommand.GetAt(0);
 		hIniFile.GetValue( strKeyName, _T("Min"), (double*)&(fCheckCommandData[0][i]) );
 		hIniFile.GetValue( strKeyName, _T("Max"), (double*)&(fCheckCommandData[1][i]) );
 
-// 		CString strDebug;
-// 		strDebug.Format( _T("%c : %.3f - %.3f\n"), szCheckCommands[i], fCheckCommandData[0][i], fCheckCommandData[1][i] );
-// 		TRACE( strDebug );
+		// 		CString strDebug;
+		// 		strDebug.Format( _T("%c : %.3f - %.3f\n"), szCheckCommands[i], fCheckCommandData[0][i], fCheckCommandData[1][i] );
+		// 		TRACE( strDebug );
 	}
 
 	return TRUE;
 }
 
 /** 
- * GCode 에서 주석문을 제거 한다 
- */
+* GCode 에서 주석문을 제거 한다 
+*/
 // void pmac::CGCodeHelper::RemoveCommentFromGCode( std::string& strGCode )
 void pa::CGCodeHelper::RemoveCommentFromGCode( char* pGCode )
 {
@@ -120,8 +120,8 @@ void pa::CGCodeHelper::RemoveCommantFromGCode2( char* pGCode, char* char_for_com
 
 
 /** 
- * GCode를 space로 Parsing 해서 리턴한다 
- */
+* GCode를 space로 Parsing 해서 리턴한다 
+*/
 // void pmac::CGCodeHelper::ParsingGCode( std::string& strGCode, std::vector<std::string>& vtrstrParsingGCode )
 // {
 // 	char*	pCommand = (char*)strGCode.c_str();
@@ -162,8 +162,8 @@ void pa::CGCodeHelper::RemoveCommantFromGCode2( char* pGCode, char* char_for_com
 // }
 
 /** 
- * GCode에 M30 명령이 있는지 확인한다 
- */
+* GCode에 M30 명령이 있는지 확인한다 
+*/
 BOOL pa::CGCodeHelper::CheckM30_Stop( char* pGCode )
 {
 	char* p1 = strstr( pGCode, "M30" );
@@ -172,8 +172,8 @@ BOOL pa::CGCodeHelper::CheckM30_Stop( char* pGCode )
 }
 
 /** 
- * GCode에 M47 명령이 있는지 확인한다 
- */
+* GCode에 M47 명령이 있는지 확인한다 
+*/
 BOOL pa::CGCodeHelper::CheckM47_Repeat( char* pGCode )
 {
 	char* p1 = strstr( pGCode, "M47" );
@@ -182,8 +182,8 @@ BOOL pa::CGCodeHelper::CheckM47_Repeat( char* pGCode )
 }
 
 /** 
- * GCode에 M140-M145까지 툴 체인지 명령이 있으면, Tool의 사용율을 확인한다 
- */
+* GCode에 M140-M145까지 툴 체인지 명령이 있으면, Tool의 사용율을 확인한다 
+*/
 // BOOL pmac::CGCodeHelper::CheckM140_M145_ToolChange( CString& strGCode, int* pErrorToolNo )
 // {
 // 	static CString STR_NC_COMMAND[] = {
@@ -280,75 +280,75 @@ BOOL pa::CGCodeHelper::CheckM47_Repeat( char* pGCode )
 //	툴 사용시간 기능을 사용할 경우,
 //	 툴 사용시간이 지났을 경우,
 /** 
- * 최대 사용시간 조건 
- *  - 최대 사용시간 조건을 사용하고, 시간이 지났을 경우 에러 처리 
- * 연관툴 조건 
- *  - 사용할 툴이 에러일 경우, 연관툴 검색 
- *  - 있으면 사용
- *  - 없으면 에러 
- */
+* 최대 사용시간 조건 
+*  - 최대 사용시간 조건을 사용하고, 시간이 지났을 경우 에러 처리 
+* 연관툴 조건 
+*  - 사용할 툴이 에러일 경우, 연관툴 검색 
+*  - 있으면 사용
+*  - 없으면 에러 
+*/
 /*
 BOOL pa::CGCodeHelper::CheckM140_M147_ToolChange( char* pNCCode, int* pErrorToolNo, int *pnToolNo )
 {	
-	static char*	STR_NC_COMMAND[] = { 
-		"M140", "M141", "M142", "M143", "M144", "M145", "M146", "M147",
-		"m140", "m141", "m142", "m143", "m144", "m145", "m146", "m147" };
+static char*	STR_NC_COMMAND[] = { 
+"M140", "M141", "M142", "M143", "M144", "M145", "M146", "M147",
+"m140", "m141", "m142", "m143", "m144", "m145", "m146", "m147" };
 
-	// 연관툴 기능을 사용하지 않으면 리턴 
-	if( PTool->GetEnableRelatedTool() == FALSE ) {
-		return TRUE;
-	}
+// 연관툴 기능을 사용하지 않으면 리턴 
+if( PTool->GetEnableRelatedTool() == FALSE ) {
+return TRUE;
+}
 
-	// 명령에 Tool Change 명령이 있을 경우, 사용 툴의 사용율을 확인해서 
-	// 지났을 경우, 연관툴을 찾는다 
-	BOOL	bFind = FALSE;
-	int		toolNo = 0;
-	char*	pToolChangeCmd = NULL;
-	for( toolNo = 0; toolNo<16; toolNo++ ) {
-		pToolChangeCmd = strstr( pNCCode, STR_NC_COMMAND[toolNo] );
-		if( pToolChangeCmd ) {
-			bFind = TRUE;
-			break;
-		}
-	}
-	if( bFind == FALSE ) {
-		return TRUE;
-	}
+// 명령에 Tool Change 명령이 있을 경우, 사용 툴의 사용율을 확인해서 
+// 지났을 경우, 연관툴을 찾는다 
+BOOL	bFind = FALSE;
+int		toolNo = 0;
+char*	pToolChangeCmd = NULL;
+for( toolNo = 0; toolNo<16; toolNo++ ) {
+pToolChangeCmd = strstr( pNCCode, STR_NC_COMMAND[toolNo] );
+if( pToolChangeCmd ) {
+bFind = TRUE;
+break;
+}
+}
+if( bFind == FALSE ) {
+return TRUE;
+}
 
-	// Tool 번호를 다시 계산 한다
-	toolNo %= 8;
-	toolNo += 1;
-	if( pnToolNo ) {
-		*pnToolNo = toolNo;
-	}
+// Tool 번호를 다시 계산 한다
+toolNo %= 8;
+toolNo += 1;
+if( pnToolNo ) {
+*pnToolNo = toolNo;
+}
 
-	// 교체할 tool의 사용율 및 에러코드 확인한다 
-	double	fToolUsingRate = PTool->GetToolData(toolNo)->fUsingRate;
-	DWORD	dwErrCode = PTool->GetToolData(toolNo)->dwErrCode;
-	double	fMaxUsingRate = 99.0;
-	int		nReplaceToolNo = 0;
+// 교체할 tool의 사용율 및 에러코드 확인한다 
+double	fToolUsingRate = PTool->GetToolData(toolNo)->fUsingRate;
+DWORD	dwErrCode = PTool->GetToolData(toolNo)->dwErrCode;
+double	fMaxUsingRate = 99.0;
+int		nReplaceToolNo = 0;
 
-	if( fToolUsingRate > fMaxUsingRate || dwErrCode != 0 ) {
-		if( PTool->GetEnableRelatedTool() == TRUE ) {
-			// 연관툴 사용. 다음 사용할 툴을 찾는다 
-			nReplaceToolNo = PTool->GetNextRelatedToolNo( toolNo );
-			if( nReplaceToolNo != 0 ) {
-				// 명령을 변경 한다 
-				memcpy( (void*)pToolChangeCmd, (const void*)STR_NC_COMMAND[nReplaceToolNo-1], strlen(STR_NC_COMMAND[nReplaceToolNo-1]) );
-			} else {
-				// 연관 툴에서도 사용할 툴이 없다 
-				*pErrorToolNo = toolNo;
-				return FALSE;
-			}
-		} else {
-			// 연관툴을 사용하지 않음 
-			// 툴 사용시간 에러 
-			*pErrorToolNo = toolNo;
-			return FALSE;
-		}
-	} 
+if( fToolUsingRate > fMaxUsingRate || dwErrCode != 0 ) {
+if( PTool->GetEnableRelatedTool() == TRUE ) {
+// 연관툴 사용. 다음 사용할 툴을 찾는다 
+nReplaceToolNo = PTool->GetNextRelatedToolNo( toolNo );
+if( nReplaceToolNo != 0 ) {
+// 명령을 변경 한다 
+memcpy( (void*)pToolChangeCmd, (const void*)STR_NC_COMMAND[nReplaceToolNo-1], strlen(STR_NC_COMMAND[nReplaceToolNo-1]) );
+} else {
+// 연관 툴에서도 사용할 툴이 없다 
+*pErrorToolNo = toolNo;
+return FALSE;
+}
+} else {
+// 연관툴을 사용하지 않음 
+// 툴 사용시간 에러 
+*pErrorToolNo = toolNo;
+return FALSE;
+}
+} 
 
-	return TRUE;
+return TRUE;
 }
 */
 
@@ -373,10 +373,11 @@ BOOL pa::CGCodeHelper::Check_ToolChange( char* pNCCode, int* pErrorToolNo, int *
 	// 명령에 M140-M147이 있는지 확인. 있으면 T명령으로 교체
 	BOOL	bFindMcode = FALSE;
 	int		toolNo = 0;
+	char*	pToolMacroCheck = NULL;
 	char*	pToolChangeCmd = NULL;
 	for( toolNo = 0; toolNo<16; toolNo++ ) {
-		pToolChangeCmd = strstr( pNCCode, STR_M_CODE[toolNo] );
-		if( pToolChangeCmd ) {
+		pToolMacroCheck = strstr( pNCCode, STR_M_CODE[toolNo] );
+		if( pToolMacroCheck ) {
 			pNCCode = STR_T_CODE[toolNo];
 			break;
 		}
@@ -385,11 +386,27 @@ BOOL pa::CGCodeHelper::Check_ToolChange( char* pNCCode, int* pErrorToolNo, int *
 	//////////////////////////////////////////////////////////////////////////
 	// 명령에 툴 체인지 명령이 있는지 확인 
 	BOOL	bFind = FALSE;
-	for( toolNo = 0; toolNo<24; toolNo++ ) {
-		pToolChangeCmd = strstr( pNCCode, STR_NC_COMMAND[toolNo] );
-		if( pToolChangeCmd ) {
-			bFind = TRUE;
+	for( toolNo = 1; toolNo<24; toolNo++ ) {
+		CString strTemp;
+		strTemp = pNCCode;
+		int nTemp1 = strTemp.Find(_T("T"));
+		int nTemp2 = strTemp.Find(_T("t"));
+
+		if (nTemp1 == -1 && nTemp2 == -1)
+		{
 			break;
+		}
+
+		strTemp = strTemp.Mid(1);
+		int a = _ttoi(strTemp);
+		pToolChangeCmd = strstr( pNCCode, STR_NC_COMMAND[toolNo - 1] );
+
+		if( pToolChangeCmd ) {
+			if (a == toolNo)
+			{
+				bFind = TRUE;
+				break;
+			}
 		}
 	}
 	if( bFind == FALSE ) {
@@ -399,8 +416,8 @@ BOOL pa::CGCodeHelper::Check_ToolChange( char* pNCCode, int* pErrorToolNo, int *
 
 	//////////////////////////////////////////////////////////////////////////
 	// Tool 번호를 다시 계산 한다
-	toolNo %= pa::TOOL_NUM;
-	toolNo += 1;
+	toolNo %= pa::TOOL_NUM + 1;
+	//toolNo += 1;
 	if( pnToolNo ) {
 		*pnToolNo = toolNo;
 	}
@@ -422,7 +439,7 @@ BOOL pa::CGCodeHelper::Check_ToolChange( char* pNCCode, int* pErrorToolNo, int *
 		}
 	}
 	//////////////////////////////////////////////////////////////////////////
-	
+
 	//////////////////////////////////////////////////////////////////////////
 	// 툴 에러일 경우, 연관툴 확인 
 	DWORD	dwToolErrorCode = PTool->GetToolData(toolNo)->dwErrCode;
@@ -433,7 +450,7 @@ BOOL pa::CGCodeHelper::Check_ToolChange( char* pNCCode, int* pErrorToolNo, int *
 			nReplaceToolNo = PTool->GetNextRelatedToolNo( toolNo );
 			if( nReplaceToolNo != 0 ) {
 				// 명령을 변경 한다 
-				memcpy( (void*)pToolChangeCmd, (const void*)STR_NC_COMMAND[nReplaceToolNo-1], strlen(STR_NC_COMMAND[nReplaceToolNo-1]) );
+				memcpy( (void*)pToolChangeCmd, (const void*)STR_NC_COMMAND[nReplaceToolNo-1], strlen(STR_NC_COMMAND[nReplaceToolNo-1]));
 			} else {
 				// 연관 툴에서도 사용할 툴이 없다 
 				*pErrorToolNo = toolNo;
@@ -456,32 +473,32 @@ BOOL pa::CGCodeHelper::Check_ToolChange( char* pNCCode, int* pErrorToolNo, int *
 /*
 int pmac::CGCodeHelper::CheckM140_M145_Restart(int nToolNo )
 {
-	double	fTempToolUasgeRate	= Pmac::PTools->GetToolData( nToolNo ).fUsageRate;
-	double	fTempMaxUsafeRete	= Pmac::PTools->GetMaxToolUsageRate();
-	int		nReplaceToolNo = nToolNo;
+double	fTempToolUasgeRate	= Pmac::PTools->GetToolData( nToolNo ).fUsageRate;
+double	fTempMaxUsafeRete	= Pmac::PTools->GetMaxToolUsageRate();
+int		nReplaceToolNo = nToolNo;
 
-	if( fTempToolUasgeRate > fTempMaxUsafeRete ) 
-	{
-		if( Pmac::PTools->GetUseTRDforToolChangeMacro() == TRUE ) 
-		{
-			nReplaceToolNo = nToolNo;
-			while( TRUE ) 
-			{
-				nReplaceToolNo = Pmac::PTools->GetNextRelatedToolNo( nReplaceToolNo );
-				if( nReplaceToolNo == 0 ) {
-					break;
-				}
-				fTempToolUasgeRate = Pmac::PTools->GetToolData( nReplaceToolNo ).fUsageRate;
-				if( fTempToolUasgeRate > fTempMaxUsafeRete ) {
-					continue;
-				} else {
-					break;
-				}
-			}
-		}
-	}
+if( fTempToolUasgeRate > fTempMaxUsafeRete ) 
+{
+if( Pmac::PTools->GetUseTRDforToolChangeMacro() == TRUE ) 
+{
+nReplaceToolNo = nToolNo;
+while( TRUE ) 
+{
+nReplaceToolNo = Pmac::PTools->GetNextRelatedToolNo( nReplaceToolNo );
+if( nReplaceToolNo == 0 ) {
+break;
+}
+fTempToolUasgeRate = Pmac::PTools->GetToolData( nReplaceToolNo ).fUsageRate;
+if( fTempToolUasgeRate > fTempMaxUsafeRete ) {
+continue;
+} else {
+break;
+}
+}
+}
+}
 
-	return nReplaceToolNo;
+return nReplaceToolNo;
 }
 */
 
@@ -525,22 +542,22 @@ int pa::CGCodeHelper::CheckM140_M145_Restart(int nToolNo )
 }
 
 /** 
- * GCode에 명령 교환
- */
+* GCode에 명령 교환
+*/
 /*
 void pmac::CGCodeHelper::CheckGCodeReplace( CString& strGCode )
 {
-	std::map<CString, CString>::iterator itr;
+std::map<CString, CString>::iterator itr;
 
-	for( itr = PConfig->mapReplaceCommand.begin(); itr != PConfig->mapReplaceCommand.end(); itr++ ) 
-	{
-		CString strKey	= itr->first;
-		CString strValue= itr->second;
-		if( strGCode.Replace( strKey.MakeLower(), strValue ) == 0 ) 
-		{
-			strGCode.Replace( strKey.MakeUpper(), strValue );
-		}
-	}
+for( itr = PConfig->mapReplaceCommand.begin(); itr != PConfig->mapReplaceCommand.end(); itr++ ) 
+{
+CString strKey	= itr->first;
+CString strValue= itr->second;
+if( strGCode.Replace( strKey.MakeLower(), strValue ) == 0 ) 
+{
+strGCode.Replace( strKey.MakeUpper(), strValue );
+}
+}
 }
 */
 
@@ -574,9 +591,9 @@ void pa::CGCodeHelper::CheckReplaceCommand( char* pGCode )
 }
 
 /** 
- * Nc File Check 함수
- * 라인 단위로 입력되기 때문에 코드 단위로 파싱 해야함 
- */
+* Nc File Check 함수
+* 라인 단위로 입력되기 때문에 코드 단위로 파싱 해야함 
+*/
 BOOL pa::CGCodeHelper::CheckNcFile( char* pNCCode )
 {
 	char sztemp[64];
@@ -618,41 +635,41 @@ BOOL pa::CGCodeHelper::CheckNcFile( char* pNCCode )
 
 				if( cCode != '%' )
 				{
-// 					//////////////////////////////////////////////////////////////////////////
-// 					// 2016.07.26 profile 명령 추가 
-// 					if( strstr(sztemp, "profile") || strstr(sztemp, "PROFILE") ) 
-// 					{
-// 						// OK
-// 					}
-// 					//////////////////////////////////////////////////////////////////////////
-// 					else 
-// 					{
-						for( index_command = 0; index_command<nNumCheckCommand; index_command++ )
-						{
-							if( cCode == szCheckCommands[index_command] ) {
-								bFind = TRUE;
-								break;
-							}
+					// 					//////////////////////////////////////////////////////////////////////////
+					// 					// 2016.07.26 profile 명령 추가 
+					// 					if( strstr(sztemp, "profile") || strstr(sztemp, "PROFILE") ) 
+					// 					{
+					// 						// OK
+					// 					}
+					// 					//////////////////////////////////////////////////////////////////////////
+					// 					else 
+					// 					{
+					for( index_command = 0; index_command<nNumCheckCommand; index_command++ )
+					{
+						if( cCode == szCheckCommands[index_command] ) {
+							bFind = TRUE;
+							break;
 						}
-						if( bFind ) {
+					}
+					if( bFind ) {
 						//	if( fData > fCheckCommandData[index_command][0] && fData < fCheckCommandData[index_command][1] ) {
-							if( (fData - fCheckCommandData[0][index_command]) > -0.1 &&
-								(fCheckCommandData[1][index_command] - fData) > -0.1 ) {
+						if( (fData - fCheckCommandData[0][index_command]) > -0.1 &&
+							(fCheckCommandData[1][index_command] - fData) > -0.1 ) {
 								// OK
-							} 
-							else {
-								// ERROR. 데이터 범위 넘어섬
-								return FALSE;
-							}
-						}
+						} 
 						else {
-							// ERROR. 알수 없는 명령어 
+							// ERROR. 데이터 범위 넘어섬
 							return FALSE;
 						}
-// 					}
+					}
+					else {
+						// ERROR. 알수 없는 명령어 
+						return FALSE;
+					}
+					// 					}
 				}
 			}
-						
+
 			// 초기화 
 			tempIndex = 0;
 			memset((void*)sztemp, 0, sizeof(char)*64);

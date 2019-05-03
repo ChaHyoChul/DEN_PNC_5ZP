@@ -2823,9 +2823,7 @@ void pa::CPThread::doToRun2()
 					else 
 					{
 						// 가지고 있는 툴이 다른것 임 
-					//	sprintf_s( sztemp, 128, "M%d", 140+TOOL_NO-1 );
-					//	PMotion->SendMDACommand( sztemp );
-						sprintf_s( sztemp, 128, "M%d\r\n", 140+TOOL_NO-1 );
+						sprintf_s( sztemp, 128, "T%d\r\n", TOOL_NO );
 						PAMotion->SendStreamCommand( sztemp, TRUE );
 						PAMotion->SendStreamCommand( "G01\r\n", TRUE );
 						Sleep( 300 );
@@ -3287,6 +3285,23 @@ NEXT_LINE:
 				}
 
 				//////////////////////////////////////////////////////////////////////////
+				// Tool Change 명령으로 T01, T001 등 숫자 앞에 0이 붙으면 T1로 바꿔준다
+				if ( (STR_CMD[0] == 'T' || STR_CMD[0] == 't') &&
+					 STR_CMD[1] == '0')
+				{
+					char szTempCMD[256];
+					int toolnum;
+					memset((void*)szTempCMD, 0, sizeof(char)*256);
+					for (int i = 0; i < 255; i++)
+					{
+						szTempCMD[i] = STR_CMD[i+1];
+					}
+					toolnum = (int)atoi(szTempCMD);
+					memset((void*)STR_CMD, 0, sizeof(char)*256);
+					sprintf( STR_CMD, "T%d", toolnum);
+				}
+
+				//////////////////////////////////////////////////////////////////////////
 				// GCode를 확인한다. 주석문 제거. M30, M47등 확인 
 				int nToolNo = 0;
 				EN_CHECK_NC_CODE hCheckNCCode = checkNCCode( STR_CMD, &ERROR_TOOL_NO, &nToolNo );
@@ -3599,6 +3614,10 @@ NEXT_LINE:
 			case 6: throw CPException( ERR_PNC, PNC_ERR_Tool06, _T("pmac::CPThread::doRun(8)") ); break;
 			case 7: throw CPException( ERR_PNC, PNC_ERR_Tool07, _T("pmac::CPThread::doRun(9)") ); break;
 			case 8: throw CPException( ERR_PNC, PNC_ERR_Tool08, _T("pmac::CPThread::doRun(10)") ); break;
+			case 9: throw CPException( ERR_PNC, PNC_ERR_Tool09, _T("pmac::CPThread::doRun(12)") ); break;
+			case 10: throw CPException( ERR_PNC, PNC_ERR_Tool10, _T("pmac::CPThread::doRun(13)") ); break;
+			case 11: throw CPException( ERR_PNC, PNC_ERR_Tool11, _T("pmac::CPThread::doRun(14)") ); break;
+			case 12: throw CPException( ERR_PNC, PNC_ERR_Tool12, _T("pmac::CPThread::doRun(15)") ); break;
 			default:throw CPException( ERR_PNC, PNC_ERR_ToolUK, _T("pmac::CPThread::doRun(11)") ); break;
 			}
 		}
