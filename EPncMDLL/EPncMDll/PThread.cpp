@@ -792,6 +792,8 @@ void pa::CPThread::Execute()
 // 			TRACE( strDbg );
 #endif
 			//
+			checkM00Command();
+			//
 			checkHome();
 			//
 			checkOpPanel();
@@ -1719,6 +1721,25 @@ void pa::CPThread::check_abnormal_stop()
 	}
 }
 
+void pa::CPThread::checkM00Command()
+{
+	static int PREV_M00Command_Flag = -1;
+
+	if (PREV_M00Command_Flag != PPAStatus->GetPAStatus()->nM00CommandFlag)
+	{
+		PREV_M00Command_Flag = PPAStatus->GetPAStatus()->nM00CommandFlag;
+
+		if (PREV_M00Command_Flag != 0)
+		{
+			// Pause 상태로 만든다 
+			DoPause();
+
+			// 변수를 리셋해 본다 
+			// PPAStatus->GetPAStatus()->nM00CommandFlag = 0;
+		}
+	}
+}
+
 //////////////////////////////////////////////////////////////////////////
 
 void pa::CPThread::doStop()
@@ -2493,7 +2514,10 @@ void pa::CPThread::doPause()
 	{
 	case 0: break;
 	case 1: 
-		PAMotion->PAUSE();
+		if (pa::PPAStatus->GetPAStatus()->nM00CommandFlag == 0)
+		{
+			PAMotion->PAUSE();
+		}
 		step = 0;
 		break;
 	}

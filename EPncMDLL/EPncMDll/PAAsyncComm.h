@@ -191,6 +191,9 @@ public:
 		CMD_M131,			// 퍼지에어 ON
 		CMD_M132,			// 퍼지에어 OFF
 
+		// 2018.09.10
+		CMD_RDT,
+
 		CMD_NUM
 	};
 
@@ -250,6 +253,9 @@ public:
 	static int		N_ERRORCODE_SMCT_CMD;
 	static DWORD	DW_RESPONSE_RISMCT_CMD;						// RISMCT 명령의 응답 데이터 저장 
 	static int		N_ERRORCODE_RISMCT_CMD;
+
+	static DWORD	DW_RESPONSE_RDT_CMD;						// RDT 명령의 응답 데이터 저장
+	static int		N_ERRORCODE_RDT_CMD;
 
 private:
 	CRITICAL_SECTION hCS_;

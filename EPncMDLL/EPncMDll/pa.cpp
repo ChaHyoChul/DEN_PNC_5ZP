@@ -550,6 +550,21 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	{
 	}
 
+	//////////////////////////////////////////////////////////////////////
+	//2018.09.11. 제어기 시간 불러와서 PC시간으로 설정
+	DWORD	dwErr = 0;
+	int		nRespErrCode = 0;
+	try {
+		PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_RDT );		// Command 전송
+		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_RDT, 10000 );
+		dwErr = CPAAsyncComm::DW_RESPONSE_RDT_CMD;
+		nRespErrCode = CPAAsyncComm::N_ERRORCODE_RDT_CMD;
+	}
+	catch ( pa::CPException& e ) {
+		dwErr = 0;
+	}
+	///////////////////////////////////////////////////////////////////////
+
 	// 3. PNcFile 초기화 
 	PNCFile = new CPNCFile();
 	if( PNCFile == NULL ) {

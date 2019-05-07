@@ -645,6 +645,12 @@ BOOL pa::CPConfig::load_from_file_sw_config_data( int& using_autoloader, CString
 	pConfig_->nCleaningTimeout_Hour = nTemp;
 
 	//////////////////////////////////////////////////////////////////////////
+	// M00 Command 메시지 
+	memset((void*)(pConfig_->szM00CommandMessage), 0, sizeof(TCHAR)*128);
+	strKeyName.Format( _T("MCode_Msg"));
+	hIniFile.GetValue( strKeyName, _T("M00"), (LPTSTR)(pConfig_->szM00CommandMessage), 128);
+
+	//////////////////////////////////////////////////////////////////////////
 	// MultiOrigin 지그 타입 
 	nTemp = 0;
 	strKeyName.Format( _T("MultiOrigin") );
