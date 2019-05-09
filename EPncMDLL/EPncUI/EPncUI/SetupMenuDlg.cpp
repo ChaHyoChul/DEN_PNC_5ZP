@@ -198,7 +198,7 @@ BOOL CSetupMenuDlg::OnInitDialog()
 	//////////////////////////////////////////////////////////////////////////
 	// 버튼 폰트 초기화 
 	fntButton_.CreateFont( 
-		26, 0, 
+		35, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 

@@ -1598,6 +1598,31 @@ void CEPncUIDlg2::doButtonEMO()
 		writeLog(_T("reset button click"));
 		//////////////////////////////////////////////////////////////////////////
 
+		//////////////////////////////////////////////////////////////////////////
+		// 2018.02.27 EMO 버튼 플래그가 1이면 알림 메시지를 띄운다 
+		if( pa::PPAStatus->GetPAStatus()->nEMOButtonFlag != 0 )
+		{
+			writeLog(_T("emo button pressed"));
+			CString strMsg;
+			strMsg.Format( _T("Emergency button is pressed\n\rRelease emergency button and try again.") );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
+		//////////////////////////////////////////////////////////////////////////
+		// 2018.05.18 공압 에러 사용이고, 공압이 없으면 알림 메시지를 띄운다 
+		// bInput[pa::IN20006_MainAirCheck
+		if( (pa::PSWConfig->GetConfigData()->bUsingAirLimitSensor == TRUE) &&
+			(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20006_MainAirCheck] == FALSE) )
+		{
+			writeLog(_T("reset button pressed"));
+			CString strMsg;
+			strMsg.Format( _T("Reset button is pressed\n\rbut the air is not charged") );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
+
 		PPNC_IPC_CLIENT->ErrorReset();
 		
 		PERROR_DLG->RESET_SHOW_ERROR_DLG();	
@@ -1617,7 +1642,7 @@ void CEPncUIDlg2::doButtonEMO()
 				strTemp.Format( _T("(Reconnect with controller...)\n") );
 				strMsg += strTemp;
 				*/
-				strMsg.Format( _T("Disconnected with controller...\nPlease close chairside program") );
+				strMsg.Format( _T("Disconnected with controller...") );
 				for( int i = 0; i<OPER_BTN_NUM; i++ )
 				{
 					pOperButtonsEx_[i]->SetEnable( FALSE );

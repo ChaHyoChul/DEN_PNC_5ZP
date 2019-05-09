@@ -61,7 +61,7 @@ int CToolIndexDispWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	drawBackground();
 
 	fntText_.CreateFont( 
-		16, 0, 
+		18, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -141,7 +141,7 @@ void CToolIndexDispWnd::drawText()
 	CString strUsageTime;
 	CString strBackupTool;
 
-	strToolNum.Format(_T("TOOL #"));
+	strToolNum.Format(_T("Tool #"));
 	strUsageTime.Format(_T("Usage Time"));
 	strBackupTool.Format(_T("Backup Tool"));
 

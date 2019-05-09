@@ -89,7 +89,7 @@ BOOL CSetupLogDlg::OnInitDialog()
 	//////////////////////////////////////////////////////////////////////////
 	//
 	fntMenuButton_.CreateFont(
-		17, 0, 
+		22, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -245,7 +245,7 @@ void CSetupLogDlg::initialize_FileListBox()
 	pFileListBoxForSD_->SetBackgroundColor( RGB(128, 128, 200) );
 	pFileListBoxForSD_->SetPath( LOG_PATH );
 	pFileListBoxForSD_->SetExts( strExts, 4 );
-	pFileListBoxForSD_->SetFontSize( 0, 14, 42 );
+	pFileListBoxForSD_->SetFontSize( 10, 20, 42 );
 	pFileListBoxForSD_->SetItemHeight( 48 );
 	pFileListBoxForSD_->Create( WS_CHILD|WS_VISIBLE, rcLB, this, IDC_LISTBOX_P2_SDMEM_NCFILE );
 }
@@ -290,20 +290,16 @@ void CSetupLogDlg::OnBnClickedButtonCopyToUsb()
 		if (path != NULL)
 		{
 			::SHGetPathFromIDList(path, szpathName);
-			return;
 		}
 
 		/////////////////////////////////////////////
 
 		CString strPath;
 		strPath.Format( _T("%s"), szpathName );
-		if( hcutil::IsExistDir( strPath ) == TRUE ) 
-		{
-			dlg.SetSrcFileName( strFileName, nNum );
-			dlg.SetSrcPath( LOG_PATH );
-			dlg.SetDstPath( szpathName );
-			dlg.DoModal();
-		}
+		dlg.SetSrcFileName( strFileName, nNum );
+		dlg.SetSrcPath( LOG_PATH );
+		dlg.SetDstPath( szpathName );
+		dlg.DoModal();
 	}
 }
 

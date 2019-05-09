@@ -139,7 +139,7 @@ BOOL CSetupTerminalDlg::OnInitDialog()
 		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") ); //_T("MS Sans Serif") );
 
 	hfntOutListBox_.CreateFont(		
-		17, 0, 
+		20, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -149,7 +149,7 @@ BOOL CSetupTerminalDlg::OnInitDialog()
 		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") ); //_T("MS Sans Serif") );
 
 	hfntButton_.CreateFont(		
-		15, 0, 
+		18, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -159,7 +159,7 @@ BOOL CSetupTerminalDlg::OnInitDialog()
 		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") ); //_T("MS Sans Serif") );
 
 	hfntMenuButton_.CreateFont(
-		17, 0, 
+		22, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 

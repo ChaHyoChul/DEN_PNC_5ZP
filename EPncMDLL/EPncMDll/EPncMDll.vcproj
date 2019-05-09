@@ -272,6 +272,14 @@
 				>
 			</File>
 			<File
+				RelativePath=".\RemoteServer.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\ScreenCapture.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\stdafx.cpp"
 				>
 				<FileConfiguration
@@ -293,6 +301,10 @@
 			</File>
 			<File
 				RelativePath=".\ThreadMgr.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\TonyJpegEncoder.cpp"
 				>
 			</File>
 			<File
@@ -406,7 +418,15 @@
 				>
 			</File>
 			<File
+				RelativePath=".\RemoteServer.h"
+				>
+			</File>
+			<File
 				RelativePath=".\Resource.h"
+				>
+			</File>
+			<File
+				RelativePath=".\ScreenCapture.h"
 				>
 			</File>
 			<File
@@ -419,6 +439,10 @@
 			</File>
 			<File
 				RelativePath=".\ThreadMgr.h"
+				>
+			</File>
+			<File
+				RelativePath=".\TonyJpegEncoder.h"
 				>
 			</File>
 			<File

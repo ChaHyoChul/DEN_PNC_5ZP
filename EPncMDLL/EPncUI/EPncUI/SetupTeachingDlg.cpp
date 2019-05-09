@@ -303,7 +303,7 @@ BOOL CSetupTeachingDlg::OnInitDialog()
 
 	fntMenuButton_.CreateFont(
 //		18, 8, 
-		17, 0, 
+		22, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -325,7 +325,7 @@ BOOL CSetupTeachingDlg::OnInitDialog()
 
 	fntJogButton_.CreateFont(
 //		15, 0, 
-		14, 0, 
+		22, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -336,7 +336,7 @@ BOOL CSetupTeachingDlg::OnInitDialog()
 
 	fntJogSpd_.CreateFont(
 //		20, 0, 
-		18, 0, 
+		22, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -411,7 +411,7 @@ BOOL CSetupTeachingDlg::OnInitDialog()
 		
 	fntManualButton_.CreateFont(
 //		14, 8, 
-		12, 0, 
+		20, 0, 
 		0, 0, FW_NORMAL, //FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 

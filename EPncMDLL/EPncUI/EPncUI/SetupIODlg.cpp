@@ -82,7 +82,7 @@ BOOL CSetupIODlg::OnInitDialog()
 	//////////////////////////////////////////////////////////////////////////
 	//
 	fntMenuButton_.CreateFont(
-		17, 0, 
+		22, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -226,8 +226,8 @@ void CSetupIODlg::initialize_inputlistbox()
 	pInputListBox_ = new CIOListBoxEx( (CIOListBoxEx::EN_TYPE)0 ); //CIOListBoxEx::TYPE_INPUT );
 	ASSERT( pInputListBox_ );
 	pInputListBox_->SetBackgroundColor( pa::CLR_SETUP_IO );
-	pInputListBox_->SetFontSize( 0, 12 );
-	pInputListBox_->SetItemHeight( 32 );
+	pInputListBox_->SetFontSize( 8, 16 );
+	pInputListBox_->SetItemHeight( 40 );
 	pInputListBox_->Create( WS_CHILD | WS_VISIBLE, rcTemp, this, IDC_SETUP_IOLISTBOX_INPUT );
 
 	//////////////////////////////////////////////////////////////////////////
@@ -287,8 +287,8 @@ void CSetupIODlg::initialize_outputlistbox()
 	pOutputListBox_ = new CIOListBoxEx( (CIOListBoxEx::EN_TYPE)1 ); //CIOListBoxEx::TYPE_OUTPUT );
 	ASSERT( pOutputListBox_ );
 	pOutputListBox_->SetBackgroundColor( pa::CLR_SETUP_IO );
-	pOutputListBox_->SetFontSize( 0, 12 );
-	pOutputListBox_->SetItemHeight( 32 );
+	pOutputListBox_->SetFontSize( 8, 16 );
+	pOutputListBox_->SetItemHeight( 40 );
 	pOutputListBox_->Create( WS_CHILD | WS_VISIBLE, rcTemp, this, IDC_SETUP_IOLISTBOX_INPUT );
 
 	//////////////////////////////////////////////////////////////////////////

@@ -82,7 +82,7 @@ BOOL CSetupTeachingOffsetDlg::OnInitDialog()
 
 	pOptionDataListBox_ = new COptionDataListBox();
 	pOptionDataListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pOptionDataListBox_->SetFontSize( 0, 16 );
+	pOptionDataListBox_->SetFontSize( 10, 20 );
 	pOptionDataListBox_->SetItemHeight( 35 );
 	pOptionDataListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pOptionDataListBox_->SetID( IDC_STATIC_OPTION );

@@ -68,3 +68,6 @@
 #include "HomeDlg.h"
 #include "AutoCalDlg.h"
 #include "UserConfirmDlg.h"
+
+#include "ScreenCapture.h"
+#include "RemoteServer.h"

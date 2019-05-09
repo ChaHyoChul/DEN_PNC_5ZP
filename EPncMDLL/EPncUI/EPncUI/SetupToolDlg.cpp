@@ -129,7 +129,7 @@ BOOL CSetupToolDlg::OnInitDialog()
 	//////////////////////////////////////////////////////////////////////////
 	// 버튼 폰트 초기화 
 	fntButton_.CreateFont( 
-		16, 0,  
+		20, 0,  
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -139,7 +139,7 @@ BOOL CSetupToolDlg::OnInitDialog()
 		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") );
 
 	fntMenuButton_.CreateFont( 
-		17, 0, 
+		22, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -149,7 +149,7 @@ BOOL CSetupToolDlg::OnInitDialog()
 		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") );
 
 	fntSpindleRPM_.CreateFont( 
-		18, 0, 
+		22, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -225,7 +225,7 @@ BOOL CSetupToolDlg::OnInitDialog()
 	hcutil::GetControlPos2( IDC_STATIC_TOOL_LIST_AREA, this, &rcTemp, &PCUIrectST, TRUE );
 	pToolListBox_ = new CToolListBoxEx();
 	pToolListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pToolListBox_->SetFontSize( 0, 18 );
+	pToolListBox_->SetFontSize( 10, 20 );
 	pToolListBox_->SetItemHeight( rcTemp.Height() / LIST_BOX_ROW_NUM );
 	pToolListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pToolListBox_->SetID( IDC_STATIC_TOOL_LIST_AREA );

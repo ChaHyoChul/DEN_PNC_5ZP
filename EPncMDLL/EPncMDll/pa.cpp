@@ -594,20 +594,24 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		return FALSE;
 	}
 
-	// 10. ServerSocket 초기화 
-//	int nRemoteSocket_PortNo = 10089;
-// 	PREMOTE_SERVER = new CPncRemoteServer();
-
-	//////////////////////////////////////////////////////////////////////////
-	//
-	// 	int nMaxxLinkRemoteServer_PortNo = 21000;
-	// 화면 전송 서버를 21000으로 하고, 
-	// 기존 서저를 21010으로 수정한다 
-// 	P_MLSERVER = new maxxlink::CMLServer();
-
 	//////////////////////////////////////////////////////////////////////////
 	// 2017.12.08 추가 new-maxxlink
-// 	P_REMOTE_SERVER = new CRemoteServer();
+	P_REMOTE_SERVER = new CRemoteServer();
+	if( P_REMOTE_SERVER == NULL ) {
+		strErrMsg.Format( _T("memory alloc error for P_REMOTE_SERVER object") );
+		return FALSE;
+	}
+	if( P_REMOTE_SERVER->Listen( 21000 ) != 0 ) {
+		//		strErrMsg.Format( _T("remote_server listen error") );
+		strErrMsg.Format( _T("maxxlink remote server. listen error") );
+		return FALSE;
+	}
+	P_SCRN_CAPTURE = new CScreenCapture();
+	if( P_SCRN_CAPTURE == NULL ) {
+		strErrMsg.Format( _T("memory alloc error for P_SCRN_CAPTURE") );
+		return FALSE;
+	}
+	P_SCRN_CAPTURE->Initialize();
 
 	//////////////////////////////////////////////////////////////////////////
 	// 
