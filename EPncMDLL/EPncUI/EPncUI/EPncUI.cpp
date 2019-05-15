@@ -270,7 +270,7 @@ BOOL CEPncUIApp::InitInstance()
 // 	P_VERSION = _T("DS-20170831-1300-test");				// 1. ds200-5z 원점재설정 기능 추가 
 
 
-	P_VERSION = _T("PNC-20190301-0001-release");				// 
+	P_VERSION = _T("PNC-20190401-0001-release");				// 
 
 	if( isRunningProgram() ) {
 		// TODO: is this fine to do?

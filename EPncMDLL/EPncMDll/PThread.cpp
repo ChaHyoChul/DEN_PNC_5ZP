@@ -4782,7 +4782,7 @@ void pa::CPThread::doAutoCal_CoordinateOffset()
 
 		// 4. B축 수평 
 	case 50300:
-		if( pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[3] != 0 ) {
+		if( pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[2] != 0 ) {
 			doAutoCal_AXBY( TRUE, pa::AXIS_B );
 			step = 50310;
 		} else {
@@ -4792,13 +4792,13 @@ void pa::CPThread::doAutoCal_CoordinateOffset()
 	case 50310:
 		if( doAutoCal_AXBY( FALSE, pa::AXIS_B ) == TRUE ) {
 			step = 50400;
-			pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[3] = 0;		// 작업이 끝났으면, 0으로 리셋
+			pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[2] = 0;		// 작업이 끝났으면, 0으로 리셋
 		}
 		break;
 
 		// 3. X축 센터 
 	case 50400:
-		if( pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[2] != 0 ) {
+		if( pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[3] != 0 ) {
 			doAutoCal_AXBY( TRUE, pa::AXIS_X );
 			step = 50410;
 		} else {
@@ -4808,7 +4808,7 @@ void pa::CPThread::doAutoCal_CoordinateOffset()
 	case 50410:
 		if( doAutoCal_AXBY( FALSE, pa::AXIS_X ) == TRUE ) {
 			step = 50500;
-			pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[2] = 0;		// 작업이 끝났으면, 0으로 리셋
+			pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[3] = 0;		// 작업이 끝났으면, 0으로 리셋
 		}
 		break;
 

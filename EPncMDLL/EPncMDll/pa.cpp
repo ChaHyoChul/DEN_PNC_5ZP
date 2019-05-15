@@ -184,7 +184,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 
 		//////////////////////////////////////////////////////////////////////////
 		// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
-		if( (GetTickCount() - dwTime) > 10*1000 )
+		if( (GetTickCount() - dwTime) > 30*1000 )
 		{
 		//	AfxMessageBox( _T("not 1") );
 			ShowConnectFailDialog( 1 );
@@ -222,7 +222,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 
 		//////////////////////////////////////////////////////////////////////////
 		// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
-		if( (GetTickCount() - dwTime) > 10*1000 )
+		if( (GetTickCount() - dwTime) > 30*1000 )
 		{
 		//	AfxMessageBox( _T("not 2") );
 			ShowConnectFailDialog( 2 );
