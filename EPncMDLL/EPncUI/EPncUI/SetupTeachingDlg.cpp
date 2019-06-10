@@ -1236,7 +1236,7 @@ void CSetupTeachingDlg::updateState_MenuButton()
 			nDownload		= 1;
 			nSave			= 1;
 			nLoadFromFile	= 1;
-			nMoveXY			= 1;
+			nMoveXY			= 0;
 		}
 		else if( hCurrSelectedSubPage_ == SUB_PAGE_AT_COORDINATE_OFFSET ||
 				 hCurrSelectedSubPage_ == SUB_PAGE_AT_SA_COORDINATE_OFFSET || 

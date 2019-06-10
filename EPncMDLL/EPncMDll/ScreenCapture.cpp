@@ -123,10 +123,8 @@ void CScreenCapture::Capture()
 				memcpy( (void*)(pTileImage_ + i*szTile_.cx*3), pSrc, szTile_.cx*3 );
 
 				// 이미지 비교 
-			//	if( bIsSame == TRUE && (i%3 == 0) )
 				if( bIsSame == TRUE && (i%4 == 0) ) 
 				{
-				//	for( int j = 0; j<szTile_.cx; j+=3 )
 					for( int j = 0; j<szTile_.cx; j+=4 )
 					{
 						if( pSrc[j*3+0]!=pPre[j*3+0] || 
