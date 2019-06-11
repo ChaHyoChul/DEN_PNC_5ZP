@@ -41,6 +41,7 @@ public:
 	afx_msg void OnBnClickedButtonChangePortNo();
 	void LoadIPPreset();
 	void ChangeIpPAIO(pa::EN_CHANGE_IP DeviceType);
+	void ChangeIpPC();
 	afx_msg void OnBnClickedButtonChangePcIp();
 	CComboBox m_ComboPreset;
 	CString strPresetIP;

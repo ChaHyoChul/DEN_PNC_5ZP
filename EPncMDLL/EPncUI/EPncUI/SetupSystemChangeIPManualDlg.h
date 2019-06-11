@@ -32,6 +32,7 @@ public:
 
 	void SaveIPPreset(CString preset1, CString preset2, CString preset3);
 	void ChangeIpPAIO(pa::EN_CHANGE_IP DeviceType);
+	void ChangeIpPC();
 	CString CreateIPString(CString ip1, CString ip2, CString ip3, CString ip4);
 
 	afx_msg void OnBnClickedButtonClose();
@@ -43,5 +44,9 @@ public:
 	afx_msg void OnBnClickedButtonIo2();
 	afx_msg void OnBnClickedButtonIo3();
 	afx_msg void OnBnClickedButtonIo4();
+	afx_msg void OnBnClickedButtonPc1();
+	afx_msg void OnBnClickedButtonPc2();
+	afx_msg void OnBnClickedButtonPc3();
+	afx_msg void OnBnClickedButtonPc4();
 	afx_msg void OnBnClickedButtonChangeIp();
 };

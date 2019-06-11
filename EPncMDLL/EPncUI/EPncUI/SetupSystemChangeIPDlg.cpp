@@ -7,6 +7,10 @@
 #include <afxsock.h>
 #include "SetupSystemChangeIPManualDlg.h"
 
+#pragma comment(lib, "WS2_32.lib")
+#define DESIRED_WINSOCK_VERSION        0x0101
+#define MINIMUM_WINSOCK_VERSION        0x0001
+
 //////////////////////////////////////////////////////////////////////////
 // CSetupSystemChangeIPDlg 대화 상자입니다.
 //////////////////////////////////////////////////////////////////////////
@@ -94,6 +98,7 @@ BOOL CSetupSystemChangeIPDlg::OnInitDialog()
 	((CStatic*)GetDlgItem(IDC_STATIC_PRESET))->SetFont( &fntStatic_, TRUE );
 	((CStatic*)GetDlgItem(IDC_STATIC_MC_IP))->SetFont( &fntStatic_, TRUE );
 	((CStatic*)GetDlgItem(IDC_STATIC_IO_IP))->SetFont( &fntStatic_, TRUE );
+	((CStatic*)GetDlgItem(IDC_STATIC_PC_IP))->SetFont( &fntStatic_, TRUE );
 
 	((CComboBox*)GetDlgItem(IDC_COMBO_PRESET))->SetFont( &fntStatic_, TRUE );
 
@@ -154,6 +159,7 @@ void CSetupSystemChangeIPDlg::init_control_ip()
 
 	((CStatic*)GetDlgItem(IDC_STATIC_MC_IP))->SetWindowText( strPA_IP );
 	((CStatic*)GetDlgItem(IDC_STATIC_IO_IP))->SetWindowText( strIO_IP );
+	((CStatic*)GetDlgItem(IDC_STATIC_PC_IP))->SetWindowText( strPC_IP );
 	((CStatic*)GetDlgItem(IDC_STATIC_PRESET))->SetWindowText( strPreset );
 
 	CString strComboPreset;
@@ -298,6 +304,48 @@ void CSetupSystemChangeIPDlg::ChangeIpPAIO(pa::EN_CHANGE_IP DeviceType)
 	}
 }
 
+void CSetupSystemChangeIPDlg::ChangeIpPC()
+{
+	LPCTSTR				pNewIP;
+	STARTUPINFO			si;
+	PROCESS_INFORMATION	pi;
+	DWORD	dwRet = 0;
+
+	memset( (void*)&si, 0, sizeof(STARTUPINFO) );
+	memset( (void*)&pi, 0, sizeof(PROCESS_INFORMATION) );
+
+	si.cb = sizeof(si);
+
+	CString strPreset;
+	m_ComboPreset.GetLBText(m_ComboPreset.GetCurSel(), strPreset);
+	int m_Preset = _ttoi(strPreset);
+	int m_PC = m_Preset + 100;		// 선택된 Preset에 100을 더한 수를 PC의 IP의 마지막 숫자로 지정
+	CString strPC;
+	strPC.Format(_T("%d"), m_PC);
+
+	CString strNEW_PC = strPresetIP + strPC;
+
+	pNewIP = strNEW_PC;
+
+	TCHAR szCmd[512];
+	memset((void*)szCmd, 0, sizeof(TCHAR)*512);
+	_stprintf( szCmd, _T("netsh interface ip set address \"DS200\" static %s 255.255.255.0 "), strNEW_PC );
+	
+	if( CreateProcess( NULL, szCmd, NULL, NULL, NULL, NULL, NULL, NULL, &si, &pi ) )
+	{
+		// 에러
+		dwRet = GetLastError();
+	}
+	else 
+	{
+		ResumeThread( pi.hThread );
+		Sleep( 10 );
+
+		CloseHandle( pi.hProcess );
+		CloseHandle( pi.hThread );
+	}
+}
+
 void CSetupSystemChangeIPDlg::OnBnClickedButtonChangeIp()
 {
 	CString strMsg;
@@ -315,6 +363,7 @@ void CSetupSystemChangeIPDlg::OnBnClickedButtonChangeIp()
 
 		ChangeIpPAIO(pa::PA_IP);
 		ChangeIpPAIO(pa::IO_IP);
+		ChangeIpPC();
 
 		if (pa::PPAStatus->GetThreadState()->isPAIPChanged || pa::PPAStatus->GetThreadState()->isIOIPChanged)
 		{
@@ -363,24 +412,33 @@ void CSetupSystemChangeIPDlg::OnBnClickedButtonChangePortNo()
 
 CString CSetupSystemChangeIPDlg::GetPCIpAddress()
 {
-	WORD wVersionRequested;
-	WSADATA wsaData;
-	char name[255];
-	PHOSTENT hostinfo;
-	CString strIpAddress;
+	WSADATA wsadata;
+	CString strIP; // 이 변수에 IP주소가 저장된다.
+	strIP = "";
 
-	wVersionRequested = MAKEWORD(2, 0);
-
-	if (WSAStartup(wVersionRequested, &wsaData) == 0)
+	if( !WSAStartup( DESIRED_WINSOCK_VERSION, &wsadata ) )
 	{
-		if (gethostname(name, sizeof(name)) == 0 && (hostinfo = gethostbyname(name)) != NULL )
+		if( wsadata.wVersion >= MINIMUM_WINSOCK_VERSION )
 		{
-			strIpAddress = inet_ntoa (*(struct in_addr *)*hostinfo->h_addr_list);
+			HOSTENT *p_host_info;
+			IN_ADDR in;
+			char host_name[128]={0, };
+
+			gethostname(host_name, 128);
+			p_host_info = gethostbyname( host_name );
+
+			if( p_host_info != NULL )
+			{
+				for( int i = 0; p_host_info->h_addr_list[i]; i++ )
+				{
+					memcpy( &in, p_host_info->h_addr_list[i], 4 );
+					strIP = inet_ntoa( in );
+				}
+			}
 		}
 		WSACleanup();
 	}
-
-	return strIpAddress;
+	return strIP;
 }
 
 void CSetupSystemChangeIPDlg::OnBnClickedButtonChangeIpManual()

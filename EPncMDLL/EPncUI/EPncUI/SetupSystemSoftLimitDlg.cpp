@@ -131,6 +131,8 @@ BOOL CSetupSystemSoftLimitDlg::OnInitDialog()
 	CenterWindow();
 	//////////////////////////////////////////////////////////////////////////
 
+	UploadData();
+
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
 }
@@ -191,8 +193,6 @@ LRESULT CSetupSystemSoftLimitDlg::OnNotifyPointDataListBox(WPARAM wparam, LPARAM
 void CSetupSystemSoftLimitDlg::OnBnClickedButtonUpload()
 {
 	CString strMsg;
-	DWORD	dwTime = 0;
-
 	strMsg.Format( _T("Upload soft-limit data ?") );
 
 	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
@@ -201,6 +201,14 @@ void CSetupSystemSoftLimitDlg::OnBnClickedButtonUpload()
 	if( ret == CMsgDlg::RET_CANCEL ) {
 		return ;
 	}
+
+	UploadData();
+}
+
+void CSetupSystemSoftLimitDlg::UploadData()
+{
+	CString strMsg;
+	DWORD	dwTime = 0;
 
 	// Show wait message box
 	strMsg.Format( _T("Wait for upload soft-limit data...") );

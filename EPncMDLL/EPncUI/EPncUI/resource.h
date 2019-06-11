@@ -379,6 +379,7 @@
 #define IDC_BUTTON_STEP_09              1248
 #define IDC_BUTTON26                    1248
 #define IDC_BUTTON_MAXXLINK_LISTEN_PORT_NO 1248
+#define IDC_BUTTON_IO_8                 1248
 #define IDC_EDIT_SEND                   1249
 #define IDC_BUTTON_STEP_10              1249
 #define IDC_BUTTON_MAXXLINK_FILERECEVIER_PORT_NO 1249
@@ -647,10 +648,10 @@
 #define IDC_BUTTON_MINIMIZE             1442
 #define IDC_STATIC_MAIN                 1445
 #define IDC_STATIC_MODEL_INFO           1445
-#define IDC_BUTTON_B_UP					1446
-#define IDC_BUTTON_B_DN					1447
-#define	IDC_STATIC_B					1448
-#define IDC_BUTTON_B_REGISTER			1449
+#define IDC_BUTTON_B_UP                 1446
+#define IDC_BUTTON_B_DN                 1447
+#define IDC_STATIC_B                    1448
+#define IDC_BUTTON_B_REGISTER           1449
 #define IDC_BUTTON_B_DELETE             1450
 #define IDC_BUTTON_GET_TOOL             1451
 #define IDC_BUTTON_UP                   1452
@@ -670,7 +671,7 @@
 #define IDC_LIST_BACKUP_TOOL            1466
 #define IDC_STATIC_COLON                1467
 #define IDC_STATIC_COLON2               1468
-#define IDC_STATIC_DRAWING_INDEX_AREA	1469
+#define IDC_STATIC_DRAWING_INDEX_AREA   1469
 #define IDC_COMBO1                      1470
 #define IDC_COMBO_PRESET                1471
 #define IDC_STATIC_PRESET               1472

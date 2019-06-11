@@ -418,7 +418,13 @@ void CSetupToolDlg::updateToolErrMsg()
 		_T("Short   "),
 		_T("Unknown ")
 	};
+#ifdef _TOOL_POCKET_8_
+	static DWORD PREV_TOOL_ERR[pa::TOOL_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1};
+#endif
+
+#ifdef _TOOL_POCKET_12_
 	static DWORD PREV_TOOL_ERR[pa::TOOL_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+#endif
 
 	for( int i = 0; i < pa::TOOL_NUM; i++ )
 	{

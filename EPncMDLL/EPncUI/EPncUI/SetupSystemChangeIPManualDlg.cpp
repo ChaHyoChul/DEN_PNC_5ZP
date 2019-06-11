@@ -41,6 +41,10 @@ BEGIN_MESSAGE_MAP(CSetupSystemChangeIPManualDlg, CDialog)
 	ON_BN_CLICKED(IDC_BUTTON_IO_2, &CSetupSystemChangeIPManualDlg::OnBnClickedButtonIo2)
 	ON_BN_CLICKED(IDC_BUTTON_IO_3, &CSetupSystemChangeIPManualDlg::OnBnClickedButtonIo3)
 	ON_BN_CLICKED(IDC_BUTTON_IO_4, &CSetupSystemChangeIPManualDlg::OnBnClickedButtonIo4)
+	ON_BN_CLICKED(IDC_BUTTON_PC_1, &CSetupSystemChangeIPManualDlg::OnBnClickedButtonPc1)
+	ON_BN_CLICKED(IDC_BUTTON_PC_2, &CSetupSystemChangeIPManualDlg::OnBnClickedButtonPc2)
+	ON_BN_CLICKED(IDC_BUTTON_PC_3, &CSetupSystemChangeIPManualDlg::OnBnClickedButtonPc3)
+	ON_BN_CLICKED(IDC_BUTTON_PC_4, &CSetupSystemChangeIPManualDlg::OnBnClickedButtonPc4)
 	ON_BN_CLICKED(IDC_BUTTON_CHANGE_IP, &CSetupSystemChangeIPManualDlg::OnBnClickedButtonChangeIp)
 END_MESSAGE_MAP()
 
@@ -105,6 +109,11 @@ BOOL CSetupSystemChangeIPManualDlg::OnInitDialog()
 	((CButton*)GetDlgItem(IDC_BUTTON_IO_3))->SetFont( &fntButton_, TRUE );
 	((CButton*)GetDlgItem(IDC_BUTTON_IO_4))->SetFont( &fntButton_, TRUE );
 
+	((CButton*)GetDlgItem(IDC_BUTTON_PC_1))->SetFont( &fntButton_, TRUE );
+	((CButton*)GetDlgItem(IDC_BUTTON_PC_2))->SetFont( &fntButton_, TRUE );
+	((CButton*)GetDlgItem(IDC_BUTTON_PC_3))->SetFont( &fntButton_, TRUE );
+	((CButton*)GetDlgItem(IDC_BUTTON_PC_4))->SetFont( &fntButton_, TRUE );
+
 	((CButton*)GetDlgItem(IDC_BUTTON_CLOSE))->SetFont( &fntButton2_, TRUE );
 
 	init_control();
@@ -143,9 +152,11 @@ void CSetupSystemChangeIPManualDlg::init_control()
 {
 	CString strPA_IP;
 	CString strIO_IP;
+	CString strPC_IP;
 
 	CString strPA[4];
 	CString strIO[4];
+	CString strPC[4];
 
 	int i;
 
@@ -163,11 +174,20 @@ void CSetupSystemChangeIPManualDlg::init_control()
 	}
 	strIO[i] = strIO_IP;
 
+	strPC_IP.Format(_T("%s"), CSetupSystemChangeIPDlg::GetPCIpAddress());
+	for( i = 0; i<3; i++ ) {
+		strPC[i] = strPC_IP.Left( strPC_IP.Find( _T(".") ) );
+		strPC_IP = strPC_IP.Right( strPC_IP.GetLength() - strPC_IP.Find( _T(".") ) - 1 );
+	}
+	strPC[i] = strPC_IP;
+
 	strPA_IP.Format( _T("%s"), pa::PPAStatus->GetThreadState()->szPA_IP_ARRD );
 	strIO_IP.Format( _T("%s"), pa::PPAStatus->GetThreadState()->szCANTOPS_IP_ADDR );
+	strPC_IP.Format(_T("%s"), CSetupSystemChangeIPDlg::GetPCIpAddress());
 
 	((CStatic*)GetDlgItem(IDC_STATIC_MC_IP))->SetWindowText( strPA_IP );
 	((CStatic*)GetDlgItem(IDC_STATIC_IO_IP))->SetWindowText( strIO_IP );
+	((CStatic*)GetDlgItem(IDC_STATIC_PC_IP))->SetWindowText( strPC_IP );
 
 	((CButton*)GetDlgItem(IDC_BUTTON_MC_1))->SetWindowText( strPA[0] );
 	((CButton*)GetDlgItem(IDC_BUTTON_MC_2))->SetWindowText( strPA[1] );
@@ -178,6 +198,11 @@ void CSetupSystemChangeIPManualDlg::init_control()
 	((CButton*)GetDlgItem(IDC_BUTTON_IO_2))->SetWindowText( strIO[1] );
 	((CButton*)GetDlgItem(IDC_BUTTON_IO_3))->SetWindowText( strIO[2] );
 	((CButton*)GetDlgItem(IDC_BUTTON_IO_4))->SetWindowText( strIO[3] );
+
+	((CButton*)GetDlgItem(IDC_BUTTON_PC_1))->SetWindowText( strPC[0] );
+	((CButton*)GetDlgItem(IDC_BUTTON_PC_2))->SetWindowText( strPC[1] );
+	((CButton*)GetDlgItem(IDC_BUTTON_PC_3))->SetWindowText( strPC[2] );
+	((CButton*)GetDlgItem(IDC_BUTTON_PC_4))->SetWindowText( strPC[3] );
 }
 
 void CSetupSystemChangeIPManualDlg::OnBnClickedButtonMc1() { get_num( IDC_BUTTON_MC_1, TRUE ); }
@@ -189,6 +214,11 @@ void CSetupSystemChangeIPManualDlg::OnBnClickedButtonIo1() { get_num( IDC_BUTTON
 void CSetupSystemChangeIPManualDlg::OnBnClickedButtonIo2()	{ get_num( IDC_BUTTON_IO_2, TRUE ); }
 void CSetupSystemChangeIPManualDlg::OnBnClickedButtonIo3()	{ get_num( IDC_BUTTON_IO_3, TRUE ); }
 void CSetupSystemChangeIPManualDlg::OnBnClickedButtonIo4()	{ get_num( IDC_BUTTON_IO_4, TRUE ); }
+
+void CSetupSystemChangeIPManualDlg::OnBnClickedButtonPc1() { get_num( IDC_BUTTON_PC_1, TRUE ); }
+void CSetupSystemChangeIPManualDlg::OnBnClickedButtonPc2() { get_num( IDC_BUTTON_PC_2, TRUE ); }
+void CSetupSystemChangeIPManualDlg::OnBnClickedButtonPc3() { get_num( IDC_BUTTON_PC_3, TRUE ); }
+void CSetupSystemChangeIPManualDlg::OnBnClickedButtonPc4() { get_num( IDC_BUTTON_PC_4, TRUE ); }
 
 void CSetupSystemChangeIPManualDlg::get_num( UINT nButtonID, BOOL isIP )
 {
@@ -280,7 +310,50 @@ void CSetupSystemChangeIPManualDlg::ChangeIpPAIO(pa::EN_CHANGE_IP DeviceType)
 		}
 		Sleep( 100 );
 	}
-}	
+}
+
+void CSetupSystemChangeIPManualDlg::ChangeIpPC()
+{
+	LPCTSTR				pNewIP;
+	STARTUPINFO			si;
+	PROCESS_INFORMATION	pi;
+	DWORD	dwRet = 0;
+
+	memset( (void*)&si, 0, sizeof(STARTUPINFO) );
+	memset( (void*)&pi, 0, sizeof(PROCESS_INFORMATION) );
+
+	si.cb = sizeof(si);
+
+	CString strPC[4];
+
+	((CButton*)GetDlgItem(IDC_BUTTON_PC_1))->GetWindowText( strPC[0] );
+	((CButton*)GetDlgItem(IDC_BUTTON_PC_2))->GetWindowText( strPC[1] );
+	((CButton*)GetDlgItem(IDC_BUTTON_PC_3))->GetWindowText( strPC[2] );
+	((CButton*)GetDlgItem(IDC_BUTTON_PC_4))->GetWindowText( strPC[3] );
+
+	CString strNEW_PC;
+	strNEW_PC = CreateIPString(strPC[0], strPC[1], strPC[2], strPC[3]);
+
+	pNewIP = strNEW_PC;
+
+	TCHAR szCmd[512];
+	memset((void*)szCmd, 0, sizeof(TCHAR)*512);
+	_stprintf( szCmd, _T("netsh interface ip set address \"DS200\" static %s 255.255.255.0 "), strNEW_PC );
+
+	if( CreateProcess( NULL, szCmd, NULL, NULL, NULL, NULL, NULL, NULL, &si, &pi ) )
+	{
+		// ¿¡·¯
+		dwRet = GetLastError();
+	}
+	else 
+	{
+		ResumeThread( pi.hThread );
+		Sleep( 10 );
+
+		CloseHandle( pi.hProcess );
+		CloseHandle( pi.hThread );
+	}
+}
 
 CString CSetupSystemChangeIPManualDlg::CreateIPString(CString ip1, CString ip2, CString ip3, CString ip4)
 {
@@ -303,6 +376,7 @@ void CSetupSystemChangeIPManualDlg::OnBnClickedButtonChangeIp()
 
 		ChangeIpPAIO(pa::PA_IP);
 		ChangeIpPAIO(pa::IO_IP);
+		ChangeIpPC();
 
 		if (pa::PPAStatus->GetThreadState()->isPAIPChanged || pa::PPAStatus->GetThreadState()->isIOIPChanged)
 		{
