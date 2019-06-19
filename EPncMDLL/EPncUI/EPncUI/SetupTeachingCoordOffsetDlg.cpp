@@ -146,7 +146,7 @@ LRESULT CSetupTeachingCoordOffsetDlg::OnNotifyPointDataListBox(WPARAM wparam, LP
 		return 0;
 	}
 
-	if( nCurSel >= pa::COORD_NUM && nCurSelItem >= pa::MODEL_INFO.GetNumAxis() + 1 )
+	if( nCurSel >= pa::COORD_NUM || nCurSelItem >= pa::MODEL_INFO.GetNumAxis() + 1 )
 	{
 		return 0;
 	}

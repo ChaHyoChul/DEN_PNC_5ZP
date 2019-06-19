@@ -1,4 +1,5 @@
 #pragma once
+#include "afxwin.h"
 
 // CSetupMenuDlg 대화 상자입니다.
 
@@ -67,4 +68,6 @@ public:
 	afx_msg void OnBnClickedButtonService();
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	afx_msg void OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct);
+	CButton btnNoNeedPassword_;
+	BOOL isNoNeedPassword_;
 };

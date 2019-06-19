@@ -59,12 +59,8 @@ CString CSetupToolResetDlg::GetBackupTool()
 //////////////////////////////////////////////////////////////////////////
 
 BEGIN_MESSAGE_MAP(CSetupToolResetDlg, CDialog)
-	ON_BN_CLICKED(IDC_BUTTON_RESET2, &CSetupToolResetDlg::OnBnClickedButtonReset2)
-	ON_BN_CLICKED(IDC_BUTTON_CANCEL, &CSetupToolResetDlg::OnBnClickedButtonCancel)
 	ON_MESSAGE(WM_NOTIFY_BUTTON, &CSetupToolResetDlg::OnNotifyButton)
 	ON_WM_TIMER()
-	ON_BN_CLICKED(IDC_BUTTON_B_REGISTER, &CSetupToolResetDlg::OnBnClickedButtonBRegister)
-	ON_BN_CLICKED(IDC_BUTTON_B_DELETE, &CSetupToolResetDlg::OnBnClickedButtonBDelete)
 	ON_WM_DESTROY()
 END_MESSAGE_MAP()
 
@@ -76,6 +72,30 @@ BOOL CSetupToolResetDlg::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
+
+	if (pMsg->message == WM_LBUTTONUP || pMsg->message == WM_POINTERUP)
+	{
+		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_RESET2)->GetSafeHwnd())
+		{
+			OnBnClickedButtonReset2();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CANCEL)->GetSafeHwnd())
+		{
+			OnBnClickedButtonCancel();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_B_REGISTER)->GetSafeHwnd())
+		{
+			OnBnClickedButtonBRegister();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_B_DELETE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonBDelete();
+		}
+	}
+	while( PeekMessage(pMsg, NULL, WM_LBUTTONDOWN, WM_LBUTTONUP, PM_REMOVE) );
 
 	return CDialog::PreTranslateMessage(pMsg);
 }

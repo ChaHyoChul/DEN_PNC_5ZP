@@ -29,6 +29,13 @@ CSetupTeachingAutoCalCoordOffsetDlg::~CSetupTeachingAutoCalCoordOffsetDlg()
 void CSetupTeachingAutoCalCoordOffsetDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CDialogListPage::DoDataExchange(pDX);
+
+	DDX_Control(pDX, IDC_CHECK_DUMMY, chkBtnDummy_);
+	DDX_Control(pDX, IDC_CHECK_AAXIS_HORIZ, chkBtnAAxisHoriz_);
+	DDX_Control(pDX, IDC_CHECK_XAXIS_CENTER, chkBtnXAxisCenter_);
+	DDX_Control(pDX, IDC_CHECK_BAXIS_HORIZ, chkBtnBAxisHoriz_);
+	DDX_Control(pDX, IDC_CHECK_YAXIS_CENTER, chkBtnYAxisCenter_);
+	DDX_Control(pDX, IDC_CHECK_ZAXIS_ORG_OFFSET, chkBtnZAxisOrgOffset_);
 }
 
 void CSetupTeachingAutoCalCoordOffsetDlg::StartPageWork()
@@ -62,13 +69,6 @@ BEGIN_MESSAGE_MAP(CSetupTeachingAutoCalCoordOffsetDlg, CDialogListPage)
 	ON_WM_CTLCOLOR()
 	ON_MESSAGE(WM_NOTIFY_OPTIONDATA_LISTBOX, &CSetupTeachingAutoCalCoordOffsetDlg::OnNotifyPointDataListBox)
 	ON_WM_TIMER()
-	ON_BN_CLICKED(IDC_BUTTON_START_STOP, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedButtonStartStop)
-	ON_BN_CLICKED(IDC_CHECK_DUMMY, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckDummy)
-	ON_BN_CLICKED(IDC_CHECK_AAXIS_HORIZ, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckAaxisHoriz)
-	ON_BN_CLICKED(IDC_CHECK_XAXIS_CENTER, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckXaxisCenter)
-	ON_BN_CLICKED(IDC_CHECK_BAXIS_HORIZ, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckBaxisHoriz)
-	ON_BN_CLICKED(IDC_CHECK_YAXIS_CENTER, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckYaxisCenter)
-	ON_BN_CLICKED(IDC_CHECK_ZAXIS_ORG_OFFSET, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckZaxisOrgOffset)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -79,6 +79,44 @@ BOOL CSetupTeachingAutoCalCoordOffsetDlg::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
+
+	if (pMsg->message == WM_LBUTTONUP)
+	{
+		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_START_STOP)->GetSafeHwnd())
+		{
+			OnBnClickedButtonStartStop();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_DUMMY)->GetSafeHwnd())
+		{
+			OnBnClickedCheckDummy();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_AAXIS_HORIZ)->GetSafeHwnd())
+		{
+			OnBnClickedCheckAaxisHoriz();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_XAXIS_CENTER)->GetSafeHwnd())
+		{
+			OnBnClickedCheckXaxisCenter();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_BAXIS_HORIZ)->GetSafeHwnd())
+		{
+			OnBnClickedCheckBaxisHoriz();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_YAXIS_CENTER)->GetSafeHwnd())
+		{
+			OnBnClickedCheckYaxisCenter();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_ZAXIS_ORG_OFFSET)->GetSafeHwnd())
+		{
+			OnBnClickedCheckZaxisOrgOffset();
+		}
+	}
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
@@ -104,7 +142,24 @@ BOOL CSetupTeachingAutoCalCoordOffsetDlg::OnInitDialog()
 		DEFAULT_QUALITY, 
 		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") ); //_T("MS Sans Serif") );
 
+	fntText_.CreateFont(
+		20, 0,
+		0, 0, FW_BOLD, //FW_NORMAL, 
+		FALSE, FALSE, FALSE, 
+		ANSI_CHARSET, 
+		OUT_DEFAULT_PRECIS, 
+		CLIP_DEFAULT_PRECIS, 
+		DEFAULT_QUALITY, 
+		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") ); //_T("MS Sans Serif") );
+
 	((CButton *)GetDlgItem(IDC_BUTTON_START_STOP))->SetFont( &fntBtn_, TRUE );
+	((CButton *)GetDlgItem(IDC_CHECK_DUMMY))->SetFont( &fntText_, TRUE );
+	((CButton *)GetDlgItem(IDC_CHECK_AAXIS_HORIZ))->SetFont( &fntText_, TRUE );
+	((CButton *)GetDlgItem(IDC_CHECK_BAXIS_HORIZ))->SetFont( &fntText_, TRUE );
+	((CButton *)GetDlgItem(IDC_CHECK_XAXIS_CENTER))->SetFont( &fntText_, TRUE );
+	((CButton *)GetDlgItem(IDC_CHECK_YAXIS_CENTER))->SetFont( &fntText_, TRUE );
+	((CButton *)GetDlgItem(IDC_CHECK_ZAXIS_ORG_OFFSET))->SetFont( &fntText_, TRUE );
+	((CButton *)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL))->SetFont( &fntText_, TRUE );
 
 	//////////////////////////////////////////////////////////////////////////
 	//
@@ -129,12 +184,12 @@ BOOL CSetupTeachingAutoCalCoordOffsetDlg::OnInitDialog()
 
 	int		nNumRow = 2;
 	CString strRowName[] = { _T("Name"), _T("Value") };
-	int		nRowWidth[] = { 260, 140, 90, 90, 90, 90, 90 };		// 420 = 280 + 140
+	int		nRowWidth[] = { 350, 140, 90, 90, 90, 90, 90 };		// 420 = 280 + 140
 
 	hcutil::GetControlPos2( IDC_STATIC_TITLE, this, &rcTemp, &CUIrectSTAO, TRUE );
 	pTitleBarWnd_ = new CTitleBarWnd();
 	ASSERT( pTitleBarWnd_ );
-	pTitleBarWnd_->InitResource( CString(_T("Parameter")), pa::CLR_SETUP_TEACHING, RGB(32, 32, 32), RGB(32, 32, 32), CSize(0, 14) ); //CSize(8, 16) );
+	pTitleBarWnd_->InitResource( CString(_T("Parameter")), pa::CLR_SETUP_TEACHING, RGB(32, 32, 32), RGB(32, 32, 32), CSize(8, 16) ); //CSize(8, 16) );
 	pTitleBarWnd_->InitResourceEx( nNumRow, strRowName, nRowWidth, 24 );
 	pTitleBarWnd_->Create( this, rcTemp, IDC_STATIC_TITLE ); //IDC_STATIC_TEACHING_OTION_TITLE_AREA );
 	pTitleBarWnd_->SetWindowPos( &wndTop, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE );
@@ -145,8 +200,8 @@ BOOL CSetupTeachingAutoCalCoordOffsetDlg::OnInitDialog()
 
 	pParamListBox_ = new COptionDataListBox();
 	pParamListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pParamListBox_->SetFontSize( 0, 15 );
-	pParamListBox_->SetItemHeight( 30 );
+	pParamListBox_->SetFontSize( 10, 20 );
+	pParamListBox_->SetItemHeight( 35 );
 	pParamListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pParamListBox_->SetID( IDC_STATIC_LIST_AREA );
 	pParamListBox_->Create( WS_CHILD|WS_VISIBLE, rcTemp, this, IDC_STATIC_LIST_AREA );
@@ -563,11 +618,26 @@ void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedButtonStartStop()
 	}
 }
 
-void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckDummy() { }
-void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckAaxisHoriz() {  }
-void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckXaxisCenter() {  }
-void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckBaxisHoriz() { }
-void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckYaxisCenter() { }
-void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckZaxisOrgOffset() {  }
+void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckDummy() 
+{ 
+}
 
+void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckAaxisHoriz() 
+{ 
+}
 
+void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckXaxisCenter() 
+{  
+}
+
+void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckBaxisHoriz() 
+{ 
+}
+
+void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckYaxisCenter() 
+{ 
+}
+
+void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckZaxisOrgOffset()
+{  
+}

@@ -25,6 +25,7 @@ CSetupMenuDlg::~CSetupMenuDlg()
 void CSetupMenuDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CDialogListPage::DoDataExchange(pDX);
+	DDX_Control(pDX, IDC_CHECK_NO_NDDE_PASSWORD, btnNoNeedPassword_);
 }
 
 void CSetupMenuDlg::StartPageWork()
@@ -50,10 +51,8 @@ void CSetupMenuDlg::StartPageWork()
 // 		break;
 // 	}
 #endif 
-
-// 	((CButton*)GetDlgItem(IDC_BUTTON_AUTOLOADER))->EnableWindow( bEnableButton );
-
-	((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetCheck( theApp.bNoNeedEnterPassword_ );
+//	((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetCheck( theApp.bNoNeedEnterPassword_ );
+	isNoNeedPassword_ = theApp.bNoNeedEnterPassword_;
 
 	//////////////////////////////////////////////////////////////////////////
 	//
@@ -62,7 +61,8 @@ void CSetupMenuDlg::StartPageWork()
 	{
 		((CButton*)GetDlgItem(IDC_BUTTON_TERM))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->ShowWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetCheck( FALSE );
+//		((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetCheck( FALSE );
+		isNoNeedPassword_ = FALSE;
 	}
 	else 
 	{
@@ -85,7 +85,8 @@ void CSetupMenuDlg::StopPageWork()
 
 	((CButton*)GetDlgItem(IDC_BUTTON_AUTOLOADER))->EnableWindow( bEnableButton );
 
-	((CButton *)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetCheck( theApp.bNoNeedEnterPassword_ );
+//	((CButton *)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetCheck( theApp.bNoNeedEnterPassword_ );
+	isNoNeedPassword_ = theApp.bNoNeedEnterPassword_;
 
 	//////////////////////////////////////////////////////////////////////////
 	// 
@@ -93,7 +94,8 @@ void CSetupMenuDlg::StopPageWork()
 	{
 		((CButton*)GetDlgItem(IDC_BUTTON_TERM))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->ShowWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetCheck( FALSE );
+// 		((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetCheck( FALSE );
+		isNoNeedPassword_ = FALSE;
 	}
 	else 
 	{
@@ -112,21 +114,9 @@ void CSetupMenuDlg::UpdatePage()
 
 BEGIN_MESSAGE_MAP(CSetupMenuDlg, CDialogListPage)
 	ON_WM_DESTROY()
-	ON_BN_CLICKED(IDC_BUTTON_TEACHING, &CSetupMenuDlg::OnBnClickedButtonTeaching)
-	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CSetupMenuDlg::OnBnClickedButtonClose)
-	ON_BN_CLICKED(IDC_BUTTON_TOOL, &CSetupMenuDlg::OnBnClickedButtonTool)
 	ON_WM_CTLCOLOR()
-	ON_BN_CLICKED(IDC_BUTTON_AUTOLOADER, &CSetupMenuDlg::OnBnClickedButtonAutoloader)
-	ON_BN_CLICKED(IDC_BUTTON_OPTION, &CSetupMenuDlg::OnBnClickedButtonOption)
-	ON_BN_CLICKED(IDC_CHECK_NO_NDDE_PASSWORD, &CSetupMenuDlg::OnBnClickedCheckNoNddePassword)
-	ON_BN_CLICKED(IDC_BUTTON_IO, &CSetupMenuDlg::OnBnClickedButtonIo)
-	ON_BN_CLICKED(IDC_BUTTON_TERM, &CSetupMenuDlg::OnBnClickedButtonTerm)
-	ON_BN_CLICKED(IDC_BUTTON_LOG, &CSetupMenuDlg::OnBnClickedButtonLog)
 	ON_WM_SHOWWINDOW()
-	ON_BN_CLICKED(IDC_BUTTON_SYSTEM, &CSetupMenuDlg::OnBnClickedButtonSystem)
 	ON_WM_PAINT()
-	ON_BN_CLICKED(IDC_BUTTON_MULTIORG, &CSetupMenuDlg::OnBnClickedButtonMultiorg)
-	ON_BN_CLICKED(IDC_BUTTON_SERVICE, &CSetupMenuDlg::OnBnClickedButtonService)
 	ON_WM_TIMER()
 	ON_WM_DRAWITEM()
 END_MESSAGE_MAP()
@@ -139,6 +129,64 @@ BOOL CSetupMenuDlg::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
+
+	if (pMsg->message == WM_LBUTTONUP)
+	{
+		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_TEACHING)->GetSafeHwnd())
+		{
+			OnBnClickedButtonTeaching();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CLOSE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonClose();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_TOOL)->GetSafeHwnd())
+		{
+			OnBnClickedButtonTool();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_AUTOLOADER)->GetSafeHwnd())
+		{
+			OnBnClickedButtonAutoloader();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_OPTION)->GetSafeHwnd())
+		{
+			OnBnClickedButtonOption();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_IO)->GetSafeHwnd())
+		{
+			OnBnClickedButtonIo();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_TERM)->GetSafeHwnd())
+		{
+			OnBnClickedButtonTerm();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_LOG)->GetSafeHwnd())
+		{
+			OnBnClickedButtonLog();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SYSTEM)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSystem();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SERVICE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonService();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD)->GetSafeHwnd())
+		{
+			OnBnClickedCheckNoNddePassword();
+		}
+	}
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
@@ -234,7 +282,7 @@ BOOL CSetupMenuDlg::OnInitDialog()
 	//////////////////////////////////////////////////////////////////////////
 	//
 	fntCheckBox_.CreateFont( 
-		16, 0, 
+		20, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -247,6 +295,8 @@ BOOL CSetupMenuDlg::OnInitDialog()
 	((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetFont( &fntCheckBox_, FALSE );
 
 	((CButton*)GetDlgItem(IDC_BUTTON_SERVICE))->ShowWindow(SW_HIDE);
+
+	isNoNeedPassword_ = FALSE;
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
@@ -486,7 +536,17 @@ HBRUSH CSetupMenuDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 
 void CSetupMenuDlg::OnBnClickedCheckNoNddePassword()
 {
-	theApp.bNoNeedEnterPassword_ = ((CButton *)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->GetCheck();
+	if (isNoNeedPassword_ == FALSE)
+	{
+		isNoNeedPassword_ = TRUE;
+	}
+
+	else
+	{
+		isNoNeedPassword_ = FALSE;
+	}
+//	theApp.bNoNeedEnterPassword_ = ((CButton *)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->GetCheck();
+	theApp.bNoNeedEnterPassword_ = isNoNeedPassword_;
 	pa::PPAStatus->GetThreadState()->bNoNeedPassword = theApp.bNoNeedEnterPassword_;
 	//////////////////////////////////////////////////////////////////////////
 	// log
@@ -629,54 +689,6 @@ void CSetupMenuDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct)
 	dc.SetTextColor(RGB(0, 0, 0));     //Setting the Text Color
 
 	state = lpDrawItemStruct->itemState;
-	if (state & ODS_SELECTED)
-	{
-		switch (nIDCtl)
-		{
-		case IDC_BUTTON_TEACHING:
-			dc.FillSolidRect(&rctBtn, RGB( 178, 235, 235 ));   //Setting the Text Background color
-			dc.SetBkColor(RGB( 178, 235, 235 ));   //Setting the Text Background color
-			break;
-
-		case IDC_BUTTON_TOOL:
-			dc.FillSolidRect(&rctBtn, RGB( 189, 235, 182 ));   //Setting the Text Background color
-			dc.SetBkColor(RGB( 189, 235, 182 ));   //Setting the Text Background color
-			break;
-
-		case IDC_BUTTON_AUTOLOADER:
-			dc.FillSolidRect(&rctBtn, RGB( 230, 204, 192 ));   //Setting the Text Background color
-			dc.SetBkColor(RGB( 230, 204, 192 ));   //Setting the Text Background color
-			break;
-
-		case IDC_BUTTON_OPTION:
-			dc.FillSolidRect(&rctBtn, RGB( 235, 178, 235 ));   //Setting the Text Background color
-			dc.SetBkColor(RGB( 235, 178, 235 ));   //Setting the Text Background color
-			break;
-
-		case IDC_BUTTON_CLOSE:
-			dc.FillSolidRect(&rctBtn, RGB( 108, 108, 200 ));   //Setting the Text Background color
-			dc.SetBkColor(RGB( 108, 108, 200 ));   //Setting the Text Background color
-			break;
-
-		case IDC_BUTTON_IO:
-			dc.FillSolidRect(&rctBtn, RGB( 178, 235, 235 ));   //Setting the Text Background color
-			dc.SetBkColor(RGB( 178, 235, 235 ));   //Setting the Text Background color
-			break;
-
-		case IDC_BUTTON_LOG:
-			dc.FillSolidRect(&rctBtn, RGB( 230, 224, 172 ));   //Setting the Text Background color
-			dc.SetBkColor(RGB( 230, 224, 172 ));   //Setting the Text Background color
-			break;
-
-		case IDC_BUTTON_TERM:
-		case IDC_BUTTON_MULTIORG:
-		case IDC_BUTTON_SYSTEM:
-		case IDC_BUTTON_SERVICE:
-			dc.FillSolidRect(&rctBtn, RGB( 200, 200, 200 ));   //Setting the Text Background color
-			dc.SetBkColor(RGB( 200, 200, 200 ));   //Setting the Text Background color
-			break;
-		}
-	}
 
 	if (state & ODS_DISABLED)
 	{
@@ -687,5 +699,33 @@ void CSetupMenuDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct)
 
 	::GetWindowText(lpDrawItemStruct->hwndItem,buffer,MAX_PATH); //Get the Caption of Button Window 
 	dc.DrawText(buffer,&rctBtn,DT_CENTER|DT_VCENTER|DT_SINGLELINE);//Redraw the  Caption of Button Window 
+
+	if (nIDCtl ==  IDC_CHECK_NO_NDDE_PASSWORD)
+	{
+		CRect rectCheck;
+		rectCheck.left = rctBtn.left + 10;
+		rectCheck.right = rectCheck.left + 30;
+		rectCheck.top = (rctBtn.top + rctBtn.bottom) / 2 - 15;
+		rectCheck.bottom = rectCheck.top + 30;
+		if (!isNoNeedPassword_)
+		{
+			dc.DrawFrameControl( &rectCheck, DFC_BUTTON, DFCS_BUTTONCHECK );
+		}
+		else
+		{
+			dc.DrawFrameControl( &rectCheck, DFC_BUTTON, DFCS_BUTTONCHECK | DFCS_CHECKED );
+		}
+
+		CRect rectText;
+		rectText.left = rectCheck.right + 10;
+		rectText.right = rctBtn.right;
+		rectText.top = rectCheck.top;
+		rectText.bottom = rectCheck.bottom;
+		
+		dc.SetBkColor(pa::CLR_SETUP_MAIN);   //Setting the Text Background color
+		dc.DrawText(_T("No need to enter password"), &rectText, DT_VCENTER|DT_SINGLELINE);
+	}
+
+
 	dc.Detach();  // Detach the Button DC
 }

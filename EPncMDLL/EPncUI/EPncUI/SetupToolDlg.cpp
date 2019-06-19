@@ -77,23 +77,9 @@ void CSetupToolDlg::StopPageWork()
 //////////////////////////////////////////////////////////////////////////
 
 BEGIN_MESSAGE_MAP(CSetupToolDlg, CDialogListPage)
-	ON_BN_CLICKED(IDC_BUTTON_UP, &CSetupToolDlg::OnBnClickedButtonUp)
-	ON_BN_CLICKED(IDC_BUTTON_DOWN, &CSetupToolDlg::OnBnClickedButtonDown)
-	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CSetupToolDlg::OnBnClickedButtonClose)
 	ON_WM_DESTROY()
 	ON_WM_CTLCOLOR()
 	ON_WM_TIMER()
-	ON_BN_CLICKED(IDC_BUTTON_GET_TOOL, &CSetupToolDlg::OnBnClickedButtonGetTool)
-	ON_BN_CLICKED(IDC_BUTTON_TOOL_RETURN, &CSetupToolDlg::OnBnClickedButtonToolReturn)
-	ON_BN_CLICKED(IDC_BUTTON_RESET_TOOL_NO, &CSetupToolDlg::OnBnClickedButtonResetToolNo)
-	ON_BN_CLICKED(IDC_CHECK_TOOL_CLAMP_UNCLAMP, &CSetupToolDlg::OnBnClickedCheckToolClampUnclamp)
-	ON_BN_CLICKED(IDC_CHECK_SPINDLE_RUN, &CSetupToolDlg::OnBnClickedCheckSpindleRun)
-	ON_BN_CLICKED(IDC_CHECK_ATC_DOOR, &CSetupToolDlg::OnBnClickedCheckAtcDoor)
-	ON_BN_CLICKED(IDC_BUTTON_CLEAR_ERROR, &CSetupToolDlg::OnBnClickedButtonClearError)
-	ON_BN_CLICKED(IDC_BUTTON_RESET_USAGE_TIME, &CSetupToolDlg::OnBnClickedButtonResetUsageTime)
-	ON_BN_CLICKED(IDC_BUTTON_EDIT_TOOL, &CSetupToolDlg::OnBnClickedButtonEditTool)
-	ON_BN_CLICKED(IDC_CHECK_MAX_USAGE_TIME, &CSetupToolDlg::OnBnClickedCheckMaxUsageTime)
-	ON_BN_CLICKED(IDC_CHECK_USING_BACKUP_TOOL, &CSetupToolDlg::OnBnClickedCheckUsingBackupTool)
 	ON_WM_PAINT()
 END_MESSAGE_MAP()
 
@@ -105,6 +91,79 @@ BOOL CSetupToolDlg::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
+
+	if ( pMsg->message == WM_LBUTTONUP )
+	{
+		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_UP)->GetSafeHwnd())
+		{
+			OnBnClickedButtonUp();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_DOWN)->GetSafeHwnd())
+		{
+			OnBnClickedButtonDown();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CLOSE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonClose();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_GET_TOOL)->GetSafeHwnd())
+		{
+			OnBnClickedButtonGetTool();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_TOOL_RETURN)->GetSafeHwnd())
+		{
+			OnBnClickedButtonToolReturn();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_RESET_TOOL_NO)->GetSafeHwnd())
+		{
+			OnBnClickedButtonResetToolNo();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP)->GetSafeHwnd())
+		{
+			OnBnClickedCheckToolClampUnclamp();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_SPINDLE_RUN)->GetSafeHwnd())
+		{
+			OnBnClickedCheckSpindleRun();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_ATC_DOOR)->GetSafeHwnd())
+		{
+			OnBnClickedCheckAtcDoor();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CLEAR_ERROR)->GetSafeHwnd())
+		{
+			OnBnClickedButtonClearError();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_RESET_USAGE_TIME)->GetSafeHwnd())
+		{
+			OnBnClickedButtonResetUsageTime();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_EDIT_TOOL)->GetSafeHwnd())
+		{
+			OnBnClickedButtonEditTool();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_MAX_USAGE_TIME)->GetSafeHwnd())
+		{
+			OnBnClickedCheckMaxUsageTime();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_USING_BACKUP_TOOL)->GetSafeHwnd())
+		{
+			OnBnClickedCheckUsingBackupTool();
+		}
+	}
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }

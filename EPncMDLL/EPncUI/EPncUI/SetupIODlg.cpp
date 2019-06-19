@@ -53,7 +53,6 @@ void CSetupIODlg::UpdatePage()
 
 BEGIN_MESSAGE_MAP(CSetupIODlg, CDialogListPage)
 	ON_WM_DESTROY()
-	ON_BN_CLICKED(IDC_BUTTON_BACK, &CSetupIODlg::OnBnClickedButtonBack)
 	ON_WM_CTLCOLOR()
 	ON_WM_TIMER()
 	ON_WM_PAINT()
@@ -67,6 +66,15 @@ BOOL CSetupIODlg::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
+
+	if (pMsg->message == WM_LBUTTONUP || pMsg->message == WM_POINTERUP)
+	{
+		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_BACK)->GetSafeHwnd())
+		{
+			OnBnClickedButtonBack();
+		}
+	}
+	while( PeekMessage(pMsg, NULL, WM_LBUTTONDOWN, WM_LBUTTONUP, PM_REMOVE) );
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }

@@ -356,6 +356,7 @@
 #define IDC_CHECK_NO_NDDE_PASSWORD      1239
 #define IDC_BUTTON1                     1240
 #define IDC_RADIO_TOOL_ERR_OCCURED_STOP 1240
+#define IDC_CHECK_NO_NDDE_PASSWORD2     1240
 #define IDC_BUTTON12                    1241
 #define IDC_BUTTON5                     1241
 #define IDC_RADIO_TOOL_ERR_RESTART_FROM_TOOL_CHANGE_LINE 1241
@@ -682,6 +683,7 @@
 #define IDC_BUTTON_PC_3                 1477
 #define IDC_BUTTON_PC_4                 1478
 #define IDC_BUTTON_MC_5                 1479
+#define IDC_STATIC_CHECK                1480
 
 // Next default values for new objects
 // 
@@ -689,7 +691,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        183
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1480
+#define _APS_NEXT_CONTROL_VALUE         1481
 #define _APS_NEXT_SYMED_VALUE           109
 #endif
 #endif

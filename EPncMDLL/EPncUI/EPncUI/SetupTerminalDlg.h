@@ -110,7 +110,7 @@ public:
 	afx_msg void OnBnClickedButtonSend();
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
-	afx_msg void OnBnClickedButtonClose();
+	void OnBnClickedButtonClose();
 	CButton btnBack_;
 protected:
 	virtual void PreInitDialog();

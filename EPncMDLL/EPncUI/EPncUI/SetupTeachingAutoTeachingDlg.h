@@ -14,7 +14,8 @@ class CSetupTeachingAutoTeachingDlg : public CDialogListPage
 	COptionDataListBox*	pParamListBox_;
 
 	CBrush	brhBkgnd_;		// 배경색 
-	CFont	fntBtn_;		// Run 버튼  
+	CFont	fntBtn_;		// Run 버튼 
+	CFont	fntText_;
 	CRect	CUIrectSTAT; 
 	
 	int		nIsPressStopButton_;

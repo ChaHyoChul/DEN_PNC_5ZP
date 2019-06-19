@@ -206,6 +206,9 @@ void COptionDataListBox::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 
 void COptionDataListBox::OnLButtonUp(UINT nFlags, CPoint point)
 {
+	
+
+
 	int nCurSel = GetCurSel();
 	int nCurSelSub = -1;
 	int	i;

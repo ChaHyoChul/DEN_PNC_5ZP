@@ -53,62 +53,9 @@ void CSetupTerminalDlg::UpdatePage()
 //////////////////////////////////////////////////////////////////////////
 
 BEGIN_MESSAGE_MAP(CSetupTerminalDlg, CDialogListPage)
-	ON_BN_CLICKED(IDC_BUTTON_TILT, &CSetupTerminalDlg::OnBnClickedButtonTilt)
-	ON_BN_CLICKED(IDC_BUTTON_1, &CSetupTerminalDlg::OnBnClickedButton1)
-	ON_BN_CLICKED(IDC_BUTTON_2, &CSetupTerminalDlg::OnBnClickedButton2)
-	ON_BN_CLICKED(IDC_BUTTON_3, &CSetupTerminalDlg::OnBnClickedButton3)
-	ON_BN_CLICKED(IDC_BUTTON_4, &CSetupTerminalDlg::OnBnClickedButton4)
-	ON_BN_CLICKED(IDC_BUTTON_5, &CSetupTerminalDlg::OnBnClickedButton5)
-	ON_BN_CLICKED(IDC_BUTTON_6, &CSetupTerminalDlg::OnBnClickedButton6)
-	ON_BN_CLICKED(IDC_BUTTON_7, &CSetupTerminalDlg::OnBnClickedButton7)
-	ON_BN_CLICKED(IDC_BUTTON_8, &CSetupTerminalDlg::OnBnClickedButton8)
-	ON_BN_CLICKED(IDC_BUTTON_9, &CSetupTerminalDlg::OnBnClickedButton9)
-	ON_BN_CLICKED(IDC_BUTTON_0, &CSetupTerminalDlg::OnBnClickedButton0)
-	ON_BN_CLICKED(IDC_BUTTON_MINUS, &CSetupTerminalDlg::OnBnClickedButtonMinus)
-	ON_BN_CLICKED(IDC_BUTTON_PLUS, &CSetupTerminalDlg::OnBnClickedButtonPlus)
-	ON_BN_CLICKED(IDC_BUTTON_Q, &CSetupTerminalDlg::OnBnClickedButtonQ)
-	ON_BN_CLICKED(IDC_BUTTON_W, &CSetupTerminalDlg::OnBnClickedButtonW)
-	ON_BN_CLICKED(IDC_BUTTON_E, &CSetupTerminalDlg::OnBnClickedButtonE)
-	ON_BN_CLICKED(IDC_BUTTON_R, &CSetupTerminalDlg::OnBnClickedButtonR)
-	ON_BN_CLICKED(IDC_BUTTON_T, &CSetupTerminalDlg::OnBnClickedButtonT)
-	ON_BN_CLICKED(IDC_BUTTON_Y, &CSetupTerminalDlg::OnBnClickedButtonY)
-	ON_BN_CLICKED(IDC_BUTTON_U, &CSetupTerminalDlg::OnBnClickedButtonU)
-	ON_BN_CLICKED(IDC_BUTTON_I, &CSetupTerminalDlg::OnBnClickedButtonI)
-	ON_BN_CLICKED(IDC_BUTTON_O, &CSetupTerminalDlg::OnBnClickedButtonO)
-	ON_BN_CLICKED(IDC_BUTTON_P, &CSetupTerminalDlg::OnBnClickedButtonP)
-	ON_BN_CLICKED(IDC_BUTTON_BRACKET1, &CSetupTerminalDlg::OnBnClickedButtonBracket1)
-	ON_BN_CLICKED(IDC_BUTTON_BRACKET2, &CSetupTerminalDlg::OnBnClickedButtonBracket2)
-	ON_BN_CLICKED(IDC_BUTTON_A, &CSetupTerminalDlg::OnBnClickedButtonA)
-	ON_BN_CLICKED(IDC_BUTTON_S, &CSetupTerminalDlg::OnBnClickedButtonS)
-	ON_BN_CLICKED(IDC_BUTTON_D, &CSetupTerminalDlg::OnBnClickedButtonD)
-	ON_BN_CLICKED(IDC_BUTTON_F, &CSetupTerminalDlg::OnBnClickedButtonF)
-	ON_BN_CLICKED(IDC_BUTTON_G, &CSetupTerminalDlg::OnBnClickedButtonG)
-	ON_BN_CLICKED(IDC_BUTTON_H, &CSetupTerminalDlg::OnBnClickedButtonH)
-	ON_BN_CLICKED(IDC_BUTTON_J, &CSetupTerminalDlg::OnBnClickedButtonJ)
-	ON_BN_CLICKED(IDC_BUTTON_K, &CSetupTerminalDlg::OnBnClickedButtonK)
-	ON_BN_CLICKED(IDC_BUTTON_L, &CSetupTerminalDlg::OnBnClickedButtonL)
-	ON_BN_CLICKED(IDC_BUTTON_COLON, &CSetupTerminalDlg::OnBnClickedButtonColon)
-	ON_BN_CLICKED(IDC_BUTTON_QUOTE, &CSetupTerminalDlg::OnBnClickedButtonQuote)
-	ON_BN_CLICKED(IDC_BUTTON_H_B, &CSetupTerminalDlg::OnBnClickedButtonHB)
-	ON_BN_CLICKED(IDC_CHECK_SHIFT, &CSetupTerminalDlg::OnBnClickedCheckShift)
-	ON_BN_CLICKED(IDC_BUTTON_Z, &CSetupTerminalDlg::OnBnClickedButtonZ)
-	ON_BN_CLICKED(IDC_BUTTON_X, &CSetupTerminalDlg::OnBnClickedButtonX)
-	ON_BN_CLICKED(IDC_BUTTON_C, &CSetupTerminalDlg::OnBnClickedButtonC)
-	ON_BN_CLICKED(IDC_BUTTON_V, &CSetupTerminalDlg::OnBnClickedButtonV)
-	ON_BN_CLICKED(IDC_BUTTON_B, &CSetupTerminalDlg::OnBnClickedButtonB)
-	ON_BN_CLICKED(IDC_BUTTON_N, &CSetupTerminalDlg::OnBnClickedButtonN)
-	ON_BN_CLICKED(IDC_BUTTON_M, &CSetupTerminalDlg::OnBnClickedButtonM)
-	ON_BN_CLICKED(IDC_BUTTON_COMMA, &CSetupTerminalDlg::OnBnClickedButtonComma)
-	ON_BN_CLICKED(IDC_BUTTON_POINT, &CSetupTerminalDlg::OnBnClickedButtonPoint)
-	ON_BN_CLICKED(IDC_BUTTON_QUEST, &CSetupTerminalDlg::OnBnClickedButtonQuest)
-	ON_BN_CLICKED(IDC_CHECK_SEND_MODE, &CSetupTerminalDlg::OnBnClickedCheckSendMode)
-	ON_BN_CLICKED(IDC_BUTTON_SPACE, &CSetupTerminalDlg::OnBnClickedButtonSpace)
-	ON_BN_CLICKED(IDC_BUTTON_BACK, &CSetupTerminalDlg::OnBnClickedButtonBack)
 	ON_WM_DESTROY()
-	ON_BN_CLICKED(IDC_BUTTON_SEND, &CSetupTerminalDlg::OnBnClickedButtonSend)
 	ON_WM_CTLCOLOR()
 	ON_WM_TIMER()
-	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CSetupTerminalDlg::OnBnClickedButtonClose)
 	ON_WM_PAINT()
 END_MESSAGE_MAP()
 
@@ -120,6 +67,275 @@ BOOL CSetupTerminalDlg::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
+
+	if (pMsg->message == WM_LBUTTONUP || pMsg->message == WM_POINTERUP)
+	{
+		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_TILT)->GetSafeHwnd())
+		{
+			OnBnClickedButtonTilt();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_1)->GetSafeHwnd())
+		{
+			OnBnClickedButton1();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_2)->GetSafeHwnd())
+		{
+			OnBnClickedButton2();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_3)->GetSafeHwnd())
+		{
+			OnBnClickedButton3();
+		}
+		
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_4)->GetSafeHwnd())
+		{
+			OnBnClickedButton4();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_5)->GetSafeHwnd())
+		{
+			OnBnClickedButton5();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_6)->GetSafeHwnd())
+		{
+			OnBnClickedButton6();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_7)->GetSafeHwnd())
+		{
+			OnBnClickedButton7();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_8)->GetSafeHwnd())
+		{
+			OnBnClickedButton8();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_9)->GetSafeHwnd())
+		{
+			OnBnClickedButton9();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_0)->GetSafeHwnd())
+		{
+			OnBnClickedButton0();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_MINUS)->GetSafeHwnd())
+		{
+			OnBnClickedButtonMinus();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_PLUS)->GetSafeHwnd())
+		{
+			OnBnClickedButtonPlus();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_Q)->GetSafeHwnd())
+		{
+			OnBnClickedButtonQ();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_W)->GetSafeHwnd())
+		{
+			OnBnClickedButtonW();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_E)->GetSafeHwnd())
+		{
+			OnBnClickedButtonE();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_R)->GetSafeHwnd())
+		{
+			OnBnClickedButtonR();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_T)->GetSafeHwnd())
+		{
+			OnBnClickedButtonT();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_Y)->GetSafeHwnd())
+		{
+			OnBnClickedButtonY();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_U)->GetSafeHwnd())
+		{
+			OnBnClickedButtonU();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_I)->GetSafeHwnd())
+		{
+			OnBnClickedButtonI();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_O)->GetSafeHwnd())
+		{
+			OnBnClickedButtonO();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_P)->GetSafeHwnd())
+		{
+			OnBnClickedButtonP();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_BRACKET1)->GetSafeHwnd())
+		{
+			OnBnClickedButtonBracket1();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_BRACKET2)->GetSafeHwnd())
+		{
+			OnBnClickedButtonBracket2();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_A)->GetSafeHwnd())
+		{
+			OnBnClickedButtonA();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_S)->GetSafeHwnd())
+		{
+			OnBnClickedButtonS();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_D)->GetSafeHwnd())
+		{
+			OnBnClickedButtonD();
+		}
+			
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_F)->GetSafeHwnd())
+		{
+			OnBnClickedButtonF();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_G)->GetSafeHwnd())
+		{
+			OnBnClickedButtonG();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_H)->GetSafeHwnd())
+		{
+			OnBnClickedButtonH();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_J)->GetSafeHwnd())
+		{
+			OnBnClickedButtonJ();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_K)->GetSafeHwnd())
+		{
+			OnBnClickedButtonK();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_L)->GetSafeHwnd())
+		{
+			OnBnClickedButtonL();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_COLON)->GetSafeHwnd())
+		{
+			OnBnClickedButtonColon();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_QUOTE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonQuote();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_H_B)->GetSafeHwnd())
+		{
+			OnBnClickedButtonHB();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_SHIFT)->GetSafeHwnd())
+		{
+			OnBnClickedCheckShift();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_Z)->GetSafeHwnd())
+		{
+			OnBnClickedButtonZ();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_X)->GetSafeHwnd())
+		{
+			OnBnClickedButtonX();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_C)->GetSafeHwnd())
+		{
+			OnBnClickedButtonC();
+		}
+		
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_V)->GetSafeHwnd())
+		{
+			OnBnClickedButtonV();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_B)->GetSafeHwnd())
+		{
+			OnBnClickedButtonB();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_N)->GetSafeHwnd())
+		{
+			OnBnClickedButtonN();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_M)->GetSafeHwnd())
+		{
+			OnBnClickedButtonM();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_COMMA)->GetSafeHwnd())
+		{
+			OnBnClickedButtonComma();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_POINT)->GetSafeHwnd())
+		{
+			OnBnClickedButtonPoint();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_QUEST)->GetSafeHwnd())
+		{
+			OnBnClickedButtonQuest();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_SEND_MODE)->GetSafeHwnd())
+		{
+			OnBnClickedCheckSendMode();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SPACE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSpace();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_BACK)->GetSafeHwnd())
+		{
+			OnBnClickedButtonBack();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SEND)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSend();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CLOSE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonClose();
+		}
+	}
+	while( PeekMessage(pMsg, NULL, WM_LBUTTONDOWN, WM_LBUTTONUP, PM_REMOVE) );
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
