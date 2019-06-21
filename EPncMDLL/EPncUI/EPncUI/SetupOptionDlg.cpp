@@ -151,6 +151,24 @@ BEGIN_MESSAGE_MAP(CSetupOptionDlg, CDialogListPage)
 	ON_WM_CTLCOLOR()
 	ON_WM_TIMER()
 	ON_WM_PAINT()
+	ON_BN_CLICKED(IDC_CHECK_DEMO_MODE, &CSetupOptionDlg::OnBnClickedCheckDemoMode)
+	ON_BN_CLICKED(IDC_RADIO_SELECT_OPER_M28, &CSetupOptionDlg::OnBnClickedRadioSelectOperM28)
+	ON_BN_CLICKED(IDC_RADIO_SELECT_OPER_M28_2, &CSetupOptionDlg::OnBnClickedRadioSelectOperM282)
+	ON_BN_CLICKED(IDC_CHECK_USING_BLOCK_AUTOLOADER, &CSetupOptionDlg::OnBnClickedCheckUsingBlockAutoloader)
+	ON_BN_CLICKED(IDC_CHECK_USING_DETECT_BLOCK_SENSOR, &CSetupOptionDlg::OnBnClickedCheckUsingDetectBlockSensor)
+	ON_BN_CLICKED(IDC_CHECK_USING_FLOW_SENSOR, &CSetupOptionDlg::OnBnClickedCheckUsingFlowSensor)
+	ON_BN_CLICKED(IDC_CHECK_INVALID_NC_CODE, &CSetupOptionDlg::OnBnClickedCheckInvalidNcCode)
+	ON_BN_CLICKED(IDC_CHECK_NC_FILE_TAG, &CSetupOptionDlg::OnBnClickedCheckNcFileTag)
+	ON_BN_CLICKED(IDC_CHECK_TRANSFORM_COORDINATE, &CSetupOptionDlg::OnBnClickedCheckTransformCoordinate)
+	ON_BN_CLICKED(IDC_CHECK_USING_SPINDLE_AIR_PURGE, &CSetupOptionDlg::OnBnClickedCheckUsingSpindleAirPurge)
+	ON_BN_CLICKED(IDC_CHECK_USING_OP_PANEL, &CSetupOptionDlg::OnBnClickedCheckUsingOpPanel)
+	ON_BN_CLICKED(IDC_CHECK_USING_AIR_PRESSURE_LIMIT, &CSetupOptionDlg::OnBnClickedCheckUsingAirPressureLimit)
+	ON_BN_CLICKED(IDC_CHECK_USING_LOGGING, &CSetupOptionDlg::OnBnClickedCheckUsingLogging)
+	ON_BN_CLICKED(IDC_RADIO_TOOL_ERR_OCCURED_STOP, &CSetupOptionDlg::OnBnClickedRadioToolErrOccuredStop)
+	ON_BN_CLICKED(IDC_RADIO_TOOL_ERR_RESTART_FROM_TOOL_CHANGE_LINE, &CSetupOptionDlg::OnBnClickedRadioToolErrRestartFromToolChangeLine)
+	ON_BN_CLICKED(IDC_RADIO_TOOL_ERR_OCCURED_RESTART_FROM_BEGIN, &CSetupOptionDlg::OnBnClickedRadioToolErrOccuredRestartFromBegin)
+	ON_BN_CLICKED(IDC_RADIO_TOOL_ERR_OCCURED_START_NEXT_NC_FILE, &CSetupOptionDlg::OnBnClickedRadioToolErrOccuredStartNextNcFile)
+	ON_BN_CLICKED(IDC_RADIO_TOOL_ERR_OCCURED_USER_CONFIRM, &CSetupOptionDlg::OnBnClickedRadioToolErrOccuredUserConfirm)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -184,31 +202,6 @@ BOOL CSetupOptionDlg::PreTranslateMessage(MSG* pMsg)
 			OnBnClickedButtonAirPressureInterval();
 		}
 
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_DEMO_MODE)->GetSafeHwnd())
-		{
-			OnBnClickedCheckDemoMode();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_RADIO_SELECT_OPER_M28)->GetSafeHwnd())
-		{
-			OnBnClickedRadioSelectOperM28();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2)->GetSafeHwnd())
-		{
-			OnBnClickedRadioSelectOperM282();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_USING_BLOCK_AUTOLOADER)->GetSafeHwnd())
-		{
-			OnBnClickedCheckUsingBlockAutoloader();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_USING_DETECT_BLOCK_SENSOR)->GetSafeHwnd())
-		{
-			OnBnClickedCheckUsingDetectBlockSensor();
-		}
-
 		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_FLOW_SENSOR_TIMEOUT)->GetSafeHwnd())
 		{
 			OnBnClickedButtonFlowSensorTimeout();
@@ -219,74 +212,9 @@ BOOL CSetupOptionDlg::PreTranslateMessage(MSG* pMsg)
 			OnBnClickedButtonDownloadToColtrollor();
 		}
 
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_USING_FLOW_SENSOR)->GetSafeHwnd())
-		{
-			OnBnClickedCheckUsingFlowSensor();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_INVALID_NC_CODE)->GetSafeHwnd())
-		{
-			OnBnClickedCheckInvalidNcCode();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_NC_FILE_TAG)->GetSafeHwnd())
-		{
-			OnBnClickedCheckNcFileTag();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE)->GetSafeHwnd())
-		{
-			OnBnClickedCheckTransformCoordinate();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_USING_SPINDLE_AIR_PURGE)->GetSafeHwnd())
-		{
-			OnBnClickedCheckUsingSpindleAirPurge();
-		}
-
 		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_LOAD_FROM_FILE)->GetSafeHwnd())
 		{
 			OnBnClickedButtonLoadFromFile();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_USING_OP_PANEL)->GetSafeHwnd())
-		{
-			OnBnClickedCheckUsingOpPanel();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_USING_AIR_PRESSURE_LIMIT)->GetSafeHwnd())
-		{
-			OnBnClickedCheckUsingAirPressureLimit();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_USING_LOGGING)->GetSafeHwnd())
-		{
-			OnBnClickedCheckUsingLogging();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_STOP)->GetSafeHwnd())
-		{
-			OnBnClickedRadioToolErrOccuredStop();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_RADIO_TOOL_ERR_RESTART_FROM_TOOL_CHANGE_LINE)->GetSafeHwnd())
-		{
-			OnBnClickedRadioToolErrRestartFromToolChangeLine();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_RESTART_FROM_BEGIN)->GetSafeHwnd())
-		{
-			OnBnClickedRadioToolErrOccuredRestartFromBegin();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_START_NEXT_NC_FILE)->GetSafeHwnd())
-		{
-			OnBnClickedRadioToolErrOccuredStartNextNcFile();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_USER_CONFIRM)->GetSafeHwnd())
-		{
-			OnBnClickedRadioToolErrOccuredUserConfirm();
 		}
 	}
 

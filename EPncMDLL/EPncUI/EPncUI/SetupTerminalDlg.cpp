@@ -68,7 +68,7 @@ BOOL CSetupTerminalDlg::PreTranslateMessage(MSG* pMsg)
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
 
-	if (pMsg->message == WM_LBUTTONUP || pMsg->message == WM_POINTERUP)
+	if (pMsg->message == WM_LBUTTONUP)
 	{
 		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_TILT)->GetSafeHwnd())
 		{
@@ -335,7 +335,6 @@ BOOL CSetupTerminalDlg::PreTranslateMessage(MSG* pMsg)
 			OnBnClickedButtonClose();
 		}
 	}
-	while( PeekMessage(pMsg, NULL, WM_LBUTTONDOWN, WM_LBUTTONUP, PM_REMOVE) );
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }

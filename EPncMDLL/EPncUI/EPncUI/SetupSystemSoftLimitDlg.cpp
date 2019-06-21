@@ -106,8 +106,8 @@ BOOL CSetupSystemSoftLimitDlg::OnInitDialog()
 	pDataListBox_ = new COptionDataListBox();
 	ASSERT( pDataListBox_ );
 	pDataListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pDataListBox_->SetFontSize( 8, 16 );
-	pDataListBox_->SetItemHeight( 30 );
+	pDataListBox_->SetFontSize( 10, 20 );
+	pDataListBox_->SetItemHeight( 35 );
 	pDataListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pDataListBox_->SetID( IDC_STATIC_LIST_AREA );
 	pDataListBox_->Create( WS_CHILD|WS_VISIBLE, rcTemp, this, IDC_STATIC_LIST_AREA );

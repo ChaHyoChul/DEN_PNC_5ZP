@@ -81,6 +81,8 @@ BEGIN_MESSAGE_MAP(CSetupToolDlg, CDialogListPage)
 	ON_WM_CTLCOLOR()
 	ON_WM_TIMER()
 	ON_WM_PAINT()
+	ON_BN_CLICKED(IDC_CHECK_MAX_USAGE_TIME, &CSetupToolDlg::OnBnClickedCheckMaxUsageTime)
+	ON_BN_CLICKED(IDC_CHECK_USING_BACKUP_TOOL, &CSetupToolDlg::OnBnClickedCheckUsingBackupTool)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -152,16 +154,6 @@ BOOL CSetupToolDlg::PreTranslateMessage(MSG* pMsg)
 		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_EDIT_TOOL)->GetSafeHwnd())
 		{
 			OnBnClickedButtonEditTool();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_MAX_USAGE_TIME)->GetSafeHwnd())
-		{
-			OnBnClickedCheckMaxUsageTime();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_USING_BACKUP_TOOL)->GetSafeHwnd())
-		{
-			OnBnClickedCheckUsingBackupTool();
 		}
 	}
 
@@ -643,12 +635,14 @@ void CSetupToolDlg::updateState_MenuButton()
 		PREV_NAME_TOOL_CLAMP = curr_name_tool_clamp;
 		if( curr_name_tool_clamp != 0 ) {
 			// clamp
-			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetCheck(1);	
+//			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetCheck(1);
+			isToolClamp_ = TRUE;
 			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nClamp") );
 		}
 		else {
 			// unclamp
-			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetCheck(0);	
+//			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetCheck(0);
+			isToolClamp_ = FALSE;
 			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nUnclamp") );
 		}
 	}
@@ -682,20 +676,23 @@ void CSetupToolDlg::updateState_MenuButton()
 			if( curr_name_atc_door != 0 )
 			{
 				// open 
-				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
+//				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
+				isATCOpened_ = FALSE;
 				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
 			}
 			else 
 			{
 				// close 
-				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(1);
+//				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(1);
+				isATCOpened_ = TRUE;
 				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
 			}
 		}
 	}
 	else 
 	{
-		((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
+//		((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
+		isATCOpened_ = FALSE;
 		if( pa::MODEL_INFO.IsUsingATCDoor() == 0 ) {
 			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("") );
 		}
@@ -856,9 +853,18 @@ void CSetupToolDlg::OnBnClickedButtonResetToolNo()
 
 void CSetupToolDlg::OnBnClickedCheckToolClampUnclamp()
 {
-	int nBtnChk = chkBtnToolClamp_.GetCheck();
+//	int nBtnChk = chkBtnToolClamp_.GetCheck();
+	if (isToolClamp_ == FALSE)
+	{
+		isToolClamp_ = TRUE;
+	}
 
-	if( nBtnChk == 0 ) {
+	else
+	{
+		isToolClamp_ = FALSE;
+	}
+
+	if( isToolClamp_ == FALSE ) {
 		//////////////////////////////////////////////////////////////////////////
 		// log
 		writeLog( _T("tool clamp button click") );
@@ -883,12 +889,21 @@ void CSetupToolDlg::OnBnClickedCheckToolClampUnclamp()
 
 void CSetupToolDlg::OnBnClickedCheckSpindleRun()
 {
-	int nBtnChk = chkBtnSpindleRun_.GetCheck();
+//	int nBtnChk = chkBtnSpindleRun_.GetCheck();
+	if (isSpindleRun_ == FALSE)
+	{
+		isSpindleRun_ = TRUE;
+	}
 
-	if( nBtnChk != 0 ) {
+	else
+	{
+		isSpindleRun_ = FALSE;
+	}
+
+	if( isSpindleRun_ == TRUE ) {
 		//////////////////////////////////////////////////////////////////////////
 		// log
-		writeLog( _T("m30 button click") );
+		writeLog( _T("m03 button click") );
 		//////////////////////////////////////////////////////////////////////////
 		// Spindle Run
 		PPNC_IPC_CLIENT->SendMDACommand( "M03" );
@@ -931,6 +946,16 @@ void CSetupToolDlg::OnBnClickedCheckAtcDoor()
 	// DS200-4W : ATC Door 있음 
 	if( pa::MODEL_INFO.IsUsingATCDoor() )
 	{
+		if (isATCOpened_ == FALSE)
+		{
+			isATCOpened_ = TRUE;
+		}
+
+		else
+		{
+			isATCOpened_ = FALSE;
+		}
+
  		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_] == FALSE ) {
  			// open 되어 있으므로, close 한다 
  			PPNC_IPC_CLIENT->ATCDoor( FALSE );

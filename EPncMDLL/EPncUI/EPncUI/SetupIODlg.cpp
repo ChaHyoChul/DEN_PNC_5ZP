@@ -67,14 +67,13 @@ BOOL CSetupIODlg::PreTranslateMessage(MSG* pMsg)
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
 
-	if (pMsg->message == WM_LBUTTONUP || pMsg->message == WM_POINTERUP)
+	if (pMsg->message == WM_LBUTTONUP )
 	{
 		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_BACK)->GetSafeHwnd())
 		{
 			OnBnClickedButtonBack();
 		}
 	}
-	while( PeekMessage(pMsg, NULL, WM_LBUTTONDOWN, WM_LBUTTONUP, PM_REMOVE) );
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
@@ -155,25 +154,6 @@ void CSetupIODlg::OnBnClickedButtonBack()
 	ASSERT( pParentWnd_ );
 	pParentWnd_->PostMessage( WM_SETUP, (WPARAM)SETUP_BACK, (LPARAM)0 );
 }
-
-//void CSetupIODlg::OnBnClickedButtonEmoReset()
-//{
-//	if( pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR ) {
-//		//////////////////////////////////////////////////////////////////////////
-//		// log
-//		writeLog( _T("reset button click") );
-//		//////////////////////////////////////////////////////////////////////////
-//		// Reset
-//		PPNC_IPC_CLIENT->ErrorReset();
-//	} else {
-//		//////////////////////////////////////////////////////////////////////////
-//		// log
-//		writeLog( _T("emo button click") );
-//		//////////////////////////////////////////////////////////////////////////
-//		// EMO
-//		PPNC_IPC_CLIENT->Emergency();
-//	}
-//}
 
 HBRUSH CSetupIODlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 {

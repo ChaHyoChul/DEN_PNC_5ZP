@@ -117,6 +117,10 @@ public:
 	afx_msg void OnBnClickedCheckUsingBackupTool();
 	afx_msg void OnPaint();
 
+	BOOL isToolClamp_;
+	BOOL isSpindleRun_;
+	BOOL isATCOpened_;
+
 protected:
 	virtual void PreInitDialog();
 };
