@@ -21,6 +21,7 @@ public:
 		OPER_BTN_OPEN,
 		OPER_BTN_READY_POS,
 		OPER_BTN_TOOL,
+		OPER_BTN_TOOL_ERROR,	// Tool에 Error가 있을 때, 버튼 전환
 		OPER_BTN_BLOCK,			// Vacuum 과 같이 사용 
 		OPER_BTN_NCFILE_ADD,
 		OPER_BTN_NCFILE_DELETE,

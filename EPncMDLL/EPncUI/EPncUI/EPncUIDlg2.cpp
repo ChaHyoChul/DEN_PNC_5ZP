@@ -359,6 +359,7 @@ BOOL CEPncUIDlg2::OnInitDialog()
 // 		SetEvent( hEvent_ );
 // 	}
 	//////////////////////////////////////////////////////////////////////////
+	pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_HIDE);
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
@@ -490,6 +491,12 @@ BOOL CEPncUIDlg2::PreTranslateMessage(MSG* pMsg)
 			pOperButtonsEx_[OPER_BTN_TOOL]->update();
 		}
 
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->update();
+		}
+
 		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_BLOCK]->GetSafeHwnd())
 		{
 			pOperButtonsEx_[OPER_BTN_BLOCK]->bIsPress_ = TRUE;
@@ -619,7 +626,7 @@ void CEPncUIDlg2::initialize_OperButtons()
 {
 	UINT nID[] = {
 		IDC_BUTTON_V2_EMO, IDC_BUTTON_V2_SETUP, IDC_BUTTON_V2_START, IDC_BUTTON_V2_PAUSE, IDC_BUTTON_V2_STOP, 
-		IDC_BUTTON_V2_OPEN, IDC_BUTTON_V2_READY_POS, IDC_BUTTON_V2_TOOL, IDC_BUTTON_V2_BLOCK,
+		IDC_BUTTON_V2_OPEN, IDC_BUTTON_V2_READY_POS, IDC_BUTTON_V2_TOOL, IDC_BUTTON_V2_TOOL_ERROR, IDC_BUTTON_V2_BLOCK,
 		IDC_BUTTON_V2_NCFILE_ADD, IDC_BUTTON_V2_NCFILE_DELETE, 
 		IDC_BUTTON_V2_NCFILE_UP, IDC_BUTTON_V2_NCFILE_DOWN,
 		IDC_BUTTON_V2_TOOL_COLLET, IDC_BUTTON_V2_TOOL_ATCDOOR, IDC_BUTTON_V2_TOOL_RETURN, IDC_BUTTON_V2_TOOL_SETUP,
@@ -714,6 +721,17 @@ void CEPncUIDlg2::initialize_OperButtons()
 			_T("btn_tool_p"),
 			_T("btn_tool_d"),
 			_T("btn_tool"),
+			_T(""),
+			_T(""),
+		},
+		{
+			// TOOL Error 
+			_T("btn_tool_error"),
+			_T("btn_tool_d"),
+			_T("btn_tool_error_p"),
+			_T("btn_tool_error_p"),
+			_T("btn_tool_d"),
+			_T("btn_tool_error"),
 			_T(""),
 			_T(""),
 		},
@@ -1500,6 +1518,7 @@ LRESULT CEPncUIDlg2::OnImgButtonExClicked(WPARAM wparam, LPARAM lparam)
 			doButtonReadyPos();
 			break;
 		case OPER_BTN_TOOL:
+		case OPER_BTN_TOOL_ERROR:
 			doButtonTool();
 			break;
 		case OPER_BTN_BLOCK:
@@ -2711,12 +2730,12 @@ LRESULT CEPncUIDlg2::OnAutoLoaderRefill(WPARAM wparam, LPARAM lparam)
 
 void CEPncUIDlg2::updateButtonState()
 {
-	static int PREV_BTN_ENA[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1 };	// enable
-	static int PREV_BTN_BLK[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1 };	// blink
-	static int PREV_BTN_SEL[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1 };	// select
-	int btn_ena[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0 };
-	int btn_blk[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0 };
-	int btn_sel[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0 };
+	static int PREV_BTN_ENA[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1 };	// enable
+	static int PREV_BTN_BLK[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1 };	// blink
+	static int PREV_BTN_SEL[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1  };	// select
+	int btn_ena[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0 };
+	int btn_blk[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0 };
+	int btn_sel[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0 };
 
 	pa::EN_RUNMODE	hRunMode = pa::PPAStatus->GetThreadState()->hRunMode;
 	BOOL	bOriginComplete = pa::PPAStatus->GetThreadState()->bIsOriginComplete_;
@@ -2767,13 +2786,9 @@ void CEPncUIDlg2::updateButtonState()
 		// 
 		if ( !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) {
 			if( hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_PAUSE || hRunMode == pa::RUNMODE_ERROR ) {
-	// 			((CButton*)GetDlgItem(IDC_BUTTON_V2_START))->ShowWindow( SW_SHOW );
-	// 			((CButton*)GetDlgItem(IDC_BUTTON_V2_PAUSE))->ShowWindow( SW_HIDE );
 				pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_SHOW );
 				pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_HIDE );
 			} else {
-	// 			((CButton*)GetDlgItem(IDC_BUTTON_V2_PAUSE))->ShowWindow( SW_SHOW );
-	// 			((CButton*)GetDlgItem(IDC_BUTTON_V2_START))->ShowWindow( SW_HIDE );
 				pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_SHOW );
 				pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_HIDE );
 			}
@@ -2829,6 +2844,37 @@ void CEPncUIDlg2::updateButtonState()
 		btn_blk[nIndex] = 0;
 		btn_sel[nIndex] = ( bToolButtonPressed_ == TRUE ) ? 1 : 0;
 		nIndex++;
+
+		//////////////////////////////////////////////////////////////////////////
+		// tool Error 버튼
+		btn_ena[nIndex] = ( bOriginComplete && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+		btn_blk[nIndex] = 0;
+		btn_sel[nIndex] = ( bToolButtonPressed_ == TRUE ) ? 1 : 0;
+		nIndex++;
+
+		// tool 버튼 전환
+		BOOL isToolError = FALSE;
+		for (int i = 0; i < pa::TOOL_NUM; i++)
+		{
+			DWORD dwErrCode = pa::PTool->GetToolData(i+1)->dwErrCode;
+			if (dwErrCode != 0)
+			{
+				isToolError = TRUE;
+				break;
+			}
+		}
+
+		if (isToolError)
+		{
+			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow(SW_HIDE);
+			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_SHOW);
+		}
+
+		else
+		{
+			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow(SW_SHOW);
+			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_HIDE);
+		}
 
 		//////////////////////////////////////////////////////////////////////////
 		// block 버튼 
