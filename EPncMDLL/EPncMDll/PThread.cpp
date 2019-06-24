@@ -9193,7 +9193,7 @@ void pa::CPThread::doATCTest()
 {
 	static int TOOL_NO = 0;
 	static int DELAY = 0;
-	static char* P_CMD[] = { "M140", "M141", "M142", "M143", "M144", "M145", "M146", "M147" };
+	static char* P_CMD[] = { "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12" };
 	int& step = nStep_[RUNMODE_RUN];
 	CString strLog;
 

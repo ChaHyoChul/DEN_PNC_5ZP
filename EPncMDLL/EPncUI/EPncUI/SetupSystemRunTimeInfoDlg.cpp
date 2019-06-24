@@ -53,6 +53,18 @@ BOOL CSetupSystemRunTimeInfoDlg::OnInitDialog()
 	runTimeListBox->SetID( IDC_LISTBOX_RUN_TIME );
 	runTimeListBox->Create( WS_CHILD|WS_VISIBLE, rcLB, this, IDC_LISTBOX_RUN_TIME );
 
+	fntButton_.CreateFont(
+		17, 0,
+		0, 0, FW_BOLD, //FW_NORMAL, 
+		FALSE, FALSE, FALSE, 
+		ANSI_CHARSET, 
+		OUT_DEFAULT_PRECIS, 
+		CLIP_DEFAULT_PRECIS, 
+		DEFAULT_QUALITY, 
+		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") ); //_T("MS Sans Serif") );
+
+	((CButton*)GetDlgItem(IDC_BUTTON1))->SetFont( &fntButton_, FALSE );
+
 	CenterWindow();
 
 	return TRUE;  // return TRUE unless you set the focus to a control

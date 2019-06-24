@@ -130,6 +130,55 @@ BOOL CSetupSystemDlg::PreTranslateMessage(MSG* pMsg)
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
 
+	if (pMsg->message == WM_LBUTTONUP)
+	{
+		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CLOSE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonClose();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SOFT_LIMIT)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSoftLimit();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SPINDLE_INFO)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSpindleInfo();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_UPGRADE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonUpgrade();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSetHomeOffset();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSetHomeOffsetAb();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_RUN_TIME_INFO)->GetSafeHwnd())
+		{
+			OnBnClickedButtonRunTimeInfo();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CHANGE_IP)->GetSafeHwnd())
+		{
+			OnBnClickedButtonChangeIp();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_ATC_TEST)->GetSafeHwnd())
+		{
+			OnBnClickedButtonAtcTest();
+		}
+	}
+
+
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
 

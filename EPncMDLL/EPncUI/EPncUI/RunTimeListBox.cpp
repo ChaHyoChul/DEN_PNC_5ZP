@@ -14,8 +14,8 @@ CRunTimeListBox::CRunTimeListBox()
 {
     clrBkgnd_ = RGB( 180, 180, 180 );
 
-    szFont_.SetSize( 0, 15 );
-    nItemHeight_ = 30; 
+    szFont_.SetSize( 10, 20 );
+    nItemHeight_ = 35; 
     nItemWidth_[0] = 254;
     nItemWidth_[1] = 254;
 
@@ -116,7 +116,7 @@ void CRunTimeListBox::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 	int     nPrevBkMode = hDC.SetBkMode( TRANSPARENT );
 
 	hDC.FillSolidRect( &rcSubItem[0], RGB( 190, 190, 190 ) );
-	hDC.DrawText( pItem->formattedDate, &rcSubItem[0], DT_CENTER | DT_VCENTER );
+	hDC.DrawText( pItem->formattedDate, &rcSubItem[0], DT_CENTER | DT_VCENTER | DT_SINGLELINE );
 
 	runTimeStr.Format(
 		_T("%02d:%02d:%02d"),
@@ -127,7 +127,7 @@ void CRunTimeListBox::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 
 
 	hDC.FillSolidRect( &rcSubItem[1], RGB( 190, 190, 190 ) );
-	hDC.DrawText( runTimeStr, &rcSubItem[1], DT_CENTER | DT_VCENTER );
+	hDC.DrawText( runTimeStr, &rcSubItem[1], DT_CENTER | DT_VCENTER | DT_SINGLELINE );
 
 	hDC.SetBkMode( nPrevBkMode );
 	hDC.Detach();
