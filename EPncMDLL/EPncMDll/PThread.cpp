@@ -7010,44 +7010,89 @@ void pa::CPThread::doAutoTeaching_ToolPocket12()
 			double m = p->fParam[SAutoTeachToolPocketParam::PARAM_POCKET_X_DIST];
 			double n = p->fParam[SAutoTeachToolPocketParam::PARAM_POCKET_Y_DIST];
 
-			ToolPoint[0][0] = p4 + (-a+m) * fcos + (-b-n) * fsin;
-			ToolPoint[0][1] = q4 - (-a+m) * fsin + (-b-n) * fcos;
+			if (PConfig->pConfig_->nToolPocket_Shape == 0)
+			{
+				ToolPoint[0][0] = p4 + (-a+m) * fcos + (-b-n) * fsin;
+				ToolPoint[0][1] = q4 - (-a+m) * fsin + (-b-n) * fcos;
 
-			ToolPoint[1][0] = p4 + (-a) * fcos + (-b) * fsin;
-			ToolPoint[1][1] = q4 - (-a) * fsin + (-b) * fcos;
+				ToolPoint[1][0] = p4 + (-a) * fcos + (-b) * fsin;
+				ToolPoint[1][1] = q4 - (-a) * fsin + (-b) * fcos;
 
-			ToolPoint[2][0] = p4 + (-a) * fcos + (-b+n) * fsin;
-			ToolPoint[2][1] = q4 - (-a) * fsin + (-b+n) * fcos;
+				ToolPoint[2][0] = p4 + (-a) * fcos + (-b+n) * fsin;
+				ToolPoint[2][1] = q4 - (-a) * fsin + (-b+n) * fcos;
 
-			ToolPoint[3][0] = p4 + (-a) * fcos + (-b+2*n) * fsin;
-			ToolPoint[3][1] = q4 - (-a) * fsin + (-b+2*n) * fcos;
+				ToolPoint[3][0] = p4 + (-a) * fcos + (-b+2*n) * fsin;
+				ToolPoint[3][1] = q4 - (-a) * fsin + (-b+2*n) * fcos;
 
-			ToolPoint[4][0] = p4 + (-a) * fcos + (-b+3*n) * fsin;
-			ToolPoint[4][1] = q4 - (-a) * fsin + (-b+3*n) * fcos;
+				ToolPoint[4][0] = p4 + (-a) * fcos + (-b+3*n) * fsin;
+				ToolPoint[4][1] = q4 - (-a) * fsin + (-b+3*n) * fcos;
 
-			ToolPoint[5][0] = p4 + (-a) * fcos + (-b+4*n) * fsin;
-			ToolPoint[5][1] = q4 - (-a) * fsin + (-b+4*n) * fcos;
+				ToolPoint[5][0] = p4 + (-a) * fcos + (-b+4*n) * fsin;
+				ToolPoint[5][1] = q4 - (-a) * fsin + (-b+4*n) * fcos;
 
-			ToolPoint[6][0] = p4 + (-a-m) * fcos + (-b-n) * fsin;
-			ToolPoint[6][1] = q4 - (-a-m) * fsin + (-b-n) * fcos;
+				ToolPoint[6][0] = p4 + (-a-m) * fcos + (-b-n) * fsin;
+				ToolPoint[6][1] = q4 - (-a-m) * fsin + (-b-n) * fcos;
 
-			ToolPoint[7][0] = p4 + (-a-m) * fcos + (-b) * fsin;
-			ToolPoint[7][1] = q4 - (-a-m) * fsin + (-b) * fcos;
+				ToolPoint[7][0] = p4 + (-a-m) * fcos + (-b) * fsin;
+				ToolPoint[7][1] = q4 - (-a-m) * fsin + (-b) * fcos;
 
-			ToolPoint[8][0] = p4 + (-a-m) * fcos + (-b+n) * fsin;
-			ToolPoint[8][1] = q4 - (-a-m) * fsin + (-b+n) * fcos;
+				ToolPoint[8][0] = p4 + (-a-m) * fcos + (-b+n) * fsin;
+				ToolPoint[8][1] = q4 - (-a-m) * fsin + (-b+n) * fcos;
 
-			ToolPoint[9][0] = p4 + (-a-m) * fcos + (-b+2*n) * fsin;
-			ToolPoint[9][1] = q4 - (-a-m) * fsin + (-b+2*n) * fcos;
+				ToolPoint[9][0] = p4 + (-a-m) * fcos + (-b+2*n) * fsin;
+				ToolPoint[9][1] = q4 - (-a-m) * fsin + (-b+2*n) * fcos;
 
-			ToolPoint[10][0] = p4 + (-a-m) * fcos + (-b+3*n) * fsin;
-			ToolPoint[10][1] = q4 - (-a-m) * fsin + (-b+3*n) * fcos;
+				ToolPoint[10][0] = p4 + (-a-m) * fcos + (-b+3*n) * fsin;
+				ToolPoint[10][1] = q4 - (-a-m) * fsin + (-b+3*n) * fcos;
 
-			ToolPoint[11][0] = p4 + (-a-m) * fcos + (-b+4*n) * fsin;
-			ToolPoint[11][1] = q4 - (-a-m) * fsin + (-b+4*n) * fcos;
+				ToolPoint[11][0] = p4 + (-a-m) * fcos + (-b+4*n) * fsin;
+				ToolPoint[11][1] = q4 - (-a-m) * fsin + (-b+4*n) * fcos;
 
-			SensorPoint[0] = p4 + (-a) * fcos + (-b-n) * fsin;
-			SensorPoint[1] = q4 - (-a) * fsin + (-b-n) * fcos;
+				SensorPoint[0] = p4 + (-a) * fcos + (-b-n) * fsin;
+				SensorPoint[1] = q4 - (-a) * fsin + (-b-n) * fcos;
+			}
+
+			else
+			{
+				ToolPoint[0][0] = p4 + (-a) * fcos + (-b) * fsin;
+				ToolPoint[0][1] = q4 - (-a) * fsin + (-b) * fcos;
+
+				ToolPoint[1][0] = p4 + (-a) * fcos + (-b+n) * fsin;
+				ToolPoint[1][1] = q4 - (-a) * fsin + (-b+n) * fcos;
+
+				ToolPoint[2][0] = p4 + (-a) * fcos + (-b+2*n) * fsin;
+				ToolPoint[2][1] = q4 - (-a) * fsin + (-b+2*n) * fcos;
+
+				ToolPoint[3][0] = p4 + (-a) * fcos + (-b+3*n) * fsin;
+				ToolPoint[3][1] = q4 - (-a) * fsin + (-b+3*n) * fcos;
+
+				ToolPoint[4][0] = p4 + (-a) * fcos + (-b+4*n) * fsin;
+				ToolPoint[4][1] = q4 - (-a) * fsin + (-b+4*n) * fcos;
+
+				ToolPoint[5][0] = p4 + (-a) * fcos + (-b+5*n) * fsin;
+				ToolPoint[5][1] = q4 - (-a) * fsin + (-b+5*n) * fcos;
+
+				ToolPoint[6][0] = p4 + (-a-m) * fcos + (-b) * fsin;
+				ToolPoint[6][1] = q4 - (-a-m) * fsin + (-b) * fcos;
+
+				ToolPoint[7][0] = p4 + (-a-m) * fcos + (-b+n) * fsin;
+				ToolPoint[7][1] = q4 - (-a-m) * fsin + (-b+n) * fcos;
+
+				ToolPoint[8][0] = p4 + (-a-m) * fcos + (-b+2*n) * fsin;
+				ToolPoint[8][1] = q4 - (-a-m) * fsin + (-b+2*n) * fcos;
+
+				ToolPoint[9][0] = p4 + (-a-m) * fcos + (-b+3*n) * fsin;
+				ToolPoint[9][1] = q4 - (-a-m) * fsin + (-b+3*n) * fcos;
+
+				ToolPoint[10][0] = p4 + (-a-m) * fcos + (-b+4*n) * fsin;
+				ToolPoint[10][1] = q4 - (-a-m) * fsin + (-b+4*n) * fcos;
+
+				ToolPoint[11][0] = p4 + (-a-m) * fcos + (-b+5*n) * fsin;
+				ToolPoint[11][1] = q4 - (-a-m) * fsin + (-b+5*n) * fcos;
+
+				SensorPoint[0] = p4 + (-a+m) * fcos + (-b) * fsin;
+				SensorPoint[1] = q4 - (-a+m) * fsin + (-b) * fcos;
+			}
 
 			//////////////////////////////////////////////////////////////////////////
 			// 데이터 저장 및 다운로드. 디버깅 후 주석문 푼다  

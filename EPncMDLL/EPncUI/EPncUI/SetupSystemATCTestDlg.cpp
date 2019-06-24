@@ -49,10 +49,10 @@ void CSetupSystemATCTestDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Text(pDX, IDC_EDIT_TOOL6, strEditTooln_[5]);
 	DDX_Text(pDX, IDC_EDIT_TOOL7, strEditTooln_[6]);
 	DDX_Text(pDX, IDC_EDIT_TOOL8, strEditTooln_[7]);
-	DDX_Text(pDX, IDC_EDIT_TOOL5, strEditTooln_[8]);
-	DDX_Text(pDX, IDC_EDIT_TOOL6, strEditTooln_[9]);
-	DDX_Text(pDX, IDC_EDIT_TOOL7, strEditTooln_[10]);
-	DDX_Text(pDX, IDC_EDIT_TOOL8, strEditTooln_[11]);
+	DDX_Text(pDX, IDC_EDIT_TOOL9, strEditTooln_[8]);
+	DDX_Text(pDX, IDC_EDIT_TOOL10, strEditTooln_[9]);
+	DDX_Text(pDX, IDC_EDIT_TOOL11, strEditTooln_[10]);
+	DDX_Text(pDX, IDC_EDIT_TOOL12, strEditTooln_[11]);
 
 	DDX_Text(pDX, IDC_EDIT_TOOL1_ME, strEditToolnME_[0]);
 	DDX_Text(pDX, IDC_EDIT_TOOL2_ME, strEditToolnME_[1]);
@@ -62,10 +62,10 @@ void CSetupSystemATCTestDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Text(pDX, IDC_EDIT_TOOL6_ME, strEditToolnME_[5]);
 	DDX_Text(pDX, IDC_EDIT_TOOL7_ME, strEditToolnME_[6]);
 	DDX_Text(pDX, IDC_EDIT_TOOL8_ME, strEditToolnME_[7]);
-	DDX_Text(pDX, IDC_EDIT_TOOL5_ME, strEditToolnME_[8]);
-	DDX_Text(pDX, IDC_EDIT_TOOL6_ME, strEditToolnME_[9]);
-	DDX_Text(pDX, IDC_EDIT_TOOL7_ME, strEditToolnME_[10]);
-	DDX_Text(pDX, IDC_EDIT_TOOL8_ME, strEditToolnME_[11]);
+	DDX_Text(pDX, IDC_EDIT_TOOL9_ME, strEditToolnME_[8]);
+	DDX_Text(pDX, IDC_EDIT_TOOL10_ME, strEditToolnME_[9]);
+	DDX_Text(pDX, IDC_EDIT_TOOL11_ME, strEditToolnME_[10]);
+	DDX_Text(pDX, IDC_EDIT_TOOL12_ME, strEditToolnME_[11]);
 
 	DDX_Control(pDX, IDC_COMBO_TOOL1, cboTooln_[0]);
 	DDX_Control(pDX, IDC_COMBO_TOOL2, cboTooln_[1]);
@@ -75,10 +75,10 @@ void CSetupSystemATCTestDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_COMBO_TOOL6, cboTooln_[5]);
 	DDX_Control(pDX, IDC_COMBO_TOOL7, cboTooln_[6]);
 	DDX_Control(pDX, IDC_COMBO_TOOL8, cboTooln_[7]);
-	DDX_Control(pDX, IDC_COMBO_TOOL5, cboTooln_[8]);
-	DDX_Control(pDX, IDC_COMBO_TOOL6, cboTooln_[9]);
-	DDX_Control(pDX, IDC_COMBO_TOOL7, cboTooln_[10]);
-	DDX_Control(pDX, IDC_COMBO_TOOL8, cboTooln_[11]);
+	DDX_Control(pDX, IDC_COMBO_TOOL9, cboTooln_[8]);
+	DDX_Control(pDX, IDC_COMBO_TOOL10, cboTooln_[9]);
+	DDX_Control(pDX, IDC_COMBO_TOOL11, cboTooln_[10]);
+	DDX_Control(pDX, IDC_COMBO_TOOL12, cboTooln_[11]);
 	DDX_Control(pDX, IDC_STATIC_WORKING_COUNT, stcWorkCount_);
 }
 
