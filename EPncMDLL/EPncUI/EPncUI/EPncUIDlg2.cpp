@@ -361,7 +361,6 @@ BOOL CEPncUIDlg2::OnInitDialog()
 // 		SetEvent( hEvent_ );
 // 	}
 	//////////////////////////////////////////////////////////////////////////
-	pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_HIDE);
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
@@ -2297,7 +2296,7 @@ void CEPncUIDlg2::doButtonNcFileAdd()
 		CTime time = CTime::GetCurrentTime();
 		CString strDateTime = time.Format( _T("%y%m%d_%H%M%S") );
 		CString strID;
-		strID.Format( _T("%d_%03d"), strDateTime, ++i );
+		strID.Format( _T("%s_%03d"), strDateTime, ++i );
 		
 		// 작업 데이터에 추가 한다 
 		CString strTemp = ncFileName;
@@ -2779,6 +2778,7 @@ void CEPncUIDlg2::updateButtonState()
 			pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_HIDE );
 
 			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_HIDE );
+			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_HIDE );
 			pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->ShowWindow( SW_HIDE );
 			pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->ShowWindow( SW_HIDE );
 			pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->ShowWindow( SW_HIDE );
@@ -2786,10 +2786,24 @@ void CEPncUIDlg2::updateButtonState()
 
 			pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_HIDE );
 			pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_HIDE );
+
+			((CStatic*)GetDlgItem(IDC_STATIC_PROGRESS_PERCENT))->ShowWindow( SW_HIDE );
 		} else {
 			pOperButtonsEx_[OPER_BTN_STOP]->ShowWindow( SW_SHOW );
 			pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_SHOW );
-			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_SHOW );
+			if (isToolError_ == TRUE)
+			{
+				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_HIDE );
+				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_SHOW );
+			}
+
+			else
+			{
+				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_SHOW );
+				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_HIDE );
+			}
+
+			((CStatic*)GetDlgItem(IDC_STATIC_PROGRESS_PERCENT))->ShowWindow( SW_SHOW );
 		}
 
 		//////////////////////////////////////////////////////////////////////////
@@ -2814,8 +2828,6 @@ void CEPncUIDlg2::updateButtonState()
 
 		//////////////////////////////////////////////////////////////////////////
 		// pause 버튼 
-//		btn_ena[nIndex] = ( bOriginComplete && ( hRunMode == pa::RUNMODE_TORUN || hRunMode == pa::RUNMODE_TOSTOP || hRunMode == pa::RUNMODE_RUN ) ) ? 1 : 0;
-// 		btn_blk[nIndex] = ( hRunMode == pa::RUNMODE_TORUN || hRunMode == pa::RUNMODE_TOSTOP || hRunMode == pa::RUNMODE_RUN ) ? 1 : 0; 
 		btn_ena[nIndex] = ( bOriginComplete && ( /*hRunMode == pa::RUNMODE_TORUN ||*/ hRunMode == pa::RUNMODE_RUN ) ) ? 1 : 0;		
 		btn_blk[nIndex] = ( /*hRunMode == pa::RUNMODE_TORUN ||*/ hRunMode == pa::RUNMODE_RUN ) ? 1 : 0; 
 		btn_sel[nIndex] = 0;
@@ -2863,27 +2875,32 @@ void CEPncUIDlg2::updateButtonState()
 		nIndex++;
 
 		// tool 버튼 전환
-		BOOL isToolError = FALSE;
+		static BOOL PrevToolError = TRUE;
+		isToolError_ = FALSE;
 		for (int i = 0; i < pa::TOOL_NUM; i++)
 		{
 			DWORD dwErrCode = pa::PTool->GetToolData(i+1)->dwErrCode;
 			if (dwErrCode != 0)
 			{
-				isToolError = TRUE;
+				isToolError_ = TRUE;
 				break;
 			}
 		}
 
-		if (isToolError)
+		if (PrevToolError != isToolError_)
 		{
-			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow(SW_HIDE);
-			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_SHOW);
-		}
-
-		else
-		{
-			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow(SW_SHOW);
-			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_HIDE);
+			if (isToolError_)
+			{
+				PrevToolError = TRUE;
+				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow(SW_HIDE);
+				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_SHOW);
+			}
+			else
+			{
+				PrevToolError = FALSE;
+				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow(SW_SHOW);
+				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_HIDE);
+			}
 		}
 
 		//////////////////////////////////////////////////////////////////////////

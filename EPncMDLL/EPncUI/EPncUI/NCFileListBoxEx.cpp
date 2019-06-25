@@ -196,8 +196,6 @@ void CNCFileListBoxEx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 	}
 
 	CString strTempFilePath;
-//	if( ( pmac::PState->GetThreadState()->bIsOpenNCFile ) && 
-//	 	( _tcscmp( pmac::PState->GetThreadState()->hNCFileInfo.id, pInfo->id ) == 0 ) )
 	if( ( pa::PPAStatus->GetThreadState()->bIsOpenNCFile ) &&
 		( _tcscmp( pa::PPAStatus->GetThreadState()->hNCFileInfo.id, pInfo->id ) == 0 ) )
 	{

@@ -117,6 +117,7 @@ private:
 	int			millingStartLine;
 	BOOL		isUSBConnected_;
 	CString		strDriverName_;
+	BOOL		isToolError_;
 
 	CRect	CUICRect_m;
 	LPPOINT NewPos;
