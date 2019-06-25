@@ -246,6 +246,8 @@ void CEPncUIDlg2::init_status_layout()
 	// Icon 
 	hcutil::GetControlPos2( IDC_STATIC_ICON_USB, this, &rcTemp, &CUICRect_m, TRUE );
 	rcStatusIconArea_[STATUS_ICON_USB] = rcTemp;
+	hcutil::GetControlPos2( IDC_STATIC_ICON_REMOTR, this, &rcTemp, &CUICRect_m, TRUE );
+	rcStatusIconArea_[STATUS_ICON_REMOTE] = rcTemp;
 	hcutil::GetControlPos2( IDC_STATIC_ICON_BLOCK, this, &rcTemp, &CUICRect_m, TRUE );
 	rcStatusIconArea_[STATUS_ICON_BLOCK] = rcTemp;
 
@@ -1209,6 +1211,12 @@ BOOL CEPncUIDlg2::initialize_StatusIconWnd()
 			_T("icon_usb_s.bmp"),
 			_T(""),
 		},
+		// REMOTE
+		{
+			_T("icon_remote.bmp"),
+			_T("icon_remote_s.bmp"),
+			_T(""),
+		},
 		// BLOCK 
 		{
 			_T("icon_block.bmp"),
@@ -1473,6 +1481,8 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 		updateFeedRateInfoDisp();	// FeedRate 정보 
 		//
 		updateMillingTimeDisp();	// 작업 시간 정보 
+		//
+		updateRemoteModeDisp();
 		//
 		updateUsbMemConnectDisp();
 		//
@@ -2730,12 +2740,12 @@ LRESULT CEPncUIDlg2::OnAutoLoaderRefill(WPARAM wparam, LPARAM lparam)
 
 void CEPncUIDlg2::updateButtonState()
 {
-	static int PREV_BTN_ENA[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1 };	// enable
-	static int PREV_BTN_BLK[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1 };	// blink
-	static int PREV_BTN_SEL[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1  };	// select
-	int btn_ena[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0 };
-	int btn_blk[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0 };
-	int btn_sel[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0 };
+	static int PREV_BTN_ENA[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1 };	// enable
+	static int PREV_BTN_BLK[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1 };	// blink
+	static int PREV_BTN_SEL[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1 };	// select
+	int btn_ena[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0 };
+	int btn_blk[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0 };
+	int btn_sel[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0 };
 
 	pa::EN_RUNMODE	hRunMode = pa::PPAStatus->GetThreadState()->hRunMode;
 	BOOL	bOriginComplete = pa::PPAStatus->GetThreadState()->bIsOriginComplete_;
@@ -3547,6 +3557,31 @@ int CEPncUIDlg2::findRemainingTime( int nTotalLine, int nCurrLine )
 
 	return expectedRemainingTime;
 }
+// Maxxlink 연결여부
+void CEPncUIDlg2::updateRemoteModeDisp()
+{
+	static int PREV_MODE = -1;
+	static int PREV_LOCK = -1;
+	int curr_mode = pa::PPAStatus->GetThreadState()->bIsClientConnected_ ? 1 : 0;
+	int curr_lock = pa::PPAStatus->GetThreadState()->bRemoteLock_ ? 1 : 0;
+	BOOL bUpdate = FALSE;
+
+	if( PREV_MODE != curr_mode || PREV_LOCK != curr_lock ) {
+		PREV_MODE = curr_mode;
+		PREV_LOCK = curr_lock;
+		bUpdate = TRUE;
+	}
+
+	if( bUpdate ) {
+		if( curr_mode != 0 ) {
+			pIconWnd_[STATUS_ICON_REMOTE]->SetStatus( CIconWnd::STATUS_ON );
+		}
+		else {
+			pIconWnd_[STATUS_ICON_REMOTE]->SetStatus( CIconWnd::STATUS_OFF );
+		}
+	}
+}
+
 
 // USB 메모리 연결여부 
 void CEPncUIDlg2::updateUsbMemConnectDisp()
