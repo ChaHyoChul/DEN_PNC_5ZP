@@ -6990,28 +6990,28 @@ void pa::CPThread::doAutoTeaching_ToolPocket12()
 			double fcos = cos(fRadian);
 			double fsin = sin(fRadian);
 
-			// 찍힌 점의 위치 구하기
-			p1 = x1 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
-			q1 = y1 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
-
-			p2 = x2 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
-			q2 = y2 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
-
-			p3 = x3 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
-			q3 = y3 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
-
-			// 기준점 좌표 구하기
-			p4 = ((q2 - q1)*(p1*q2 - p2*q1) + p3*(p2 - p1)*(p2 - p1) + q3*(p2 - p1)*(q2 - q1)) / ((p2 - p1)*(p2 - p1) + (q2 - q1)*(q2 - q1));
-			q4 = ((p2 - p1)*(p2*q1 - p1*q2) + q3*(q2 - q1)*(q2 - q1) + p3*(p2 - p1)*(q2 - q1)) / ((p2 - p1)*(p2 - p1) + (q2 - q1)*(q2 - q1));
-
-			// 툴 포켓 좌표 구하기
-			double a = p->fParam[SAutoTeachToolPocketParam::PARAM_1ST_POCKET_X_DIST];
-			double b = p->fParam[SAutoTeachToolPocketParam::PARAM_1ST_POCKET_Y_DIST];
-			double m = p->fParam[SAutoTeachToolPocketParam::PARAM_POCKET_X_DIST];
-			double n = p->fParam[SAutoTeachToolPocketParam::PARAM_POCKET_Y_DIST];
-
-			if (PConfig->pConfig_->nToolPocket_Shape == 0)
+			if (pa::PConfig->pConfig_->nToolPocket_Shape == 0)
 			{
+				// 찍힌 점의 위치 구하기
+				p1 = x1 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+				q1 = y1 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
+
+				p2 = x2 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+				q2 = y2 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
+
+				p3 = x3 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
+				q3 = y3 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+
+				// 기준점 좌표 구하기
+				p4 = ((q2 - q1)*(p1*q2 - p2*q1) + p3*(p2 - p1)*(p2 - p1) + q3*(p2 - p1)*(q2 - q1)) / ((p2 - p1)*(p2 - p1) + (q2 - q1)*(q2 - q1));
+				q4 = ((p2 - p1)*(p2*q1 - p1*q2) + q3*(q2 - q1)*(q2 - q1) + p3*(p2 - p1)*(q2 - q1)) / ((p2 - p1)*(p2 - p1) + (q2 - q1)*(q2 - q1));
+
+				// 툴 포켓 좌표 구하기
+				double a = p->fParam[SAutoTeachToolPocketParam::PARAM_1ST_POCKET_X_DIST];
+				double b = p->fParam[SAutoTeachToolPocketParam::PARAM_1ST_POCKET_Y_DIST];
+				double m = p->fParam[SAutoTeachToolPocketParam::PARAM_POCKET_X_DIST];
+				double n = p->fParam[SAutoTeachToolPocketParam::PARAM_POCKET_Y_DIST];
+
 				ToolPoint[0][0] = p4 + (-a+m) * fcos + (-b-n) * fsin;
 				ToolPoint[0][1] = q4 - (-a+m) * fsin + (-b-n) * fcos;
 
@@ -7054,6 +7054,28 @@ void pa::CPThread::doAutoTeaching_ToolPocket12()
 
 			else
 			{
+				// 찍힌 점의 위치 구하기
+				p1 = x1 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+				q1 = y1 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
+
+				p2 = x2 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+				q2 = y2 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
+
+				p3 = x3 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
+				q3 = y3 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+
+				// 기준점 좌표 구하기
+				p4 = ((q2 - q1)*(p1*q2 - p2*q1) + p3*(p2 - p1)*(p2 - p1) + q3*(p2 - p1)*(q2 - q1)) / ((p2 - p1)*(p2 - p1) + (q2 - q1)*(q2 - q1));
+				q4 = ((p2 - p1)*(p2*q1 - p1*q2) + q3*(q2 - q1)*(q2 - q1) + p3*(p2 - p1)*(q2 - q1)) / ((p2 - p1)*(p2 - p1) + (q2 - q1)*(q2 - q1));
+
+				// 툴 포켓 좌표 구하기
+				double a = p->fParam[SAutoTeachToolPocketParam::PARAM_1ST_POCKET_X_DIST];
+				double b = p->fParam[SAutoTeachToolPocketParam::PARAM_1ST_POCKET_Y_DIST];
+				double m = p->fParam[SAutoTeachToolPocketParam::PARAM_POCKET_X_DIST];
+				double n = p->fParam[SAutoTeachToolPocketParam::PARAM_POCKET_Y_DIST];
+				double c = p->fParam[SAutoTeachToolPocketParam::PARAM_SENSOR_X_DIST];
+				double d = p->fParam[SAutoTeachToolPocketParam::PARAM_SENSOR_Y_DIST];
+
 				ToolPoint[0][0] = p4 + (-a) * fcos + (-b) * fsin;
 				ToolPoint[0][1] = q4 - (-a) * fsin + (-b) * fcos;
 
@@ -7090,8 +7112,8 @@ void pa::CPThread::doAutoTeaching_ToolPocket12()
 				ToolPoint[11][0] = p4 + (-a-m) * fcos + (-b+5*n) * fsin;
 				ToolPoint[11][1] = q4 - (-a-m) * fsin + (-b+5*n) * fcos;
 
-				SensorPoint[0] = p4 + (-a+m) * fcos + (-b) * fsin;
-				SensorPoint[1] = q4 - (-a+m) * fsin + (-b) * fcos;
+				SensorPoint[0] = p4 + (c) * fcos + (-d) * fsin;
+				SensorPoint[1] = q4 - (c) * fsin + (-d) * fcos;
 			}
 
 			//////////////////////////////////////////////////////////////////////////
