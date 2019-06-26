@@ -144,6 +144,7 @@ BOOL pa::CPContinueRunInfo::update( char* gcode, int line_no )
 
 	int		nGCode;
 	int		nMCode;
+	int		nTCode;
 	int		nSCode;
 	int		nFCode;
 	
@@ -268,6 +269,27 @@ BOOL pa::CPContinueRunInfo::update( char* gcode, int line_no )
 				case 146:
 				case 147: nToolNo_ = nMCode-140+1; break;
 				case 148: nToolNo_ = 0; break;
+				}
+				break;
+
+				// T¸í·É
+			case 't':
+			case 'T':
+				nTCode = (int)atoi( szTemp+1 );
+				switch( nTCode )
+				{
+				case 1:
+				case 2:
+				case 3:
+				case 4:
+				case 5:
+				case 6:
+				case 7:
+				case 8:
+				case 9:
+				case 10:
+				case 11:
+				case 12: nToolNo_ = nTCode; break;
 				}
 				break;
 				

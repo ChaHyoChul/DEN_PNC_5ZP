@@ -89,7 +89,7 @@ BOOL CSetupTeachingAutoTeachingDlg::OnInitDialog()
 	CRect	rcTemp;
 
 	GetClientRect( &CUIrectSTAT );
-	MoveWindow(0,0,651,492);
+	MoveWindow(0,0,808,540);
 	GetClientRect( &rcTemp );
 
 	brhBkgnd_.CreateSolidBrush( pa::CLR_SETUP_TEACHING );

@@ -4,6 +4,8 @@
 #include "stdafx.h"
 #include "EPncUI.h"
 #include "SetupToolDlg.h"
+#include "MsgDlg.h"
+#include "MsgDlgThread.h"
 #include "SetupToolResetDlg.h"
 
 //////////////////////////////////////////////////////////////////////////
@@ -15,17 +17,22 @@ IMPLEMENT_DYNCREATE(CSetupToolDlg, CDialogListPage)
 CSetupToolDlg::CSetupToolDlg(CWnd* pParent /*=NULL*/)
 	: CDialogListPage(CSetupToolDlg::IDD, pParent)
 {
-	nNumTools_	= 8;
-
-	pParentWnd_ = NULL;
-
-	bDirectAccess_ = FALSE;
-
-	for( int i = 0; i<pa::MAX_TOOL_NUM; i++ ) {
-		pToolTimeDispWnd_[i] = NULL;
-	}
-
 	pResourcePath_ = RESOURCE_2_PATH;
+
+	nPrevToolNo_	= -1;
+	nPrevSpindleRun_= -1;
+	for (int i = 0; i < pa::TOOL_NUM; i++)
+	{
+		for (int j = 0; j < pa::TOOL_ROW_NUM; j++)
+		{
+			pa::PSWConfig->GetConfigData()->szToolInfo[i][j] = new TCHAR[50];
+		}
+		dwPrevErr_[i] = 0xFFFFFFFF;
+		dwPrevMax_[i] = 0xFFFFFFFF;
+		dwPrevCur_[i] = 0xFFFFFFFF;
+
+		is_tool_error[i] = FALSE;
+	}
 }
 
 CSetupToolDlg::~CSetupToolDlg()
@@ -37,72 +44,56 @@ void CSetupToolDlg::DoDataExchange(CDataExchange* pDX)
 	CDialogListPage::DoDataExchange(pDX);
 	DDX_Control(pDX, IDC_CHECK_TOOL_CLAMP_UNCLAMP, chkBtnToolClamp_);
 	DDX_Control(pDX, IDC_CHECK_SPINDLE_RUN, chkBtnSpindleRun_);
-	DDX_Control(pDX, IDC_LIST_REL_TOOL, lbRelTool_);
-	DDX_Control(pDX, IDC_CHECK_TOOL_MAX_USAGE_TIME, chkMaxToolUsageTime_);
-	DDX_Control(pDX, IDC_CHECK_TOOL_RELATED, chkUsingRelatedTool_);
+	DDX_Control(pDX, IDC_CHECK_MAX_USAGE_TIME, chkMaxToolUsageTime_);
+	DDX_Control(pDX, IDC_CHECK_USING_BACKUP_TOOL, chkUsingBackupTool_);
 }
 
 void CSetupToolDlg::StartPageWork()
 {
-	setSpindleRPMOverride( 100 );
+	updateToolErrMsg();
+	updateUsingTime();
+	updateSpindleRPM();
+	SetCurSel(0);
+	SetTimer(1, 500, NULL);
+	setSpindleRPMOverride(100);
+	RedrawToolDrawing();
+	RedrawBackupTool();
 
-	updateToolRelatedData();
-	
 	chkMaxToolUsageTime_.SetCheck( pa::PTool->GetEnableToolUsageTime() );
-	chkUsingRelatedTool_.SetCheck( pa::PTool->GetEnableRelatedTool() );
+	chkUsingBackupTool_.SetCheck( pa::PTool->GetEnableRelatedTool() );
 
-	SetTimer( 1, 200, NULL );
-	SetTimer( 2, 1000, NULL );						// tool Info 전송 
-
+	//////////////////////////////////////////////////////////////////////////
+	// MAXXLinK Client로 변경된 데이터를 전송한다 
+//	SEND_MAXXLINK_DATA( maxxlink::SC_GET_RELATE_TOOL_INFO );
+	//////////////////////////////////////////////////////////////////////////
 }
 
 void CSetupToolDlg::StopPageWork()
 {
-	KillTimer( 1 );
-	KillTimer( 2 );
-
+	KillTimer(1);
 	setSpindleRPMOverride( 100 );
-}
-
-void CSetupToolDlg::UpdatePage()
-{
-
 }
 
 //////////////////////////////////////////////////////////////////////////
 
 BEGIN_MESSAGE_MAP(CSetupToolDlg, CDialogListPage)
-	ON_WM_DESTROY()
+	ON_BN_CLICKED(IDC_BUTTON_UP, &CSetupToolDlg::OnBnClickedButtonUp)
+	ON_BN_CLICKED(IDC_BUTTON_DOWN, &CSetupToolDlg::OnBnClickedButtonDown)
 	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CSetupToolDlg::OnBnClickedButtonClose)
+	ON_WM_DESTROY()
 	ON_WM_CTLCOLOR()
 	ON_WM_TIMER()
-	ON_BN_CLICKED(IDC_BUTTON_GET_TOOL_1, &CSetupToolDlg::OnBnClickedButtonGetTool1)
-	ON_BN_CLICKED(IDC_BUTTON_GET_TOOL_2, &CSetupToolDlg::OnBnClickedButtonGetTool2)
-	ON_BN_CLICKED(IDC_BUTTON_GET_TOOL_3, &CSetupToolDlg::OnBnClickedButtonGetTool3)
-	ON_BN_CLICKED(IDC_BUTTON_GET_TOOL_4, &CSetupToolDlg::OnBnClickedButtonGetTool4)
-	ON_BN_CLICKED(IDC_BUTTON_GET_TOOL_5, &CSetupToolDlg::OnBnClickedButtonGetTool5)
-	ON_BN_CLICKED(IDC_BUTTON_GET_TOOL_6, &CSetupToolDlg::OnBnClickedButtonGetTool6)
-	ON_BN_CLICKED(IDC_BUTTON_GET_TOOL_7, &CSetupToolDlg::OnBnClickedButtonGetTool7)
-	ON_BN_CLICKED(IDC_BUTTON_GET_TOOL_8, &CSetupToolDlg::OnBnClickedButtonGetTool8)
+	ON_BN_CLICKED(IDC_BUTTON_GET_TOOL, &CSetupToolDlg::OnBnClickedButtonGetTool)
 	ON_BN_CLICKED(IDC_BUTTON_TOOL_RETURN, &CSetupToolDlg::OnBnClickedButtonToolReturn)
 	ON_BN_CLICKED(IDC_BUTTON_RESET_TOOL_NO, &CSetupToolDlg::OnBnClickedButtonResetToolNo)
-	ON_BN_CLICKED(IDC_BUTTON_RESET_TOOL_1, &CSetupToolDlg::OnBnClickedButtonResetTool1)
-	ON_BN_CLICKED(IDC_BUTTON_RESET_TOOL_2, &CSetupToolDlg::OnBnClickedButtonResetTool2)
-	ON_BN_CLICKED(IDC_BUTTON_RESET_TOOL_3, &CSetupToolDlg::OnBnClickedButtonResetTool3)
-	ON_BN_CLICKED(IDC_BUTTON_RESET_TOOL_4, &CSetupToolDlg::OnBnClickedButtonResetTool4)
-	ON_BN_CLICKED(IDC_BUTTON_RESET_TOOL_5, &CSetupToolDlg::OnBnClickedButtonResetTool5)
-	ON_BN_CLICKED(IDC_BUTTON_RESET_TOOL_6, &CSetupToolDlg::OnBnClickedButtonResetTool6)
-	ON_BN_CLICKED(IDC_BUTTON_RESET_TOOL_7, &CSetupToolDlg::OnBnClickedButtonResetTool7)
-	ON_BN_CLICKED(IDC_BUTTON_RESET_TOOL_8, &CSetupToolDlg::OnBnClickedButtonResetTool8)
 	ON_BN_CLICKED(IDC_CHECK_TOOL_CLAMP_UNCLAMP, &CSetupToolDlg::OnBnClickedCheckToolClampUnclamp)
 	ON_BN_CLICKED(IDC_CHECK_SPINDLE_RUN, &CSetupToolDlg::OnBnClickedCheckSpindleRun)
-	ON_BN_CLICKED(IDC_BUTTON_REGISTER_RELATED_TOOL, &CSetupToolDlg::OnBnClickedButtonRegisterRelatedTool)
-	ON_BN_CLICKED(IDC_BUTTON_REMOVE_RELATED_TOOL, &CSetupToolDlg::OnBnClickedButtonRemoveRelatedTool)
 	ON_BN_CLICKED(IDC_CHECK_ATC_DOOR, &CSetupToolDlg::OnBnClickedCheckAtcDoor)
-	ON_BN_CLICKED(IDC_CHECK_TOOL_MAX_USAGE_TIME, &CSetupToolDlg::OnBnClickedCheckToolMaxUsageTime)
-	ON_BN_CLICKED(IDC_CHECK_TOOL_RELATED, &CSetupToolDlg::OnBnClickedCheckToolRelated)
-	ON_BN_CLICKED(IDC_BUTTON_INC_SPINDLE_OVR, &CSetupToolDlg::OnBnClickedButtonIncSpindleOvr)
-	ON_BN_CLICKED(IDC_BUTTON_DEC_SPINDLE_OVR, &CSetupToolDlg::OnBnClickedButtonDecSpindleOvr)
+	ON_BN_CLICKED(IDC_BUTTON_CLEAR_ERROR, &CSetupToolDlg::OnBnClickedButtonClearError)
+	ON_BN_CLICKED(IDC_BUTTON_RESET_USAGE_TIME, &CSetupToolDlg::OnBnClickedButtonResetUsageTime)
+	ON_BN_CLICKED(IDC_BUTTON_EDIT_TOOL, &CSetupToolDlg::OnBnClickedButtonEditTool)
+	ON_BN_CLICKED(IDC_CHECK_MAX_USAGE_TIME, &CSetupToolDlg::OnBnClickedCheckMaxUsageTime)
+	ON_BN_CLICKED(IDC_CHECK_USING_BACKUP_TOOL, &CSetupToolDlg::OnBnClickedCheckUsingBackupTool)
 	ON_WM_PAINT()
 END_MESSAGE_MAP()
 
@@ -122,32 +113,16 @@ BOOL CSetupToolDlg::OnInitDialog()
 {
 	CDialogListPage::OnInitDialog();
 
-	const int NUM_TOOLS = 8;
+	const int LIST_BOX_ROW_NUM = 8;
 
-	//////////////////////////////////////////////////////////////////////////
-	//
 	CRect	rcTitleBar;
-	hcutil::GetControlPos2( IDC_STATIC_TOOL_TITLE_AREA, this, &rcTitleBar, &CUIrectSetT, TRUE );
+	hcutil::GetControlPos2( IDC_STATIC_TOOL_TITLE_AREA, this, &rcTitleBar, &PCUIrectST, TRUE );
+
 	pTitleBarWnd_ = new CTitleBarWnd();
 	pTitleBarWnd_->InitResource( CString(_T("Tool Management")), pa::CLR_SETUP_TOOL, RGB(32, 32, 32), RGB(32, 32, 32), CSize(8, 16) );
 	pTitleBarWnd_->Create( this, rcTitleBar, IDC_STATIC_TOOL_TITLE_AREA );
 	pTitleBarWnd_->SetWindowPos( &wndTop, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE );
 
-	hcutil::GetControlPos2( IDC_STATIC_TOOL_REL_REG_TITLE_AREA, this, &rcTitleBar, &CUIrectSetT, TRUE );
-	pRelRegToolTitleBarWnd_ = new CTitleBarWnd();
-	pRelRegToolTitleBarWnd_->InitResource( CString( _T("Related Tool")), pa::CLR_SETUP_TOOL, RGB(32, 32, 32), RGB(32, 32, 32), CSize(8, 16) );
-	pRelRegToolTitleBarWnd_->Create( this, rcTitleBar, IDC_STATIC_TOOL_REL_REG_TITLE_AREA );
-	pRelRegToolTitleBarWnd_->SetWindowPos( &wndTop, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE );
-
-	hcutil::GetControlPos2( IDC_STATIC_SPINDLE_RPM_TITLE_AREA, this, &rcTitleBar, &CUIrectSetT, TRUE );
-	pSpindleRPMTitleBarWnd_ = new CTitleBarWnd();
-	pSpindleRPMTitleBarWnd_->InitResource( CString( _T("Spindle RPM && Override")), pa::CLR_SETUP_TOOL, RGB(32, 32, 32), RGB(32, 32, 32), CSize(8, 16) );
-	pSpindleRPMTitleBarWnd_->Create( this, rcTitleBar, IDC_STATIC_SPINDLE_RPM_TITLE_AREA );
-	pSpindleRPMTitleBarWnd_->SetWindowPos( &wndTop, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE );
-
-	//////////////////////////////////////////////////////////////////////////
-	// 
-//	brhBackground_.CreateSolidBrush( RGB( 120, 120, 120 ) );
 	brhBkgnd_.CreateSolidBrush( pa::CLR_SETUP_TOOL );
 	brhBackButton_.CreateSolidBrush( pa::CLR_BUTTON_BACK );
 
@@ -155,16 +130,6 @@ BOOL CSetupToolDlg::OnInitDialog()
 	// 버튼 폰트 초기화 
 	fntButton_.CreateFont( 
 		16, 0,  
-		0, 0, FW_BOLD, //FW_NORMAL, 
-		FALSE, FALSE, FALSE, 
-		ANSI_CHARSET, 
-		OUT_DEFAULT_PRECIS, 
-		CLIP_DEFAULT_PRECIS, 
-		DEFAULT_QUALITY, 
-		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") );
-
-	fntRelToolList_.CreateFont( 
-		22, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -193,207 +158,203 @@ BOOL CSetupToolDlg::OnInitDialog()
 		DEFAULT_QUALITY, 
 		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") );
 
-	//////////////////////////////////////////////////////////////////////////
-	// 버튼 초기화 
-	int nToolButtonIDs[] = {
-		IDC_BUTTON_GET_TOOL_1, IDC_BUTTON_GET_TOOL_2, IDC_BUTTON_GET_TOOL_3, IDC_BUTTON_GET_TOOL_4,
-		IDC_BUTTON_GET_TOOL_5, IDC_BUTTON_GET_TOOL_6, IDC_BUTTON_GET_TOOL_7, IDC_BUTTON_GET_TOOL_8
-	};
-	int nResetButtonIDs[] = {
-		IDC_BUTTON_RESET_TOOL_1, IDC_BUTTON_RESET_TOOL_2, IDC_BUTTON_RESET_TOOL_3, IDC_BUTTON_RESET_TOOL_4, 
-		IDC_BUTTON_RESET_TOOL_5, IDC_BUTTON_RESET_TOOL_6, IDC_BUTTON_RESET_TOOL_7, IDC_BUTTON_RESET_TOOL_8
-	};
+	// Menu button
 
-	CRect recbutton;
+	((CButton*)GetDlgItem(IDC_BUTTON_UP))->SetFont( &fntMenuButton_, TRUE );
 
-	for( int i = 0; i<nNumTools_; i++ ) {
-		((CButton*)GetDlgItem(nToolButtonIDs[i]))->SetFont( &fntButton_, TRUE );
-		((CButton*)GetDlgItem(nResetButtonIDs[i]))->SetFont( &fntButton_, TRUE );
+	((CButton*)GetDlgItem(IDC_BUTTON_DOWN))->SetFont( &fntMenuButton_, TRUE );
 
-		hcutil::reposbutton( (CButton*)GetDlgItem(nToolButtonIDs[i]), this, &recbutton, &CUIrectSetT);
-		hcutil::reposbutton( (CButton*)GetDlgItem(nResetButtonIDs[i]), this, &recbutton, &CUIrectSetT);
-	}
-
-	((CButton*)GetDlgItem(IDC_BUTTON_INC_SPINDLE_OVR))->SetFont( &fntButton_, TRUE );
-	((CButton*)GetDlgItem(IDC_BUTTON_DEC_SPINDLE_OVR))->SetFont( &fntButton_, TRUE );
-
-	((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM))->SetFont( &fntSpindleRPM_, TRUE );
-	((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_OVR))->SetFont( &fntSpindleRPM_, TRUE );
-
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_INC_SPINDLE_OVR), this, &recbutton, &CUIrectSetT);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_DEC_SPINDLE_OVR), this, &recbutton, &CUIrectSetT );
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_STATIC_SPINDLE_RPM), this, &recbutton, &CUIrectSetT );
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_STATIC_SPINDLE_OVR), this, &recbutton, &CUIrectSetT);
-	//////////////////////////////////////////////////////////////////////////
-	// Tool 시간 윈도우 초기화 
-	int nTimeWndIDs[] = {
-		IDC_STATIC_TOOL_1, IDC_STATIC_TOOL_2, IDC_STATIC_TOOL_3, IDC_STATIC_TOOL_4, 
-		IDC_STATIC_TOOL_5, IDC_STATIC_TOOL_6, IDC_STATIC_TOOL_7, IDC_STATIC_TOOL_8
-	};
-	CRect	rcTemp;
-
-	for( int i = 0; i<nNumTools_; i++ )
-	{
-		hcutil::GetControlPos2( nTimeWndIDs[i], this, &rcTemp, &CUIrectSetT, TRUE );
-		
-		pToolTimeDispWnd_[i] = new CToolTimeDispWnd();
-		ASSERT( pToolTimeDispWnd_[i] );
-		pToolTimeDispWnd_[i]->Create( i+1, this, rcTemp, 1999+i );
-		pToolTimeDispWnd_[i]->Invalidate( TRUE );
-		pToolTimeDispWnd_[i]->SetWindowPos( &wndTop, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE );
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// Related Tool List 
-	lbRelTool_.SetFont( &fntRelToolList_, TRUE );
-// 	lbRelTool_.AddString( _T("M140+M144") );
-// 	lbRelTool_.AddString( _T("M141+M145") );
-	((CButton*)GetDlgItem(IDC_BUTTON_REGISTER_RELATED_TOOL))->SetFont( &fntButton_, TRUE );
-	((CButton*)GetDlgItem(IDC_BUTTON_REMOVE_RELATED_TOOL))->SetFont( &fntButton_, TRUE );
-
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_REGISTER_RELATED_TOOL), this, &recbutton, &CUIrectSetT);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_REMOVE_RELATED_TOOL), this, &recbutton, &CUIrectSetT);
-
-	//////////////////////////////////////////////////////////////////////////
-	//
-	chkMaxToolUsageTime_.SetFont( &fntButton_, TRUE );
-	chkUsingRelatedTool_.SetFont( &fntButton_, TRUE );
-
-	//////////////////////////////////////////////////////////////////////////
-	// Menu Button 
+	((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->SetFont( &fntMenuButton_, TRUE );
 	((CButton*)GetDlgItem(IDC_BUTTON_TOOL_RETURN))->SetFont( &fntMenuButton_, TRUE );
 	((CButton*)GetDlgItem(IDC_BUTTON_RESET_TOOL_NO))->SetFont( &fntMenuButton_, TRUE );
 	((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetFont( &fntMenuButton_, TRUE );
 	((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetFont( &fntMenuButton_, TRUE );
 	((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetFont( &fntMenuButton_, TRUE );
 	((CButton*)GetDlgItem(IDC_BUTTON_CLOSE))->SetFont( &fntMenuButton_, TRUE );
+	((CButton*)GetDlgItem(IDC_BUTTON_RESET_USAGE_TIME))->SetFont( &fntMenuButton_, TRUE );
+	((CButton*)GetDlgItem(IDC_BUTTON_CLEAR_ERROR))->SetFont( &fntMenuButton_, TRUE );
+	((CButton*)GetDlgItem(IDC_BUTTON_EDIT_TOOL))->SetFont( &fntMenuButton_, TRUE );
 
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_TOOL_RETURN), this, &recbutton, &CUIrectSetT);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_RESET_TOOL_NO), this, &recbutton, &CUIrectSetT);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP), this, &recbutton, &CUIrectSetT);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN), this, &recbutton, &CUIrectSetT);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR), this, &recbutton, &CUIrectSetT);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_CLOSE), this, &recbutton, &CUIrectSetT);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON1), this, &recbutton, &CUIrectSetT);
+	CRect recbutton;
+
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_UP), this, &recbutton, &PCUIrectST);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_DOWN), this, &recbutton, &PCUIrectST);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL), this, &recbutton, &PCUIrectST);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_TOOL_RETURN), this, &recbutton, &PCUIrectST);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_RESET_TOOL_NO), this, &recbutton, &PCUIrectST);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP), this, &recbutton, &PCUIrectST);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN), this, &recbutton, &PCUIrectST);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR), this, &recbutton, &PCUIrectST);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_CLOSE), this, &recbutton, &PCUIrectST);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_RESET_USAGE_TIME), this, &recbutton, &PCUIrectST);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_CLEAR_ERROR), this, &recbutton, &PCUIrectST);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_EDIT_TOOL), this, &recbutton, &PCUIrectST);
+
+	// Check box
+	chkMaxToolUsageTime_.SetFont( &fntButton_, TRUE );
+	chkUsingBackupTool_.SetFont( &fntButton_, TRUE );
+
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_MAX_USAGE_TIME), this, &recbutton, &PCUIrectST);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USING_BACKUP_TOOL), this, &recbutton, &PCUIrectST);
+
+	// Spindle RPM
+	((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM_TITLE))->SetFont( &fntSpindleRPM_, TRUE );
+	((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM))->SetFont( &fntSpindleRPM_, TRUE );
+
+	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM_TITLE), this, &recbutton, &PCUIrectST);
+	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM), this, &recbutton, &PCUIrectST);
 
 	//////////////////////////////////////////////////////////////////////////
-	// 
-	int nErrMsgID[] = {
-		IDC_STATIC_TE_1, IDC_STATIC_TE_2, IDC_STATIC_TE_3, IDC_STATIC_TE_4, 
-		IDC_STATIC_TE_5, IDC_STATIC_TE_6, IDC_STATIC_TE_7, IDC_STATIC_TE_8 
-	};
-	for( int i = 0; i<nNumTools_; i++ ) {
-		(CStatic*)GetDlgItem(nErrMsgID[i])->SetWindowPos(&wndTop, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE );
-		hcutil::reposstatic( (CStatic*)GetDlgItem(nErrMsgID[i]), this, &recbutton, &CUIrectSetT);
+	// Tool index
+	CRect	rcTemp;
+
+	hcutil::GetControlPos2( IDC_STATIC_INDEX_AREA, this, &rcTemp, &PCUIrectST, TRUE );
+	pToolIndexDispWnd_ = new CToolIndexDispWnd();
+	ASSERT( pToolIndexDispWnd_ );
+	pToolIndexDispWnd_->Create(this, rcTemp, 8000 );
+	pToolIndexDispWnd_->Invalidate( TRUE );
+	pToolIndexDispWnd_->SetWindowPos( &wndTop, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE );
+	pToolIndexDispWnd_->drawText();
+
+	//////////////////////////////////////////////////////////////////////////
+	// Tool list box
+
+	int		nNumRow = pa::TOOL_ROW_NUM;
+	int		nRowWidth[] = {85, 85, 85};
+
+	hcutil::GetControlPos2( IDC_STATIC_TOOL_LIST_AREA, this, &rcTemp, &PCUIrectST, TRUE );
+	pToolListBox_ = new CToolListBoxEx();
+	pToolListBox_->SetBackgroundColor( RGB(180, 180, 180) );
+	pToolListBox_->SetFontSize( 0, 18 );
+	pToolListBox_->SetItemHeight( rcTemp.Height() / LIST_BOX_ROW_NUM );
+	pToolListBox_->SetItemWidth( nNumRow, nRowWidth );
+	pToolListBox_->SetID( IDC_STATIC_TOOL_LIST_AREA );
+	pToolListBox_->Create( WS_CHILD|WS_VISIBLE, rcTemp, this, IDC_STATIC_TOOL_LIST_AREA );
+
+	// ListBox의 Tool Number 열에 데이터를 넣어준다
+	for (int i = 0; i < pa::TOOL_NUM; i++)
+	{
+		CString strNum;
+		strNum.Format(_T("%d"), i+1);
+		memset(pa::PSWConfig->GetConfigData()->szToolInfo[i][0], 0x00, 50*sizeof(TCHAR));
+		_tcscpy(pa::PSWConfig->GetConfigData()->szToolInfo[i][0], strNum);
 	}
 
-	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_TOOL_AREA), this, &recbutton, &CUIrectSetT);
-	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_REL_TOOL_AREA), this, &recbutton, &CUIrectSetT);
+	for( int i = 0; i < pa::TOOL_NUM; i++ ) {
+		int index = pToolListBox_->AddString( pa::STR_TOOL[i] );
+		void* p = &(pa::PSWConfig->GetConfigData()->szToolInfo[i]);	
+		pToolListBox_->SetItemDataPtr( index, p );
+	}
 
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_TOOL_MAX_USAGE_TIME), this, &recbutton, &CUIrectSetT);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_TOOL_RELATED), this, &recbutton, &CUIrectSetT);
+	for (int i = 0; i < pa::TOOL_NUM; i++ )
+	{
+		dwPrevUsingTimeErr[i] = -1;
+		dwPrevUsingTimeMax[i] = -1;
+		dwPrevUsingTimeCur[i] = -1;
+	}
 
-	hcutil::reposlist( (CListBox*)GetDlgItem(IDC_LIST_REL_TOOL), this, &recbutton, &CUIrectSetT);
+	//////////////////////////////////////////////////////////////////////////
+	// Tool Drawing
+	hcutil::GetControlPos2( IDC_STATIC_DRAWING_AREA, this, &rcTemp, &PCUIrectST, TRUE );
+	pToolDrawWnd_ = new CToolDrawWnd();
+	ASSERT( pToolDrawWnd_ );
+	pToolDrawWnd_->Create(this, rcTemp );
+	pToolDrawWnd_->Invalidate( TRUE );
+	pToolDrawWnd_->SetWindowPos( &wndTop, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE );
+	pToolDrawWnd_->draw_object();
 
+	hcutil::GetControlPos2( IDC_STATIC_DRAWING_INDEX_AREA, this, &rcTemp, &PCUIrectST, TRUE );
+	pToolDrawIndexWnd_ = new CToolDrawIndexWnd();
+	ASSERT( pToolDrawIndexWnd_ );
+	pToolDrawIndexWnd_->Create(this, rcTemp );
+	pToolDrawIndexWnd_->Invalidate( TRUE );
+	pToolDrawIndexWnd_->SetWindowPos( &wndTop, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE );
+	
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
 }
 
 void CSetupToolDlg::OnDestroy()
 {
-	for( int i = 0; i<pa::MAX_TOOL_NUM; i++ ) {
-		if( pToolTimeDispWnd_[i] ) {
-			pToolTimeDispWnd_[i]->DestroyWindow();
-			delete pToolTimeDispWnd_[i];
-			pToolTimeDispWnd_[i] = NULL;
-		}
+	if ( pCanvasCE_ )
+	{
+		delete pCanvasCE_;
+		pCanvasCE_= NULL;
+	}
+	
+	if( pToolIndexDispWnd_ ) 
+	{
+		pToolIndexDispWnd_->DestroyWindow();
+		delete pToolIndexDispWnd_;
+		pToolIndexDispWnd_ = NULL;
 	}
 
 	brhBkgnd_.DeleteObject();
 	brhBackButton_.DeleteObject();
 
 	fntButton_.DeleteObject();
-	fntRelToolList_.DeleteObject();
-	fntMenuButton_.DeleteObject();
 	fntSpindleRPM_.DeleteObject();
+	fntMenuButton_.DeleteObject();
 
-	if( pTitleBarWnd_ ) {
+	if( pTitleBarWnd_ ) 
+	{
 		pTitleBarWnd_->DestroyWindow();
 		delete pTitleBarWnd_;
 		pTitleBarWnd_ = NULL;
 	}
 
-	if( pRelRegToolTitleBarWnd_ ) {
-		pRelRegToolTitleBarWnd_->DestroyWindow();
-		delete pRelRegToolTitleBarWnd_;
-		pRelRegToolTitleBarWnd_ = NULL;
+	if( pToolDrawWnd_ )
+	{
+		pToolDrawWnd_->DestroyWindow();
+		delete pToolDrawWnd_;
+		pToolDrawWnd_ = NULL;
 	}
 
-	if( pSpindleRPMTitleBarWnd_ ) {
-		pSpindleRPMTitleBarWnd_->DestroyWindow();
-		delete pSpindleRPMTitleBarWnd_;
-		pSpindleRPMTitleBarWnd_ = NULL;
+	if( pToolDrawIndexWnd_ )
+	{
+		pToolDrawIndexWnd_->DestroyWindow();
+		delete pToolDrawIndexWnd_;
+		pToolDrawIndexWnd_ = NULL;
 	}
 
-	if( pCanvasCE_ ) {
-		delete pCanvasCE_;
-		pCanvasCE_ = NULL;
+	if( pToolListBox_ )
+	{
+		pToolListBox_->DestroyWindow();
+		delete pToolListBox_;
+		pToolListBox_ = NULL;
 	}
 
 	CDialogListPage::OnDestroy();
-}
-
-void CSetupToolDlg::OnBnClickedButtonClose()
-{
-// 	ASSERT( pParentWnd_ );
-// 	pParentWnd_->PostMessage( WM_SETUP, (WPARAM)SETUP_BACK, (LPARAM)0 );
-	ASSERT( pParentWnd_ );
-	if( bDirectAccess_ == FALSE ) 
-	{
-		pParentWnd_->PostMessage( WM_SETUP, (WPARAM)SETUP_BACK, (LPARAM)0 );
-	}
-	else 
-	{
-		pParentWnd_->PostMessage( WM_SETUP, (WPARAM)SETUP_EXIT, (LPARAM)0 );
-		SetDirectAccess( FALSE );
-	}
 }
 
 HBRUSH CSetupToolDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 {
 	HBRUSH hbr = CDialogListPage::OnCtlColor(pDC, pWnd, nCtlColor);
 
-	pDC->SetBkMode( TRANSPARENT );
-
 	if( nCtlColor == 4 ) {
 		hbr = (HBRUSH)brhBkgnd_;
 	}
 	else {
 		UINT nID = pWnd->GetDlgCtrlID();
-		if( nID == IDC_STATIC_TOOL_AREA ||
-			nID == IDC_STATIC_REL_TOOL_AREA )
-		{
-			hbr = (HBRUSH)brhBkgnd_;
-		}
-		else if( nID == IDC_LIST_REL_TOOL ) 
-		{
-			pDC->SetBkMode( TRANSPARENT );
-			hbr = (HBRUSH)brhBkgnd_;
-		}
-		else if( nID == IDC_CHECK_TOOL_MAX_USAGE_TIME ) {
-			hbr = (HBRUSH)brhBkgnd_;
-		}
-		else if( nID == IDC_CHECK_TOOL_RELATED ) {
-			hbr = (HBRUSH)brhBkgnd_;
-		}
-		else if( nID == IDC_BUTTON_CLOSE ) {
+		if( nID == IDC_BUTTON_CLOSE ) {
 			hbr = (HBRUSH)brhBackButton_;
 		}
-		else if( nID == IDC_STATIC_TE_1 || nID == IDC_STATIC_TE_2 || nID == IDC_STATIC_TE_3 || nID == IDC_STATIC_TE_4 ||
-				 nID == IDC_STATIC_TE_5 || nID == IDC_STATIC_TE_6 || nID == IDC_STATIC_TE_7 || nID == IDC_STATIC_TE_8 ) {
+
+		else if( nID == IDC_CHECK_MAX_USAGE_TIME ) {
 			hbr = (HBRUSH)brhBkgnd_;
+			pDC->SetBkMode( TRANSPARENT );
 		}
-		else if( nID == IDC_STATIC_SPINDLE_RPM || nID == IDC_STATIC_SPINDLE_OVR ) {
+		else if( nID == IDC_CHECK_USING_BACKUP_TOOL ) {
+			hbr = (HBRUSH)brhBkgnd_;
+			pDC->SetBkMode( TRANSPARENT );
+		}
+
+		else if( nID == IDC_STATIC_SPINDLE_RPM_TITLE ) {
+			hbr = (HBRUSH)brhBkgnd_;
+			pDC->SetBkMode( TRANSPARENT );
+		}
+
+		else if( nID == IDC_STATIC_SPINDLE_RPM ) {
 			hbr = (HBRUSH)brhBkgnd_;
 			pDC->SetBkMode( TRANSPARENT );
 		}
@@ -407,555 +368,198 @@ void CSetupToolDlg::OnTimer(UINT_PTR nIDEvent)
 	if( nIDEvent == 1 ) 
 	{
 		KillTimer( 1 );
-
-		//////////////////////////////////////////////////////////////////////////
-		// 버튼 상태 업데이트 
-		updateButtonState();
-
-		//////////////////////////////////////////////////////////////////////////
-		// 버튼의 시간 업데이트 
-		updateToolTimeWnd();
-
-		//////////////////////////////////////////////////////////////////////////
-		// 툴 에러 메시지 업데이트
-		updateToolErrMsg();
-
-		//////////////////////////////////////////////////////////////////////////
-		// 매뉴 버튼 상태 
+		updateUsingTime();
 		updateState_MenuButton();
-
-		//////////////////////////////////////////////////////////////////////////
-		// Spindle RPM 정보 
+		updateToolErrMsg();
 		updateSpindleRPM();
+		pToolDrawWnd_->draw_object();
 
-		if( IsWindowVisible() == TRUE ) 
+		if (IsWindowVisible())
 		{
-			SetTimer( 1, 200, NULL );
-		}
-	}
-	else if( nIDEvent == 2 )
-	{
-		KillTimer( 2 );
-
-		if( IsWindowVisible() == TRUE )
-		{
-			SetTimer( 2, 1000, NULL );
+			SetTimer(1, 500, NULL);
 		}
 	}
 
 	CDialogListPage::OnTimer(nIDEvent);
 }
 
-void CSetupToolDlg::updateButtonState()
+void CSetupToolDlg::initToolDrawWnd()
 {
-	static int PREV_STATE = -1;
-	BOOL bEnable;
+	CStatic* pStatic = (CStatic*)GetDlgItem(IDC_STATIC_DRAWING_AREA);
+	CRect rcWnd;
 
-	int nToolButtonIDs[] = {
-		IDC_BUTTON_GET_TOOL_1, IDC_BUTTON_GET_TOOL_2, IDC_BUTTON_GET_TOOL_3, IDC_BUTTON_GET_TOOL_4,
-		IDC_BUTTON_GET_TOOL_5, IDC_BUTTON_GET_TOOL_6, IDC_BUTTON_GET_TOOL_7, IDC_BUTTON_GET_TOOL_8
-	};
-	int nResetButtonIDs[] = {
-		IDC_BUTTON_RESET_TOOL_1, IDC_BUTTON_RESET_TOOL_2, IDC_BUTTON_RESET_TOOL_3, IDC_BUTTON_RESET_TOOL_4, 
-		IDC_BUTTON_RESET_TOOL_5, IDC_BUTTON_RESET_TOOL_6, IDC_BUTTON_RESET_TOOL_7, IDC_BUTTON_RESET_TOOL_8
-	};
+	pStatic->GetWindowRect( &rcWnd );
+	ScreenToClient( &rcWnd );
+	pStatic->DestroyWindow();
 
-	int currState	= ( pa::PPAStatus->GetRunMode() == pa::RUNMODE_STOP ) ? 1 : 0;
-	int runningState= ( pa::PPAStatus->GetPAStatus()->nRunStatus == pa::PA_RUN_STATUS_IDLE ) ? 0 : 1;
-
-	currState = ( currState==1 && runningState==0 ) ? 1 : 0;
-
-	if( PREV_STATE != currState ) 
-	{
-		PREV_STATE = currState;
-
-		bEnable = currState != 0 ? TRUE : FALSE;
-
-		for( int i = 0; i<nNumTools_; i++ ) 
-		{
-			((CButton*)GetDlgItem(nToolButtonIDs[i]))->EnableWindow( bEnable );
-		}
-		for( int i = 0; i<nNumTools_; i++ ) 
-		{
-			((CButton*)GetDlgItem(nResetButtonIDs[i]))->EnableWindow( bEnable );
-		}
-
-		((CButton*)GetDlgItem(IDC_BUTTON_TOOL_RETURN))->EnableWindow( bEnable );
-
-		((CButton*)GetDlgItem(IDC_BUTTON_RESET_TOOL_NO))->EnableWindow( bEnable );
-
-		((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->EnableWindow( bEnable );
-
-		((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->EnableWindow( bEnable );
-
-		((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->EnableWindow( bEnable );
-
-		((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->EnableWindow( bEnable );
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// 
-//	if( pa::USER_MODE < pa::USER_MODE_MGR ) {
-	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_MGR )
-	{
-		((CButton*)GetDlgItem(IDC_BUTTON_REGISTER_RELATED_TOOL))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_REMOVE_RELATED_TOOL))->EnableWindow( FALSE );
-		chkMaxToolUsageTime_.EnableWindow( FALSE );
-		chkUsingRelatedTool_.EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_INC_SPINDLE_OVR))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_DEC_SPINDLE_OVR))->EnableWindow( FALSE );
-	} 
-	else 
-	{
-		((CButton*)GetDlgItem(IDC_BUTTON_REGISTER_RELATED_TOOL))->EnableWindow( currState );
-		((CButton*)GetDlgItem(IDC_BUTTON_REMOVE_RELATED_TOOL))->EnableWindow( currState );
-		chkMaxToolUsageTime_.EnableWindow( currState );
-		chkUsingRelatedTool_.EnableWindow( currState );
-		((CButton*)GetDlgItem(IDC_BUTTON_INC_SPINDLE_OVR))->EnableWindow( currState );
-		((CButton*)GetDlgItem(IDC_BUTTON_DEC_SPINDLE_OVR))->EnableWindow( currState );
-	}
-	//////////////////////////////////////////////////////////////////////////
+	pToolDrawWnd_ = new CToolDrawWnd();
+	pToolDrawWnd_->Create( this, rcWnd );
 }
 
-void CSetupToolDlg::updateToolTimeWnd()
+void CSetupToolDlg::initToolDrawIndexWnd()
 {
-	for( int i = 0; i<nNumTools_; i++ ) 
-	{
-		pToolTimeDispWnd_[i]->UpdateState();
-	}
+	CStatic* pStatic = (CStatic*)GetDlgItem(IDC_STATIC_DRAWING_INDEX_AREA);
+	CRect rcWnd;
+
+	pStatic->GetWindowRect( &rcWnd );
+	ScreenToClient( &rcWnd );
+	pStatic->DestroyWindow();
+
+	pToolDrawIndexWnd_ = new CToolDrawIndexWnd();
+	pToolDrawIndexWnd_->Create( this, rcWnd );
 }
 
 void CSetupToolDlg::updateToolErrMsg()
 {
 	static TCHAR *P_ERR_MSG[] = {
-		_T("empty"),
-		_T("broken"),
-		_T("tool_long"),
-		_T("tool_short"),
-		_T("unknown")
+		_T("Empty   "),
+		_T("Broken  "),
+		_T("Long    "),
+		_T("Short   "),
+		_T("Unknown ")
 	};
-	static DWORD PREV_TOOL_ERR[10] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+	static DWORD PREV_TOOL_ERR[pa::TOOL_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 
-	UINT nID[] = { 0,
-		IDC_STATIC_TE_1, IDC_STATIC_TE_2, IDC_STATIC_TE_3, IDC_STATIC_TE_4,
-		IDC_STATIC_TE_5, IDC_STATIC_TE_6, IDC_STATIC_TE_7, IDC_STATIC_TE_8 };
-	CString strErrMsg;
-
-	for( int i = 1; i<=nNumTools_; i++ )
+	for( int i = 0; i < pa::TOOL_NUM; i++ )
 	{
-		DWORD dwTemp = pa::PTool->GetToolData(i)->dwErrCode;
-		if( PREV_TOOL_ERR[i] != dwTemp ) {
-			PREV_TOOL_ERR[i] = dwTemp;
+		DWORD dwErrCode = pa::PTool->GetToolData(i+1)->dwErrCode;
+		DWORD dwMaximumTime = pa::PTool->GetToolData(i+1)->dwMaximumTime;
+		DWORD dwUsingTime = pa::PTool->GetToolData(i+1)->dwUsingTime;
+
+		if( PREV_TOOL_ERR[i] != dwErrCode ) {
+			PREV_TOOL_ERR[i] = dwErrCode;
 			if( PREV_TOOL_ERR[i] != 0 ) {
-//				strErrMsg.Format( _T("ERR CODE : %d"), dwTemp );
+				//				strErrMsg.Format( _T("ERR CODE : %d"), dwTemp );
 				int err_msg_index = 0;
-				switch( dwTemp )
+				switch( dwErrCode )
 				{
-// 				case 7: err_msg_index = 0; break;
-// 				case 24: err_msg_index = 1; break;
-// 				case 25: err_msg_index = 2; break;
-// 				case 26: err_msg_index = 3; break;
-// 				default: err_msg_index = 4; break;
-				case 10: err_msg_index = 0; break;
-				case 14: err_msg_index = 1; break;
-				case 18: err_msg_index = 2; break;
-				case 19: err_msg_index = 3; break;
-				default: err_msg_index = 4; break;
+					// 				case 7: err_msg_index = 0; break;
+					// 				case 24: err_msg_index = 1; break;
+					// 				case 25: err_msg_index = 2; break;
+					// 				case 26: err_msg_index = 3; break;
+					// 				default: err_msg_index = 4; break;
+				case 10: 
+					err_msg_index = 0; 
+					break;
+				case 14: 
+					err_msg_index = 1;
+					break;
+				case 18: 
+					err_msg_index = 2; 
+					break;
+				case 19: 
+					err_msg_index = 3; 
+					break;
+				default: 
+					err_msg_index = 4; 
+					break;
 				}
-				strErrMsg.Format( _T("[%d]%s"), dwTemp, P_ERR_MSG[err_msg_index] );
+				strErrMsg[i].Format( _T("%s"), P_ERR_MSG[err_msg_index] );
+				is_tool_error[i] = TRUE;
 			} else {
-				strErrMsg.Format( _T("") );
+				strErrMsg[i].Format( _T("") );
+				is_tool_error[i] = FALSE;
 			}
-			((CStatic *)GetDlgItem(nID[i]))->SetWindowText( strErrMsg );
 		} 
+
+		// 툴 사용 시간 초과하면 Tool Error처리
+		if ( dwMaximumTime!=0 && dwMaximumTime < dwUsingTime )
+		{
+			strErrMsg[i].Format( _T("Time") );
+			is_tool_error[i] = TRUE;
+		}
 	}
 }
 
-// listbox에 출력 
-void CSetupToolDlg::updateToolRelatedData()
-{
-	lbRelTool_.ResetContent();
-
-	int		nNum = pa::PTool->GetNumRelatedToolData();
-	char	szTemp[128];
-	CString strTemp;
-
-	for( int i = 0; i<nNum; i++ ) {
-		memset( (void*)szTemp, 0, 128 );
-		pa::PTool->GetRelatedToolData( i, szTemp, 128 );
-		strTemp = hcutil::ASCII_TO_CSTRING( szTemp );
-		lbRelTool_.AddString( strTemp );
-	}
-}
-
-//
-/*
 void CSetupToolDlg::updateState_MenuButton()
 {
-	static int PREV_ENABLE = -1;
-	static int PREV_ENABLE_SPINDLE_RUN = -1;
-	pa::EN_RUNMODE hRunMode = pa::PPAStatus->GetRunMode();
-	int nEnableSpindleRun = 1;
-	int nEnable = 1;
-
-	if( ( hRunMode != pa::RUNMODE_STOP ) ||
-		( pa::PPAStatus->GetPAStatus()->nRunStatus != pa::PA_RUN_STATUS_IDLE ) ||
-		( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) ||
-		( pa::PPAStatus->GetPAStatus()->nSpindleRun != 0 ) )	// spindle이 돌고 있으면, 매뉴 버튼 disable 
-	{
-		nEnable = 0;
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	//
-	nEnable = ( pa::USER_MODE < pa::USER_MODE_MGR ) ? 0 : nEnable;
-	nEnableSpindleRun = ( pa::PPAStatus->GetPAStatus()->nSpindleRun != 0 ) ? 1 : nEnableSpindleRun;	// spindle이 돌고 있으면, 버튼 enable 
-	//////////////////////////////////////////////////////////////////////////
-
-	if( PREV_ENABLE != nEnable || PREV_ENABLE_SPINDLE_RUN != nEnableSpindleRun ) {
-		PREV_ENABLE = nEnable;
-		PREV_ENABLE_SPINDLE_RUN = nEnableSpindleRun;
-
-		((CButton*)GetDlgItem(IDC_BUTTON_TOOL_RETURN))->EnableWindow( nEnable );
-		((CButton*)GetDlgItem(IDC_BUTTON_RESET_TOOL_NO))->EnableWindow( nEnable );
-		((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->EnableWindow( nEnable );
-		((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->EnableWindow( nEnableSpindleRun );
-
-		int nTempATCDoorEnable = 0;
-		switch( pa::PSWConfig->GetConfigData()->nModelID )
-		{
-		case 0: // DS200-5Z 
-			nTempATCDoorEnable = 0;
-			break;
-		default:	// DS200-4W 
-			nTempATCDoorEnable = nEnable;
-			break;
-		}
-		((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->EnableWindow( nTempATCDoorEnable );		
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-
-	//////////////////////////////////////////////////////////////////////////
-	// tool clamp
-	//////////////////////////////////////////////////////////////////////////
-	static int PREV_TOOL_CLAMP = -1;
-#ifdef _PA_G2400_
-	int curr_tool_clamp = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT119_TOOL_CLAMP];
-#endif 
-#ifdef _PA_G1600_
-	int curr_tool_clamp = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp];
-#endif 
-	if( PREV_TOOL_CLAMP != curr_tool_clamp ) {
-		PREV_TOOL_CLAMP = curr_tool_clamp;
-		if( curr_tool_clamp != 0 ) {
-			// clamp
-			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetCheck(1);	
-			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nClamp") );
-		}
-		else {
-			// unclamp
-			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetCheck(0);	
-			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nUnclamp") );
-		}
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// spindle run
-	//////////////////////////////////////////////////////////////////////////
-	static int PREV_SPINDLE_RUN = -1;
-	int curr_spindle_run = pa::PPAStatus->GetPAStatus()->nSpindleRun;
-	if( PREV_SPINDLE_RUN != curr_spindle_run ) {
-		PREV_SPINDLE_RUN = curr_spindle_run;
-		if( curr_spindle_run != 0 ) {
-			// spindle run
-			((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetCheck(1);
-			((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetWindowText( _T("Spindle\r\nStop") );
-		}
-		else {
-			// spindle stop
-			((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetCheck(0);
-			((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetWindowText( _T("Spindle\r\nRun") );
-		}
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// atc door 
-	//////////////////////////////////////////////////////////////////////////
-#ifdef _PA_G2400_
-	static int PREV_ATC_DOOR = -1;
-	int curr_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN102_ATC_DOOR_CLOSE];
-	if( PREV_ATC_DOOR != curr_atc_door ) {
-		PREV_ATC_DOOR = curr_atc_door;
-		if( curr_atc_door != 0 ) {
-			// open
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
-		} 
-		else {
-			// close
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(1);
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
-		}
-	}
-#endif
-#ifdef _PA_G1600_
-	static int PREV_ATC_DOOR = -1;
-	int curr_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_];
-	if( PREV_ATC_DOOR != curr_atc_door )
-	{
-		PREV_ATC_DOOR = curr_atc_door;
-		if( curr_atc_door != 0 )
-		{
-			// open 
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
-		}
-		else 
-		{
-			// close 
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(1);
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
-		}
-	}
-#endif 
-}
-*/
-
-// runmode_stop 일 경우만 enable 
-// spindle run 일 경우 disable 
-/*
-void CSetupToolDlg::updateState_MenuButton()
-{
-	static int PREV_ENABLE = -1;
-	static int PREV_ENABLE_SPINDLE_RUN = -1;
-	
-	pa::EN_RUNMODE hRunMode = pa::PPAStatus->GetRunMode();
-	int nEnable = 1;
-	int nEnableSpindleRun = 1;
-
-	int i0 = pa::PPAStatus->GetPAStatus()->nRunStatus;
-	int i1 = pa::PPAStatus->GetThreadState()->bIpcCmdComplete_;
-	int i2 = pa::PPAStatus->GetPAStatus()->nSpindleRun;
-
-	if( ( hRunMode != pa::RUNMODE_STOP ) ||
-		( pa::PPAStatus->GetPAStatus()->nRunStatus != pa::PA_RUN_STATUS_IDLE ) ||
-		( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) ||
-		( pa::PPAStatus->GetPAStatus()->nSpindleRun != 0 ) )
-	{
-		nEnable = 0;
-	}
-
-	// Tool Reset, Reset ToolNo, Tool Unclamp
-	if( PREV_ENABLE != nEnable )
-	{
-		PREV_ENABLE = nEnable;
-		((CButton*)GetDlgItem(IDC_BUTTON_TOOL_RETURN))->EnableWindow( nEnable );
-		((CButton*)GetDlgItem(IDC_BUTTON_RESET_TOOL_NO))->EnableWindow( nEnable );
-		((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->EnableWindow( nEnable );
-	}
-
-	// Spindle Run 버튼 상태 
-	if( nEnable == 0 ) 
-	{
-		if( pa::PPAStatus->GetPAStatus()->nSpindleRun != 0 ) 
-		{
-			nEnableSpindleRun = 1;
-		}
-		else 
-		{
-			nEnableSpindleRun = 0;
-		}
-	}
-	else 
-	{
-		nEnableSpindleRun = 1;
-	}
-
-	// 
-	if( PREV_ENABLE_SPINDLE_RUN != nEnableSpindleRun )
-	{
-		PREV_ENABLE_SPINDLE_RUN = nEnableSpindleRun;
-		((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->EnableWindow( nEnableSpindleRun );
-	}
-
-	// ATC-DOOR 버튼 상태 
-	static int PREV_ENABLE_ATCDOOR = -1;
-	int nEnableATCDoor = 1;
-
-	if( nEnable != 0 ) 
-	{
-		switch( pa::PSWConfig->GetConfigData()->nModelID )
-		{
-		case 0:	// DS200-5Z 
-			nEnableATCDoor = 0;
-			break;
-		case 1:	// DS200-4W
-			nEnableATCDoor = 1;
-			break;
-		default:
-			nEnableATCDoor = 0;
-		}
-	}
-	else 
-	{
-		nEnableATCDoor = 0;
-	}
-
-	if( PREV_ENABLE_ATCDOOR != nEnableATCDoor ) 
-	{
-		PREV_ENABLE_ATCDOOR = nEnableATCDoor;
-		((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->EnableWindow( nEnableATCDoor );		
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// 버튼 상태 및 이름 변경 
-	//////////////////////////////////////////////////////////////////////////
-
-	// tool clamp
-	static int PREV_TOOL_CLAMP = -1;
-#ifdef _PA_G2400_
-	int curr_tool_clamp = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT119_TOOL_CLAMP];
-#endif 
-#ifdef _PA_G1600_
-	int curr_tool_clamp = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp];
-#endif 
-	if( PREV_TOOL_CLAMP != curr_tool_clamp ) {
-		PREV_TOOL_CLAMP = curr_tool_clamp;
-		if( curr_tool_clamp != 0 ) {
-			// clamp
-			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetCheck(1);	
-			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nClamp") );
-		}
-		else {
-			// unclamp
-			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetCheck(0);	
-			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nUnclamp") );
-		}
-	}
-
-	// spindle run
-	static int PREV_SPINDLE_RUN = -1;
-	int curr_spindle_run = pa::PPAStatus->GetPAStatus()->nSpindleRun;
-	if( PREV_SPINDLE_RUN != curr_spindle_run ) {
-		PREV_SPINDLE_RUN = curr_spindle_run;
-		if( curr_spindle_run != 0 ) {
-			// spindle run
-			((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetCheck(1);
-			((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetWindowText( _T("Spindle\r\nStop") );
-		}
-		else {
-			// spindle stop
-			((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetCheck(0);
-			((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetWindowText( _T("Spindle\r\nRun") );
-		}
-	}
-
-	// atc door 
-#ifdef _PA_G2400_
-	static int PREV_ATC_DOOR = -1;
-	int curr_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN102_ATC_DOOR_CLOSE];
-	if( PREV_ATC_DOOR != curr_atc_door ) {
-		PREV_ATC_DOOR = curr_atc_door;
-		if( curr_atc_door != 0 ) {
-			// open
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
-		} 
-		else {
-			// close
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(1);
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
-		}
-	}
-#endif
-#ifdef _PA_G1600_
-	static int PREV_ATC_DOOR = -1;
-	int curr_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_];
-	if( PREV_ATC_DOOR != curr_atc_door )
-	{
-		PREV_ATC_DOOR = curr_atc_door;
-		if( curr_atc_door != 0 )
-		{
-			// open 
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
-		}
-		else 
-		{
-			// close 
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(1);
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
-		}
-	}
-#endif 
-}
-*/
-
-// manual button 
-//	| Tool Return | Reset ToolMo. | Tool Unclamp | Spidle Run | ATC DoorOpem | Back | 
-void CSetupToolDlg::updateState_MenuButton()
-{
+	static int PREV_GET_TOOL	= -1;
 	static int PREV_TOOLRETURN	= -1;
 	static int PREV_RESET_TOOLNO= -1;
 	static int PREV_TOOL_UNCLAMP= -1;
 	static int PREV_SPINDLE_RUN = -1;
 	static int PREV_ATCDOOR_OPEN= -1;
+	static int PREV_CLEAR_ERROR = -1;
+	static int PREV_RESET_TIME	= -1;
+	static int PREV_EDIT_TOOL	= -1;
+	int curr_get_tool;
 	int curr_tool_return;
 	int curr_reset_toolno;
 	int curr_tool_unclamp;
 	int curr_spindle_run;
 	int curr_atcdoor_open;
+	int curr_clear_error;
+	int curr_reset_time;
+	int curr_edit_tool;
 
 	BOOL isMotorStop	= pa::PPAStatus->GetPAStatus()->nRunStatus == 0 ? TRUE : FALSE; //theApp.MotionDone( TRUE ); //theApp.IsMotorStop();
 	BOOL isStopMode		= (BOOL)( pa::PPAStatus->GetRunMode() == pa::RUNMODE_STOP && isMotorStop );
 	BOOL isIpcComplete	= TRUE; // (BOOL)( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == TRUE ); => 조건의 의미 없음 
 	BOOL isSpindleRun	= (BOOL)( pa::PPAStatus->GetPAStatus()->nSpindleRun != 0 );
 	BOOL isColletOpen	= (BOOL)( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp] );
+	BOOL isNoTool = pa::PPAStatus->GetPAStatus()->nCurrentToolNo == 0;
+	
+	BOOL isSameTool	= (BOOL)(pa::PPAStatus->GetPAStatus()->nCurrentToolNo == pToolListBox_->GetCurSel() + 1 ? 1 : 0); //n번 툴을 잡고있을 때, n번 툴을 선택하면 TRUE
 
-	curr_tool_return = (BOOL)( isStopMode && isIpcComplete && !isSpindleRun ? 1 : 0 );
+	curr_get_tool = (BOOL)( isStopMode && isIpcComplete && !isSpindleRun && !isSameTool? 1 : 0 );
+	curr_tool_return = (BOOL)( isStopMode && isIpcComplete && !isSpindleRun && !isNoTool ? 1 : 0 );
 	curr_reset_toolno= (BOOL)( isStopMode && isIpcComplete && !isSpindleRun ? 1 : 0 );
 	curr_tool_unclamp= (BOOL)( isStopMode && isIpcComplete && !isSpindleRun ? 1 : 0 );
-	curr_spindle_run = (BOOL)( isStopMode && isIpcComplete && !isColletOpen ? 1 : 0 );		// spindle_run 버튼에 collet open 조건 추가 
+	curr_spindle_run = (BOOL)( isStopMode && isIpcComplete && !isColletOpen && !isNoTool ? 1 : 0);		// spindle_run 버튼에 collet open 조건 추가 
 	curr_atcdoor_open= (BOOL)( isStopMode && isIpcComplete && !isSpindleRun ? 1 : 0 );
+	curr_clear_error= (BOOL)( isStopMode && isIpcComplete && !isSpindleRun ? 1 : 0 );
+	curr_reset_time= (BOOL)( isStopMode && isIpcComplete && !isSpindleRun ? 1 : 0 );
+	curr_edit_tool = (BOOL)( isStopMode && isIpcComplete && !isSpindleRun ? 1 : 0 );
 
-	// 5z만 disable 시킨다 
-// 	switch( pa::PSWConfig->GetConfigData()->nModelID )
-// 	{
-// 	case 0: // DS200-5Z
-// 		curr_atcdoor_open = 0;
-// 		break;
-// 	case 1:	// DS200-4W
-// 	case 2:	// DS200-4WA
-// 	case 3:	// DS200-4WAS
-// 	case 4:	// DM200-5P
-// 	case 5:	// DM200-5A
-// 	case 6:	// DM200-5M
-// 		curr_atcdoor_open = curr_tool_return;
-// 		break;
-// 	}
+	// 4w(?_ 가 아니면 disable 시킨다 
 	curr_atcdoor_open = ( pa::MODEL_INFO.IsUsingATCDoor() == 0 ) ? 0 : curr_atcdoor_open; 
 
 	// 버튼 상태 변경 
+	if( PREV_GET_TOOL != curr_get_tool )
+	{
+		PREV_GET_TOOL = curr_get_tool;
+		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->EnableWindow( PREV_GET_TOOL );
+	}
+
+	if( PREV_TOOLRETURN != curr_tool_return )
 	{
 		PREV_TOOLRETURN = curr_tool_return;
 		((CButton*)GetDlgItem(IDC_BUTTON_TOOL_RETURN))->EnableWindow( PREV_TOOLRETURN );
 	}
+	if( PREV_RESET_TOOLNO != curr_reset_toolno )
 	{
 		PREV_RESET_TOOLNO = curr_reset_toolno;
 		((CButton*)GetDlgItem(IDC_BUTTON_RESET_TOOL_NO))->EnableWindow( PREV_RESET_TOOLNO );
 	}
+	if( PREV_TOOL_UNCLAMP != curr_tool_unclamp )
 	{
 		PREV_TOOL_UNCLAMP = curr_tool_unclamp;
 		((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->EnableWindow( PREV_TOOL_UNCLAMP );
 	}
+	if( PREV_SPINDLE_RUN != curr_spindle_run )
 	{
 		PREV_SPINDLE_RUN = curr_spindle_run;
 		((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->EnableWindow( PREV_SPINDLE_RUN );
 	}
+	if( PREV_ATCDOOR_OPEN != curr_atcdoor_open )
 	{
 		PREV_ATCDOOR_OPEN = curr_atcdoor_open;
 		((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->EnableWindow( PREV_ATCDOOR_OPEN );
+	}
+	if( PREV_CLEAR_ERROR != curr_clear_error )
+	{
+		PREV_CLEAR_ERROR = curr_clear_error;
+		((CButton*)GetDlgItem(IDC_BUTTON_CLEAR_ERROR))->EnableWindow( PREV_CLEAR_ERROR );
+	}
+	if( PREV_RESET_TIME != curr_reset_time )
+	{
+		PREV_RESET_TIME = curr_reset_time;
+		((CButton*)GetDlgItem(IDC_BUTTON_RESET_USAGE_TIME))->EnableWindow( PREV_RESET_TIME );
+	}
+	if( PREV_EDIT_TOOL != curr_edit_tool )
+	{
+		PREV_EDIT_TOOL = curr_edit_tool;
+		((CButton*)GetDlgItem(IDC_BUTTON_EDIT_TOOL))->EnableWindow( PREV_EDIT_TOOL );
 	}
 
 	//////////////////////////////////////////////////////////////////////////
@@ -984,23 +588,6 @@ void CSetupToolDlg::updateState_MenuButton()
 		}
 	}
 
-	// spindle run
-	static int PREV_NAME_SPINDLE_RUN = -1;
-	int curr_name_spindle_run = pa::PPAStatus->GetPAStatus()->nSpindleRun;
-	if( PREV_NAME_SPINDLE_RUN != curr_name_spindle_run ) {
-		PREV_NAME_SPINDLE_RUN = curr_name_spindle_run;
-		if( curr_name_spindle_run != 0 ) {
-			// spindle run
-			((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetCheck(1);
-			((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetWindowText( _T("Spindle\r\nStop") );
-		}
-		else {
-			// spindle stop
-			((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetCheck(0);
-			((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetWindowText( _T("Spindle\r\nRun") );
-		}
-	}
-
 	// atc door 
 #ifdef _PA_G2400_
 	static int PREV_NAME_ATC_DOOR = -1;
@@ -1021,21 +608,31 @@ void CSetupToolDlg::updateState_MenuButton()
 #endif
 #ifdef _PA_G1600_
 	static int PREV_NAME_ATC_DOOR = -1;
-	int curr_name_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_];
-	if( PREV_NAME_ATC_DOOR != curr_name_atc_door )
+	if( PREV_ATCDOOR_OPEN != 0 )
 	{
-		PREV_NAME_ATC_DOOR = curr_name_atc_door;
-		if( curr_name_atc_door != 0 )
+		int curr_name_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_];
+		if( PREV_NAME_ATC_DOOR != curr_name_atc_door )
 		{
-			// open 
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
+			PREV_NAME_ATC_DOOR = curr_name_atc_door;
+			if( curr_name_atc_door != 0 )
+			{
+				// open 
+				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
+				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
+			}
+			else 
+			{
+				// close 
+				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(1);
+				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
+			}
 		}
-		else 
-		{
-			// close 
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(1);
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
+	}
+	else 
+	{
+		((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
+		if( pa::MODEL_INFO.IsUsingATCDoor() == 0 ) {
+			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("") );
 		}
 	}
 #endif 
@@ -1044,97 +641,134 @@ void CSetupToolDlg::updateState_MenuButton()
 
 void CSetupToolDlg::updateSpindleRPM()
 {
-	static int PREV_SPINDLE_RPM = -1;
-	static int PREV_SPINDLE_OVR = -1;
+	int curr_spindle_rpm = pa::PPAStatus->GetPAStatus()->nSpindleSpeedWithOverride;
+	CString strSpindleRPM;
+	strSpindleRPM.Format(_T("%d"), curr_spindle_rpm);
 
-	int spindle_rpm = pa::PPAStatus->GetPAStatus()->nSpindleSpeedWithOverride;
-	int spindle_ovr = pa::PPAStatus->GetPAStatus()->nSpindleOverride;
-	CString strTemp;
+	((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM))->SetWindowText(strSpindleRPM);
+}
 
-	if( PREV_SPINDLE_RPM != spindle_rpm ) {
-		PREV_SPINDLE_RPM = spindle_rpm;
-		strTemp.Format( _T("%d"), spindle_rpm );
-		((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM))->SetWindowText( strTemp );
+void CSetupToolDlg::updateUsingTime()
+{
+	DWORD	dwErr[pa::TOOL_NUM];
+	DWORD	dwMax[pa::TOOL_NUM];
+	DWORD	dwCur[pa::TOOL_NUM];
+	double	fRate[pa::TOOL_NUM];
+	BOOL	isChanged = FALSE;
+
+	for (int i = 0; i < pa::TOOL_NUM; i++)
+	{
+		dwErr[i] = pa::PTool->GetToolData(i+1)->dwErrCode;
+		dwMax[i] = pa::PTool->GetToolData(i+1)->dwMaximumTime;
+		dwCur[i] = pa::PTool->GetToolData(i+1)->dwUsingTime;
+		fRate[i] = pa::PTool->GetToolData(i+1)->fUsingRate;
+
+		if (dwPrevUsingTimeErr[i] != dwErr[i] || dwPrevUsingTimeMax[i] != dwMax[i] || dwPrevUsingTimeCur[i] != dwCur[i])
+		{
+			dwPrevUsingTimeErr[i] = dwErr[i];
+			dwPrevUsingTimeMax[i] = dwMax[i];
+			dwPrevUsingTimeCur[i] = dwCur[i];
+
+			CTimeSpan tmsMax(dwMax[i]);
+			CTimeSpan tmsCur(dwCur[i]);
+			CString strMax[pa::TOOL_NUM]; // = tmsMax.Format( _T("%H:%M:%S") );
+			CString strCur[pa::TOOL_NUM]; // = tmsCur.Format( _T("%H:%M:%S") );
+			CString strMsg[pa::TOOL_NUM];
+			CString strRate[pa::TOOL_NUM];
+			int		h[pa::TOOL_NUM], m[pa::TOOL_NUM], s[pa::TOOL_NUM];
+			strRate[i].Format( _T(" (%.1f%%)"), fRate[i] );
+
+			h[i] = tmsMax.GetTotalHours();
+			m[i] = tmsMax.GetMinutes();
+			s[i] = tmsMax.GetSeconds();
+			strMax[i].Format( _T(" / %d:%02d:%02d"), h[i], m[i], s[i] );
+			h[i] = tmsCur.GetTotalHours();
+			m[i] = tmsCur.GetMinutes();
+			s[i] = tmsCur.GetSeconds();
+			strCur[i].Format( _T("%d:%02d:%02d"), h[i], m[i], s[i] );
+
+			if (dwMax[i] == 0)
+			{
+				strMsg[i] = strCur[i];
+			}
+
+			else
+			{
+				strMsg[i] = strCur[i] + strMax[i] + strRate[i];
+			}
+
+			memset(pa::PSWConfig->GetConfigData()->szToolInfo[i][1], 0x00, 50*sizeof(TCHAR));
+			_tcscpy(pa::PSWConfig->GetConfigData()->szToolInfo[i][1], strMsg[i]);
+
+			isChanged = TRUE;
+		}
 	}
-	if( PREV_SPINDLE_OVR != spindle_ovr ) {
-		PREV_SPINDLE_OVR = spindle_ovr;
-		strTemp.Format( _T("%d%%"), spindle_ovr );
-		((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_OVR))->SetWindowText( strTemp );
+
+	for( int i = 0; i < pa::TOOL_NUM; i++ ) {
+		int index = pToolListBox_->AddString( pa::STR_TOOL[i] );
+		void* p = &(pa::PSWConfig->GetConfigData()->szToolInfo[i][1]);
+		pToolListBox_->SetItemDataPtr( index, p );
+	}
+
+	if (isChanged)
+	{
+		pToolListBox_->Invalidate(FALSE);
 	}
 }
 
 //////////////////////////////////////////////////////////////////////////
 
-void CSetupToolDlg::OnBnClickedButtonGetTool1()
+void CSetupToolDlg::OnBnClickedButtonClose()
 {
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("get tool #1 button click") );
-	//////////////////////////////////////////////////////////////////////////	
-	PPNC_IPC_CLIENT->SendMDACommand( "M140" );
+	ASSERT( pParentWnd_ );
+	if( bDirectAccess_ == FALSE ) 
+	{
+		pParentWnd_->PostMessage( WM_SETUP, (WPARAM)SETUP_BACK, (LPARAM)0 );
+	}
+	else 
+	{
+		pParentWnd_->PostMessage( WM_SETUP, (WPARAM)SETUP_EXIT, (LPARAM)0 );
+		SetDirectAccess( FALSE );
+	}
 }
 
-void CSetupToolDlg::OnBnClickedButtonGetTool2()
+void CSetupToolDlg::OnBnClickedButtonUp()
 {
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("get tool #2  button click") );
-	//////////////////////////////////////////////////////////////////////////
-	PPNC_IPC_CLIENT->SendMDACommand( "M141" );
+	int nCurSel = pToolListBox_->GetCurSel();
+	if (nCurSel != 0)
+	{
+		pToolListBox_->SetCurSel( nCurSel - 1);
+		RedrawToolDrawing();
+	}
 }
 
-void CSetupToolDlg::OnBnClickedButtonGetTool3()
+void CSetupToolDlg::OnBnClickedButtonDown()
 {
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("get tool #3 button click") );
-	//////////////////////////////////////////////////////////////////////////
-	PPNC_IPC_CLIENT->SendMDACommand( "M142" );
+	int nCurSel = pToolListBox_->GetCurSel();
+	if (nCurSel != pa::TOOL_NUM - 1)
+	{
+		pToolListBox_->SetCurSel( nCurSel + 1 );
+		RedrawToolDrawing();
+	}
 }
 
-void CSetupToolDlg::OnBnClickedButtonGetTool4()
+void CSetupToolDlg::OnBnClickedButtonGetTool()
 {
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("get tool #4 button click") );
-	//////////////////////////////////////////////////////////////////////////
-	PPNC_IPC_CLIENT->SendMDACommand( "M143" );
-}
+	int nCurSel = pToolListBox_->GetCurSel();
 
-void CSetupToolDlg::OnBnClickedButtonGetTool5()
-{
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("get tool #5 button click") );
-	//////////////////////////////////////////////////////////////////////////
-	PPNC_IPC_CLIENT->SendMDACommand( "M144" );
-}
+	if (nCurSel != -1)
+	{
+		//////////////////////////////////////////////////////////////////////////
+		// log
+		CString strLog;
+		strLog.Format(_T("get tool #%d"), nCurSel + 1);
+		writeLog(strLog);
+		//////////////////////////////////////////////////////////////////////////	
 
-void CSetupToolDlg::OnBnClickedButtonGetTool6()
-{
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("get tool #6 button click") );
-	//////////////////////////////////////////////////////////////////////////
-	PPNC_IPC_CLIENT->SendMDACommand( "M145" );
-}
-
-void CSetupToolDlg::OnBnClickedButtonGetTool7()
-{
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("get tool #7 button click") );
-	//////////////////////////////////////////////////////////////////////////
-	PPNC_IPC_CLIENT->SendMDACommand( "M146" );
-}
-
-void CSetupToolDlg::OnBnClickedButtonGetTool8()
-{
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("get tool #8 button click") );
-	//////////////////////////////////////////////////////////////////////////
-	PPNC_IPC_CLIENT->SendMDACommand( "M147" );
+		char p[10];
+		sprintf(p, "T%d", nCurSel + 1);
+		PPNC_IPC_CLIENT->SendMDACommand(p);
+	}
 }
 
 void CSetupToolDlg::OnBnClickedButtonToolReturn()
@@ -1153,64 +787,6 @@ void CSetupToolDlg::OnBnClickedButtonResetToolNo()
 	writeLog( _T("reset tool no. button click") );
 	//////////////////////////////////////////////////////////////////////////
 	PPNC_IPC_CLIENT->SendMDACommand( "M139" );
-}
-
-void CSetupToolDlg::OnBnClickedButtonResetTool1()
-{
-	doResetTool( 1 );
-}
-
-void CSetupToolDlg::OnBnClickedButtonResetTool2()
-{
-	doResetTool( 2 );
-}
-
-void CSetupToolDlg::OnBnClickedButtonResetTool3()
-{
-	doResetTool( 3 );
-}
-
-void CSetupToolDlg::OnBnClickedButtonResetTool4()
-{
-	doResetTool( 4 );
-}
-
-void CSetupToolDlg::OnBnClickedButtonResetTool5()
-{
-	doResetTool( 5 );
-}
-
-void CSetupToolDlg::OnBnClickedButtonResetTool6()
-{
-	doResetTool( 6 );
-}
-
-void CSetupToolDlg::OnBnClickedButtonResetTool7()
-{
-	doResetTool( 7 );
-}
-
-void CSetupToolDlg::OnBnClickedButtonResetTool8()
-{
-	doResetTool( 8 );
-}
-
-void CSetupToolDlg::doResetTool( int nToolNo )
-{
-	CSetupToolResetDlg dlg;
-
-	dlg.SetToolNo( nToolNo );
-
-	if( dlg.DoModal() == IDOK ) 
-	{
-		DWORD dwMaximumTime = dlg.GetMaximunTime();
-
-		CString strLog;
-		strLog.Format( _T("reset time tool #%d [%d] button click"), nToolNo, dwMaximumTime );
-		writeLog( strLog );
-
-		PPNC_IPC_CLIENT->ResetToolUsingTime( nToolNo, dwMaximumTime );
-	}
 }
 
 void CSetupToolDlg::OnBnClickedCheckToolClampUnclamp()
@@ -1251,6 +827,7 @@ void CSetupToolDlg::OnBnClickedCheckSpindleRun()
 		//////////////////////////////////////////////////////////////////////////
 		// Spindle Run
 		PPNC_IPC_CLIENT->SendMDACommand( "M03" );
+		((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetWindowText( _T("Spindle\r\nStop") );
 	} else {
 		//////////////////////////////////////////////////////////////////////////
 		// log
@@ -1258,61 +835,7 @@ void CSetupToolDlg::OnBnClickedCheckSpindleRun()
 		//////////////////////////////////////////////////////////////////////////
 		// Spindle Stop
 		PPNC_IPC_CLIENT->SendMDACommand( "M05" );
-	}
-}
-
-//////////////////////////////////////////////////////////////////////////
-#include "RegisterRelToolDlg.h"
-void CSetupToolDlg::OnBnClickedButtonRegisterRelatedTool()
-{
-	CRegisterRelToolDlg dlg;
-
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("register related tool button click") );
-	//////////////////////////////////////////////////////////////////////////
-
-	if( dlg.DoModal() == IDOK ) 
-	{
-		CString strRelTool = dlg.GetRelatedToolData();
-		char	szTemp[128];
-
-		if( strRelTool.GetLength() > 0 ) 
-		{
-			memset( (void*)szTemp, 0, 128 );
-			hcutil::UNICODE_TO_ASCII( (TCHAR*)(LPCTSTR)strRelTool, szTemp, 128 );
-			pa::PTool->AddRelatedToolData( szTemp );
-
-			//////////////////////////////////////////////////////////////////////////
-			// log
-			CString strLog;
-			strLog.Format( _T("%s"), szTemp );
-			WriteLog_EXT( strLog );
-			//////////////////////////////////////////////////////////////////////////
-		} 
-
-		updateToolRelatedData();
-
-	}
-}
-
-void CSetupToolDlg::OnBnClickedButtonRemoveRelatedTool()
-{
-	int nSel = lbRelTool_.GetCurSel();
-
-	if( nSel != -1 ) 
-	{
-		//////////////////////////////////////////////////////////////////////////
-		// log
-		CString strLog;
-		strLog.Format( _T("unregister related tool data no. %d"), nSel );
-		writeLog( strLog );
-		//////////////////////////////////////////////////////////////////////////
-
-		pa::PTool->RemoveRelatedToolData( nSel );
-
-		updateToolRelatedData();
-
+		((CButton*)GetDlgItem(IDC_CHECK_SPINDLE_RUN))->SetWindowText( _T("Spindle\r\nRun") );
 	}
 }
 
@@ -1341,43 +864,207 @@ void CSetupToolDlg::OnBnClickedCheckAtcDoor()
 #ifdef _PA_G1600_
 	// DS200-5Z : ATC Door 없음 
 	// DS200-4W : ATC Door 있음 
-// 	switch( pa::PSWConfig->GetConfigData()->nModelID )
-// 	{
-// 	case 0: // DS200-5Z : ATC DOOR 없음 
-// 		break;
-// 	case 1:	// DS200-4W
-// 	case 2:	// DS200-4WA
-// 	case 3:	// DS200-4WAS
-// 	case 4:	// DM200-5P
-// 	case 5:	// DM200-5A
-// 	case 6:	// DM200-5M
-// 		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_] == FALSE ) {
-// 			// open 되어 있으므로, close 한다 
-// 			PPNC_IPC_CLIENT->ATCDoor( FALSE );
-// 		} 
-// 		else {
-// 			// close 되어 있으므로 open 한다 
-// 			PPNC_IPC_CLIENT->ATCDoor( TRUE );
-// 		}
-// 		break;
-// 	}
-	if (pa::MODEL_INFO.IsUsingATCDoor())
+	if( pa::MODEL_INFO.IsUsingATCDoor() )
 	{
-		if (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_] == FALSE)
-		{
-			// open 되어 있으므로, close 한다 
-			PPNC_IPC_CLIENT->ATCDoor( FALSE );
-		}
-		else
-		{
-			// close 되어 있으므로 open 한다 
-			PPNC_IPC_CLIENT->ATCDoor( TRUE );
-		}
+ 		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_] == FALSE ) {
+ 			// open 되어 있으므로, close 한다 
+ 			PPNC_IPC_CLIENT->ATCDoor( FALSE );
+ 		} 
+ 		else {
+ 			// close 되어 있으므로 open 한다 
+ 			PPNC_IPC_CLIENT->ATCDoor( TRUE );
+ 		}
 	}
 #endif
 }
 
-void CSetupToolDlg::OnBnClickedCheckToolMaxUsageTime()
+void CSetupToolDlg::OnBnClickedButtonClearError()
+{
+	int nToolNo = pToolListBox_->GetCurSel() + 1;
+	CString strMsg;
+	CMsgDlg::EN_RET ret;
+	strMsg.Format( _T("Is it OK to clear error of tool #%d?"), nToolNo);
+	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
+	ret = CMsgDlgThread::GetInstance()->Wait();
+
+	if( ret == CMsgDlg::RET_OK )
+	{
+		CString strLog;
+		strLog.Format(_T("#%d clear error button click"), nToolNo);
+		writeLog( strLog );
+		PPNC_IPC_CLIENT->ClearToolError( nToolNo );
+	}
+}
+
+void CSetupToolDlg::OnBnClickedButtonResetUsageTime()
+{
+	int nToolNo = pToolListBox_->GetCurSel() + 1;
+	CString strMsg;
+	CMsgDlg::EN_RET ret;
+	strMsg.Format( _T("Is it OK to reset usage time of tool #%d?"), nToolNo);
+	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
+	ret = CMsgDlgThread::GetInstance()->Wait();
+
+	if( ret == CMsgDlg::RET_OK )
+	{
+		CString strLog;
+		strLog.Format(_T("#%d reset usage time button click"), nToolNo);
+		writeLog( strLog );
+
+		DWORD dwMax = pa::PTool->GetToolData(nToolNo)->dwMaximumTime;
+		is_tool_error[nToolNo - 1] = FALSE;
+		strErrMsg[nToolNo - 1].Format( _T("") );
+
+		PPNC_IPC_CLIENT->ResetToolUsingTime( nToolNo, dwMax );
+	}
+}
+
+void CSetupToolDlg::OnBnClickedButtonEditTool()
+{
+	int nToolNo = GetCurSel() + 1;
+	CSetupToolResetDlg dlg;
+
+	dlg.SetToolNo(nToolNo);
+	if( dlg.DoModal() == IDOK ) 
+	{
+		is_tool_error[nToolNo - 1] = FALSE;
+		strErrMsg[nToolNo - 1].Format( _T("") );
+		DWORD dwMaximumTime = dlg.GetMaximunTime();
+
+		CString strLog;
+		strLog.Format( _T("#%d reset tool [Max Time : %d] button click"), nToolNo, dwMaximumTime);
+		writeLog( strLog );
+
+		// Reset Tool Max Time
+		PPNC_IPC_CLIENT->ResetToolUsingTime( nToolNo, dwMaximumTime );
+
+		// Reset Backup Tool	
+		char szTemp[128];
+		CString strTemp, strTempPlus, strTempParsing;
+
+		int nRelatedToolData = pa::PTool->GetNumRelatedToolData();
+
+		if (nRelatedToolData != 0)
+		{
+			for (int i = nRelatedToolData; i > 0; i--)
+			{
+				pa::PTool->RemoveRelatedToolData(0); // Related Tool Data를 초기화 한다.
+			}
+		}
+
+		for (int i = 0; i < pa::TOOL_NUM; i++)
+		{
+			strTemp.Format(_T("T%02d+"), 1 + i);
+			for (int j = 0; j < pa::TOOL_NUM; j++)
+			{
+				if (i == j)
+				{
+					pa::PPAStatus->GetThreadState()->dwBackupToolMatrix_[i][j] = 0;
+				}
+
+				if (pa::PPAStatus->GetThreadState()->dwBackupToolMatrix_[i][j] == 1)
+				{
+					strTempPlus.Format(_T("T%02d+"), 1 + j);
+					strTemp += strTempPlus;
+				}
+			}
+			writeLog( strTemp );
+
+			AfxExtractSubString(strTempParsing, strTemp, 1, '+');
+			if (strTempParsing != "")
+			{
+				memset( (void*)szTemp, 0, 128 );
+				hcutil::UNICODE_TO_ASCII( (TCHAR*)(LPCTSTR)strTemp, szTemp, 128 );
+				pa::PTool->AddRelatedToolData( szTemp );
+			}
+		}
+
+		RedrawBackupTool();
+		pToolListBox_->Invalidate(FALSE);
+	}
+}
+
+void CSetupToolDlg::RedrawBackupTool()
+{
+	CString strBackupTool[pa::TOOL_NUM];
+	CString strBackupToolPlus;
+
+	// 기존 백업툴 데이터 불러오기
+	char	szTemp[128];
+	CString strTemp[20] = {_T(""), };
+	int nTemp[20] = {0, };
+	int nNum = pa::PTool->GetNumRelatedToolData();
+	for(int i = 0; i < nNum; i++)
+	{
+		// 파싱
+		memset( (void*)szTemp, 0, 128 );
+		pa::PTool->GetRelatedToolData(i, szTemp, 128);
+		char* szTempParsing = strtok(szTemp, "+");
+		int j = 0;
+		while(szTempParsing!=NULL){
+			strTemp[j] = szTempParsing;
+			// 숫자 추출
+			CString strNumber;
+			for (int k = 0; k < strTemp[j].GetLength(); k++)
+			{
+				char ch = strTemp[j].GetAt(k);
+				if (ch >= '0' && ch <= '9')
+				{
+					strNumber += ch;
+				}
+			}
+			nTemp[j] = _ttoi(strNumber);
+
+			szTempParsing = strtok(NULL,"+");
+			j++;
+		}
+
+		for (int k = 0; k < pa::TOOL_NUM; k++)
+		{
+			int m = 1;
+
+			if ( k == (nTemp[0] - 1) )
+			{
+				while (nTemp[m] != 0)
+				{
+					pa::PPAStatus->GetThreadState()->dwBackupToolMatrix_[k][nTemp[m] - 1] = 1;
+					m++;
+				}
+			}
+		}
+	}
+	////////////////////////////////////
+
+	for (int i = 0; i < pa::TOOL_NUM; i++)
+	{
+		strBackupTool[i].Format(_T(""));
+		for (int j = 0; j < pa::TOOL_NUM; j++)
+		{
+			if (pa::PPAStatus->GetThreadState()->dwBackupToolMatrix_[i][j] == 1)
+			{
+				strBackupToolPlus.Format(_T("%d,"), j+1);
+				strBackupTool[i] += strBackupToolPlus;
+			}
+		}
+
+		if (!strBackupTool[i].IsEmpty())
+		{
+			int Length = strBackupTool[i].GetLength();
+			strBackupTool[i].Delete(Length - 1);
+		}
+
+		memset(pa::PSWConfig->GetConfigData()->szToolInfo[i][2], 0x00, 50*sizeof(TCHAR));
+		_tcscpy(pa::PSWConfig->GetConfigData()->szToolInfo[i][2], strBackupTool[i]);
+	}
+
+	for( int i = 0; i < pa::TOOL_NUM; i++ ) {
+		int index = pToolListBox_->AddString( pa::STR_TOOL[i] );
+		void* p = &(pa::PSWConfig->GetConfigData()->szToolInfo[i][2]);
+		pToolListBox_->SetItemDataPtr( index, p );
+	}
+}
+
+void CSetupToolDlg::OnBnClickedCheckMaxUsageTime()
 {
 	//////////////////////////////////////////////////////////////////////////
 	// log
@@ -1388,15 +1075,15 @@ void CSetupToolDlg::OnBnClickedCheckToolMaxUsageTime()
 	pa::PTool->SetEnableToolUsageTime( chkMaxToolUsageTime_.GetCheck() );
 }
 
-void CSetupToolDlg::OnBnClickedCheckToolRelated()
+void CSetupToolDlg::OnBnClickedCheckUsingBackupTool()
 {
 	//////////////////////////////////////////////////////////////////////////
 	// log
 	CString strLog;
-	strLog.Format( _T("set enable related tool %d"), chkUsingRelatedTool_.GetCheck() );
+	strLog.Format( _T("set enable related tool %d"), chkUsingBackupTool_.GetCheck() );
 	writeLog( strLog );
 	//////////////////////////////////////////////////////////////////////////
-	pa::PTool->SetEnableRelatedTool( chkUsingRelatedTool_.GetCheck() );
+	pa::PTool->SetEnableRelatedTool( chkUsingBackupTool_.GetCheck() );
 }
 
 void CSetupToolDlg::writeLog( LPCTSTR log_msg )
@@ -1405,18 +1092,6 @@ void CSetupToolDlg::writeLog( LPCTSTR log_msg )
 	// log 
 	WriteLog( CLog::TYPE_OPER, 4, log_msg );
 	//////////////////////////////////////////////////////////////////////////
-}
-
-void CSetupToolDlg::OnBnClickedButtonIncSpindleOvr()
-{
-//	setSpindleRPMOverride( pa::PPAStatus->GetPAStatus()->nSpindleOverride + 5 );
-	setSpindleRPMOverride( nSpindleOverride_ + 5 );
-}
-
-void CSetupToolDlg::OnBnClickedButtonDecSpindleOvr()
-{
-//	setSpindleRPMOverride( pa::PPAStatus->GetPAStatus()->nSpindleOverride - 5 );
-	setSpindleRPMOverride( nSpindleOverride_ - 5 );
 }
 
 void CSetupToolDlg::setSpindleRPMOverride( int new_ovr )
@@ -1439,18 +1114,49 @@ void CSetupToolDlg::setSpindleRPMOverride( int new_ovr )
 	nSpindleOverride_ = new_ovr;
 }
 
+int CSetupToolDlg::GetCurSel()
+{
+	return pToolListBox_->GetCurSel();
+}
+
+void CSetupToolDlg::SetCurSel(int nCursel)
+{
+	pToolListBox_->SetCurSel(nCursel);
+}
+
+
+void CSetupToolDlg::RedrawToolDrawing()
+{
+	pToolDrawWnd_->draw_object();
+}
+
+void CSetupToolDlg::RedrawListBox(int nCurSel)
+{
+	pToolListBox_->SetListCurSel(nCurSel);
+}
+
+BOOL CSetupToolDlg::GetToolErrStatus(int ToolNum)
+{
+	return is_tool_error[ToolNum];
+}
+
+CString CSetupToolDlg::GetToolErrMsg(int ToolNum)
+{
+	return strErrMsg[ToolNum];
+}
+
 void CSetupToolDlg::PreInitDialog()
 {
 	CString strImageFilePath;
 	CDC*	pDC = GetDC();
 	CRect	rcWnd;
 
-	GetClientRect( &CUIrectSetT );
-	MoveWindow(0,0,1025,621);
-	GetClientRect( &rcWnd );
-
 	//////////////////////////////////////////////////////////////////////////
 	strImageFilePath.Format( _T("%s\\Background_setup.bmp"), pResourcePath_ );
+
+	GetClientRect( &PCUIrectST );
+
+	MoveWindow(0,0,1281,648);
 
 	GetClientRect( &rcWnd );
 
@@ -1474,9 +1180,26 @@ void CSetupToolDlg::OnPaint()
 {
 	CPaintDC dc(this); // device context for painting
 
-
 	if( pCanvasCE_ ) {
 		pCanvasCE_->Draw( dc.m_hDC, dc.m_ps.rcPaint );
 	}
+}
+
+// tool info를 전송한다 
+void CSetupToolDlg::send_maxxlink_data()
+{
+// 	for( int i = 0; i<9; i++ )
+// 	{
+// 		pa::STool* p = pa::PTool->GetToolData(i);
+// 
+// 		pa::PPAStatus->GetThreadState()->hMaxxLink_ToolInfo.dwToolInfo[i][0] = p->dwMaximumTime;		// max
+// 		pa::PPAStatus->GetThreadState()->hMaxxLink_ToolInfo.dwToolInfo[i][1] = p->dwUsingTime;		// use
+// 		pa::PPAStatus->GetThreadState()->hMaxxLink_ToolInfo.dwToolInfo[i][2] = p->dwErrCode;			// err
+// 	}
+// 
+// 	pa::PPAStatus->GetThreadState()->hMaxxLink_ToolInfo.bUsingToolLife	= chkMaxToolUsageTime_.GetCheck();
+// 	pa::PPAStatus->GetThreadState()->hMaxxLink_ToolInfo.bUsingRelatedTool= chkUsingBackupTool_.GetCheck();
+
+//	SEND_MAXXLINK_DATA( maxxlink::SC_GET_TOOL_INFO )
 }
 

@@ -316,6 +316,13 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		pa::PTool->ResetToolUsingTime( cmd.param.sp.param[0], dwtemp );
 		break;
 
+	case IPC_SUBCMD_CLEAR_TOOL_ERR:
+		strLog.Format( _T("IPC_SUBCMD_CLEAR_TOOL_ERR : %d"), cmd.param.sp.param[0] );
+		writeLog_IPC( strLog );
+
+		pa::PTool->ClearToolError( cmd.param.sp.param[0] );
+		break;
+
 	case IPC_SUBCMD_AUTOLOADER_REFILL:
 		strLog.Format( _T("IPC_SUBCMD_AUTOLOADER_REFILL") );
 		writeLog_IPC( strLog );
@@ -545,8 +552,8 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		strLog.Format( _T("IPC_SUBCMD_CHANGE_IP_ADDRESS") );
 		writeLog_IPC( strLog );
 		{
-			char cBoard = cmd.param.sp.param[0];
-			pa::PAMotion->ChangeIPAddress( cBoard );
+			EN_CHANGE_IP change_ip = (EN_CHANGE_IP)(cmd.param.sp.param[0]);
+			pa::PAMotion->ChangeIPAddress( change_ip );
 		}
 		break;
 	case IPC_SUBCMD_UPLOAD_IP_ADDRESS:

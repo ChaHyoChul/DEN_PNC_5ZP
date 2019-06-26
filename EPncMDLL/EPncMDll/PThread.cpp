@@ -792,6 +792,8 @@ void pa::CPThread::Execute()
 // 			TRACE( strDbg );
 #endif
 			//
+			checkM00Command();
+			//
 			checkHome();
 			//
 			checkOpPanel();
@@ -824,7 +826,12 @@ void pa::CPThread::Execute()
 		case RUNMODE_RUN:
 			doRun();
 			doAutoCal_CoordinateOffset();					// 50000 ~ 52000
-			doAutoTeaching_ToolPocket();					// 52000 ~ 54000
+#ifdef _TOOL_POCKET_8_
+			doAutoTeaching_ToolPocket8();					// 52000 ~ 54000
+#endif
+#ifdef _TOOL_POCKET_12_
+			doAutoTeaching_ToolPocket12();					// 52000 ~ 54000
+#endif
 			doAutoTeaching_MultiOrigin();					// 56000 ~ 58000 
 			doAutoCal_SingleAbutmentCoordinateOffset();		// 58000 ~ 59999
 			doAutoCal_SingleAbutmentCoordinateOffset_A();	// 60000 ~ 61999
@@ -1264,7 +1271,7 @@ pa::CPThread::EN_CHECK_NC_CODE pa::CPThread::checkNCCode( char* pNCCode, int* pn
 	// M140-M148 확인. 대체툴 기능을 사용할 경우, 대체 툴 번호로 교체 
 	// 사용할 수 있는 툴이 없을 경우, 에러 발생. 
 	// (nErrorToolNo에 대해서 에러를 발생한다)
-	if( CGCodeHelper::CheckM140_M147_ToolChange( pNCCode, pnErrorToolNo, pnToolNo ) == FALSE ) {
+	if( CGCodeHelper::Check_ToolChange( pNCCode, pnErrorToolNo, pnToolNo ) == FALSE ) {
 		return CHECK_NC_CODE_TOOL_OVERTIME;
 	}
 
@@ -1714,6 +1721,25 @@ void pa::CPThread::check_abnormal_stop()
 	}
 }
 
+void pa::CPThread::checkM00Command()
+{
+	static int PREV_M00Command_Flag = -1;
+
+	if (PREV_M00Command_Flag != PPAStatus->GetPAStatus()->nM00CommandFlag)
+	{
+		PREV_M00Command_Flag = PPAStatus->GetPAStatus()->nM00CommandFlag;
+
+		if (PREV_M00Command_Flag != 0)
+		{
+			// Pause 상태로 만든다 
+			DoPause();
+
+			// 변수를 리셋해 본다 
+			// PPAStatus->GetPAStatus()->nM00CommandFlag = 0;
+		}
+	}
+}
+
 //////////////////////////////////////////////////////////////////////////
 
 void pa::CPThread::doStop()
@@ -1753,6 +1779,8 @@ void pa::CPThread::doToStop()
 {
 	static int DELAY;
 	int& step = nStep_[RUNMODE_TOSTOP];
+
+	PPAStatus->GetPAStatus()->nLineNumber = 0;
 
 	//////////////////////////////////////////////////////////////////////////
 	static int PREV_STEP_NO = -1;
@@ -2486,7 +2514,10 @@ void pa::CPThread::doPause()
 	{
 	case 0: break;
 	case 1: 
-		PAMotion->PAUSE();
+		if (pa::PPAStatus->GetPAStatus()->nM00CommandFlag == 0)
+		{
+			PAMotion->PAUSE();
+		}
 		step = 0;
 		break;
 	}
@@ -2816,9 +2847,7 @@ void pa::CPThread::doToRun2()
 					else 
 					{
 						// 가지고 있는 툴이 다른것 임 
-					//	sprintf_s( sztemp, 128, "M%d", 140+TOOL_NO-1 );
-					//	PMotion->SendMDACommand( sztemp );
-						sprintf_s( sztemp, 128, "M%d\r\n", 140+TOOL_NO-1 );
+						sprintf_s( sztemp, 128, "T%d\r\n", TOOL_NO );
 						PAMotion->SendStreamCommand( sztemp, TRUE );
 						PAMotion->SendStreamCommand( "G01\r\n", TRUE );
 						Sleep( 300 );
@@ -3269,6 +3298,34 @@ NEXT_LINE:
 				IS_LAST_COMMAND = !IS_LAST_COMMAND;
 
 				//////////////////////////////////////////////////////////////////////////
+				// Tool Change 명령으로 M140-M147이 들어오면 T1-T8로 바꿔준다
+				if ( (STR_CMD[0] == 'M' || STR_CMD[0] == 'm') &&
+					 STR_CMD[1] == '1' && STR_CMD[2] == '4' && 
+					 STR_CMD[3] >= '0' && STR_CMD[3] <= '7')
+				{
+					STR_CMD[0] = 'T';
+					STR_CMD[1] = STR_CMD[3] + 1;
+					STR_CMD[2] = STR_CMD[3] = NULL;
+				}
+
+				//////////////////////////////////////////////////////////////////////////
+				// Tool Change 명령으로 T01, T001 등 숫자 앞에 0이 붙으면 T1로 바꿔준다
+				if ( (STR_CMD[0] == 'T' || STR_CMD[0] == 't') &&
+					 STR_CMD[1] == '0')
+				{
+					char szTempCMD[256];
+					int toolnum;
+					memset((void*)szTempCMD, 0, sizeof(char)*256);
+					for (int i = 0; i < 255; i++)
+					{
+						szTempCMD[i] = STR_CMD[i+1];
+					}
+					toolnum = (int)atoi(szTempCMD);
+					memset((void*)STR_CMD, 0, sizeof(char)*256);
+					sprintf( STR_CMD, "T%d", toolnum);
+				}
+
+				//////////////////////////////////////////////////////////////////////////
 				// GCode를 확인한다. 주석문 제거. M30, M47등 확인 
 				int nToolNo = 0;
 				EN_CHECK_NC_CODE hCheckNCCode = checkNCCode( STR_CMD, &ERROR_TOOL_NO, &nToolNo );
@@ -3581,6 +3638,10 @@ NEXT_LINE:
 			case 6: throw CPException( ERR_PNC, PNC_ERR_Tool06, _T("pmac::CPThread::doRun(8)") ); break;
 			case 7: throw CPException( ERR_PNC, PNC_ERR_Tool07, _T("pmac::CPThread::doRun(9)") ); break;
 			case 8: throw CPException( ERR_PNC, PNC_ERR_Tool08, _T("pmac::CPThread::doRun(10)") ); break;
+			case 9: throw CPException( ERR_PNC, PNC_ERR_Tool09, _T("pmac::CPThread::doRun(12)") ); break;
+			case 10: throw CPException( ERR_PNC, PNC_ERR_Tool10, _T("pmac::CPThread::doRun(13)") ); break;
+			case 11: throw CPException( ERR_PNC, PNC_ERR_Tool11, _T("pmac::CPThread::doRun(14)") ); break;
+			case 12: throw CPException( ERR_PNC, PNC_ERR_Tool12, _T("pmac::CPThread::doRun(15)") ); break;
 			default:throw CPException( ERR_PNC, PNC_ERR_ToolUK, _T("pmac::CPThread::doRun(11)") ); break;
 			}
 		}
@@ -4416,7 +4477,7 @@ void pa::CPThread::checkSpindleAirPurge()
 	static int nPREV_SPINDLE_RUN = -1;		// spindle stop:0 run:1
 	static int nPREV_M28 = -1;				// water pump/vacuum 상태 off:0 on:1
 	static int nPREV_AUTO_AIR_PURGE = 0;	// 0으로 초기화 
-	int d18 = 30;	// 30분 
+	int d18 = PConfig->pConfig_->nAirPurge_AutoOff_Time_Minute;	// SW Config에서 설정
 // 	int d18 = 3;	// 3분 => 테스트용으로 시간을 3분으로 줄였음  
 
 	//////////////////////////////////////////////////////////////////////////
@@ -6097,7 +6158,7 @@ BOOL pa::CPThread::doAutlCal_MoveReadyPos( BOOL bResetStep )
 //
 //////////////////////////////////////////////////////////////////////////
 
-void pa::CPThread::doAutoTeaching_ToolPocket()
+void pa::CPThread::doAutoTeaching_ToolPocket8()
 {
 	static double	F_MEASURE_RESULT[3][2];
 	static int		TOOL_NO = 0;
@@ -6559,6 +6620,473 @@ void pa::CPThread::doAutoTeaching_ToolPocket()
 // 					(pa::EN_TEACHING_POINT)pa::N_TEACHING_POINT_NO[i],
 // 					pa::PConfig->pConfig_->fTeachingPoint[i] );
 // 			}
+			//////////////////////////////////////////////////////////////////////////
+		}
+		step = 52800;
+		break;
+
+	case 52800:
+		strLog.Format( _T("stop. auto teaching for tool teaching") );
+		writeLog_AutoCal( strLog, FALSE );
+
+		changeRunMode( RUNMODE_STOP, TRUE );
+		step = 0;
+		break;
+	}
+}
+
+void pa::CPThread::doAutoTeaching_ToolPocket12()
+{
+	static double	F_MEASURE_RESULT[3][2];
+	static int		TOOL_NO = 0;
+	static double	F_A_ESCAPE_POS = -10.0;	//
+	static double	F_B_ESCAPE_POS = 0.0;	//
+	int&	step = nStep_[RUNMODE_RUN];
+	int		ntemp= 0;
+	CString strLog;
+
+	pa::SAutoTeachToolPocketParam* p = (pa::SAutoTeachToolPocketParam*)(PPAStatus->GetAutoTeachToolPocketParam());
+
+	switch( step )
+	{
+	case 52000:
+		strLog.Format( _T("start. auto teaching for tool pocket") );
+		writeLog_AutoCal( strLog, FALSE );
+
+		F_MEASURE_RESULT[0][0] = F_MEASURE_RESULT[0][1] = 0.0;
+		F_MEASURE_RESULT[1][0] = F_MEASURE_RESULT[1][1] = 0.0;
+		F_MEASURE_RESULT[2][0] = F_MEASURE_RESULT[2][1] = 0.0;
+		pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 0;
+		TOOL_NO = 0;
+		step = 52010;
+		break;
+
+		//////////////////////////////////////////////////////////////////////////
+		// 통전용 툴을 잡는다 
+	case 52010:
+		TOOL_NO = p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_NO];
+		if( TOOL_NO != 0 ) 
+		{
+			if( TOOL_NO == pa::PPAStatus->GetPAStatus()->nCurrentToolNo ) {
+			//	step = 52050; // 툴을 가지고 있음 
+				step = 52040;	
+			} else {
+				step = 52020; // 툴을 바꾼다 
+			}
+		}
+		else 
+		{
+			// 툴 번호가 0이면, 툴 잡는 동작을 하지 않는다 
+			step = 52050;	// 툴을 가지고 있음 
+		}
+		break;
+	case 52020:
+		doAutoCal_Prepare( TRUE, TOOL_NO );
+		step = 52030;
+		break;
+	case 52030:
+		if( doAutoCal_Prepare( FALSE, TOOL_NO ) == TRUE ) {
+		//	step = 52050;
+			step = 52040;
+		}
+		break;
+
+		//////////////////////////////////////////////////////////////////////////
+		// 2017.08.22. Tool 번호가 같을 경우, 길이 보정 플래그를 확인 한다 
+	case 52040:
+		if( TOOL_NO != 0 && pa::PPAStatus->GetPAStatus()->nToolLengthUpdateFlag == 0 ) {
+			step = 52042;
+		} else {
+			step = 52050;
+		}
+		break;
+		SEND_CMD_MDA( step, 52042, 52044, "M207" )
+		MOVE_DNE_MDA( step, 52044, 52050 )
+
+		//////////////////////////////////////////////////////////////////////////
+		// 케이블 연결 메시지 박스를 띄운다
+		//////////////////////////////////////////////////////////////////////////
+	case 52050:
+		{
+			CAutoCalDlg::SHOW_DLG();
+			int sel = CAutoCalDlg::WAIT_FOR_SELECT();
+			CAutoCalDlg::HIDE_DLG();
+			if( sel == IDOK ) {
+				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;	// 계속 진행 
+			} else {
+				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 2;	// 측정 멈춤 
+			}
+		}
+		step = 52060;
+		break;
+
+		// 통전 케이블 연결을 기다린다 
+	case 52060:
+		if( pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable != 0 ) {
+			if( pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable == 1 ) {
+				step = 52070;	// 작업 진행 
+			} else {
+				step = 52800;	// 작업 취소 
+			}
+		}
+		break;
+
+		// ATC Door를 연다 
+	case 52070:
+		pa::PAMotion->ATCDoor( CPAMotion::OPEN );	// Blocking 됨 
+		Sleep( 300 );
+		step = 52080;
+		break;
+
+	case 52080:
+		step = 52100;
+//		step = 52420;	// Y축만 테스트 
+		break;
+
+		//////////////////////////////////////////////////////////////////////////
+		// 측정 시작
+		//////////////////////////////////////////////////////////////////////////
+		// Z Up
+	case 52100:
+		sprintf_s( szCommandBuffer_, 256, "G00 G90 G53 X%.3f Y%.3f Z0 A%.3f B%.3f",
+			pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_X],
+			pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_Y],
+			pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_A],
+			pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_B] );
+		step = 52110;
+		break;
+		SEND_CMD_MDA( step, 52110, 52120, szCommandBuffer_ )
+		MOVE_DNE_MDA( step, 52120, 52130 )
+
+		// P1 측정 : X축 - 방향 접근 
+	case 52130:
+		sprintf_s( szCommandBuffer_, 256, "G00 G90 G53 X%.3f Y%.3f Z0 A%.3f B%.3f",
+			p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P1_XPOS],
+			p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P1_YPOS],
+			F_A_ESCAPE_POS,		//pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_A],
+			F_B_ESCAPE_POS );	//pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_B] );
+		step = 52140;
+		break;
+		SEND_CMD_MDA( step, 52140, 52150, szCommandBuffer_ )
+		MOVE_DNE_MDA( step, 52150, 52160 )
+
+	case 52160:
+	//	sprintf_s( szCommandBuffer_, 256, "G00 G90 G53 Z%.3f", p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_ZPOS] );
+		sprintf_s( szCommandBuffer_, 256, "G00 G90 G53 Z%.3f", p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P1_ZPos] );
+		step = 52170;
+		break;
+		SEND_CMD_MDA( step, 52170, 52180, szCommandBuffer_ )
+		MOVE_DNE_MDA( step, 52180, 52190 )
+
+		// 측정 
+	case 52190:
+		{
+			int		measure_count = (int)p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_COUNT];
+			double	f1st_max_distance	= p->fParam[SAutoTeachToolPocketParam::PARAM_1ST_MAX_DISTANCE] * -1.0;
+			double	f2st_measure_offset = p->fParam[SAutoTeachToolPocketParam::PARAM_2ST_MEASURE_OFFSET];
+													// + 값을 주면, touch 시 멈추고 무한 루프 
+													// - 값을 주면, touch 후 멈추고, 입력 값 만큼 접근 방향으로 이동 후 멈춤 
+			PAMotion->DO_MEASURE( FALSE, 
+				pa::AXIS_X, 
+				-0.01, 0.001,
+				(int)p->fParam[SAutoTeachToolPocketParam::PARAM_MOVESPEED_FOR_MEAS_POS],
+				measure_count, 
+				f1st_max_distance,
+				f2st_measure_offset );
+		}
+		Sleep( 300 );
+		step = 52200;
+		break;
+	case 52200:
+		if( PAMotion->MotionDone( CPAAsyncComm::CMD_RND_DO_MEASURE, TRUE ) == TRUE ) {
+			step = 52210;
+		}
+		break;
+		// 측정 결과 저장 
+	case 52210:
+		PAMotion->GET_MEASURE_RESULT();
+// 		strLog.Format( _T("result : %.5f"), CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+// 		writeLog_AutoCal( strLog, TRUE );
+		F_MEASURE_RESULT[0][0] = CPAAsyncComm::F_TEMP_MEASURE_RESULT;
+		F_MEASURE_RESULT[0][1] = p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P1_YPOS];	//		PPAStatus->GetPAStatus()->fPosition[pa::AXIS_Y];
+		strLog.Format( _T("point 1 = [%.4f, %.4f]"), F_MEASURE_RESULT[0][0], F_MEASURE_RESULT[0][1] );
+		writeLog_AutoCal( strLog, TRUE );
+		step = 52220;
+		break;
+		
+		// Z Up
+		SEND_CMD_MDA( step, 52220, 52230, "G00 G90 G53 Z0" )
+		MOVE_DNE_MDA( step, 52230, 52300 )
+
+	case 52300:
+		step = 52330;
+		break;
+
+		// P2 측정 : X축 - 방향 접근 
+	case 52330:
+		sprintf_s( szCommandBuffer_, 256, "G00 G90 G53 X%.3f Y%.3f Z0.0 A%.3f B%.3f",
+			p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P2_XPOS], 
+			p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P2_YPOS], 
+			F_A_ESCAPE_POS,		//pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_A],
+			F_B_ESCAPE_POS );	//pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_B] );
+		step = 52340;
+		break;
+		SEND_CMD_MDA( step, 52340, 52350, szCommandBuffer_ )
+		MOVE_DNE_MDA( step, 52350, 52360 )
+
+	case 52360:
+	//	sprintf_s( szCommandBuffer_, 256, "G00 G90 G53 Z%.3f", p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_ZPOS] );
+		sprintf_s( szCommandBuffer_, 256, "G00 G90 G53 Z%.3f", p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P2_ZPos] );
+		step = 52370;
+		break;
+		SEND_CMD_MDA( step, 52370, 52380, szCommandBuffer_ )
+		MOVE_DNE_MDA( step, 52380, 52390 )
+
+		// 측정 
+	case 52390:
+// 		PAMotion->DO_MEASURE( FALSE, 
+// 			pa::AXIS_X, 
+// 			-0.01, 0.001,
+// 			(int)p->fParam[SAutoTeachToolPocketParam::PARAM_MOVESPEED_FOR_MEAS_POS],
+// 			(int)p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_COUNT],
+// 			(p->fParam[SAutoTeachToolPocketParam::PARAM_1ST_MAX_DISTANCE]),
+// 			(p->fParam[SAutoTeachToolPocketParam::PARAM_2ST_MEASURE_OFFSET]) );
+		{
+			int		measure_count = (int)p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_COUNT];
+			double	f1st_max_distance	= p->fParam[SAutoTeachToolPocketParam::PARAM_1ST_MAX_DISTANCE] * -1.0;
+			double	f2st_measure_offset = p->fParam[SAutoTeachToolPocketParam::PARAM_2ST_MEASURE_OFFSET];
+													// + 값을 주면, touch 시 멈추고 무한 루프 
+													// - 값을 주면, touch 후 멈추고, 입력 값 만큼 접근 방향으로 이동 후 멈춤 
+			PAMotion->DO_MEASURE( FALSE, 
+				pa::AXIS_X, 
+				-0.01, 0.001,
+				(int)p->fParam[SAutoTeachToolPocketParam::PARAM_MOVESPEED_FOR_MEAS_POS],
+				measure_count, 
+				f1st_max_distance,
+				f2st_measure_offset );
+		}
+		Sleep( 300 );
+		step = 52400;
+		break;
+	case 52400:
+		if( PAMotion->MotionDone( CPAAsyncComm::CMD_RND_DO_MEASURE, TRUE ) == TRUE ) {
+			step = 52410;
+		}
+		break;
+		// 측정 결과 저장 
+	case 52410:
+		PAMotion->GET_MEASURE_RESULT();
+// 		strLog.Format( _T("result : %.5f"), CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+// 		writeLog_AutoCal( strLog, TRUE );
+		F_MEASURE_RESULT[1][0] = CPAAsyncComm::F_TEMP_MEASURE_RESULT;
+		F_MEASURE_RESULT[1][1] = p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P2_YPOS];
+		strLog.Format( _T("point 2 = [%.4f, %.4f]"), F_MEASURE_RESULT[1][0], F_MEASURE_RESULT[1][1] );
+		writeLog_AutoCal( strLog, TRUE );
+		step = 52420;
+		break;
+
+		SEND_CMD_MDA( step, 52420, 52430, "G00 G90 G53 Z0.0" )
+		MOVE_DNE_MDA( step, 52430, 52500 )
+
+		// P3 측정 : Y축 + 방향 접근 
+	case 52500:
+		sprintf_s( szCommandBuffer_, 256, "G00 G90 G53 X%.3f Y%.3f Z0 A%.3f B%.3f",
+			p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P3_XPOS],
+			p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P3_YPOS],
+			F_A_ESCAPE_POS, 	//pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_A],
+			F_B_ESCAPE_POS );	// pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_B] );
+		step = 52510;
+		break;
+		SEND_CMD_MDA( step, 52510, 52520, szCommandBuffer_ )
+		MOVE_DNE_MDA( step, 52520, 52530 )
+
+	case 52530:
+	//	sprintf_s( szCommandBuffer_, 256, "G00 G90 G53 Z%.3f", p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_ZPOS] );
+		sprintf_s( szCommandBuffer_, 256, "G00 G90 G53 Z%.3f", p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P3_ZPos] );
+		step = 52540;
+		break;
+		SEND_CMD_MDA( step, 52540, 52550, szCommandBuffer_ )
+		MOVE_DNE_MDA( step, 52550, 52560 )
+
+		// 측정 
+	case 52560:
+// 		PAMotion->DO_MEASURE( FALSE, 
+// 			pa::AXIS_Y, 
+// 			0.01, -0.001,
+// 			(int)p->fParam[SAutoTeachToolPocketParam::PARAM_MOVESPEED_FOR_MEAS_POS],
+// 			(int)p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_COUNT],
+// 			(p->fParam[SAutoTeachToolPocketParam::PARAM_1ST_MAX_DISTANCE]),
+// 			(p->fParam[SAutoTeachToolPocketParam::PARAM_2ST_MEASURE_OFFSET]) );
+		{
+			int		measure_count = (int)p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_COUNT];
+			double	f1st_max_distance	= p->fParam[SAutoTeachToolPocketParam::PARAM_1ST_MAX_DISTANCE];
+			double	f2st_measure_offset = p->fParam[SAutoTeachToolPocketParam::PARAM_2ST_MEASURE_OFFSET] * -1.0;
+													// + 값을 주면, touch 시 멈추고 무한 루프 
+													// - 값을 주면, touch 후 멈추고, 입력 값 만큼 접근 방향으로 이동 후 멈춤 
+													// Y축 방향 측정의 경우, X축 방향이 Y축 측정 결과까지 이동한 후 멈춤 
+			PAMotion->DO_MEASURE( FALSE, 
+				pa::AXIS_Y, 
+				-0.01, 0.001,
+				(int)p->fParam[SAutoTeachToolPocketParam::PARAM_MOVESPEED_FOR_MEAS_POS],
+				measure_count, 
+				f1st_max_distance * -1.0,
+				f2st_measure_offset * -1.0 );
+		}
+		Sleep( 300 );
+		step = 52570;
+		break;
+	case 52570:
+		if( PAMotion->MotionDone( CPAAsyncComm::CMD_RND_DO_MEASURE, TRUE ) == TRUE ) {
+			step = 52580;
+		}
+		break;
+
+		// 측정 결과 저장 
+	case 52580:
+		PAMotion->GET_MEASURE_RESULT();
+// 		strLog.Format( _T("result : %.5f"), CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+// 		writeLog_AutoCal( strLog, TRUE );
+		F_MEASURE_RESULT[2][0] = p->fParam[SAutoTeachToolPocketParam::PARAM_MEASURE_P3_XPOS];
+		F_MEASURE_RESULT[2][1] = CPAAsyncComm::F_TEMP_MEASURE_RESULT;
+		strLog.Format( _T("point 3 = [%.4f, %.4f]"), F_MEASURE_RESULT[2][0], F_MEASURE_RESULT[2][1] );
+		writeLog_AutoCal( strLog, TRUE );
+		step = 52590;
+		break;
+
+		SEND_CMD_MDA( step, 52590, 52600, "G00 G90 G53 Z0" )
+		MOVE_DNE_MDA( step, 52600, 52610 )
+
+		// XY-Z-AB 초기 위치로 이동
+	case 52610:
+		sprintf_s( szCommandBuffer_, 256, "G00 G90 G53 X0 Y0 Z0 A%.3f B%.3f", 
+			0.0,	// PPAStatus->GetPAStatus()->fPosition[pa::AXIS_A], 
+			0.0 );	// PPAStatus->GetPAStatus()->fPosition[pa::AXIS_B] );
+		step = 52620;
+		break;
+		SEND_CMD_MDA( step, 52620, 52630, szCommandBuffer_ )
+		MOVE_DNE_MDA( step, 52630, 52700 )
+
+		//////////////////////////////////////////////////////////////////////////
+		// 결과 계산 
+		//////////////////////////////////////////////////////////////////////////
+	case 52700:
+		{
+			double x1 = F_MEASURE_RESULT[0][0];
+			double y1 = F_MEASURE_RESULT[0][1];
+			double x2 = F_MEASURE_RESULT[1][0];
+			double y2 = F_MEASURE_RESULT[1][1];
+			double x3 = F_MEASURE_RESULT[2][0];
+			double y3 = F_MEASURE_RESULT[2][1];
+
+			double p1, q1, p2, q2, p3, q3, p4, q4;
+			double ToolPoint[12][2];
+			double SensorPoint[2];
+
+			// 틀어진 각도 구하기
+			double fdX = x2 - x1;
+			double fdY = y2 - y1;
+
+			double fRadian = atan( fdX / fdY );
+			double fcos = cos(fRadian);
+			double fsin = sin(fRadian);
+
+			// 찍힌 점의 위치 구하기
+			p1 = x1 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+			q1 = y1 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
+
+			p2 = x2 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+			q2 = y2 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
+
+			p3 = x3 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
+			q3 = y3 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+
+			// 기준점 좌표 구하기
+			p4 = ((q2 - q1)*(p1*q2 - p2*q1) + p3*(p2 - p1)*(p2 - p1) + q3*(p2 - p1)*(q2 - q1)) / ((p2 - p1)*(p2 - p1) + (q2 - q1)*(q2 - q1));
+			q4 = ((p2 - p1)*(p2*q1 - p1*q2) + q3*(q2 - q1)*(q2 - q1) + p3*(p2 - p1)*(q2 - q1)) / ((p2 - p1)*(p2 - p1) + (q2 - q1)*(q2 - q1));
+
+			// 툴 포켓 좌표 구하기
+			double a = p->fParam[SAutoTeachToolPocketParam::PARAM_1ST_POCKET_X_DIST];
+			double b = p->fParam[SAutoTeachToolPocketParam::PARAM_1ST_POCKET_Y_DIST];
+			double m = p->fParam[SAutoTeachToolPocketParam::PARAM_POCKET_X_DIST];
+			double n = p->fParam[SAutoTeachToolPocketParam::PARAM_POCKET_Y_DIST];
+
+			ToolPoint[0][0] = p4 + (-a+m) * fcos + (-b-n) * fsin;
+			ToolPoint[0][1] = q4 - (-a+m) * fsin + (-b-n) * fcos;
+
+			ToolPoint[1][0] = p4 + (-a) * fcos + (-b) * fsin;
+			ToolPoint[1][1] = q4 - (-a) * fsin + (-b) * fcos;
+
+			ToolPoint[2][0] = p4 + (-a) * fcos + (-b+n) * fsin;
+			ToolPoint[2][1] = q4 - (-a) * fsin + (-b+n) * fcos;
+
+			ToolPoint[3][0] = p4 + (-a) * fcos + (-b+2*n) * fsin;
+			ToolPoint[3][1] = q4 - (-a) * fsin + (-b+2*n) * fcos;
+
+			ToolPoint[4][0] = p4 + (-a) * fcos + (-b+3*n) * fsin;
+			ToolPoint[4][1] = q4 - (-a) * fsin + (-b+3*n) * fcos;
+
+			ToolPoint[5][0] = p4 + (-a) * fcos + (-b+4*n) * fsin;
+			ToolPoint[5][1] = q4 - (-a) * fsin + (-b+4*n) * fcos;
+
+			ToolPoint[6][0] = p4 + (-a-m) * fcos + (-b-n) * fsin;
+			ToolPoint[6][1] = q4 - (-a-m) * fsin + (-b-n) * fcos;
+
+			ToolPoint[7][0] = p4 + (-a-m) * fcos + (-b) * fsin;
+			ToolPoint[7][1] = q4 - (-a-m) * fsin + (-b) * fcos;
+
+			ToolPoint[8][0] = p4 + (-a-m) * fcos + (-b+n) * fsin;
+			ToolPoint[8][1] = q4 - (-a-m) * fsin + (-b+n) * fcos;
+
+			ToolPoint[9][0] = p4 + (-a-m) * fcos + (-b+2*n) * fsin;
+			ToolPoint[9][1] = q4 - (-a-m) * fsin + (-b+2*n) * fcos;
+
+			ToolPoint[10][0] = p4 + (-a-m) * fcos + (-b+3*n) * fsin;
+			ToolPoint[10][1] = q4 - (-a-m) * fsin + (-b+3*n) * fcos;
+
+			ToolPoint[11][0] = p4 + (-a-m) * fcos + (-b+4*n) * fsin;
+			ToolPoint[11][1] = q4 - (-a-m) * fsin + (-b+4*n) * fcos;
+
+			SensorPoint[0] = p4 + (-a) * fcos + (-b-n) * fsin;
+			SensorPoint[1] = q4 - (-a) * fsin + (-b-n) * fcos;
+
+			//////////////////////////////////////////////////////////////////////////
+			// 데이터 저장 및 다운로드. 디버깅 후 주석문 푼다  
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL1][pa::AXIS_X] = ToolPoint[0][0];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL1][pa::AXIS_Y] = ToolPoint[0][1];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL2][pa::AXIS_X] = ToolPoint[1][0];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL2][pa::AXIS_Y] = ToolPoint[1][1];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL3][pa::AXIS_X] = ToolPoint[2][0];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL3][pa::AXIS_Y] = ToolPoint[2][1];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL4][pa::AXIS_X] = ToolPoint[3][0];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL4][pa::AXIS_Y] = ToolPoint[3][1];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL5][pa::AXIS_X] = ToolPoint[4][0];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL5][pa::AXIS_Y] = ToolPoint[4][1];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL6][pa::AXIS_X] = ToolPoint[5][0];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL6][pa::AXIS_Y] = ToolPoint[5][1];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL7][pa::AXIS_X] = ToolPoint[6][0];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL7][pa::AXIS_Y] = ToolPoint[6][1];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL8][pa::AXIS_X] = ToolPoint[7][0];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL8][pa::AXIS_Y] = ToolPoint[7][1];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL9][pa::AXIS_X] = ToolPoint[8][0];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL9][pa::AXIS_Y] = ToolPoint[8][1];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL10][pa::AXIS_X] = ToolPoint[9][0];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL10][pa::AXIS_Y] = ToolPoint[9][1];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL11][pa::AXIS_X] = ToolPoint[10][0];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL11][pa::AXIS_Y] = ToolPoint[10][1];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL12][pa::AXIS_X] = ToolPoint[11][0];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_TOOL12][pa::AXIS_Y] = ToolPoint[11][1];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_SENSING_UP][pa::AXIS_X] = SensorPoint[0];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_SENSING_UP][pa::AXIS_Y] = SensorPoint[1];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_SENSING_DN][pa::AXIS_X] = SensorPoint[0];
+			pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_SENSING_DN][pa::AXIS_Y] = SensorPoint[1];
+
+			// tp_no를 사용하는 것이 최신 코드 
+		//	int tp_no[20] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 19, 20 };
+			int tp_no[20] = { 1, 2, 3, 4, 5, 6, 7, 8, 29, 30, 31, 32, 9, 10, 11, 12, 19, 20};
+			for( int i = 0; i<pa::TEACHING_POINT_NUM; i++ ) 
+			{
+				pa::PAMotion->WTCP( i, (pa::EN_TEACHING_POINT)tp_no[i], pa::PConfig->pConfig_->fTeachingPoint[i] );
+			}
 			//////////////////////////////////////////////////////////////////////////
 		}
 		step = 52800;
@@ -8912,6 +9440,8 @@ void pa::CPThread::logging_pa_status()
 	writeLog_AutoCal( strLog, TRUE );		
 	strLog.Format( _T("current_nccode_step_no : %d - %d"), pa::PPAStatus->GetThreadState()->nCurrentNCCodeStepNo, nErrorLineNo_ );		// 현재 가공중인 라인의 번호 
 	writeLog_AutoCal( strLog, TRUE );
+
+	PPAStatus->GetPAStatus()->nLineNumber = 0;
 
 	// 모터 상태 업로드 
 	//	- 응답 받는 부분에서 로그를 남긴다 

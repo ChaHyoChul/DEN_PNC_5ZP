@@ -58,6 +58,7 @@
 #define IDD_DIALOG_SETUP_SYSTEM_CHAGE_IP 178
 #define IDD_DIALOG_SETUP_SYSTEM_ATCTEST 179
 #define IDD_DIALOG_RESET_ORIGIN         180
+#define IDD_DIALOG_SETUP_SYSTEM_CHAGE_IP_MANUAL 181
 #define IDC_BUTTON_EMG_RESET            1000
 #define IDC_BUTTON_HOME                 1001
 #define IDC_BUTTON_SINGLE_BATCH         1002
@@ -589,6 +590,8 @@
 #define IDC_BUTTON_V2_EXPAND            1396
 #define IDC_BUTTON_IO_1                 1396
 #define IDC_BUTTON_IO_2                 1397
+#define IDC_STATIC_                     1397
+#define IDC_STATIC_PROGRESS_PERCENT     1397
 #define IDC_STATIC_NUM_SELECTED_FILE_COLLAPSE 1398
 #define IDC_BUTTON_IO_3                 1398
 #define IDC_BUTTON_V2_COLLAPSE          1399
@@ -644,14 +647,48 @@
 #define IDC_BUTTON_MINIMIZE             1442
 #define IDC_STATIC_MAIN                 1445
 #define IDC_STATIC_MODEL_INFO           1445
+#define IDC_BUTTON_B_UP					1446
+#define IDC_BUTTON_B_DN					1447
+#define	IDC_STATIC_B					1448
+#define IDC_BUTTON_B_REGISTER			1449
+#define IDC_BUTTON_B_DELETE             1450
+#define IDC_BUTTON_GET_TOOL             1451
+#define IDC_BUTTON_UP                   1452
+#define IDC_BUTTON_DOWN                 1453
+#define IDC_STATIC_INDEX_AREA           1454
+#define IDC_BUTTON_INDEX_LIST_AREA      1455
+#define IDC_STATIC_TOOL_LIST_AREA       1456
+#define IDC_STATIC_DRAWING_AREA         1457
+#define IDC_STATIC_SPINDLE_RPM_TITLE    1458
+#define IDC_BUTTON_RESET_USAGE_TIME     1459
+#define IDC_BUTTON_CLEAR_ERROR          1460
+#define IDC_BUTTON_EDIT_TOOL            1461
+#define IDC_CHECK_MAX_USAGE_TIME        1462
+#define IDC_CHECK_USING_BACKUP_TOOL     1463
+#define IDC_STATIC_MAXIMUM_TOOL_TIME    1464
+#define IDC_STATIC_BACKUP_TOOL          1465
+#define IDC_LIST_BACKUP_TOOL            1466
+#define IDC_STATIC_COLON                1467
+#define IDC_STATIC_COLON2               1468
+#define IDC_STATIC_DRAWING_INDEX_AREA	1469
+#define IDC_COMBO1                      1470
+#define IDC_COMBO_PRESET                1471
+#define IDC_STATIC_PRESET               1472
+#define IDC_STATIC_PC_IP                1473
+#define IDC_BUTTON_CHANGE_IP_MANUAL     1474
+#define IDC_BUTTON_PC_1                 1475
+#define IDC_BUTTON_PC_2                 1476
+#define IDC_BUTTON_PC_3                 1477
+#define IDC_BUTTON_PC_4                 1478
+#define IDC_BUTTON_MC_5                 1479
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        182
+#define _APS_NEXT_RESOURCE_VALUE        183
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1446
+#define _APS_NEXT_CONTROL_VALUE         1480
 #define _APS_NEXT_SYMED_VALUE           109
 #endif
 #endif

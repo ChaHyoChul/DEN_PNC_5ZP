@@ -183,7 +183,7 @@ BOOL CSetupMultiOriginAutoTeachDlg::OnInitDialog()
 	CRect rcTemp;
 
 	GetClientRect( &CUIrectSTMOA );
-	MoveWindow(0,0,681,500);
+	MoveWindow(0,0,808,500);
 	GetClientRect( &rcTemp );
 
 	int		nNumRow = 2;
@@ -761,7 +761,7 @@ void CSetupMultiOriginAutoTeachDlg::OnCbnSelchangeComboSelCoord()
 LRESULT CSetupMultiOriginAutoTeachDlg::OnWindowMove(WPARAM wparam, LPARAM lparam)
 {
     LPPOINT ChangedPos=(LPPOINT)lparam;
-    MoveWindow(ChangedPos->x+10,ChangedPos->y+149+10+7, 681,492);   
+    MoveWindow(ChangedPos->x+10,ChangedPos->y+149+10+7, 808,492);   
 
     return 0;
 }

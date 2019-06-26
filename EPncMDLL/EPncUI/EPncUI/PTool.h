@@ -16,6 +16,7 @@ public:
 
 	void IncToolUsingTime( int nToolNo );							// 툴 번호는 1부터. 해당 툴의 시간만 증가 하고, 저장은 하지 않는다 
 	void ResetToolUsingTime( int nToolNo, DWORD dwMaximumTime );	// 
+	void ClearToolError( int nToolNo );
 	void SetBrokenTool( int nToolNo );								// 툴을 부러진 것으로 설정 
 	void SaveToolUsingTime( int nToolNo );							// 해당 툴의 사용시간 정보를 저장 (Flush 명령 사용) 
 	void SaveToolUsingTimeAll();

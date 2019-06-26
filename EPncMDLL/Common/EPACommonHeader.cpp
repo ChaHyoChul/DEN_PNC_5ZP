@@ -65,6 +65,10 @@ CString STR_TEACHING_POINT[TEACHING_POINT_NUM] =
 	_T("Tool No.6"),
 	_T("Tool No.7"),
 	_T("Tool No.8"),
+	_T("Tool No.9"),
+	_T("Tool No.10"),
+	_T("Tool No.11"),
+	_T("Tool No.12"),
 	_T("Ready Position"),
 	_T("Block Loading"),
 	_T("Block Unloading"),	// 2017.06.28 Ãß°¡
@@ -83,6 +87,10 @@ int N_TEACHING_POINT_NO[TEACHING_POINT_NUM] =
 	6,
 	7,
 	8,
+	29,
+	30,
+	31,
+	32,
 	9,
 	10, 
 	11,
@@ -109,6 +117,38 @@ CString STR_NC_FILESTATE[MAX_NCFILE_NUM] =
 	_T("Stop"),
 	_T("Error")
 };
+
+#ifdef _TOOL_POCKET_8_
+CString STR_TOOL[TOOL_NUM] =
+{
+	_T("Tool 1"),
+	_T("Tool 2"),
+	_T("Tool 3"),
+	_T("Tool 4"),
+	_T("Tool 5"),
+	_T("Tool 6"),
+	_T("Tool 7"),
+	_T("Tool 8")
+};
+#endif
+
+#ifdef _TOOL_POCKET_12_
+CString STR_TOOL[TOOL_NUM] = 
+{
+	_T("Tool 1"),
+	_T("Tool 2"),
+	_T("Tool 3"),
+	_T("Tool 4"),
+	_T("Tool 5"),
+	_T("Tool 6"),
+	_T("Tool 7"),
+	_T("Tool 8"),
+	_T("Tool 9"),
+	_T("Tool 10"),
+	_T("Tool 11"),
+	_T("Tool 12")
+};
+#endif
 
 COLORREF CLR_NC_FILESTATE[NCFILE_STATE_NUM] =
 {

@@ -152,7 +152,7 @@ void CSetupMenuDlg::PreInitDialog()
 	//////////////////////////////////////////////////////////////////////////
 	strImageFilePath.Format( _T("%s\\Background_setup.bmp"), pResourcePath_ );
 
-	MoveWindow(0,0, 1023,619);
+	MoveWindow(0,0, 1279,646);
 	GetClientRect( &rcWnd );
 
 	pCanvasCE_ = new hcutil::CCanvasCE();
@@ -246,6 +246,8 @@ BOOL CSetupMenuDlg::OnInitDialog()
 	reposbutton ((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD));
 	((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetFont( &fntCheckBox_, FALSE );
 
+	((CButton*)GetDlgItem(IDC_BUTTON_SERVICE))->ShowWindow(SW_HIDE);
+
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
 }
@@ -262,8 +264,8 @@ void CSetupMenuDlg::reposbutton(CButton* Cbuttn)
 	int bottom=Cbuttonpos.bottom;
 	int left=Cbuttonpos.left;
 	int right=Cbuttonpos.right;
-	double newheight=619.0/671;
-	double newwidth=1023.0/878;
+	double newheight=646.0/671;
+	double newwidth=1279.0/878;
 
 	int newtop=(int)(top*newheight+0.5);
 	int newbottom=(int)(bottom*newheight+0.5);

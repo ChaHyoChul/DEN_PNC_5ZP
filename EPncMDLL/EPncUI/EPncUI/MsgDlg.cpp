@@ -204,6 +204,12 @@ void CMsgDlg::SetLeftIcon( EN_ICON icon )
 	}
 }
 
+void CMsgDlg::SetTopmostPos()
+{
+	SetWindowPos( &wndTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE );
+	CenterWindow( NULL );
+}
+
 BOOL CMsgDlg::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))

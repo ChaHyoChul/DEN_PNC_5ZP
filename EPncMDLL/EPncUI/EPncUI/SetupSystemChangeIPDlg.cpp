@@ -4,6 +4,8 @@
 #include "stdafx.h"
 #include "EPncUI.h"
 #include "SetupSystemChangeIPDlg.h"
+#include <afxsock.h>
+#include "SetupSystemChangeIPManualDlg.h"
 
 //////////////////////////////////////////////////////////////////////////
 // CSetupSystemChangeIPDlg 대화 상자입니다.
@@ -12,7 +14,7 @@
 IMPLEMENT_DYNAMIC(CSetupSystemChangeIPDlg, CDialog)
 
 CSetupSystemChangeIPDlg::CSetupSystemChangeIPDlg(CWnd* pParent /*=NULL*/)
-	: CDialog(CSetupSystemChangeIPDlg::IDD, pParent)
+: CDialog(CSetupSystemChangeIPDlg::IDD, pParent)
 {
 
 }
@@ -24,6 +26,7 @@ CSetupSystemChangeIPDlg::~CSetupSystemChangeIPDlg()
 void CSetupSystemChangeIPDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CDialog::DoDataExchange(pDX);
+	DDX_Control(pDX, IDC_COMBO_PRESET, m_ComboPreset);
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -31,22 +34,13 @@ void CSetupSystemChangeIPDlg::DoDataExchange(CDataExchange* pDX)
 BEGIN_MESSAGE_MAP(CSetupSystemChangeIPDlg, CDialog)
 	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CSetupSystemChangeIPDlg::OnBnClickedButtonClose)
 	ON_WM_DESTROY()
-	ON_BN_CLICKED(IDC_BUTTON_MC_1, &CSetupSystemChangeIPDlg::OnBnClickedButtonMc1)
-	ON_BN_CLICKED(IDC_BUTTON_MC_2, &CSetupSystemChangeIPDlg::OnBnClickedButtonMc2)
-	ON_BN_CLICKED(IDC_BUTTON_MC_3, &CSetupSystemChangeIPDlg::OnBnClickedButtonMc3)
-	ON_BN_CLICKED(IDC_BUTTON_MC_4, &CSetupSystemChangeIPDlg::OnBnClickedButtonMc4)
-	ON_BN_CLICKED(IDC_BUTTON_IO_1, &CSetupSystemChangeIPDlg::OnBnClickedButtonIo1)
-	ON_BN_CLICKED(IDC_BUTTON_IO_2, &CSetupSystemChangeIPDlg::OnBnClickedButtonIo2)
-	ON_BN_CLICKED(IDC_BUTTON_IO_3, &CSetupSystemChangeIPDlg::OnBnClickedButtonIo3)
-	ON_BN_CLICKED(IDC_BUTTON_IO_4, &CSetupSystemChangeIPDlg::OnBnClickedButtonIo4)
-	ON_BN_CLICKED(IDC_BUTTON_DOWNLOAD, &CSetupSystemChangeIPDlg::OnBnClickedButtonDownload)
-	ON_BN_CLICKED(IDC_BUTTON_CHANGE_IP_PA, &CSetupSystemChangeIPDlg::OnBnClickedButtonChangeIpPa)
-	ON_BN_CLICKED(IDC_BUTTON_CHANGE_IP_IO, &CSetupSystemChangeIPDlg::OnBnClickedButtonChangeIpIo)
 	ON_BN_CLICKED(IDC_BUTTON_MAXXLINK_LISTEN_PORT_NO, &CSetupSystemChangeIPDlg::OnBnClickedButtonMaxxlinkListenPortNo)
 	ON_BN_CLICKED(IDC_BUTTON_MAXXLINK_FILERECEVIER_PORT_NO, &CSetupSystemChangeIPDlg::OnBnClickedButtonMaxxlinkFilerecevierPortNo)
 	ON_BN_CLICKED(IDC_BUTTON_REMOTEPNC_LISTEN_PORT_NO, &CSetupSystemChangeIPDlg::OnBnClickedButtonRemotepncListenPortNo)
 	ON_BN_CLICKED(IDC_BUTTON_REMOTEPNC_FILERECEIVER_PORT_NO, &CSetupSystemChangeIPDlg::OnBnClickedButtonRemotepncFilereceiverPortNo)
+	ON_BN_CLICKED(IDC_BUTTON_CHANGE_IP, &CSetupSystemChangeIPDlg::OnBnClickedButtonChangeIp)
 	ON_BN_CLICKED(IDC_BUTTON_CHANGE_PORT_NO, &CSetupSystemChangeIPDlg::OnBnClickedButtonChangePortNo)
+	ON_BN_CLICKED(IDC_BUTTON_CHANGE_IP_MANUAL, &CSetupSystemChangeIPDlg::OnBnClickedButtonChangeIpManual)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -97,20 +91,12 @@ BOOL CSetupSystemChangeIPDlg::OnInitDialog()
 
 	SetFont( &fntStatic_, TRUE );
 
+	((CStatic*)GetDlgItem(IDC_STATIC_PRESET))->SetFont( &fntStatic_, TRUE );
 	((CStatic*)GetDlgItem(IDC_STATIC_MC_IP))->SetFont( &fntStatic_, TRUE );
 	((CStatic*)GetDlgItem(IDC_STATIC_IO_IP))->SetFont( &fntStatic_, TRUE );
 
-	((CButton*)GetDlgItem(IDC_BUTTON_MC_1))->SetFont( &fntButton_, TRUE );
-	((CButton*)GetDlgItem(IDC_BUTTON_MC_2))->SetFont( &fntButton_, TRUE );
-	((CButton*)GetDlgItem(IDC_BUTTON_MC_3))->SetFont( &fntButton_, TRUE );
-	((CButton*)GetDlgItem(IDC_BUTTON_MC_4))->SetFont( &fntButton_, TRUE );
+	((CComboBox*)GetDlgItem(IDC_COMBO_PRESET))->SetFont( &fntStatic_, TRUE );
 
-	((CButton*)GetDlgItem(IDC_BUTTON_IO_1))->SetFont( &fntButton_, TRUE );
-	((CButton*)GetDlgItem(IDC_BUTTON_IO_2))->SetFont( &fntButton_, TRUE );
-	((CButton*)GetDlgItem(IDC_BUTTON_IO_3))->SetFont( &fntButton_, TRUE );
-	((CButton*)GetDlgItem(IDC_BUTTON_IO_4))->SetFont( &fntButton_, TRUE );
-
-	((CButton*)GetDlgItem(IDC_BUTTON_DOWNLOAD))->SetFont( &fntButton2_, TRUE );
 	((CButton*)GetDlgItem(IDC_BUTTON_CLOSE))->SetFont( &fntButton2_, TRUE );
 
 	((CButton*)GetDlgItem(IDC_BUTTON_MAXXLINK_LISTEN_PORT_NO))->SetFont( &fntButton_, TRUE );
@@ -118,14 +104,22 @@ BOOL CSetupSystemChangeIPDlg::OnInitDialog()
 	((CButton*)GetDlgItem(IDC_BUTTON_REMOTEPNC_LISTEN_PORT_NO))->SetFont( &fntButton_, TRUE );
 	((CButton*)GetDlgItem(IDC_BUTTON_REMOTEPNC_FILERECEIVER_PORT_NO))->SetFont( &fntButton_, TRUE );
 
-// 	((CButton*)GetDlgItem(IDC_BUTTON_CHANGE_PORT_NO))->SetFont( &fntButton_, TRUE );
-// 	((CButton*)GetDlgItem(IDC_BUTTON_CHANGE_PC_IP))->SetFont( &fntButton_, TRUE );
+	// 	((CButton*)GetDlgItem(IDC_BUTTON_CHANGE_PORT_NO))->SetFont( &fntButton_, TRUE );
+	// 	((CButton*)GetDlgItem(IDC_BUTTON_CHANGE_PC_IP))->SetFont( &fntButton_, TRUE );
 
-	init_control();
+	init_control_ip();
+	init_control_port();
 
 	//////////////////////////////////////////////////////////////////////////
 	// Center Window 
+	CRect rcWnd;
+	GetWindowRect( &rcWnd );
+	int xpos = 1024/2 - rcWnd.Width()/2;
+	int ypos = 768/2 - rcWnd.Height()/2;
+	SetWindowPos( &wndTopMost, xpos, ypos, 0, 0, SWP_NOSIZE|SWP_SHOWWINDOW );
+
 	CenterWindow();
+
 	//////////////////////////////////////////////////////////////////////////
 
 	return TRUE;  // return TRUE unless you set the focus to a control
@@ -146,54 +140,45 @@ void CSetupSystemChangeIPDlg::OnBnClickedButtonClose()
 	CDialog::OnOK();
 }
 
-void CSetupSystemChangeIPDlg::init_control()
+void CSetupSystemChangeIPDlg::init_control_ip()
 {
+	CString strPreset;
 	CString strPA_IP;
 	CString strIO_IP;
-	CString strPA[4];
-	CString strIO[4];
-	int	i;
+	CString strPC_IP;
 
-	strPA_IP.Format( _T("%s"), pa::PPAStatus->GetThreadState()->szPA_IP_ARRD );
-	for( i = 0; i<3; i++ ) {
-		strPA[i] = strPA_IP.Left( strPA_IP.Find( _T(".") ) );
-		strPA_IP = strPA_IP.Right( strPA_IP.GetLength() - strPA_IP.Find( _T(".") ) - 1 );
-	}
-	strPA[i] = strPA_IP;
+	strPA_IP = pa::PPAStatus->GetThreadState()->szPA_IP_ARRD;
+	strIO_IP = pa::PPAStatus->GetThreadState()->szCANTOPS_IP_ADDR;
+	strPC_IP = GetPCIpAddress();
+	AfxExtractSubString(strPreset, strPA_IP, 3, '.');	//strPA_IP의 마지막 숫자를 strPreset으로 설정
 
-	strIO_IP.Format( _T("%s"), pa::PPAStatus->GetThreadState()->szCANTOPS_IP_ADDR );
-	for( i = 0; i<3; i++ ) {
-		strIO[i] = strIO_IP.Left( strIO_IP.Find( _T(".") ) );
-		strIO_IP = strIO_IP.Right( strIO_IP.GetLength() - strIO_IP.Find( _T(".") ) - 1 );
-	}
-	strIO[i] = strIO_IP;
-
-	strPA_IP.Format( _T("%s"), pa::PPAStatus->GetThreadState()->szPA_IP_ARRD );
-	strIO_IP.Format( _T("%s"), pa::PPAStatus->GetThreadState()->szCANTOPS_IP_ADDR );
 	((CStatic*)GetDlgItem(IDC_STATIC_MC_IP))->SetWindowText( strPA_IP );
 	((CStatic*)GetDlgItem(IDC_STATIC_IO_IP))->SetWindowText( strIO_IP );
+	((CStatic*)GetDlgItem(IDC_STATIC_PRESET))->SetWindowText( strPreset );
 
-	((CButton*)GetDlgItem(IDC_BUTTON_MC_1))->SetWindowText( strPA[0] );
-	((CButton*)GetDlgItem(IDC_BUTTON_MC_2))->SetWindowText( strPA[1] );
-	((CButton*)GetDlgItem(IDC_BUTTON_MC_3))->SetWindowText( strPA[2] );
-	((CButton*)GetDlgItem(IDC_BUTTON_MC_4))->SetWindowText( strPA[3] );
+	CString strComboPreset;
+	for (int i = 1; i <= 50; i++)
+	{
+		strPreset.Format(_T("%d"), i);
+		m_ComboPreset.InsertString(-1, strPreset);
+	}
 
-	((CButton*)GetDlgItem(IDC_BUTTON_IO_1))->SetWindowText( strIO[0] );
-	((CButton*)GetDlgItem(IDC_BUTTON_IO_2))->SetWindowText( strIO[1] );
-	((CButton*)GetDlgItem(IDC_BUTTON_IO_3))->SetWindowText( strIO[2] );
-	((CButton*)GetDlgItem(IDC_BUTTON_IO_4))->SetWindowText( strIO[3] );
+	(CStatic*)GetDlgItemText(IDC_STATIC_PRESET, strPreset);
+	int m_Preset = _ttoi(strPreset);
+	m_ComboPreset.SetCurSel(m_Preset - 1);
+}
 
-	//////////////////////////////////////////////////////////////////////////
-	// port number 
-	//////////////////////////////////////////////////////////////////////////
+void CSetupSystemChangeIPDlg::init_control_port()
+{
 	// maxxlink_config.ini 파일에서 값을 읽어서 컨트롤을 초기화 한다 
+	TCHAR*	pFilePath = INI_MAXXLINK_CONFIG_PATH;
 	CCEIniFile hIniFile;
 	int		nMaxxLink_ListenPortNo;
 	int		nMaxxLink_FileReceiver_PortNo;
 	int		nRemotePNC_ListenPortNo;
 	int		nRemotePNC_FileReceiver_PortNo;
 
-	hIniFile.Open( INI_MAXXLINK_CONFIG_PATH );
+	hIniFile.Open( pFilePath );
 	hIniFile.GetValue( _T("EPNC_MAXX_LISTEN"), _T("PNo"), (int*)&nMaxxLink_ListenPortNo );
 	hIniFile.GetValue( _T("EPNC_FILE_RECEIVER"), _T("PNo"), (int*)&nMaxxLink_FileReceiver_PortNo );
 	hIniFile.GetValue( _T("EPNC_REMOTE_PNC"), _T("ListenPNo"), (int*)&nRemotePNC_ListenPortNo );
@@ -211,16 +196,6 @@ void CSetupSystemChangeIPDlg::init_control()
 	((CButton*)GetDlgItem(IDC_BUTTON_REMOTEPNC_FILERECEIVER_PORT_NO))->SetWindowText( strTemp );
 }
 
-void CSetupSystemChangeIPDlg::OnBnClickedButtonMc1() { get_num( IDC_BUTTON_MC_1, TRUE ); }
-void CSetupSystemChangeIPDlg::OnBnClickedButtonMc2() { get_num( IDC_BUTTON_MC_2, TRUE ); }
-void CSetupSystemChangeIPDlg::OnBnClickedButtonMc3() { get_num( IDC_BUTTON_MC_3, TRUE ); }
-void CSetupSystemChangeIPDlg::OnBnClickedButtonMc4() { get_num( IDC_BUTTON_MC_4, TRUE ); }
-
-void CSetupSystemChangeIPDlg::OnBnClickedButtonIo1() { get_num( IDC_BUTTON_IO_1, TRUE ); }
-void CSetupSystemChangeIPDlg::OnBnClickedButtonIo2() { get_num( IDC_BUTTON_IO_2, TRUE ); }
-void CSetupSystemChangeIPDlg::OnBnClickedButtonIo3() { get_num( IDC_BUTTON_IO_3, TRUE ); }
-void CSetupSystemChangeIPDlg::OnBnClickedButtonIo4() { get_num( IDC_BUTTON_IO_4, TRUE ); }
-
 void CSetupSystemChangeIPDlg::OnBnClickedButtonMaxxlinkListenPortNo() { get_num( IDC_BUTTON_MAXXLINK_LISTEN_PORT_NO, FALSE ); }
 void CSetupSystemChangeIPDlg::OnBnClickedButtonMaxxlinkFilerecevierPortNo() { get_num( IDC_BUTTON_MAXXLINK_FILERECEVIER_PORT_NO, FALSE ); }
 void CSetupSystemChangeIPDlg::OnBnClickedButtonRemotepncListenPortNo() { get_num( IDC_BUTTON_REMOTEPNC_LISTEN_PORT_NO, FALSE ); }
@@ -233,12 +208,12 @@ void CSetupSystemChangeIPDlg::get_num( UINT nButtonID, BOOL isIP )
 {
 	CNumericInputDlg dlg;
 	CString strTemp;
-	
+
 	((CButton*)GetDlgItem(nButtonID))->GetWindowText( strTemp );
 
 	dlg.SetIsFloatType( FALSE );
 	dlg.SetPrevNumber( (int)_ttoi((LPCTSTR)strTemp) );
-	
+
 	if( dlg.DoModal() == IDOK )
 	{
 		int nVal = (int)_ttoi( (LPCTSTR)dlg.GetNumber() );
@@ -258,132 +233,100 @@ void CSetupSystemChangeIPDlg::get_num( UINT nButtonID, BOOL isIP )
 	}
 }
 
-void CSetupSystemChangeIPDlg::OnBnClickedButtonDownload()
+void CSetupSystemChangeIPDlg::LoadIPPreset()
 {
-// 	CString strMsg;
-// 	CMsgDlg::EN_RET ret;
-// 
-// 	strMsg.Format( _T("Do you want to change the IP address of the controller ?") );
-// 	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
-// 	ret = CMsgDlgThread::GetInstance()->Wait();
-// 
-// 	if( ret == CMsgDlg::RET_OK )
-// 	{
-// 		// 새로 입력된 ip 주소를 저장한다 
-// 		CString strPA[4], strIO[4];
-// 		((CButton*)GetDlgItem(IDC_BUTTON_MC_1))->GetWindowText( strPA[0] );
-// 		((CButton*)GetDlgItem(IDC_BUTTON_MC_2))->GetWindowText( strPA[1] );
-// 		((CButton*)GetDlgItem(IDC_BUTTON_MC_3))->GetWindowText( strPA[2] );
-// 		((CButton*)GetDlgItem(IDC_BUTTON_MC_4))->GetWindowText( strPA[3] );
-// 		((CButton*)GetDlgItem(IDC_BUTTON_IO_1))->GetWindowText( strIO[0] );
-// 		((CButton*)GetDlgItem(IDC_BUTTON_IO_2))->GetWindowText( strIO[1] );
-// 		((CButton*)GetDlgItem(IDC_BUTTON_IO_3))->GetWindowText( strIO[2] );
-// 		((CButton*)GetDlgItem(IDC_BUTTON_IO_4))->GetWindowText( strIO[3] );
-// 		// 
-// 		CString strNEW_PA = strPA[0] + CString(_T(".")) + strPA[1] + CString(_T(".")) + strPA[2] + CString(_T(".")) + strPA[3];
-// 		CString strNEW_IO = strIO[0] + CString(_T(".")) + strIO[1] + CString(_T(".")) + strIO[2] + CString(_T(".")) + strIO[3];
-// 		// 변환 
-// 		hcutil::UNICODE_TO_ASCII( (wchar_t*)(LPCTSTR)strNEW_PA, pa::PPAStatus->GetThreadState()->szNEW_PA_IP_ADDR, 32);
-// 		hcutil::UNICODE_TO_ASCII( (wchar_t*)(LPCTSTR)strNEW_IO, pa::PPAStatus->GetThreadState()->szNEW_CANTOPS_IP_ADDR, 32);
-// 		PPNC_IPC_CLIENT->ChangeIPAddress(2);	// 2는 아무것도 안함 
-// 		// 종료 
-// 		CDialog::OnOK();
-// 	}
+	CCEIniFile	hIniFile;
+	int		preset1 = 0;
+	int		preset2 = 0;
+	int		preset3 = 0;
+
+	hIniFile.Open( IP_PRESET_FILEPATH );
+
+	hIniFile.GetValue( _T("IPPreset"), _T("IPPreset1"), (int*)&preset1 );
+	hIniFile.GetValue( _T("IPPreset"), _T("IPPreset2"), (int*)&preset2 );
+	hIniFile.GetValue( _T("IPPreset"), _T("IPPreset3"), (int*)&preset3 );
+
+	strPresetIP.Format(_T("%d.%d.%d."), preset1, preset2, preset3);
+
+	hIniFile.Close();
 }
 
-void CSetupSystemChangeIPDlg::OnBnClickedButtonChangeIpPa()
+void CSetupSystemChangeIPDlg::ChangeIpPAIO(pa::EN_CHANGE_IP DeviceType)
 {
 	CString strMsg;
-	CMsgDlg::EN_RET ret;
+	CString strPreset;
+	CString strPA;
+	CString strNEW_PA;
+	CString strNEW_IO;
 
-	strMsg.Format( _T("Do you want to change the IP address of the pa controller ?") );
-	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
-	ret = CMsgDlgThread::GetInstance()->Wait();
-
-	if( ret == CMsgDlg::RET_OK )
+	switch (DeviceType)
 	{
-		strMsg.Format( _T("wait... changing ip...") );
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
-
-		// 새로 입력된 ip 주소를 저장한다 
-		CString strPA[4];
-		((CButton*)GetDlgItem(IDC_BUTTON_MC_1))->GetWindowText( strPA[0] );
-		((CButton*)GetDlgItem(IDC_BUTTON_MC_2))->GetWindowText( strPA[1] );
-		((CButton*)GetDlgItem(IDC_BUTTON_MC_3))->GetWindowText( strPA[2] );
-		((CButton*)GetDlgItem(IDC_BUTTON_MC_4))->GetWindowText( strPA[3] );
-		// 
-		CString strNEW_PA = strPA[0] + CString(_T(".")) + strPA[1] + CString(_T(".")) + strPA[2] + CString(_T(".")) + strPA[3];
-		// 변환 
-		hcutil::UNICODE_TO_ASCII( (wchar_t*)(LPCTSTR)strNEW_PA, pa::PPAStatus->GetThreadState()->szNEW_PA_IP_ADDR, 32);
-
-		pa::PPAStatus->SetIpcCommandComplete( FALSE );
-		PPNC_IPC_CLIENT->ChangeIPAddress(0);
-		Sleep(1000);
-		DWORD dwTime = GetTickCount();
-		while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
-			if( ( GetTickCount() - dwTime ) > 60*1000 ) {
-				// 에러 
-				strMsg.Format( _T("Timeout error") );
-				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_ERROR, strMsg );
-				CMsgDlgThread::GetInstance()->Wait();
-				return ;
-			}
-			Sleep( 100 );
+	case pa::PA_IP:
+		{
+			m_ComboPreset.GetLBText(m_ComboPreset.GetCurSel(), strPA);		// 선택된 Preset의 수를 PA의 IP의 마지막 숫자로 지정
+			strNEW_PA = strPresetIP + strPA; 
+			hcutil::UNICODE_TO_ASCII( (wchar_t*)(LPCTSTR)strNEW_PA, pa::PPAStatus->GetThreadState()->szNEW_PA_IP_ADDR, 32);
+			break;
 		}
 
-		strMsg.Format( _T("ip change complete !") );
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
-		CMsgDlgThread::GetInstance()->Wait();
-		// 종료 
-		// CDialog::OnOK();
+	case pa::IO_IP:
+		{
+			m_ComboPreset.GetLBText(m_ComboPreset.GetCurSel(), strPreset);
+			int m_Preset = _ttoi(strPreset);
+			int m_IO = m_Preset + 50;		// 선택된 Preset에 50을 더한 수를 IO의 IP의 마지막 숫자로 지정
+			CString strIO;
+			strIO.Format(_T("%d"), m_IO);
+			strNEW_IO = strPresetIP + strIO;
+			hcutil::UNICODE_TO_ASCII( (wchar_t*)(LPCTSTR)strNEW_IO, pa::PPAStatus->GetThreadState()->szNEW_CANTOPS_IP_ADDR, 32);
+			break;
+		}
+	}
+
+	pa::PPAStatus->SetIpcCommandComplete( FALSE );
+	PPNC_IPC_CLIENT->ChangeIPAddress(DeviceType);
+	Sleep(1000);
+	DWORD dwTime = GetTickCount();
+	while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
+		if( ( GetTickCount() - dwTime ) > 60*1000 ) {
+			// 에러 
+			strMsg.Format( _T("Timeout error") );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_ERROR, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
+		Sleep( 100 );
 	}
 }
 
-void CSetupSystemChangeIPDlg::OnBnClickedButtonChangeIpIo()
+void CSetupSystemChangeIPDlg::OnBnClickedButtonChangeIp()
 {
 	CString strMsg;
 	CMsgDlg::EN_RET ret;
 
-	strMsg.Format( _T("Do you want to change the IP address of the i/o board ?") );
+	strMsg.Format( _T("Do you want to change the IP address ?") );
 	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
 	ret = CMsgDlgThread::GetInstance()->Wait();
+	LoadIPPreset();
 
 	if( ret == CMsgDlg::RET_OK )
 	{
 		strMsg.Format( _T("wait... changing ip...") );
 		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
 
-		// 새로 입력된 ip 주소를 저장한다 
-		CString strIO[4];
-		((CButton*)GetDlgItem(IDC_BUTTON_IO_1))->GetWindowText( strIO[0] );
-		((CButton*)GetDlgItem(IDC_BUTTON_IO_2))->GetWindowText( strIO[1] );
-		((CButton*)GetDlgItem(IDC_BUTTON_IO_3))->GetWindowText( strIO[2] );
-		((CButton*)GetDlgItem(IDC_BUTTON_IO_4))->GetWindowText( strIO[3] );
-		// 
-		CString strNEW_IO = strIO[0] + CString(_T(".")) + strIO[1] + CString(_T(".")) + strIO[2] + CString(_T(".")) + strIO[3];
-		// 변환 
-		hcutil::UNICODE_TO_ASCII( (wchar_t*)(LPCTSTR)strNEW_IO, pa::PPAStatus->GetThreadState()->szNEW_CANTOPS_IP_ADDR, 32);
+		ChangeIpPAIO(pa::PA_IP);
+		ChangeIpPAIO(pa::IO_IP);
 
-		pa::PPAStatus->SetIpcCommandComplete( FALSE );
-		PPNC_IPC_CLIENT->ChangeIPAddress(1);
-		Sleep(1000);
-		DWORD dwTime = GetTickCount();
-		while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
-			if( ( GetTickCount() - dwTime ) > 60*1000 ) {
-				// 에러 
-				strMsg.Format( _T("Timeout error") );
-				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-				CMsgDlgThread::GetInstance()->Wait();
-				return ;
-			}
-			Sleep( 100 );
+		if (pa::PPAStatus->GetThreadState()->isPAIPChanged || pa::PPAStatus->GetThreadState()->isIOIPChanged)
+		{
+			strMsg.Format( _T("ip change complete !\nPlease restart the machine.") );
+		}
+		else
+		{
+			strMsg.Format( _T("ip change fail... \nPlease restart the machine.") );
 		}
 
-		strMsg.Format( _T("ip change complete !") );
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
+		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
 		CMsgDlgThread::GetInstance()->Wait();
-		// 종료 
-		// CDialog::OnOK();
 	}
 }
 
@@ -418,3 +361,30 @@ void CSetupSystemChangeIPDlg::OnBnClickedButtonChangePortNo()
 	hIniFile.Close();
 }
 
+CString CSetupSystemChangeIPDlg::GetPCIpAddress()
+{
+	WORD wVersionRequested;
+	WSADATA wsaData;
+	char name[255];
+	PHOSTENT hostinfo;
+	CString strIpAddress;
+
+	wVersionRequested = MAKEWORD(2, 0);
+
+	if (WSAStartup(wVersionRequested, &wsaData) == 0)
+	{
+		if (gethostname(name, sizeof(name)) == 0 && (hostinfo = gethostbyname(name)) != NULL )
+		{
+			strIpAddress = inet_ntoa (*(struct in_addr *)*hostinfo->h_addr_list);
+		}
+		WSACleanup();
+	}
+
+	return strIpAddress;
+}
+
+void CSetupSystemChangeIPDlg::OnBnClickedButtonChangeIpManual()
+{
+	CSetupSystemChangeIPManualDlg dlg;
+	dlg.DoModal();
+}

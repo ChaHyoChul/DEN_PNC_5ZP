@@ -62,7 +62,7 @@ BOOL CSetupTeachingCoordOffsetDlg::OnInitDialog()
 	CRect	rcTemp;
 
 	GetClientRect( &CUIrectSTCO );
-	MoveWindow(0,0,647,435);
+	MoveWindow(0,0,808,455);
 	GetClientRect( &rcTemp );
 
 	
@@ -71,7 +71,8 @@ BOOL CSetupTeachingCoordOffsetDlg::OnInitDialog()
 // 	int		nNumRow = pa::AXIS_NUM + 1;
 	CString strRowName[] = { _T("Name"), _T("X"), _T("Y"), _T("Z"), _T("A"), _T("B") };
 // 	int		nRowWidth[] = {170, 90, 90, 90, 90, 90, 90 };
-	int		nRowWidth[] = {190, 85, 85, 85, 85, 85, 85 };
+//	int		nRowWidth[] = {190, 85, 85, 85, 85, 85, 85 };
+	int		nRowWidth[] = {190, 120, 120, 120, 120, 120, 120};
 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -90,8 +91,8 @@ BOOL CSetupTeachingCoordOffsetDlg::OnInitDialog()
 
 	pCoordOffsetListBox_ = new CPointDataListBox();
 	pCoordOffsetListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pCoordOffsetListBox_->SetFontSize( 0, 15 );
-	pCoordOffsetListBox_->SetItemHeight( 30 );
+	pCoordOffsetListBox_->SetFontSize( 0, 16 );
+	pCoordOffsetListBox_->SetItemHeight( 35 );
 	pCoordOffsetListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pCoordOffsetListBox_->SetID( IDC_STATIC_COORD_OSSET );
 	pCoordOffsetListBox_->Create( WS_CHILD|WS_VISIBLE, rcTemp, this, IDC_STATIC_COORD_OSSET );
@@ -141,6 +142,11 @@ LRESULT CSetupTeachingCoordOffsetDlg::OnNotifyPointDataListBox(WPARAM wparam, LP
 	int		nCurSelItem = HIWORD( lparam );		// high word
 
 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_MGR )
+	{
+		return 0;
+	}
+
+	if( nCurSel >= pa::COORD_NUM && nCurSelItem >= pa::MODEL_INFO.GetNumAxis() + 1 )
 	{
 		return 0;
 	}

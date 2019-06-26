@@ -32,6 +32,10 @@ public:
 	}
 
 	void Show() {
+		if (pDlg_->IsWindowVisible())
+		{
+			pDlg_->ShowWindow( SW_HIDE );
+		}
 		pDlg_->ShowWindow( SW_SHOW );
 	}
 
@@ -39,6 +43,7 @@ public:
 		pDlg_->SetType( hType );
 		pDlg_->SetLeftIcon( hIcon );
 		pDlg_->SetMsg( strMsg );
+		pDlg_->SetTopmostPos();
 		pDlg_->ShowWindow( SW_SHOW );
 	}
 

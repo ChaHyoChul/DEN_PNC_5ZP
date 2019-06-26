@@ -52,9 +52,9 @@ public:
 	static BOOL CheckM47_Repeat( char* pGCode );
 
 	/** 
-	 * GCode에 M140-M147까지 툴 체인지 명령이 있느면, Tool의 사용율을 확인한다 
+	 * GCode에 M140-M147, T1-T12까지 툴 체인지 명령이 있느면, Tool의 사용율을 확인한다 
 	 */
-	static BOOL CheckM140_M147_ToolChange( char* pNCCode, int* pErrorToolNo, int *pnToolNo );
+	static BOOL Check_ToolChange( char* pNCCode, int* pErrorToolNo, int *pnToolNo );
 
 	/** 
 	 * 

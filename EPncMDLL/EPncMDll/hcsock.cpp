@@ -922,7 +922,8 @@ BOOL STARTUP_SOCKET_COMM( CString& strErrMsg )
 
 	switch( n ) 
 	{
-	case WSASYSNOTREADY :		strErrMsg.Format( _T("WSASYSNOTREADY") ); break;
+	case WSASYSNOTREADY :		strErrMsg.Format( _T("WSASYSNOTREADY"
+									) ); break;
 	case WSAVERNOTSUPPORTED :	strErrMsg.Format( _T("WSAVERNOTSUPPORTED") ); break;
 	case WSAEPROCLIM :			strErrMsg.Format( _T("WSAEPROCLIM") ); break;
 	case WSAEFAULT :			strErrMsg.Format( _T("WSAEFAULT") ); break;

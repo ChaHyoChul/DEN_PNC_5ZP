@@ -177,17 +177,18 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	CString strDbg;
 
 	PPAAsyncComm[0]->Connect( pIpAddr, nPortNo1 );
-	Sleep( 5000 );
+	Sleep( 1000 );
 	while( TRUE )
 	{
 		hcsock::ISocket::EN_CONNECT_STATE conn_status = PPAAsyncComm[0]->GetConnectState();
 
 		//////////////////////////////////////////////////////////////////////////
 		// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
-		if( (GetTickCount() - dwTime) > 60*1000 )
+		if( (GetTickCount() - dwTime) > 10*1000 )
 		{
 		//	AfxMessageBox( _T("not 1") );
 			ShowConnectFailDialog( 1 );
+			return FALSE;
 		}
 		//////////////////////////////////////////////////////////////////////////
 
@@ -198,14 +199,17 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		}
 		else if( conn_status == hcsock::ISocket::PENDING_CONNECT ) 
 		{
-			;	
+			// 다시 연결 시도 
+			PPAAsyncComm[0]->Connect( pIpAddr, nPortNo1 );
+			// 5초 대기 
+			Sleep( 1000 );;	
 		}
 		else if( conn_status == hcsock::ISocket::NOT_CONNECT ) 
 		{
 			// 다시 연결 시도 
 			PPAAsyncComm[0]->Connect( pIpAddr, nPortNo1 );
 			// 5초 대기 
-			Sleep( 5000 );	
+			Sleep( 1000 );	
 		}
 	}
 
@@ -218,10 +222,11 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 
 		//////////////////////////////////////////////////////////////////////////
 		// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
-		if( (GetTickCount() - dwTime) > 60*1000 )
+		if( (GetTickCount() - dwTime) > 10*1000 )
 		{
 		//	AfxMessageBox( _T("not 2") );
 			ShowConnectFailDialog( 2 );
+			return FALSE;
 		}
 		//////////////////////////////////////////////////////////////////////////
 
@@ -232,7 +237,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		}
 		else if( conn_status == hcsock::ISocket::PENDING_CONNECT ) 
 		{
-			;	
+			PPAAsyncComm[1]->Connect( pIpAddr, nPortNo2 );
 		}
 		else if( conn_status == hcsock::ISocket::NOT_CONNECT ) 
 		{
@@ -241,7 +246,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		}
 
 		// 5초 대기 
-		Sleep( 5000 );	
+		Sleep( 1000 );	
 	}
 #endif
 
@@ -275,10 +280,21 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		PConfig->pConfig_->nEnableOperationLog, PConfig->pConfig_->nEnableIpcCommLog,
 		PConfig->pConfig_->nEnableThreadModeLog, PConfig->pConfig_->nEnableOpPenalLog, 
 		PConfig->pConfig_->nEnableExtLog, PConfig->pConfig_->nEnableErrLog );
+
+	int UsingSpindleAirPurge = PConfig->pConfig_->bUsingSpindleAirPurge;
+	int AirPurge_AutoOff_Time_Minute = PConfig->pConfig_->nAirPurge_AutoOff_Time_Minute;
+
+	CString strLogUsingSpindleAirPurge;
+	CString strAirPurge_AutoOff_Time_Minute;
+	strLogUsingSpindleAirPurge.Format(_T("UsingSpindleAirPurge : %d"), UsingSpindleAirPurge);
+	strAirPurge_AutoOff_Time_Minute.Format(_T("AirPurge_AutoOff_Time_Minute : %d"), AirPurge_AutoOff_Time_Minute);
+
 	if( P_LOG ) {
 		P_LOG->Initialize( 30 );
 		P_LOG->WriteLog( CLog::TYPE_OPER, 0, _T("<<< Start. EPncM.Dll >>>") );
 		P_LOG->WriteLog( CLog::TYPE_OPER, 1, theApp.P_VERSION );
+		P_LOG->WriteLog( CLog::TYPE_OPER, 1, strLogUsingSpindleAirPurge );
+		P_LOG->WriteLog( CLog::TYPE_OPER, 1, strAirPurge_AutoOff_Time_Minute );
 	}
 
 	P_LOG->EnableOperationLog( PConfig->pConfig_->nEnableOperationLog );
@@ -287,6 +303,8 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	P_LOG->EnableOpPanelLog( PConfig->pConfig_->nEnableOpPenalLog );
 	P_LOG->EnableExtLog( PConfig->pConfig_->nEnableExtLog );
 	P_LOG->EnableErrLog( PConfig->pConfig_->nEnableErrLog );
+
+
 
 	//////////////////////////////////////////////////////////////////////////
 	// 2016.12.14
@@ -531,6 +549,21 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	catch( CPException& e )
 	{
 	}
+
+	//////////////////////////////////////////////////////////////////////
+	//2018.09.11. 제어기 시간 불러와서 PC시간으로 설정
+	DWORD	dwErr = 0;
+	int		nRespErrCode = 0;
+	try {
+		PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_RDT );		// Command 전송
+		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_RDT, 10000 );
+		dwErr = CPAAsyncComm::DW_RESPONSE_RDT_CMD;
+		nRespErrCode = CPAAsyncComm::N_ERRORCODE_RDT_CMD;
+	}
+	catch ( pa::CPException& e ) {
+		dwErr = 0;
+	}
+	///////////////////////////////////////////////////////////////////////
 
 	// 3. PNcFile 초기화 
 	PNCFile = new CPNCFile();

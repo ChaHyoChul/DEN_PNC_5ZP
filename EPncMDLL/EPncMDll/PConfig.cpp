@@ -610,6 +610,10 @@ BOOL pa::CPConfig::load_from_file_sw_config_data( int& using_autoloader, CString
 	hIniFile.GetValue( strKeyName, _T("Check_InvalidNcCode"), (int*)&nTemp );
 	pConfig_->bCheckInvalidNcCode = nTemp == 0 ? FALSE : TRUE;
 
+	// 14. AirPurge Auto Off Time Minute
+	hIniFile.GetValue( strKeyName, _T("AirPurge_AutoOff_Time_Minute"), (int*)&nTemp );
+	pConfig_->nAirPurge_AutoOff_Time_Minute = nTemp;
+
 	hIniFile.GetValue( strKeyName, _T("Check_NcFileTag"), (int*)&nTemp );
 	pConfig_->bCheckNcFileTag = nTemp == 0 ? FALSE : TRUE;
 
@@ -639,6 +643,12 @@ BOOL pa::CPConfig::load_from_file_sw_config_data( int& using_autoloader, CString
 	hIniFile.GetValue( strKeyName, _T("CleaningTimeout"), (int*)&nTemp );
 	nTemp = (nTemp != 0) ? nTemp : 500;					// 디폴트 500시간  
 	pConfig_->nCleaningTimeout_Hour = nTemp;
+
+	//////////////////////////////////////////////////////////////////////////
+	// M00 Command 메시지 
+	memset((void*)(pConfig_->szM00CommandMessage), 0, sizeof(TCHAR)*128);
+	strKeyName.Format( _T("MCode_Msg"));
+	hIniFile.GetValue( strKeyName, _T("M00"), (LPTSTR)(pConfig_->szM00CommandMessage), 128);
 
 	//////////////////////////////////////////////////////////////////////////
 	// MultiOrigin 지그 타입 

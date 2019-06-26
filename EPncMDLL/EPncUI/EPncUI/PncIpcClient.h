@@ -51,6 +51,8 @@ public:
 
 	void ResetToolUsingTime( int nToolNo, DWORD dwMaximumTime );
 
+	void ClearToolError( int nToolNo );
+
 	void AutoLoaderReFill();
 
 	void StopAutoLoaderReFill();
@@ -152,7 +154,7 @@ public:
 	//
 	//////////////////////////////////////////////////////////////////////////
 
-	void ChangeIPAddress( char cBoard );		// board. 0:pa, 1:io
+	void ChangeIPAddress( pa::EN_CHANGE_IP change_ip );		// board. 0:pa, 1:io
 
 	void UploadIPAddress();						// ip주소를 읽어서 저장한다 
 

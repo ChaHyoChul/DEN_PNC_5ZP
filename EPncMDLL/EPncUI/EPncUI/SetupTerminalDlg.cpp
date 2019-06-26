@@ -207,7 +207,6 @@ BOOL CSetupTerminalDlg::OnInitDialog()
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC), this, &recbutton, &CUIrectST);
 	hcutil::reposlist( (CListBox*)GetDlgItem(IDC_LIST_HISTO), this, &recbutton, &CUIrectST);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_CLOSE), this, &recbutton, &CUIrectST);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_SEND), this, &recbutton, &CUIrectST);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON1), this, &recbutton, &CUIrectST);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON5), this, &recbutton, &CUIrectST);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON7), this, &recbutton, &CUIrectST);
@@ -568,11 +567,6 @@ void CSetupTerminalDlg::updateButtonState()
 	static int PREV_STATE = -1;
 	int	curr_state = 0;
 
-// 	if( pmac::PState->GetThreadState()->nConnStatePmac == pmac::PMAC_CONN_STATE_CONNECTED &&		// 2 is CONN_STATE_CONNECTED
-// 		pmac::PState->GetThreadState()->bIpcCmdComplete_ &&
-// 		theApp.MotionDone(TRUE) &&
-// 		(pmac::PState->GetThreadState()->hRunMode == pmac::RUNMODE_STOP ||
-// 		pmac::PState->GetThreadState()->hRunMode == pmac::RUNMODE_ERROR) )
 	if( pa::PPAStatus->GetThreadState()->hConnectStatus == pa::CONNECT_STATUS_CONNECTED &&
 		pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ &&
 		pa::PPAStatus->GetPAStatus()->nRunStatus == pa::PA_RUN_STATUS_IDLE &&
@@ -602,25 +596,6 @@ void CSetupTerminalDlg::OnBnClickedButtonClose()
 	pParentWnd_->PostMessage( WM_SETUP, (WPARAM)SETUP_BACK, (LPARAM)0 );
 }
 
-//void CSetupTerminalDlg::OnBnClickedButtonEmoReset()
-//{
-//	if( pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR ) {
-//		//////////////////////////////////////////////////////////////////////////
-//		// log
-//		writeLog( _T("reset button click") );
-//		//////////////////////////////////////////////////////////////////////////
-//		// Reset
-//		PPNC_IPC_CLIENT->ErrorReset();
-//	} else {
-//		//////////////////////////////////////////////////////////////////////////
-//		// log
-//		writeLog( _T("emo button click") );
-//		//////////////////////////////////////////////////////////////////////////
-//		// EMO
-//		PPNC_IPC_CLIENT->Emergency();
-//	}
-//}
-
 void CSetupTerminalDlg::writeLog( LPCTSTR log_msg )
 {
 	//////////////////////////////////////////////////////////////////////////
@@ -640,7 +615,7 @@ void CSetupTerminalDlg::PreInitDialog()
 	strImageFilePath.Format( _T("%s\\Background_setup.bmp"), pResourcePath_ );
 
 	GetClientRect(&CUIrectST);
-	MoveWindow(0,0,1025,621);
+	MoveWindow(0,0,1281,648);
 	GetClientRect( &rcWnd );
 
 	pCanvasCE_ = new hcutil::CCanvasCE();

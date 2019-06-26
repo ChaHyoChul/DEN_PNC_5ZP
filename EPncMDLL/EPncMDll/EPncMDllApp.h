@@ -26,7 +26,7 @@ public:
 	CEPncMDllApp(void);
 	~CEPncMDllApp(void);
 
-	void Initialize();					// App 객체를 초기화 한다 
+	int Initialize();					// App 객체를 초기화 한다 
 	void Destory();						// App 객체를 해제 한다
 };
 

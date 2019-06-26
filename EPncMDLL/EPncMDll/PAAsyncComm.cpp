@@ -166,7 +166,9 @@ char* pa::CPAAsyncComm::STR_COMMAND[] =
 	"SFSF",		// 2018.05.16 
 
 	"M131",		// 2018.05.24 퍼지에어 ON
-	"M132"		// 퍼지에어 OFF
+	"M132",		// 퍼지에어 OFF
+
+	"RDT"		// 2018.09.11 PA시간
 };
 
 BOOL pa::CPAAsyncComm::B_IS_RUNNING_COMPLETE[CMD_NUM];						// 동작중이면 TRUE, 그렇지 않으면 FALSE
@@ -187,6 +189,9 @@ DWORD	pa::CPAAsyncComm::DW_RESPONSE_SMCT_CMD = 0;							//
 int		pa::CPAAsyncComm::N_ERRORCODE_SMCT_CMD = 0;
 DWORD	pa::CPAAsyncComm::DW_RESPONSE_RISMCT_CMD = 0;						//
 int		pa::CPAAsyncComm::N_ERRORCODE_RISMCT_CMD = 0;
+
+DWORD	pa::CPAAsyncComm::DW_RESPONSE_RDT_CMD = 0;
+int		pa::CPAAsyncComm::N_ERRORCODE_RDT_CMD = 0;
 
 //////////////////////////////////////////////////////////////////////////
 
@@ -807,6 +812,53 @@ void pa::CPAAsyncComm::process_response( char* pResponse )
 		case CMD_SFSF:
 			TRACE(_T("receive SFSF command \n"));
 			break;
+
+		case CMD_RDT:
+			{
+				CString strRDT;
+				CString strRDT_Day, strRDT_Time;
+				CString strYear, strMonth, strDay, strHour, strMinute, strSecond;
+
+				strRDT = (LPSTR)pDataPtr;
+
+				AfxExtractSubString(strRDT_Day, strRDT, 0, ' ');
+				AfxExtractSubString(strRDT_Time, strRDT, 1, ' ');
+
+				AfxExtractSubString(strMonth, strRDT_Day, 0, '-');
+				AfxExtractSubString(strDay, strRDT_Day, 1, '-');
+				AfxExtractSubString(strYear, strRDT_Day, 2, '-');
+
+				AfxExtractSubString(strHour, strRDT_Time, 0, ':');
+				AfxExtractSubString(strMinute, strRDT_Time, 1, ':');
+				AfxExtractSubString(strSecond, strRDT_Time, 2, ':');
+
+				int m_Year = _ttoi(strYear);
+				int m_Month = _ttoi(strMonth);
+				int m_Day = _ttoi(strDay);
+				int m_Hour = _ttoi(strHour);
+				int m_Minute = _ttoi(strMinute);
+				int m_Second = _ttoi(strSecond);
+
+				pa::PPAStatus->GetThreadState()->nPAYear = m_Year;
+				pa::PPAStatus->GetThreadState()->nPAMonth = m_Month;
+				pa::PPAStatus->GetThreadState()->nPADay = m_Day;
+
+				SYSTEMTIME new_time;
+				GetLocalTime(&new_time);
+
+				new_time.wYear = m_Year;
+				new_time.wMonth = m_Month;
+				new_time.wDay = m_Day;
+				new_time.wHour = m_Hour;
+				new_time.wMinute = m_Minute;
+				new_time.wSecond = m_Second;
+
+				SetLocalTime(&new_time);
+				_stprintf_s( SZ_TEMP, 128, _T("[RDT] %s"), strRDT);
+
+				PThread->writeLog_UploadData( (LPCTSTR)SZ_TEMP );
+			}
+			break;
 		}
 
 		B_IS_RUNNING_COMPLETE[response_command] = FALSE;
@@ -1234,6 +1286,7 @@ void pa::CPAAsyncComm::parsing_rnd_status_data_each_set( char* p, EN_COMMAND cmd
 		if( cmd == CMD_RND_STATUS )
 		{
 			// filename 
+			int nLineNumber;
 			ptmp2 = strstr(ptmp1+1, ":");
 			memset((void*)(pRefPAStatus_->szCurrentFileName), 0, sizeof(char)*128);
 			memcpy((void*)(pRefPAStatus_->szCurrentFileName), ptmp1+1, (ptmp2-ptmp1-1));
@@ -1242,7 +1295,16 @@ void pa::CPAAsyncComm::parsing_rnd_status_data_each_set( char* p, EN_COMMAND cmd
 			ptmp2 = strstr(ptmp1+1, ":");
 			memset((void*)sztemp, 0, sizeof(char)*32);
 			memcpy((void*)sztemp, ptmp1+1, (ptmp2-ptmp1-1));
-			pRefPAStatus_->nBlockNumber = atoi(sztemp);
+			nLineNumber = atoi(sztemp);
+			if (pRefPAStatus_->nRunStatus == 0)
+			{
+				nLineNumber = 0;
+			}
+
+			if (pRefPAStatus_->nLineNumber < nLineNumber)
+			{
+				pRefPAStatus_->nLineNumber = nLineNumber;
+			}
 			//
 			ptmp1 = ptmp2;
 		}
@@ -1765,6 +1827,7 @@ void pa::CPAAsyncComm::parsing_rnd_cdt_data( char* pData )
 					pRefPAStatus_->nEMOButtonFlag				= (nTemp & 0x00000020) == 0 ? 0 : 1;
 					pRefPAStatus_->nMotorMovingFlag				= (nTemp & 0x00000040) == 0 ? 0 : 1;	// 모터이동중 1, 멈춤 0
 					pRefPAStatus_->nMotorMovingFlagAutoloader	= (nTemp & 0x00000080) == 0 ? 0 : 1;	// 오토로더
+					pRefPAStatus_->nM00CommandFlag				= (nTemp & 0x00000100) == 0 ? 0 : 1;	// M00 Command
 				}
 				break;
 			}

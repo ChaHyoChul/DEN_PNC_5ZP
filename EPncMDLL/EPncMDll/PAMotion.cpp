@@ -2068,26 +2068,38 @@ void pa::CPAMotion::WRIOADR( char* pNewAddress )
 	PPAAsyncComm[1]->Wait( CPAAsyncComm::CMD_WADR );
 }
 
-void pa::CPAMotion::ChangeIPAddress( char cBoard )
+void pa::CPAMotion::ChangeIPAddress( EN_CHANGE_IP change_ip )
 {
 	CString strLog;
-	strLog.Format( _T("start change ip address - %s"), cBoard==0 ? _T("PA") : _T("IO") );
+	strLog.Format( _T("start change ip address - %s"), change_ip == PA_IP ? _T("PA") : _T("IO") );
 	PThread->writeLog_AutoCal( strLog, FALSE );
 
-	if( cBoard == 0 ) 
+	if( change_ip == PA_IP ) 
 	{
 		// PA 제어기 
 		CString strPAAddr = hcutil::ASCII_TO_CSTRING( pa::PPAStatus->GetThreadState()->szNEW_PA_IP_ADDR );
-		strLog.Format( _T("pa controller %s -> %s"),
-			pa::PPAStatus->GetThreadState()->szPA_IP_ARRD,
-			strPAAddr );
-		PThread->writeLog_AutoCal( strLog, TRUE );
-		WADR( pa::PPAStatus->GetThreadState()->szNEW_PA_IP_ADDR );
-		Sleep(100);
 
-		// PAConfig.ini 설정 변경 
-		//	KeyName = PA
-		//	ValueName = IpAddr 
+		///////////////////////////////////////////////////
+		CString PAIP1, PAIP2, PAIP3, PAIP4;
+		AfxExtractSubString(PAIP1, strPAAddr, 0, '.');
+		AfxExtractSubString(PAIP2, strPAAddr, 1, '.');
+		AfxExtractSubString(PAIP3, strPAAddr, 2, '.');
+		AfxExtractSubString(PAIP4, strPAAddr, 3, '.');
+
+		int m_PAIP1 = _ttoi(PAIP1);
+		int m_PAIP2 = _ttoi(PAIP2);
+		int m_PAIP3 = _ttoi(PAIP3);
+		int m_PAIP4 = _ttoi(PAIP4);
+
+		if (m_PAIP1 < 0 || m_PAIP1 > 255 || m_PAIP2 < 0 || m_PAIP2 > 255 || m_PAIP3 < 0 || m_PAIP3 > 255 || m_PAIP4 < 0 || m_PAIP4 > 255)
+		{
+			pa::PPAStatus->GetThreadState()->isPAIPChanged = FALSE;
+			return;
+		}
+		////////////////////////////////////////////////////
+
+		pa::PPAStatus->GetThreadState()->isPAIPChanged = TRUE;
+
 		CString strConfigFilePath;
 		strConfigFilePath.Format( INI_PA_CONFIG_PATH ); //_T("\\SD Card\\EPnc\\Config\\PAConfig.ini") );
 
@@ -2095,11 +2107,41 @@ void pa::CPAMotion::ChangeIPAddress( char cBoard )
 		hIniFile.Open( strConfigFilePath );
 		hIniFile.SetValue( _T("PA"), _T("IpAddr"), strPAAddr );
 		hIniFile.Close();
+
+		strLog.Format( _T("pa controller %s -> %s"),
+			pa::PPAStatus->GetThreadState()->szPA_IP_ARRD,
+			strPAAddr );
+		PThread->writeLog_AutoCal( strLog, TRUE );
+		WADR( pa::PPAStatus->GetThreadState()->szNEW_PA_IP_ADDR );
+		Sleep(100);
+
 	}
-	else if( cBoard == 1 )
+	else if( change_ip == IO_IP )
 	{
 		// Cantops I/O 보드 
 		CString strIOAddr = hcutil::ASCII_TO_CSTRING( pa::PPAStatus->GetThreadState()->szNEW_CANTOPS_IP_ADDR );
+
+		///////////////////////////////////////////////////
+		CString IOIP1, IOIP2, IOIP3, IOIP4;
+		AfxExtractSubString(IOIP1, strIOAddr, 0, '.');
+		AfxExtractSubString(IOIP2, strIOAddr, 1, '.');
+		AfxExtractSubString(IOIP3, strIOAddr, 2, '.');
+		AfxExtractSubString(IOIP4, strIOAddr, 3, '.');
+
+		int m_IOIP1 = _ttoi(IOIP1);
+		int m_IOIP2 = _ttoi(IOIP2);
+		int m_IOIP3 = _ttoi(IOIP3);
+		int m_IOIP4 = _ttoi(IOIP4);
+
+		if (m_IOIP1 < 0 || m_IOIP1 > 255 || m_IOIP2 < 0 || m_IOIP2 > 255 || m_IOIP3 < 0 || m_IOIP3 > 255 || m_IOIP4 < 0 || m_IOIP4 > 255)
+		{
+			pa::PPAStatus->GetThreadState()->isIOIPChanged = FALSE;
+			return;
+		}
+		////////////////////////////////////////////////////
+
+		pa::PPAStatus->GetThreadState()->isIOIPChanged = TRUE;
+
 		strLog.Format( _T("io controller %s -> %s"),
 			pa::PPAStatus->GetThreadState()->szCANTOPS_IP_ADDR, 
 			strIOAddr );
@@ -2114,8 +2156,8 @@ void pa::CPAMotion::ChangeIPAddress( char cBoard )
 
 void pa::CPAMotion::UploadIPAddress()
 {
-	CString strTemp[2];
-	int count = hcsock::GET_IP_ADDRESS( strTemp, 2 );
+	CString strTemp[3];
+	int count = hcsock::GET_IP_ADDRESS( strTemp, 3 );
 	memset((void*)(pa::PPAStatus->GetThreadState()->szIpAddress), 0, sizeof(TCHAR)*64);
 	_stprintf_s( pa::PPAStatus->GetThreadState()->szIpAddress, 63, _T("%s / %s\n\n"), strTemp[0], strTemp[1] );
 	TRACE( pa::PPAStatus->GetThreadState()->szIpAddress );

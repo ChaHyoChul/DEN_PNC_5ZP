@@ -14,6 +14,7 @@ CEPncMDlg::CEPncMDlg(CWnd* pParent /*=NULL*/)
 	: CDialog(CEPncMDlg::IDD, pParent)
 {
 	hEvent_ = NULL;
+	isInitSuccess_ = 1;
 }
 
 CEPncMDlg::~CEPncMDlg()
@@ -71,7 +72,8 @@ BOOL CEPncMDlg::OnInitDialog()
 	// port1 = 10100
 	// port2 = 10000
 	if( pa::PA_INITIALIZE( theApp.szIpAddr, theApp.nPortNo1, theApp.nPortNo2, theApp.nPortNoForStream, strErrMsg ) == FALSE ) { 
-		AfxMessageBox( strErrMsg, MB_OK|MB_ICONERROR );
+		/*AfxMessageBox( strErrMsg, MB_OK|MB_ICONERROR );*/
+		isInitSuccess_ = 0;
 		CDialog::OnCancel();
 		return FALSE;
 	}
@@ -112,8 +114,8 @@ BOOL CEPncMDlg::OnInitDialog()
 	pa::READ_TODAY_SPINDLE_RUN_TIME();
 	// 	pa::INIT_CLEAN_SPINDLE_RUN_TIME();
 
-	CString strTemp[2];
-	int count = hcsock::GET_IP_ADDRESS( strTemp, 2 );
+	CString strTemp[3];
+	int count = hcsock::GET_IP_ADDRESS( strTemp, 3 );
 	memset((void*)(pa::PPAStatus->GetThreadState()->szIpAddress), 0, sizeof(TCHAR)*64);
 	_stprintf_s( pa::PPAStatus->GetThreadState()->szIpAddress, 63, _T("%s / %s\n\n"), strTemp[0], strTemp[1] );
 	TRACE( pa::PPAStatus->GetThreadState()->szIpAddress );
@@ -145,7 +147,10 @@ void CEPncMDlg::OnDestroy()
 	CHomeDlg::DELETE_DLG();
 	CAutoCalDlg::DELETE_DLG();
 
-	pa::PTool->Destroy();
+	if (pa::PTool)
+	{
+		pa::PTool->Destroy();
+	}
 
 	CloseHandle( hEvent_ );
 

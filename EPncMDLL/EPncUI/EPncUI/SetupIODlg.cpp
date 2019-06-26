@@ -196,7 +196,7 @@ void CSetupIODlg::initialzie_titlebar()
 	CRect	rcTemp;
 	int		nNumRow = 2;
 	CString strRowName[] = { _T("Input"), _T("Output") };
-	int		nRowWidth[] = { 494, 494, 90, 90, 90, 90, 90 };
+	int		nRowWidth[] = { 620, 620, 90, 90, 90, 90, 90 };
 
 	hcutil::GetControlPos2( IDC_STATIC_TITLE, this, &rcTemp, &CUIrectSIO, TRUE );
 	pTitleBarWnd_ = new CTitleBarWnd();
@@ -389,7 +389,7 @@ void CSetupIODlg::PreInitDialog()
 	CDC*	pDC = GetDC();
 	CRect	rcWnd;
 	GetClientRect( &CUIrectSIO );
-	MoveWindow(0,0,1025,621);
+	MoveWindow(0,0,1281,648);
 
 	//////////////////////////////////////////////////////////////////////////
 	strImageFilePath.Format( _T("%s\\Background_setup.bmp"), pResourcePath_ );

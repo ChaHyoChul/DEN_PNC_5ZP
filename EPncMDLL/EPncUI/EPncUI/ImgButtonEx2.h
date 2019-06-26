@@ -22,7 +22,7 @@ public:
 		IMAGE_NUM
 	};
 
-private:
+public:
 	CString strImageFilePath_[IMAGE_NUM];
 	
 	int		nID_;
@@ -37,7 +37,7 @@ private:
 protected:
 	hcutil::CCanvasCE	*pCanvas_;
 
-protected:
+public:
 	virtual void after_create() {}	// Create 함수에서 마지막에 호출 
 	virtual void update();
 

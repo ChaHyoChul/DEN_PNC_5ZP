@@ -1,8 +1,10 @@
 #pragma once
-
-#include "ToolTimeDispWnd.h"
 #include "afxwin.h"
 #include "TitleBarWnd.h"
+#include "ToolIndexDispWnd.h"
+#include "ToolListBoxEx.h"
+#include "ToolDrawWnd.h"
+#include "ToolDrawIndexWnd.h"
 
 // CSetupToolDlg 대화 상자입니다.
 
@@ -10,11 +12,34 @@ class CSetupToolDlg : public CDialogListPage
 {
 	DECLARE_DYNCREATE(CSetupToolDlg)
 
+	CWnd* pParentWnd_;
+	TCHAR*	pResourcePath_;
+	CRect	PCUIrectST; 
+	hcutil::CCanvasCE*	pCanvasCE_;
 	CTitleBarWnd*	pTitleBarWnd_;
-	CTitleBarWnd*	pRelRegToolTitleBarWnd_;
-	CTitleBarWnd*	pSpindleRPMTitleBarWnd_;
+	CToolIndexDispWnd*		pToolIndexDispWnd_;
+	CToolListBoxEx*		pToolListBox_;
+	CToolDrawWnd*	pToolDrawWnd_;
+	CToolDrawIndexWnd* pToolDrawIndexWnd_;
 
-	int		nNumTools_;
+	DWORD	dwPrevErr_[pa::TOOL_NUM];
+	DWORD	dwPrevMax_[pa::TOOL_NUM];
+	DWORD	dwPrevCur_[pa::TOOL_NUM];
+
+	DWORD	dwPrevUsingTimeErr[pa::TOOL_NUM];
+	DWORD	dwPrevUsingTimeMax[pa::TOOL_NUM];
+	DWORD	dwPrevUsingTimeCur[pa::TOOL_NUM];
+
+	int		nPrevToolNo_;
+	int		nPrevSpindleRun_;
+
+public:
+	CSetupToolDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.
+	virtual ~CSetupToolDlg();
+
+	TCHAR*	szGetToolCommand[8];			// Get Tool을 위한 커맨드
+	int		nSpindleOverride_;
+
 	BOOL	bDirectAccess_;					// Operation 화면에서 직접 접근 
 
 	CBrush	brhBkgnd_;						// 다이얼로그 배경 색 
@@ -25,44 +50,15 @@ class CSetupToolDlg : public CDialogListPage
 	CFont	fntMenuButton_;					// 매뉴 버튼 
 	CFont	fntSpindleRPM_;
 
-	CRect	CUIrectSetT; 
+	CButton chkMaxToolUsageTime_;
+	CButton chkUsingBackupTool_;
+	CButton chkBtnToolClamp_;
+	CButton	chkBtnSpindleRun_;
 
-	CToolTimeDispWnd*	pToolTimeDispWnd_[pa::MAX_TOOL_NUM+1];
+	CString strErrMsg[pa::TOOL_NUM];
+	BOOL is_tool_error[pa::TOOL_NUM];
 
-	CWnd* pParentWnd_;
-
-	TCHAR*				pResourcePath_;
-	hcutil::CCanvasCE*	pCanvasCE_;
-
-	int		nSpindleOverride_;
-
-	void updateButtonState();
-	void updateToolTimeWnd();
-	void updateToolRelatedData();
-	void updateToolErrMsg();
-	void doResetTool( int nToolNo );
-
-	void updateState_MenuButton();
-
-	void updateSpindleRPM();
-
-	void setSpindleRPMOverride( int new_ovr );
-
-	void writeLog( LPCTSTR log_msg );
-
-public:
-	CSetupToolDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.
-	virtual ~CSetupToolDlg();
-
-	virtual void StartPageWork();
-	virtual void StopPageWork();
-	virtual void UpdatePage();
-
-	void SetParentWnd( CWnd* p ) { pParentWnd_ = p; }
-
-	void SetDirectAccess( BOOL b ) { bDirectAccess_ = b; };
-
-// 대화 상자 데이터입니다.
+	// 대화 상자 데이터입니다.
 	enum { IDD = IDD_DIALOG_SETUP_TOOL };
 
 protected:
@@ -73,47 +69,55 @@ public:
 	virtual BOOL PreTranslateMessage(MSG* pMsg);
 	virtual BOOL OnInitDialog();
 	afx_msg void OnDestroy();
-	afx_msg void OnBnClickedButtonClose();
+	virtual void StartPageWork();
+	virtual void StopPageWork();
+
+	void updateBackupTool();
+	void updateToolErrMsg();
+	void updateSpindleRPM();
+	void updateState_MenuButton();
+	void updateUsingTime();
+
+	void writeLog( LPCTSTR log_msg );
+	void SetParentWnd( CWnd* p ) { pParentWnd_ = p; }
+	void SetDirectAccess( BOOL b ) { bDirectAccess_ = b; };
+
+	CString GetToolErrMsg(int ToolNum);
+	int GetCurSel();
+	void SetCurSel(int nCursel);
+	BOOL GetToolErrStatus(int ToolNum);
+	void setSpindleRPMOverride( int new_ovr );
+
+	void send_maxxlink_data();
+
+	void DrawTools(CBrush* brush, int radius);
+	void initToolDrawWnd();
+	void initToolDrawIndexWnd();
+	void RedrawToolDrawing();
+	void RedrawListBox(int nCurSel);
+	void RedrawBackupTool();
+	void LoadBackupToolMatrix();
+
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
-	afx_msg void OnBnClickedButtonGetTool1();
-	afx_msg void OnBnClickedButtonGetTool2();
-	afx_msg void OnBnClickedButtonGetTool3();
-	afx_msg void OnBnClickedButtonGetTool4();
-	afx_msg void OnBnClickedButtonGetTool5();
-	afx_msg void OnBnClickedButtonGetTool6();
-	afx_msg void OnBnClickedButtonGetTool7();
-	afx_msg void OnBnClickedButtonGetTool8();
+
+	afx_msg void OnBnClickedButtonUp();
+	afx_msg void OnBnClickedButtonDown();
+	afx_msg void OnBnClickedButtonClose();
+	afx_msg void OnBnClickedButtonGetTool();
 	afx_msg void OnBnClickedButtonToolReturn();
 	afx_msg void OnBnClickedButtonResetToolNo();
-//	afx_msg void OnBnClickedButtonToolClampUnclamp();
-	afx_msg void OnBnClickedButtonResetTool1();
-	afx_msg void OnBnClickedButtonResetTool2();
-	afx_msg void OnBnClickedButtonResetTool3();
-	afx_msg void OnBnClickedButtonResetTool4();
-	afx_msg void OnBnClickedButtonResetTool5();
-	afx_msg void OnBnClickedButtonResetTool6();
-	afx_msg void OnBnClickedButtonResetTool7();
-	afx_msg void OnBnClickedButtonResetTool8();
 	afx_msg void OnBnClickedCheckToolClampUnclamp();
-//	afx_msg void OnBnClickedButtonResetToolNo2();
-//	afx_msg void OnBnClickedButtonSpindle();
 	afx_msg void OnBnClickedCheckSpindleRun();
-	CButton chkBtnToolClamp_;
-	CButton chkBtnSpindleRun_;
-	afx_msg void OnBnClickedButtonRegisterRelatedTool();
-	afx_msg void OnBnClickedButtonRemoveRelatedTool();
-	CListBox lbRelTool_;
 	afx_msg void OnBnClickedCheckAtcDoor();
-	CButton chkMaxToolUsageTime_;
-	CButton chkUsingRelatedTool_;
-	afx_msg void OnBnClickedCheckToolMaxUsageTime();
-	afx_msg void OnBnClickedCheckToolRelated();
-	afx_msg void OnBnClickedButtonIncSpindleOvr();
-	afx_msg void OnBnClickedButtonDecSpindleOvr();
+	afx_msg void OnBnClickedButtonClearError();
+	afx_msg void OnBnClickedButtonResetUsageTime();
+	afx_msg void OnBnClickedButtonEditTool();
+	afx_msg void OnBnClickedCheckMaxUsageTime();
+	afx_msg void OnBnClickedCheckUsingBackupTool();
+	afx_msg void OnPaint();
+
 protected:
 	virtual void PreInitDialog();
-public:
-	afx_msg void OnPaint();
 };
 

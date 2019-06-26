@@ -99,6 +99,7 @@ private:
 	CFont	hFntModel_;
 	CBrush	m_brModelInfo;
 	CBrush	m_brNCFileInfo;
+	CBrush	m_brProgressPercent;
 
 	BOOL	bConnectedUsbMemory_;
 
@@ -231,6 +232,7 @@ public:
 	afx_msg void OnMove(int x, int y);
 
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
+	afx_msg void OnWindowPosChanging(WINDOWPOS FAR* lpwndpos); 
 
 	static double F_CURRENT_RUN_RATE;
 

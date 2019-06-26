@@ -92,7 +92,8 @@ private:
 	BOOL doAutoCal_ZOrgOffset( BOOL bResetStep );				// 
 	BOOL doAutoCal_AB_Distance( BOOL bResetStep );				/// A, B축간 거리 측정 
 
-	void doAutoTeaching_ToolPocket();							// step : 52000 ~ 54000
+	void doAutoTeaching_ToolPocket8();
+	void doAutoTeaching_ToolPocket12();// step : 52000 ~ 54000
 	BOOL getCrossPoint( double A1[2], double A2[2], double B1[2], double Ret[2] );
 
 
@@ -144,6 +145,7 @@ private:
 	void checkDoorOpen();
 	void checkRemoteUploadData();
 	void checkLimitSensor();
+	void checkM00Command();
 
 	void check_abnormal_stop();		// 가공중 일정시간 멈추어 있을 경우, 에러 처리 한다 
 	void logging_pa_status();		// pa 제어기의 상태를 로그로 남긴다 

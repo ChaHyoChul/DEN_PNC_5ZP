@@ -68,6 +68,7 @@
 			<Tool
 				Name="VCLinkerTool"
 				LinkIncremental="2"
+				UACExecutionLevel="1"
 				GenerateDebugInformation="true"
 				SubSystem="2"
 				TargetMachine="1"
@@ -422,6 +423,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\SetupSystemChangeIPManualDlg.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\SetupSystemDlg.cpp"
 				>
 			</File>
@@ -507,6 +512,22 @@
 			</File>
 			<File
 				RelativePath=".\TitleBarWnd.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolDrawIndexWnd.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolDrawWnd.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolIndexDispWnd.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolListBoxEx.cpp"
 				>
 			</File>
 			<File
@@ -768,6 +789,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\SetupSystemChangeIPManualDlg.h"
+				>
+			</File>
+			<File
 				RelativePath=".\SetupSystemDlg.h"
 				>
 			</File>
@@ -841,6 +866,22 @@
 			</File>
 			<File
 				RelativePath=".\TitleBarWnd.h"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolDrawIndexWnd.h"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolDrawWnd.h"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolIndexDispWnd.h"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolListBoxEx.h"
 				>
 			</File>
 			<File

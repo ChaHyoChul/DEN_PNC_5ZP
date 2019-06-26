@@ -16,6 +16,7 @@ public:
 
 	void IncToolUsingTime( int nToolNo, DWORD dwTime );				// 툴 번호는 1부터. 해당 툴의 시간만 증가 하고, 저장은 하지 않는다 
 	void ResetToolUsingTime( int nToolNo, DWORD dwMaximumTime );	// 
+	void ClearToolError( int nToolNo );
 	void SetToolErrCode( int nToolNo, DWORD dwErrCode );			// 툴 에러 번호 저장 
 	DWORD GetToolErrCode( int nToolNo ) {
 		return pToolData_->hTool[nToolNo].dwErrCode;
