@@ -320,49 +320,6 @@ void pa::CPAAsyncComm::process_response( char* pResponse )
 		}
 	}
 
-	if( response_command == CMD_RND_CDT )
-	{
-		response_command = response_command;
-	}
-
-// 2017.05.16 디버깅 
-// 	if( response_command!=8 && response_command!=29)
-// 	{
-// 		if( response_command == -1 )
-// 		{
-// 			response_command = response_command;
-// 		}
-// 		CString strDbg;
-// 		CString strMsg = hcutil::ASCII_TO_CSTRING( pResponse );
-// 		strDbg.Format( _T("[%d] %s\n"), response_command, strMsg );
-// 		TRACE( strDbg );
-// 	}
-
-// 	if( response_command == CMD_RCFG )
-// 	{
-// 		response_command = response_command;
-// 	}
-// 	if( response_command == CMD_RND_STATE )
-// 	{
-// 		response_command = response_command;
-// 	}
-// 	if( response_command == CMD_RND_S_INIT )
-// 	{
-// 		response_command = response_command;
-// 	}
-// 	if( response_command == CMD_RTCP ) 
-// 	{
-// 		response_command = response_command;
-// 	}
-// 	if( response_command == CMD_RND_STATUS )
-// 	{
-// 		response_command = response_command;
-// 	}
-// 	if( response_command == CMD_FZS ) 
-// 	{
-// 		response_command = response_command;
-// 	}
-
 	if( response_command != -1 ) 
 	{
 		DW_RECV_RUNNING_COMMAND[response_command] = GetTickCount();		// 응답은 받은 것 이므로, 시간을 저장한다 
@@ -438,7 +395,7 @@ void pa::CPAAsyncComm::process_response( char* pResponse )
 					if( p != NULL )
 					{
 						p += 1;
-						parsing_rnd_cdt_data( p );
+						parsing_rnd_cdt_data( p, TRUE );
 					}
 					else 
 					{
@@ -805,7 +762,7 @@ void pa::CPAAsyncComm::process_response( char* pResponse )
 
 			// 2018.03.07 
 		case CMD_RND_CDT: 
-			parsing_rnd_cdt_data( pDataPtr );
+			parsing_rnd_cdt_data( pDataPtr, FALSE );
 			break;
 
 			// 2018.05.18 
@@ -1696,7 +1653,7 @@ void pa::CPAAsyncComm::Wait( pa::CPAAsyncComm::EN_COMMAND hCommand, DWORD dwTime
 
 //////////////////////////////////////////////////////////////////////////
 
-void pa::CPAAsyncComm::parsing_rnd_cdt_data( char* pData )
+void pa::CPAAsyncComm::parsing_rnd_cdt_data( char* pData, BOOL is_error )
 {
 	char	szTemp[64];
 	BOOL	bSignal[32];
@@ -1711,6 +1668,9 @@ void pa::CPAAsyncComm::parsing_rnd_cdt_data( char* pData )
 
 	len = strlen(pData);
 	memset((void*)szTemp, 0, sizeof(char)*64);
+
+	TRACE(CString(pData));
+	TRACE(_T("\n"));
 
 	for( int i = 0; i<len; i++ ) 
 	{
@@ -1828,6 +1788,13 @@ void pa::CPAAsyncComm::parsing_rnd_cdt_data( char* pData )
 					pRefPAStatus_->nMotorMovingFlag				= (nTemp & 0x00000040) == 0 ? 0 : 1;	// 모터이동중 1, 멈춤 0
 					pRefPAStatus_->nMotorMovingFlagAutoloader	= (nTemp & 0x00000080) == 0 ? 0 : 1;	// 오토로더
 					pRefPAStatus_->nM00CommandFlag				= (nTemp & 0x00000100) == 0 ? 0 : 1;	// M00 Command
+				}
+				break;
+			case 20: // RND ErrorMessage 
+				memset( pRefPAStatus_->szRndErrorMessage, 0, sizeof(char)*256 );
+				if( is_error ) {
+					int len = strlen(pDataStartPos);
+					memcpy( pRefPAStatus_->szRndErrorMessage, pDataStartPos, len );
 				}
 				break;
 			}

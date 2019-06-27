@@ -669,7 +669,7 @@ void pa::CPThread::errorProc(CPException& e)
 	_stprintf_s( PPAStatus->GetThreadState()->szErrorType, 63, _T("%s"), (LPCTSTR)strErrType );
 	PPAStatus->GetThreadState()->nErrorTypeIsAlarm = nErrorTypeIsAlarm;
 	_stprintf_s( PPAStatus->GetThreadState()->szErrorCode, 127, _T("%s [%d]"), strTmp[0], e.nErrCode );
-	_stprintf_s( PPAStatus->GetThreadState()->szErrorMessage, 513, _T("%s"), strTmp[1] );
+	_stprintf_s( PPAStatus->GetThreadState()->szErrorMessage, 513, _T("%s\n\n%s"), strTmp[1], e.strComment );
 
 	//////////////////////////////////////////////////////////////////////////
 

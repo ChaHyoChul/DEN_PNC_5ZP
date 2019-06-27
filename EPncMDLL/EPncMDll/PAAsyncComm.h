@@ -291,7 +291,7 @@ private:
 	void parsing_rnd_status_data( char* p );								// RND_STATUE 명령에 대한 응답을 parsing 한다 
 	void parsing_rnd_status_data_each_set( char* p, EN_COMMAND cmd );		// 
 
-	void parsing_rnd_cdt_data( char* p);
+	void parsing_rnd_cdt_data( char* p, BOOL is_error );
 
 public:
 
