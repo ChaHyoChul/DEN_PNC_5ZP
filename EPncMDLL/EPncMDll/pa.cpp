@@ -442,7 +442,8 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		if( ShowPowerOnTestFailDialog( dwErr, dwSysErr, nRespErrCode, nRespSysErrCode, coord_offset, teaching_point, multi_origin, cleaning_timeout ) == IDCANCEL )
 		{
 			// Turn off power 메시지 출력 
-			ShowPowerOffDialog();
+			// ShowPowerOffDialog();
+			return FALSE;
 		}
 
 		//////////////////////////////////////////////////////////////////////////

@@ -305,7 +305,7 @@ void CSetupSystemATCTestDlg::updateButtonState()
 	{
 		PREV_CLOSE_BTN = curr_close_btn;
 		((CButton*)GetDlgItem(IDC_BUTTON_CLOSE))->EnableWindow( curr_close_btn );
-		for( int i = 0; i<17; i++ ) {
+		for( int i = 0; i<25; i++ ) {
 			((CWnd*)GetDlgItem(nIDs[i]))->EnableWindow( curr_close_btn );
 		}
 	}
