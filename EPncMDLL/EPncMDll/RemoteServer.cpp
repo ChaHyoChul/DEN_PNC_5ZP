@@ -145,7 +145,8 @@ void CRemoteClient::OnRecv( const char* p, int len )
 		{
 		case 1:
 			// 화면 전송. 화면 전송은 64k 단위로 전송하고, 크기가 넘을 경우 나눠서 전송 한다  
-			send_screen();
+			// EPNC 프로그램에서만 사용
+//			send_screen();
 			break;
 
 		case 2:
@@ -216,6 +217,10 @@ void CRemoteClient::OnRecv( const char* p, int len )
 			// PC의 해상도 전송
 			send_sw_resolution();
 			break;
+
+		case 8:
+			send_screen();
+			break;
 		}
 
 		// Recv 버퍼와 인덱스 변수를 정리 한다 
@@ -256,7 +261,7 @@ void CRemoteClient::send_screen()
 
 void CRemoteClient::send_image_packet( int packet_no, int len, char* p )
 {
-	int code = 1;
+	int code = 8;
 	int nTempLen = len + (sizeof(int) * 3);
 
 	Send( (const char*)&code, sizeof(int) );

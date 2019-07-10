@@ -96,6 +96,8 @@ void CScreenCapture::Capture()
 	DWORD	dwTime = GetTickCount();
 	BOOL	bIsSame = TRUE;
 	int		nNumOfTile = 0;
+	int		nStartX = 0;
+	int		nEndX = 0;
 
 	hMemDC_.StretchBlt( 0, 0, szScreen_.cx, szScreen_.cy, &hDeskTopDC_, 0, 0, szScreen_.cx, szScreen_.cy, SRCCOPY );
 
@@ -140,6 +142,10 @@ void CScreenCapture::Capture()
 			// bIsSame==FALSE 이면 Tile 이미지를 전송 한다 
 			if( bIsSame == FALSE )
 			{
+				CSize StartPos;
+				StartPos.cx = tx * szTile_.cx;		// 화면 전환 시작점 (X축)
+				StartPos.cy = ty * szTile_.cy;		// 화면 전환 시작점 (Y축)
+
 				// 이미지 압축 
 				DWORD dw = GetTickCount();
 				hEncoder_.CompressImage( (unsigned char*)pTileImage_, (unsigned char*)pJpgBuffer_, szTile_.cx, szTile_.cy, nJpgImageSize_ );
@@ -153,10 +159,14 @@ void CScreenCapture::Capture()
 
 				// 이미지 헤더 저장 
 				memcpy((void*)(pSendImageBuffer_+nSendImageIndex_), (void*)&nJpgImageSize_, 4);	// 조각 이미지 크기
+ 				nSendImageIndex_ += 4;
+				memcpy((void*)(pSendImageBuffer_+nSendImageIndex_), (void*)&szTile_.cx, 4);	// 조각 크기 (x)	
 				nSendImageIndex_ += 4;
-				memcpy((void*)(pSendImageBuffer_+nSendImageIndex_), (void*)&tx, 4);				// 조각 위치 (x)
+				memcpy((void*)(pSendImageBuffer_+nSendImageIndex_), (void*)&szTile_.cy, 4);	// 조각 크기 (y)	
 				nSendImageIndex_ += 4;
-				memcpy((void*)(pSendImageBuffer_+nSendImageIndex_), (void*)&ty, 4);				// 조각 위치 (y)
+				memcpy((void*)(pSendImageBuffer_+nSendImageIndex_), (void*)&StartPos.cx, 4);	// 조각 시작 위치 (x)	
+				nSendImageIndex_ += 4;
+				memcpy((void*)(pSendImageBuffer_+nSendImageIndex_), (void*)&StartPos.cy, 4);	// 조각 시작 위치 (y)	
 				nSendImageIndex_ += 4;
 
 				// 이미지 데이터 저장 
@@ -169,14 +179,9 @@ void CScreenCapture::Capture()
 		}
 	}
 
-	if( nSendNumOfTile_ != 0 )
-	{
 		// Header 
-		memcpy((void*)(pSendImageBuffer_+0), (void*)&nSendImageIndex_, 4);		// 전체 데이터 크기
-		memcpy((void*)(pSendImageBuffer_+4), (void*)&nSendNumOfTile_, 4);		// 조각 개수 
-		// 전송 
-	//	P_REMOTESERVER->GetClient()->Send( (const char*)pSendingData_, nSendingDataIndex_ );
-	}
+	memcpy((void*)(pSendImageBuffer_+0), (void*)&nSendImageIndex_, 4);		// 전체 데이터 크기
+	memcpy((void*)(pSendImageBuffer_+4), (void*)&nSendNumOfTile_, 4);		// 조각 개수 
 
 	// 이미지 백업 
 	memcpy( (void*)pPrevImageBuffer_, (const void*)pImageBuffer_, szScreen_.cx*szScreen_.cy*3 );
