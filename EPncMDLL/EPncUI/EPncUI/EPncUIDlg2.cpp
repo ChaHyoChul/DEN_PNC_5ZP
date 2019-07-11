@@ -139,6 +139,16 @@ void CEPncUIDlg2::PreInitDialog()
 		DEFAULT_QUALITY, 
 		DEFAULT_PITCH, _T("Arial") ); //_T("MS Sans Serif") );
 
+	hFntMaxxLink_.CreateFont(
+		30, 0, 
+		0, 0, FW_SEMIBOLD, //FW_BOLD, //FW_NORMAL, 
+		FALSE, FALSE, FALSE, 
+		DEFAULT_CHARSET, 
+		OUT_DEFAULT_PRECIS, 
+		CLIP_DEFAULT_PRECIS, 
+		DEFAULT_QUALITY, 
+		DEFAULT_PITCH, _T("Arial") ); //_T("MS Sans Serif") );
+
 	init_status_layout();
 
 	//////////////////////////////////////////////////////////////////////////
@@ -192,8 +202,6 @@ void CEPncUIDlg2::init_status_layout()
 	hcutil::GetControlPos2( IDC_STATIC_TOOL_STATUS_1, this, &rcTemp, &CUICRect_m, TRUE );
 	rcStatusArea_[STATUS_TOOL_INFO1] = rcTemp;
 
-// 	hcutil::GetControlPos( IDC_STATIC_TOOL_STATUS_2, this, &rcTemp, TRUE );
-// 	rcStatusArea_[STATUS_TOOL_INFO2] = rcTemp;
 	hcutil::GetControlPos2( IDC_STATIC_TOOL_STATUS_2_1, this, &rcTemp, &CUICRect_m, TRUE );
 	rcStatusArea_[STATUS_TOOL_INFO2_1] = rcTemp;
 
@@ -279,6 +287,14 @@ void CEPncUIDlg2::draw_model_info()
 	SetDlgItemText(IDC_STATIC_MODEL_INFO, strModel);
 }
 
+void CEPncUIDlg2::draw_MaxxLink_info()
+{
+	CFont	fontMaxxLink;
+	CString strMaxxLink;
+	
+	((CStatic*)GetDlgItem(IDC_STATIC_MAXXLINK))->SetFont(&hFntMaxxLink_, TRUE);
+}
+
 BOOL CEPncUIDlg2::OnInitDialog()
 {
 	CDialog::OnInitDialog();
@@ -331,6 +347,8 @@ BOOL CEPncUIDlg2::OnInitDialog()
 	BOOL b2 = pa::PTool->GetEnableRelatedTool();
 
 	draw_model_info();
+
+	draw_MaxxLink_info();
 
 	//////////////////////////////////////////////////////////////////////////
 	// Version 기록
@@ -398,6 +416,8 @@ void CEPncUIDlg2::OnDestroy()
 	hFntNcFile_.DeleteObject();
 
 	hFntModel_.DeleteObject();
+
+	hFntMaxxLink_.DeleteObject();
 
 	m_brModelInfo.DeleteObject();
 	
@@ -3577,6 +3597,7 @@ int CEPncUIDlg2::findRemainingTime( int nTotalLine, int nCurrLine )
 // Maxxlink 연결여부
 void CEPncUIDlg2::updateRemoteModeDisp()
 {
+	CString strPNCID;
 	static int PREV_MODE = -1;
 	static int PREV_LOCK = -1;
 	int curr_mode = pa::PPAStatus->GetThreadState()->bIsClientConnected_ ? 1 : 0;
@@ -3595,7 +3616,17 @@ void CEPncUIDlg2::updateRemoteModeDisp()
 		}
 		else {
 			pIconWnd_[STATUS_ICON_REMOTE]->SetStatus( CIconWnd::STATUS_OFF );
+			memset(pa::PPAStatus->GetThreadState()->szPNCID_, NULL, sizeof(pa::PPAStatus->GetThreadState()->szPNCID_));
 		}
+	}
+
+	// PNC ID를 상단에 적어준다.
+	static CString PREV_PNCID = _T("");
+	strPNCID = pa::PPAStatus->GetThreadState()->szPNCID_;
+	if (strPNCID.Compare(PREV_PNCID))
+	{
+		PREV_PNCID = strPNCID;
+		SetDlgItemText(IDC_STATIC_MAXXLINK, strPNCID);
 	}
 }
 
@@ -3947,6 +3978,13 @@ HBRUSH CEPncUIDlg2::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 			{
 				pDC->SetBkMode(TRANSPARENT);
 				pDC->SetTextColor(RGB(103, 103, 111));
+				return (HBRUSH)m_brModelInfo;
+			}
+
+			if (pWnd->GetDlgCtrlID() == IDC_STATIC_MAXXLINK)
+			{
+				pDC->SetBkMode(TRANSPARENT);
+				pDC->SetTextColor(RGB(255, 90, 0));
 				return (HBRUSH)m_brModelInfo;
 			}
 

@@ -16,21 +16,23 @@ void CScreenCapture::Initialize()
 {
 	szScreen_.cx = GetSystemMetrics( SM_CXSCREEN );
 	szScreen_.cy = GetSystemMetrics( SM_CYSCREEN );
-//	szTile_.cx = 128;
-	szTile_.cx = 160;
-//	szTile_.cy = 96;
-	szTile_.cy = 100;
+	szTile_.cx = szScreen_.cx / 8;
+	szTile_.cy = szScreen_.cy / 8;
 	szNumOfTile_.cx = 8;
 	szNumOfTile_.cy = 8;
 
 	pImageBuffer_ = NULL;
-	pPrevImageBuffer_ = new char [1280 * 800 * 3 + 1];
+	pPrevImageBuffer_ = new char [szScreen_.cx * szScreen_.cy * 3 + 1];
+	memset((void*)pPrevImageBuffer_, NULL, szScreen_.cx*szScreen_.cy*3 + 1);
 	ASSERT(pPrevImageBuffer_);
 	pTileImage_ = new char [szTile_.cx * szTile_.cy * 3 + 1];
+	memset((void*)pTileImage_, NULL, szTile_.cx*szTile_.cy*3 + 1);
 	ASSERT(pTileImage_);
 	pJpgBuffer_ = new char [szTile_.cx * szTile_.cy * 3 + 1];
+	memset((void*)pJpgBuffer_, NULL, szTile_.cx*szTile_.cy*3 + 1);
 	ASSERT(pJpgBuffer_);
-	pSendImageBuffer_ = new char [1280 * 800 * 3 + 1];
+	pSendImageBuffer_ = new char [szScreen_.cx * szScreen_.cy * 3 + 1];
+	memset((void*)pSendImageBuffer_, NULL, szScreen_.cx*szScreen_.cy*3 + 1);
 	ASSERT(pSendImageBuffer_);
 	nSendImageIndex_ = 0;
 	nSendNumOfTile_ = 0;
@@ -88,7 +90,7 @@ void CScreenCapture::Destroy()
 void CScreenCapture::Reset()
 {
 	TRACE( _T("CScreenCapture::Reset() -> Reset PrevImage !\n") );
-	memset((void*)pPrevImageBuffer_, 0, 1280*800*3);
+	memset((void*)pPrevImageBuffer_, NULL, szScreen_.cx*szScreen_.cy*3);
 }
 
 void CScreenCapture::Capture()
@@ -179,7 +181,7 @@ void CScreenCapture::Capture()
 		}
 	}
 
-		// Header 
+	// Header 
 	memcpy((void*)(pSendImageBuffer_+0), (void*)&nSendImageIndex_, 4);		// 전체 데이터 크기
 	memcpy((void*)(pSendImageBuffer_+4), (void*)&nSendNumOfTile_, 4);		// 조각 개수 
 

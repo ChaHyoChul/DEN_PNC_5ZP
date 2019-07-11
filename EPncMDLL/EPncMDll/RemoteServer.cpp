@@ -399,23 +399,6 @@ void CRemoteClient::send_sw_version()
 {
 	EnterCriticalSection( &cs_ );
 
-// 	const int	len = 128*3;
-// 	TCHAR		szSWVersionData[len];
-// 	memset((void*)szSWVersionData, 0, sizeof(TCHAR)*len);
-// 
-// 	memcpy((void*)(szSWVersionData+(sizeof(TCHAR)*128*0)), pa::PPAStatus->GetThreadState()->szMotionProgVersion, sizeof(TCHAR)*128);  
-// 	memcpy((void*)(szSWVersionData+(sizeof(TCHAR)*128*1)), pa::PPAStatus->GetThreadState()->szUIProgVersion, sizeof(TCHAR)*128);  
-// 	memcpy((void*)(szSWVersionData+(sizeof(TCHAR)*128*2)), pa::PPAStatus->GetThreadState()->szFileReceiverVersion2, sizeof(TCHAR)*128);  
-// 
-// 	int code = 6;
-// 	int	packet_no = 0;
-// 	int packet_size = 12 + sizeof(TCHAR)*len;
-// 
-// 	Send( (const char*)&code, sizeof(int) );
-// 	Send( (const char*)&packet_no, sizeof(int) );
-// 	Send( (const char*)&packet_size, sizeof(int) );
-// 	Send( (const char*)szSWVersionData, sizeof(TCHAR)*len );
-
 	TCHAR szEPncM[128];
 	TCHAR szEPncUI[128];
 	TCHAR szFR2[128];

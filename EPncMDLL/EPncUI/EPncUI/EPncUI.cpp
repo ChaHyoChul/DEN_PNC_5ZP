@@ -272,7 +272,7 @@ BOOL CEPncUIApp::InitInstance()
 
 //	P_VERSION = _T("PNC-20190401-0001-release");			//
 
-	P_VERSION = _T("PNC-20190601-0001-release");
+	P_VERSION = _T("PNC-20190601-0002-release");
 
 	if( isRunningProgram() ) {
 		// TODO: is this fine to do?

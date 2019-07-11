@@ -311,6 +311,9 @@ void CEPncMDlg::OnTimer(UINT_PTR nIDEvent)
 		//////////////////////////////////////////////////////////////////////////
 		KillTimer( 3 );
 
+		// Client 접속여부 확인 
+		pa::PPAStatus->GetThreadState()->bIsClientConnected_	= P_REMOTE_SERVER->IsConnectedClient();
+
 		// User Confirm Dialog 
 		pa::PPAStatus->GetThreadState()->bIsShowUserConfirmDlg	= CUserConfirmDlg::IS_SHOW_DLG();
 		// Origin Dialog
@@ -327,7 +330,7 @@ void CEPncMDlg::OnTimer(UINT_PTR nIDEvent)
 
 		if( pa::PPAAsyncComm[0] == NULL || pa::PPAAsyncComm[1] == NULL ) 
 		{
-			pa::PPAStatus->GetThreadState()->nIsConnectedPAController =0; 
+			pa::PPAStatus->GetThreadState()->nIsConnectedPAController = 0; 
 		}
 		else 
 		{

@@ -99,6 +99,7 @@ private:
 	CFont	hFntStatus_;
 	CFont	hFntNcFile_;
 	CFont	hFntModel_;
+	CFont	hFntMaxxLink_;
 	CBrush	m_brModelInfo;
 	CBrush	m_brNCFileInfo;
 	CBrush	m_brProgressPercent;
@@ -126,6 +127,8 @@ private:
 	void init_status_layout();
 
 	void draw_model_info();
+
+	void draw_MaxxLink_info();
 
 	void initialize_OperButtons();
 	void destroy_OperButtons();

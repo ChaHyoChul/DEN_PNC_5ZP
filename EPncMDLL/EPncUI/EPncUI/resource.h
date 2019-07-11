@@ -662,6 +662,8 @@
 #define IDC_COMBO_TOOL9                 1445
 #define IDC_BUTTON_B_UP                 1446
 #define IDC_EDIT_TOOL9_ME               1446
+#define IDC_STATIC_MODEL_INFO2          1446
+#define IDC_STATIC_MAXXLINK             1446
 #define IDC_BUTTON_B_DN                 1447
 #define IDC_EDIT_TOOL10_ME              1447
 #define IDC_STATIC_B                    1448
