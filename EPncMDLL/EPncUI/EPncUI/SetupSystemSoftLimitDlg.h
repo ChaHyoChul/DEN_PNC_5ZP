@@ -16,6 +16,7 @@ class CSetupSystemSoftLimitDlg : public CDialog
 	double	fSoftLimitData_[pa::AXIS_NUM][2];			// 각 축의 +/- soft-limit 
 
 	void writeLog( LPCTSTR log_msg );
+	void UploadData();
 
 public:
 	CSetupSystemSoftLimitDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.

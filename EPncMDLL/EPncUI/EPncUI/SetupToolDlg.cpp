@@ -77,24 +77,12 @@ void CSetupToolDlg::StopPageWork()
 //////////////////////////////////////////////////////////////////////////
 
 BEGIN_MESSAGE_MAP(CSetupToolDlg, CDialogListPage)
-	ON_BN_CLICKED(IDC_BUTTON_UP, &CSetupToolDlg::OnBnClickedButtonUp)
-	ON_BN_CLICKED(IDC_BUTTON_DOWN, &CSetupToolDlg::OnBnClickedButtonDown)
-	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CSetupToolDlg::OnBnClickedButtonClose)
 	ON_WM_DESTROY()
 	ON_WM_CTLCOLOR()
 	ON_WM_TIMER()
-	ON_BN_CLICKED(IDC_BUTTON_GET_TOOL, &CSetupToolDlg::OnBnClickedButtonGetTool)
-	ON_BN_CLICKED(IDC_BUTTON_TOOL_RETURN, &CSetupToolDlg::OnBnClickedButtonToolReturn)
-	ON_BN_CLICKED(IDC_BUTTON_RESET_TOOL_NO, &CSetupToolDlg::OnBnClickedButtonResetToolNo)
-	ON_BN_CLICKED(IDC_CHECK_TOOL_CLAMP_UNCLAMP, &CSetupToolDlg::OnBnClickedCheckToolClampUnclamp)
-	ON_BN_CLICKED(IDC_CHECK_SPINDLE_RUN, &CSetupToolDlg::OnBnClickedCheckSpindleRun)
-	ON_BN_CLICKED(IDC_CHECK_ATC_DOOR, &CSetupToolDlg::OnBnClickedCheckAtcDoor)
-	ON_BN_CLICKED(IDC_BUTTON_CLEAR_ERROR, &CSetupToolDlg::OnBnClickedButtonClearError)
-	ON_BN_CLICKED(IDC_BUTTON_RESET_USAGE_TIME, &CSetupToolDlg::OnBnClickedButtonResetUsageTime)
-	ON_BN_CLICKED(IDC_BUTTON_EDIT_TOOL, &CSetupToolDlg::OnBnClickedButtonEditTool)
+	ON_WM_PAINT()
 	ON_BN_CLICKED(IDC_CHECK_MAX_USAGE_TIME, &CSetupToolDlg::OnBnClickedCheckMaxUsageTime)
 	ON_BN_CLICKED(IDC_CHECK_USING_BACKUP_TOOL, &CSetupToolDlg::OnBnClickedCheckUsingBackupTool)
-	ON_WM_PAINT()
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -105,6 +93,69 @@ BOOL CSetupToolDlg::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
+
+	if ( pMsg->message == WM_LBUTTONUP )
+	{
+		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_UP)->GetSafeHwnd())
+		{
+			OnBnClickedButtonUp();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_DOWN)->GetSafeHwnd())
+		{
+			OnBnClickedButtonDown();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CLOSE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonClose();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_GET_TOOL)->GetSafeHwnd())
+		{
+			OnBnClickedButtonGetTool();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_TOOL_RETURN)->GetSafeHwnd())
+		{
+			OnBnClickedButtonToolReturn();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_RESET_TOOL_NO)->GetSafeHwnd())
+		{
+			OnBnClickedButtonResetToolNo();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP)->GetSafeHwnd())
+		{
+			OnBnClickedCheckToolClampUnclamp();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_SPINDLE_RUN)->GetSafeHwnd())
+		{
+			OnBnClickedCheckSpindleRun();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_ATC_DOOR)->GetSafeHwnd())
+		{
+			OnBnClickedCheckAtcDoor();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CLEAR_ERROR)->GetSafeHwnd())
+		{
+			OnBnClickedButtonClearError();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_RESET_USAGE_TIME)->GetSafeHwnd())
+		{
+			OnBnClickedButtonResetUsageTime();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_EDIT_TOOL)->GetSafeHwnd())
+		{
+			OnBnClickedButtonEditTool();
+		}
+	}
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
@@ -129,7 +180,7 @@ BOOL CSetupToolDlg::OnInitDialog()
 	//////////////////////////////////////////////////////////////////////////
 	// 버튼 폰트 초기화 
 	fntButton_.CreateFont( 
-		16, 0,  
+		20, 0,  
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -139,7 +190,7 @@ BOOL CSetupToolDlg::OnInitDialog()
 		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") );
 
 	fntMenuButton_.CreateFont( 
-		17, 0, 
+		22, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -149,7 +200,7 @@ BOOL CSetupToolDlg::OnInitDialog()
 		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") );
 
 	fntSpindleRPM_.CreateFont( 
-		18, 0, 
+		22, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -225,7 +276,7 @@ BOOL CSetupToolDlg::OnInitDialog()
 	hcutil::GetControlPos2( IDC_STATIC_TOOL_LIST_AREA, this, &rcTemp, &PCUIrectST, TRUE );
 	pToolListBox_ = new CToolListBoxEx();
 	pToolListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pToolListBox_->SetFontSize( 0, 18 );
+	pToolListBox_->SetFontSize( 10, 20 );
 	pToolListBox_->SetItemHeight( rcTemp.Height() / LIST_BOX_ROW_NUM );
 	pToolListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pToolListBox_->SetID( IDC_STATIC_TOOL_LIST_AREA );
@@ -418,7 +469,13 @@ void CSetupToolDlg::updateToolErrMsg()
 		_T("Short   "),
 		_T("Unknown ")
 	};
+#ifdef _TOOL_POCKET_8_
+	static DWORD PREV_TOOL_ERR[pa::TOOL_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1};
+#endif
+
+#ifdef _TOOL_POCKET_12_
 	static DWORD PREV_TOOL_ERR[pa::TOOL_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+#endif
 
 	for( int i = 0; i < pa::TOOL_NUM; i++ )
 	{
@@ -578,12 +635,14 @@ void CSetupToolDlg::updateState_MenuButton()
 		PREV_NAME_TOOL_CLAMP = curr_name_tool_clamp;
 		if( curr_name_tool_clamp != 0 ) {
 			// clamp
-			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetCheck(1);	
+//			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetCheck(1);
+			isToolClamp_ = TRUE;
 			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nClamp") );
 		}
 		else {
 			// unclamp
-			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetCheck(0);	
+//			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetCheck(0);
+			isToolClamp_ = FALSE;
 			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nUnclamp") );
 		}
 	}
@@ -617,20 +676,23 @@ void CSetupToolDlg::updateState_MenuButton()
 			if( curr_name_atc_door != 0 )
 			{
 				// open 
-				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
+//				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
+				isATCOpened_ = FALSE;
 				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
 			}
 			else 
 			{
 				// close 
-				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(1);
+//				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(1);
+				isATCOpened_ = TRUE;
 				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
 			}
 		}
 	}
 	else 
 	{
-		((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
+//		((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
+		isATCOpened_ = FALSE;
 		if( pa::MODEL_INFO.IsUsingATCDoor() == 0 ) {
 			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("") );
 		}
@@ -791,9 +853,18 @@ void CSetupToolDlg::OnBnClickedButtonResetToolNo()
 
 void CSetupToolDlg::OnBnClickedCheckToolClampUnclamp()
 {
-	int nBtnChk = chkBtnToolClamp_.GetCheck();
+//	int nBtnChk = chkBtnToolClamp_.GetCheck();
+	if (isToolClamp_ == FALSE)
+	{
+		isToolClamp_ = TRUE;
+	}
 
-	if( nBtnChk == 0 ) {
+	else
+	{
+		isToolClamp_ = FALSE;
+	}
+
+	if( isToolClamp_ == FALSE ) {
 		//////////////////////////////////////////////////////////////////////////
 		// log
 		writeLog( _T("tool clamp button click") );
@@ -818,12 +889,21 @@ void CSetupToolDlg::OnBnClickedCheckToolClampUnclamp()
 
 void CSetupToolDlg::OnBnClickedCheckSpindleRun()
 {
-	int nBtnChk = chkBtnSpindleRun_.GetCheck();
+//	int nBtnChk = chkBtnSpindleRun_.GetCheck();
+	if (isSpindleRun_ == FALSE)
+	{
+		isSpindleRun_ = TRUE;
+	}
 
-	if( nBtnChk != 0 ) {
+	else
+	{
+		isSpindleRun_ = FALSE;
+	}
+
+	if( isSpindleRun_ == TRUE ) {
 		//////////////////////////////////////////////////////////////////////////
 		// log
-		writeLog( _T("m30 button click") );
+		writeLog( _T("m03 button click") );
 		//////////////////////////////////////////////////////////////////////////
 		// Spindle Run
 		PPNC_IPC_CLIENT->SendMDACommand( "M03" );
@@ -866,6 +946,16 @@ void CSetupToolDlg::OnBnClickedCheckAtcDoor()
 	// DS200-4W : ATC Door 있음 
 	if( pa::MODEL_INFO.IsUsingATCDoor() )
 	{
+		if (isATCOpened_ == FALSE)
+		{
+			isATCOpened_ = TRUE;
+		}
+
+		else
+		{
+			isATCOpened_ = FALSE;
+		}
+
  		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_] == FALSE ) {
  			// open 되어 있으므로, close 한다 
  			PPNC_IPC_CLIENT->ATCDoor( FALSE );

@@ -130,6 +130,55 @@ BOOL CSetupSystemDlg::PreTranslateMessage(MSG* pMsg)
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
 
+	if (pMsg->message == WM_LBUTTONUP)
+	{
+		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CLOSE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonClose();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SOFT_LIMIT)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSoftLimit();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SPINDLE_INFO)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSpindleInfo();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_UPGRADE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonUpgrade();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSetHomeOffset();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSetHomeOffsetAb();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_RUN_TIME_INFO)->GetSafeHwnd())
+		{
+			OnBnClickedButtonRunTimeInfo();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CHANGE_IP)->GetSafeHwnd())
+		{
+			OnBnClickedButtonChangeIp();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_ATC_TEST)->GetSafeHwnd())
+		{
+			OnBnClickedButtonAtcTest();
+		}
+	}
+
+
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
 
@@ -143,7 +192,7 @@ BOOL CSetupSystemDlg::OnInitDialog()
 
 	//////////////////////////////////////////////////////////////////////////
 	fntMenuButton_.CreateFont(
-		17, 0, 
+		22, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -159,8 +208,18 @@ BOOL CSetupSystemDlg::OnInitDialog()
 
 	//////////////////////////////////////////////////////////////////////////
 	fntButton_.CreateFont(
-		18, 0, 
+		25, 0, 
 		0, 0, FW_BOLD,
+		FALSE, FALSE, FALSE, 
+		ANSI_CHARSET, 
+		OUT_DEFAULT_PRECIS, 
+		CLIP_DEFAULT_PRECIS, 
+		DEFAULT_QUALITY, 
+		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") ); //_T("MS Sans Serif") );
+
+	fntStatic_.CreateFont(
+		20, 0, 
+		0, 0, FW_NORMAL,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
 		OUT_DEFAULT_PRECIS, 
@@ -176,6 +235,11 @@ BOOL CSetupSystemDlg::OnInitDialog()
 	((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->SetFont( &fntButton_, TRUE );
 	((CButton*)GetDlgItem(IDC_BUTTON_ATC_TEST))->SetFont( &fntButton_, TRUE );
 	((CButton*)GetDlgItem(IDC_BUTTON_CHANGE_IP))->SetFont( &fntButton_, TRUE );
+
+	((CStatic*)GetDlgItem(IDC_STATIC_EPNCUI_VER))->SetFont( &fntStatic_, TRUE );
+	((CStatic*)GetDlgItem(IDC_STATIC_IP_ADDRESS))->SetFont( &fntStatic_, TRUE );
+	((CStatic*)GetDlgItem(IDC_STATIC_IO_MAP_VERSION))->SetFont( &fntStatic_, TRUE );
+	((CStatic*)GetDlgItem(IDC_STATIC_PA_CONTROLLER_VER))->SetFont( &fntStatic_, TRUE );
 
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_SOFT_LIMIT), this, &recbutton, &CUIrectSS);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_SPINDLE_INFO), this, &recbutton, &CUIrectSS);
@@ -202,6 +266,8 @@ BOOL CSetupSystemDlg::OnInitDialog()
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_PA_CONTROLLER_VER), this, &recbutton, &CUIrectSS);
 
 	//////////////////////////////////////////////////////////////////////////
+
+	((CButton*)GetDlgItem(IDC_BUTTON_UPGRADE))->ShowWindow(SW_HIDE);
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.

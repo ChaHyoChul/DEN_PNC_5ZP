@@ -444,6 +444,9 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		break;
 
 	case IPC_SUBCMD_SAVE_TOOL_TOTAL_TIME:
+		strLog.Format( _T("IPC_SUBCMD_SAVE_TOOL_TOTAL_TIME") );
+		writeLog_IPC( strLog );
+		pa::SAVE_TOTAL_SPINDLE_RUN_TIME();
 		break;
 
 		//////////////////////////////////////////////////////////////////////////

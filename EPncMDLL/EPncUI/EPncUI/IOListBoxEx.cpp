@@ -214,7 +214,7 @@ void CIOListBoxEx::OnLButtonUp(UINT nFlags, CPoint point)
 		{
 			CRect	rcItem;
 			GetItemRect( nCurSel, rcItem );
-			rcItem.right = 32+24;
+//			rcItem.right = 32+24;	// 체크박스 부분 클릭시에만 반응하도록
 			
 			if( rcItem.PtInRect( point ) == TRUE )
 			{

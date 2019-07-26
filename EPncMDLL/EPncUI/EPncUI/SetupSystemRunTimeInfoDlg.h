@@ -27,4 +27,6 @@ public:
 	afx_msg void OnBnClickedButton1();
 	virtual BOOL OnInitDialog();
 	afx_msg void OnDestroy();
+
+	CFont fntButton_;
 };

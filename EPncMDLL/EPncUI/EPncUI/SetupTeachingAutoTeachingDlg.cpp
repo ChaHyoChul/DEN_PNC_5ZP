@@ -72,6 +72,14 @@ BOOL CSetupTeachingAutoTeachingDlg::PreTranslateMessage(MSG* pMsg)
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
 
+	if (pMsg->message == WM_LBUTTONUP)
+	{
+		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_START_STOP)->GetSafeHwnd())
+		{
+			OnBnClickedButtonStartStop();
+		}
+	}
+
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
 
@@ -104,7 +112,18 @@ BOOL CSetupTeachingAutoTeachingDlg::OnInitDialog()
 		DEFAULT_QUALITY, 
 		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") ); //_T("MS Sans Serif") );
 
+	fntText_.CreateFont(
+		20, 0,
+		0, 0, FW_BOLD, //FW_NORMAL, 
+		FALSE, FALSE, FALSE, 
+		ANSI_CHARSET, 
+		OUT_DEFAULT_PRECIS, 
+		CLIP_DEFAULT_PRECIS, 
+		DEFAULT_QUALITY, 
+		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") ); //_T("MS Sans Serif") );
+
 	((CButton *)GetDlgItem(IDC_BUTTON_START_STOP))->SetFont( &fntBtn_, TRUE );
+	((CButton *)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL))->SetFont( &fntText_, TRUE );
 
 	//////////////////////////////////////////////////////////////////////////
 	//
@@ -115,7 +134,7 @@ BOOL CSetupTeachingAutoTeachingDlg::OnInitDialog()
 	hcutil::GetControlPos2( IDC_STATIC_TITLE, this, &rcTemp, &CUIrectSTAT, TRUE );
 	pTitleBarWnd_ = new CTitleBarWnd();
 	ASSERT( pTitleBarWnd_ );
-	pTitleBarWnd_->InitResource( CString(_T("Parameter")), pa::CLR_SETUP_TEACHING, RGB(32, 32, 32), RGB(32, 32, 32), CSize(0, 14) ); //CSize(8, 16) );
+	pTitleBarWnd_->InitResource( CString(_T("Parameter")), pa::CLR_SETUP_TEACHING, RGB(32, 32, 32), RGB(32, 32, 32), CSize(8, 16) ); //CSize(8, 16) );
 	pTitleBarWnd_->InitResourceEx( nNumRow, strRowName, nRowWidth, 24 );
 	pTitleBarWnd_->Create( this, rcTemp, IDC_STATIC_TITLE ); //IDC_STATIC_TEACHING_OTION_TITLE_AREA );
 	pTitleBarWnd_->SetWindowPos( &wndTop, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE );
@@ -126,8 +145,8 @@ BOOL CSetupTeachingAutoTeachingDlg::OnInitDialog()
 
 	pParamListBox_ = new COptionDataListBox();
 	pParamListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pParamListBox_->SetFontSize( 0, 15 );
-	pParamListBox_->SetItemHeight( 30 );
+	pParamListBox_->SetFontSize( 10, 20 );
+	pParamListBox_->SetItemHeight( 35 );
 	pParamListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pParamListBox_->SetID( IDC_STATIC_LIST_AREA );
 	pParamListBox_->Create( WS_CHILD|WS_VISIBLE, rcTemp, this, IDC_STATIC_LIST_AREA );

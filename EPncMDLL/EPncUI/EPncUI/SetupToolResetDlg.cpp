@@ -59,13 +59,13 @@ CString CSetupToolResetDlg::GetBackupTool()
 //////////////////////////////////////////////////////////////////////////
 
 BEGIN_MESSAGE_MAP(CSetupToolResetDlg, CDialog)
-	ON_BN_CLICKED(IDC_BUTTON_RESET2, &CSetupToolResetDlg::OnBnClickedButtonReset2)
-	ON_BN_CLICKED(IDC_BUTTON_CANCEL, &CSetupToolResetDlg::OnBnClickedButtonCancel)
 	ON_MESSAGE(WM_NOTIFY_BUTTON, &CSetupToolResetDlg::OnNotifyButton)
 	ON_WM_TIMER()
+	ON_WM_DESTROY()
 	ON_BN_CLICKED(IDC_BUTTON_B_REGISTER, &CSetupToolResetDlg::OnBnClickedButtonBRegister)
 	ON_BN_CLICKED(IDC_BUTTON_B_DELETE, &CSetupToolResetDlg::OnBnClickedButtonBDelete)
-	ON_WM_DESTROY()
+	ON_BN_CLICKED(IDC_BUTTON_RESET2, &CSetupToolResetDlg::OnBnClickedButtonReset2)
+	ON_BN_CLICKED(IDC_BUTTON_CANCEL, &CSetupToolResetDlg::OnBnClickedButtonCancel)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////

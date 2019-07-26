@@ -356,6 +356,7 @@
 #define IDC_CHECK_NO_NDDE_PASSWORD      1239
 #define IDC_BUTTON1                     1240
 #define IDC_RADIO_TOOL_ERR_OCCURED_STOP 1240
+#define IDC_CHECK_NO_NDDE_PASSWORD2     1240
 #define IDC_BUTTON12                    1241
 #define IDC_BUTTON5                     1241
 #define IDC_RADIO_TOOL_ERR_RESTART_FROM_TOOL_CHANGE_LINE 1241
@@ -379,6 +380,7 @@
 #define IDC_BUTTON_STEP_09              1248
 #define IDC_BUTTON26                    1248
 #define IDC_BUTTON_MAXXLINK_LISTEN_PORT_NO 1248
+#define IDC_BUTTON_IO_8                 1248
 #define IDC_EDIT_SEND                   1249
 #define IDC_BUTTON_STEP_10              1249
 #define IDC_BUTTON_MAXXLINK_FILERECEVIER_PORT_NO 1249
@@ -607,7 +609,9 @@
 #define IDC_BUTTON_CHANGE_IP_IO2        1403
 #define IDC_BUTTON_CHANGE_PC_IP         1403
 #define IDC_BUTTON_V2_EMO2              1403
+#define IDC_BUTTON_V2_TOOL_ERROR        1403
 #define IDC_CHECK_TOOL3                 1404
+#define IDC_STATIC_ICON_                1404
 #define IDC_CHECK_TOOL4                 1405
 #define IDC_CHECK_TOOL5                 1406
 #define IDC_CHECK_TOOL6                 1407
@@ -639,21 +643,39 @@
 #define IDC_COMBO_TOOL7                 1433
 #define IDC_COMBO_TOOL8                 1434
 #define IDC_BUTTON_MEASURE_START        1435
+#define IDC_CHECK_TOOL9                 1436
 #define IDC_STATIC_WORKING_COUNT        1437
 #define IDC_EDIT_AL_BARCODE             1438
+#define IDC_CHECK_TOOL10                1438
 #define IDC_BUTTON_V2_RESCAN_CASSETTE   1439
+#define IDC_CHECK_TOOL11                1439
 #define IDC_COMBO_SEL_AXIS              1440
+#define IDC_CHECK_TOOL12                1440
 #define IDC_BUTTON_ORIGIN               1441
+#define IDC_EDIT_TOOL9                  1441
 #define IDC_BUTTON_MINIMIZE             1442
+#define IDC_EDIT_TOOL10                 1442
+#define IDC_EDIT_TOOL11                 1443
+#define IDC_EDIT_TOOL12                 1444
 #define IDC_STATIC_MAIN                 1445
 #define IDC_STATIC_MODEL_INFO           1445
-#define IDC_BUTTON_B_UP					1446
-#define IDC_BUTTON_B_DN					1447
-#define	IDC_STATIC_B					1448
-#define IDC_BUTTON_B_REGISTER			1449
+#define IDC_COMBO_TOOL9                 1445
+#define IDC_BUTTON_B_UP                 1446
+#define IDC_EDIT_TOOL9_ME               1446
+#define IDC_STATIC_MODEL_INFO2          1446
+#define IDC_STATIC_MAXXLINK             1446
+#define IDC_BUTTON_B_DN                 1447
+#define IDC_EDIT_TOOL10_ME              1447
+#define IDC_STATIC_B                    1448
+#define IDC_EDIT_TOOL11_ME              1448
+#define IDC_BUTTON_B_REGISTER           1449
+#define IDC_EDIT_TOOL12_ME              1449
 #define IDC_BUTTON_B_DELETE             1450
+#define IDC_COMBO_TOOL10                1450
 #define IDC_BUTTON_GET_TOOL             1451
+#define IDC_COMBO_TOOL11                1451
 #define IDC_BUTTON_UP                   1452
+#define IDC_COMBO_TOOL12                1452
 #define IDC_BUTTON_DOWN                 1453
 #define IDC_STATIC_INDEX_AREA           1454
 #define IDC_BUTTON_INDEX_LIST_AREA      1455
@@ -670,7 +692,7 @@
 #define IDC_LIST_BACKUP_TOOL            1466
 #define IDC_STATIC_COLON                1467
 #define IDC_STATIC_COLON2               1468
-#define IDC_STATIC_DRAWING_INDEX_AREA	1469
+#define IDC_STATIC_DRAWING_INDEX_AREA   1469
 #define IDC_COMBO1                      1470
 #define IDC_COMBO_PRESET                1471
 #define IDC_STATIC_PRESET               1472
@@ -681,6 +703,7 @@
 #define IDC_BUTTON_PC_3                 1477
 #define IDC_BUTTON_PC_4                 1478
 #define IDC_BUTTON_MC_5                 1479
+#define IDC_STATIC_CHECK                1480
 
 // Next default values for new objects
 // 
@@ -688,7 +711,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        183
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1480
+#define _APS_NEXT_CONTROL_VALUE         1481
 #define _APS_NEXT_SYMED_VALUE           109
 #endif
 #endif

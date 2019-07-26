@@ -139,6 +139,16 @@ void CEPncUIDlg2::PreInitDialog()
 		DEFAULT_QUALITY, 
 		DEFAULT_PITCH, _T("Arial") ); //_T("MS Sans Serif") );
 
+	hFntMaxxLink_.CreateFont(
+		30, 0, 
+		0, 0, FW_SEMIBOLD, //FW_BOLD, //FW_NORMAL, 
+		FALSE, FALSE, FALSE, 
+		DEFAULT_CHARSET, 
+		OUT_DEFAULT_PRECIS, 
+		CLIP_DEFAULT_PRECIS, 
+		DEFAULT_QUALITY, 
+		DEFAULT_PITCH, _T("Arial") ); //_T("MS Sans Serif") );
+
 	init_status_layout();
 
 	//////////////////////////////////////////////////////////////////////////
@@ -192,8 +202,6 @@ void CEPncUIDlg2::init_status_layout()
 	hcutil::GetControlPos2( IDC_STATIC_TOOL_STATUS_1, this, &rcTemp, &CUICRect_m, TRUE );
 	rcStatusArea_[STATUS_TOOL_INFO1] = rcTemp;
 
-// 	hcutil::GetControlPos( IDC_STATIC_TOOL_STATUS_2, this, &rcTemp, TRUE );
-// 	rcStatusArea_[STATUS_TOOL_INFO2] = rcTemp;
 	hcutil::GetControlPos2( IDC_STATIC_TOOL_STATUS_2_1, this, &rcTemp, &CUICRect_m, TRUE );
 	rcStatusArea_[STATUS_TOOL_INFO2_1] = rcTemp;
 
@@ -246,6 +254,8 @@ void CEPncUIDlg2::init_status_layout()
 	// Icon 
 	hcutil::GetControlPos2( IDC_STATIC_ICON_USB, this, &rcTemp, &CUICRect_m, TRUE );
 	rcStatusIconArea_[STATUS_ICON_USB] = rcTemp;
+	hcutil::GetControlPos2( IDC_STATIC_ICON_REMOTR, this, &rcTemp, &CUICRect_m, TRUE );
+	rcStatusIconArea_[STATUS_ICON_REMOTE] = rcTemp;
 	hcutil::GetControlPos2( IDC_STATIC_ICON_BLOCK, this, &rcTemp, &CUICRect_m, TRUE );
 	rcStatusIconArea_[STATUS_ICON_BLOCK] = rcTemp;
 
@@ -275,6 +285,14 @@ void CEPncUIDlg2::draw_model_info()
 
 	((CStatic*)GetDlgItem(IDC_STATIC_MODEL_INFO))->SetFont(&hFntModel_, TRUE);
 	SetDlgItemText(IDC_STATIC_MODEL_INFO, strModel);
+}
+
+void CEPncUIDlg2::draw_MaxxLink_info()
+{
+	CFont	fontMaxxLink;
+	CString strMaxxLink;
+	
+	((CStatic*)GetDlgItem(IDC_STATIC_MAXXLINK))->SetFont(&hFntMaxxLink_, TRUE);
 }
 
 BOOL CEPncUIDlg2::OnInitDialog()
@@ -329,6 +347,8 @@ BOOL CEPncUIDlg2::OnInitDialog()
 	BOOL b2 = pa::PTool->GetEnableRelatedTool();
 
 	draw_model_info();
+
+	draw_MaxxLink_info();
 
 	//////////////////////////////////////////////////////////////////////////
 	// Version 기록
@@ -396,6 +416,8 @@ void CEPncUIDlg2::OnDestroy()
 	hFntNcFile_.DeleteObject();
 
 	hFntModel_.DeleteObject();
+
+	hFntMaxxLink_.DeleteObject();
 
 	m_brModelInfo.DeleteObject();
 	
@@ -488,6 +510,12 @@ BOOL CEPncUIDlg2::PreTranslateMessage(MSG* pMsg)
 		{
 			pOperButtonsEx_[OPER_BTN_TOOL]->bIsPress_ = TRUE;
 			pOperButtonsEx_[OPER_BTN_TOOL]->update();
+		}
+
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->update();
 		}
 
 		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_BLOCK]->GetSafeHwnd())
@@ -619,7 +647,7 @@ void CEPncUIDlg2::initialize_OperButtons()
 {
 	UINT nID[] = {
 		IDC_BUTTON_V2_EMO, IDC_BUTTON_V2_SETUP, IDC_BUTTON_V2_START, IDC_BUTTON_V2_PAUSE, IDC_BUTTON_V2_STOP, 
-		IDC_BUTTON_V2_OPEN, IDC_BUTTON_V2_READY_POS, IDC_BUTTON_V2_TOOL, IDC_BUTTON_V2_BLOCK,
+		IDC_BUTTON_V2_OPEN, IDC_BUTTON_V2_READY_POS, IDC_BUTTON_V2_TOOL, IDC_BUTTON_V2_TOOL_ERROR, IDC_BUTTON_V2_BLOCK,
 		IDC_BUTTON_V2_NCFILE_ADD, IDC_BUTTON_V2_NCFILE_DELETE, 
 		IDC_BUTTON_V2_NCFILE_UP, IDC_BUTTON_V2_NCFILE_DOWN,
 		IDC_BUTTON_V2_TOOL_COLLET, IDC_BUTTON_V2_TOOL_ATCDOOR, IDC_BUTTON_V2_TOOL_RETURN, IDC_BUTTON_V2_TOOL_SETUP,
@@ -714,6 +742,17 @@ void CEPncUIDlg2::initialize_OperButtons()
 			_T("btn_tool_p"),
 			_T("btn_tool_d"),
 			_T("btn_tool"),
+			_T(""),
+			_T(""),
+		},
+		{
+			// TOOL Error 
+			_T("btn_tool_error"),
+			_T("btn_tool_d"),
+			_T("btn_tool_error_p"),
+			_T("btn_tool_error_p"),
+			_T("btn_tool_d"),
+			_T("btn_tool_error"),
 			_T(""),
 			_T(""),
 		},
@@ -1191,6 +1230,12 @@ BOOL CEPncUIDlg2::initialize_StatusIconWnd()
 			_T("icon_usb_s.bmp"),
 			_T(""),
 		},
+		// REMOTE
+		{
+			_T("icon_remote.bmp"),
+			_T("icon_remote_s.bmp"),
+			_T(""),
+		},
 		// BLOCK 
 		{
 			_T("icon_block.bmp"),
@@ -1456,6 +1501,8 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 		//
 		updateMillingTimeDisp();	// 작업 시간 정보 
 		//
+		updateRemoteModeDisp();
+		//
 		updateUsbMemConnectDisp();
 		//
 		updateBlockExistDisp();
@@ -1500,6 +1547,7 @@ LRESULT CEPncUIDlg2::OnImgButtonExClicked(WPARAM wparam, LPARAM lparam)
 			doButtonReadyPos();
 			break;
 		case OPER_BTN_TOOL:
+		case OPER_BTN_TOOL_ERROR:
 			doButtonTool();
 			break;
 		case OPER_BTN_BLOCK:
@@ -1598,6 +1646,31 @@ void CEPncUIDlg2::doButtonEMO()
 		writeLog(_T("reset button click"));
 		//////////////////////////////////////////////////////////////////////////
 
+		//////////////////////////////////////////////////////////////////////////
+		// 2018.02.27 EMO 버튼 플래그가 1이면 알림 메시지를 띄운다 
+		if( pa::PPAStatus->GetPAStatus()->nEMOButtonFlag != 0 )
+		{
+			writeLog(_T("emo button pressed"));
+			CString strMsg;
+			strMsg.Format( _T("Emergency button is pressed\n\rRelease emergency button and try again.") );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
+		//////////////////////////////////////////////////////////////////////////
+		// 2018.05.18 공압 에러 사용이고, 공압이 없으면 알림 메시지를 띄운다 
+		// bInput[pa::IN20006_MainAirCheck
+		if( (pa::PSWConfig->GetConfigData()->bUsingAirLimitSensor == TRUE) &&
+			(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20006_MainAirCheck] == FALSE) )
+		{
+			writeLog(_T("reset button pressed"));
+			CString strMsg;
+			strMsg.Format( _T("Reset button is pressed\n\rbut the air is not charged") );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
+
 		PPNC_IPC_CLIENT->ErrorReset();
 		
 		PERROR_DLG->RESET_SHOW_ERROR_DLG();	
@@ -1617,7 +1690,7 @@ void CEPncUIDlg2::doButtonEMO()
 				strTemp.Format( _T("(Reconnect with controller...)\n") );
 				strMsg += strTemp;
 				*/
-				strMsg.Format( _T("Disconnected with controller...\nPlease close chairside program") );
+				strMsg.Format( _T("Disconnected with controller...") );
 				for( int i = 0; i<OPER_BTN_NUM; i++ )
 				{
 					pOperButtonsEx_[i]->SetEnable( FALSE );
@@ -2243,7 +2316,7 @@ void CEPncUIDlg2::doButtonNcFileAdd()
 		CTime time = CTime::GetCurrentTime();
 		CString strDateTime = time.Format( _T("%y%m%d_%H%M%S") );
 		CString strID;
-		strID.Format( _T("%d_%03d"), strDateTime, ++i );
+		strID.Format( _T("%s_%03d"), strDateTime, ++i );
 		
 		// 작업 데이터에 추가 한다 
 		CString strTemp = ncFileName;
@@ -2686,12 +2759,12 @@ LRESULT CEPncUIDlg2::OnAutoLoaderRefill(WPARAM wparam, LPARAM lparam)
 
 void CEPncUIDlg2::updateButtonState()
 {
-	static int PREV_BTN_ENA[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1 };	// enable
-	static int PREV_BTN_BLK[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1 };	// blink
-	static int PREV_BTN_SEL[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1 };	// select
-	int btn_ena[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0 };
-	int btn_blk[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0 };
-	int btn_sel[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0 };
+	static int PREV_BTN_ENA[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1 };	// enable
+	static int PREV_BTN_BLK[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1 };	// blink
+	static int PREV_BTN_SEL[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1 };	// select
+	int btn_ena[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0 };
+	int btn_blk[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0 };
+	int btn_sel[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0 };
 
 	pa::EN_RUNMODE	hRunMode = pa::PPAStatus->GetThreadState()->hRunMode;
 	BOOL	bOriginComplete = pa::PPAStatus->GetThreadState()->bIsOriginComplete_;
@@ -2725,6 +2798,7 @@ void CEPncUIDlg2::updateButtonState()
 			pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_HIDE );
 
 			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_HIDE );
+			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_HIDE );
 			pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->ShowWindow( SW_HIDE );
 			pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->ShowWindow( SW_HIDE );
 			pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->ShowWindow( SW_HIDE );
@@ -2732,23 +2806,33 @@ void CEPncUIDlg2::updateButtonState()
 
 			pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_HIDE );
 			pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_HIDE );
+
+			((CStatic*)GetDlgItem(IDC_STATIC_PROGRESS_PERCENT))->ShowWindow( SW_HIDE );
 		} else {
 			pOperButtonsEx_[OPER_BTN_STOP]->ShowWindow( SW_SHOW );
 			pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_SHOW );
-			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_SHOW );
+			if (isToolError_ == TRUE)
+			{
+				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_HIDE );
+				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_SHOW );
+			}
+
+			else
+			{
+				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_SHOW );
+				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_HIDE );
+			}
+
+			((CStatic*)GetDlgItem(IDC_STATIC_PROGRESS_PERCENT))->ShowWindow( SW_SHOW );
 		}
 
 		//////////////////////////////////////////////////////////////////////////
 		// 
 		if ( !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) {
 			if( hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_PAUSE || hRunMode == pa::RUNMODE_ERROR ) {
-	// 			((CButton*)GetDlgItem(IDC_BUTTON_V2_START))->ShowWindow( SW_SHOW );
-	// 			((CButton*)GetDlgItem(IDC_BUTTON_V2_PAUSE))->ShowWindow( SW_HIDE );
 				pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_SHOW );
 				pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_HIDE );
 			} else {
-	// 			((CButton*)GetDlgItem(IDC_BUTTON_V2_PAUSE))->ShowWindow( SW_SHOW );
-	// 			((CButton*)GetDlgItem(IDC_BUTTON_V2_START))->ShowWindow( SW_HIDE );
 				pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_SHOW );
 				pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_HIDE );
 			}
@@ -2764,8 +2848,6 @@ void CEPncUIDlg2::updateButtonState()
 
 		//////////////////////////////////////////////////////////////////////////
 		// pause 버튼 
-//		btn_ena[nIndex] = ( bOriginComplete && ( hRunMode == pa::RUNMODE_TORUN || hRunMode == pa::RUNMODE_TOSTOP || hRunMode == pa::RUNMODE_RUN ) ) ? 1 : 0;
-// 		btn_blk[nIndex] = ( hRunMode == pa::RUNMODE_TORUN || hRunMode == pa::RUNMODE_TOSTOP || hRunMode == pa::RUNMODE_RUN ) ? 1 : 0; 
 		btn_ena[nIndex] = ( bOriginComplete && ( /*hRunMode == pa::RUNMODE_TORUN ||*/ hRunMode == pa::RUNMODE_RUN ) ) ? 1 : 0;		
 		btn_blk[nIndex] = ( /*hRunMode == pa::RUNMODE_TORUN ||*/ hRunMode == pa::RUNMODE_RUN ) ? 1 : 0; 
 		btn_sel[nIndex] = 0;
@@ -2804,6 +2886,42 @@ void CEPncUIDlg2::updateButtonState()
 		btn_blk[nIndex] = 0;
 		btn_sel[nIndex] = ( bToolButtonPressed_ == TRUE ) ? 1 : 0;
 		nIndex++;
+
+		//////////////////////////////////////////////////////////////////////////
+		// tool Error 버튼
+		btn_ena[nIndex] = ( bOriginComplete && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+		btn_blk[nIndex] = 0;
+		btn_sel[nIndex] = ( bToolButtonPressed_ == TRUE ) ? 1 : 0;
+		nIndex++;
+
+		// tool 버튼 전환
+		static BOOL PrevToolError = TRUE;
+		isToolError_ = FALSE;
+		for (int i = 0; i < pa::TOOL_NUM; i++)
+		{
+			DWORD dwErrCode = pa::PTool->GetToolData(i+1)->dwErrCode;
+			if (dwErrCode != 0)
+			{
+				isToolError_ = TRUE;
+				break;
+			}
+		}
+
+		if (PrevToolError != isToolError_)
+		{
+			if (isToolError_)
+			{
+				PrevToolError = TRUE;
+				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow(SW_HIDE);
+				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_SHOW);
+			}
+			else
+			{
+				PrevToolError = FALSE;
+				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow(SW_SHOW);
+				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_HIDE);
+			}
+		}
 
 		//////////////////////////////////////////////////////////////////////////
 		// block 버튼 
@@ -3476,6 +3594,42 @@ int CEPncUIDlg2::findRemainingTime( int nTotalLine, int nCurrLine )
 
 	return expectedRemainingTime;
 }
+// Maxxlink 연결여부
+void CEPncUIDlg2::updateRemoteModeDisp()
+{
+	CString strPNCID;
+	static int PREV_MODE = -1;
+	static int PREV_LOCK = -1;
+	int curr_mode = pa::PPAStatus->GetThreadState()->bIsClientConnected_ ? 1 : 0;
+	int curr_lock = pa::PPAStatus->GetThreadState()->bRemoteLock_ ? 1 : 0;
+	BOOL bUpdate = FALSE;
+
+	if( PREV_MODE != curr_mode || PREV_LOCK != curr_lock ) {
+		PREV_MODE = curr_mode;
+		PREV_LOCK = curr_lock;
+		bUpdate = TRUE;
+	}
+
+	if( bUpdate ) {
+		if( curr_mode != 0 ) {
+			pIconWnd_[STATUS_ICON_REMOTE]->SetStatus( CIconWnd::STATUS_ON );
+		}
+		else {
+			pIconWnd_[STATUS_ICON_REMOTE]->SetStatus( CIconWnd::STATUS_OFF );
+			memset(pa::PPAStatus->GetThreadState()->szPNCID_, NULL, sizeof(pa::PPAStatus->GetThreadState()->szPNCID_));
+		}
+	}
+
+	// PNC ID를 상단에 적어준다.
+	static CString PREV_PNCID = _T("");
+	strPNCID = pa::PPAStatus->GetThreadState()->szPNCID_;
+	if (strPNCID.Compare(PREV_PNCID))
+	{
+		PREV_PNCID = strPNCID;
+		SetDlgItemText(IDC_STATIC_MAXXLINK, strPNCID);
+	}
+}
+
 
 // USB 메모리 연결여부 
 void CEPncUIDlg2::updateUsbMemConnectDisp()
@@ -3824,6 +3978,13 @@ HBRUSH CEPncUIDlg2::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 			{
 				pDC->SetBkMode(TRANSPARENT);
 				pDC->SetTextColor(RGB(103, 103, 111));
+				return (HBRUSH)m_brModelInfo;
+			}
+
+			if (pWnd->GetDlgCtrlID() == IDC_STATIC_MAXXLINK)
+			{
+				pDC->SetBkMode(TRANSPARENT);
+				pDC->SetTextColor(RGB(255, 90, 0));
 				return (HBRUSH)m_brModelInfo;
 			}
 

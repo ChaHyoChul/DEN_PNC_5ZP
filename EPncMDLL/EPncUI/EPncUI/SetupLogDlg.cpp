@@ -39,6 +39,7 @@ void CSetupLogDlg::StartPageWork()
 
 	SetTimer( 1, 100, NULL );
 	SetTimer( 2, 100, NULL );
+	SetTimer( 3, 200, NULL );
 }
 
 void CSetupLogDlg::StopPageWork()
@@ -75,6 +76,34 @@ BOOL CSetupLogDlg::PreTranslateMessage(MSG* pMsg)
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
 
+	if (pMsg->message == WM_LBUTTONUP)
+	{
+		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_BACK)->GetSafeHwnd())
+		{
+			OnBnClickedButtonBack();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_REFRESH)->GetSafeHwnd())
+		{
+			OnBnClickedButtonRefresh();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_COPY_TO_USB)->GetSafeHwnd())
+		{
+			OnBnClickedButtonCopyToUsb();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SELECT_ALL)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSelectAll();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_UNSELECT_ALL)->GetSafeHwnd())
+		{
+			OnBnClickedButtonUnselectAll();
+		}
+	}
+
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
 
@@ -89,7 +118,7 @@ BOOL CSetupLogDlg::OnInitDialog()
 	//////////////////////////////////////////////////////////////////////////
 	//
 	fntMenuButton_.CreateFont(
-		17, 0, 
+		22, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -245,7 +274,7 @@ void CSetupLogDlg::initialize_FileListBox()
 	pFileListBoxForSD_->SetBackgroundColor( RGB(128, 128, 200) );
 	pFileListBoxForSD_->SetPath( LOG_PATH );
 	pFileListBoxForSD_->SetExts( strExts, 4 );
-	pFileListBoxForSD_->SetFontSize( 0, 14, 42 );
+	pFileListBoxForSD_->SetFontSize( 10, 20, 42 );
 	pFileListBoxForSD_->SetItemHeight( 48 );
 	pFileListBoxForSD_->Create( WS_CHILD|WS_VISIBLE, rcLB, this, IDC_LISTBOX_P2_SDMEM_NCFILE );
 }
@@ -290,20 +319,16 @@ void CSetupLogDlg::OnBnClickedButtonCopyToUsb()
 		if (path != NULL)
 		{
 			::SHGetPathFromIDList(path, szpathName);
-			return;
 		}
 
 		/////////////////////////////////////////////
 
 		CString strPath;
 		strPath.Format( _T("%s"), szpathName );
-		if( hcutil::IsExistDir( strPath ) == TRUE ) 
-		{
-			dlg.SetSrcFileName( strFileName, nNum );
-			dlg.SetSrcPath( LOG_PATH );
-			dlg.SetDstPath( szpathName );
-			dlg.DoModal();
-		}
+		dlg.SetSrcFileName( strFileName, nNum );
+		dlg.SetSrcPath( LOG_PATH );
+		dlg.SetDstPath( szpathName );
+		dlg.DoModal();
 	}
 }
 
@@ -352,6 +377,47 @@ void CSetupLogDlg::OnTimer(UINT_PTR nIDEvent)
 		if( IsWindowVisible() )
 		{
 			SetTimer( 2, 1000, NULL );
+		}
+	}
+
+	else if( nIDEvent == 3 )
+	{
+		KillTimer( 3 );
+
+		if( pa::PPAStatus->GetThreadState()->bSaveSelectedLogFiles_ == TRUE )
+		{
+			// 파일 이름 저장 
+			CString strLogFiles[200];
+			int num = pFileListBoxForSD_->GetSelectedFileName( strLogFiles );
+			int index = 0;
+			//
+			for( int i = 0; i<num; i++ )
+			{
+				char sztemp[64];
+				memset((void*)sztemp, 0, 64);
+				hcutil::CSTRING_TO_ASCII( strLogFiles[i], sztemp, 64 );
+				// 				char* pDest = pa::PPAStatus->GetThreadState()->szSelectedLogFiles_;
+				// 				int ln = strLogFiles[i].GetLength();
+				// 				memcpy((void*)(pDest+index), (void*)(LPCTSTR)strLogFiles[i], ln*2);
+				// 				pDest[index++] = ';';
+				// 				index += ln;
+				int ln = strlen(sztemp);
+				sztemp[ln] = ';'; ln+=1;
+
+				char* pDest = pa::PPAStatus->GetThreadState()->szSelectedLogFiles_ + index;
+				memcpy((void*)pDest, sztemp, ln);
+
+				index += ln;
+			}
+			pa::PPAStatus->GetThreadState()->nNumSelectLogFiles_ = num;
+			pa::PPAStatus->GetThreadState()->nLenSelectLogFiles_ = index;
+			// 
+			pa::PPAStatus->GetThreadState()->bSaveSelectedLogFiles_ = FALSE;
+		}
+
+		if( IsWindowVisible() ) 
+		{
+			SetTimer( 3, 100, NULL );
 		}
 	}
 

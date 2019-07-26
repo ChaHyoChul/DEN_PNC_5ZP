@@ -21,6 +21,7 @@ public:
 		OPER_BTN_OPEN,
 		OPER_BTN_READY_POS,
 		OPER_BTN_TOOL,
+		OPER_BTN_TOOL_ERROR,	// Tool에 Error가 있을 때, 버튼 전환
 		OPER_BTN_BLOCK,			// Vacuum 과 같이 사용 
 		OPER_BTN_NCFILE_ADD,
 		OPER_BTN_NCFILE_DELETE,
@@ -77,6 +78,7 @@ public:
 	
 	enum EN_STATUS_ICON {
 		STATUS_ICON_USB = 0,
+		STATUS_ICON_REMOTE,
 		STATUS_ICON_BLOCK,	
 		STATUS_ICON_NUM
 	};
@@ -97,6 +99,7 @@ private:
 	CFont	hFntStatus_;
 	CFont	hFntNcFile_;
 	CFont	hFntModel_;
+	CFont	hFntMaxxLink_;
 	CBrush	m_brModelInfo;
 	CBrush	m_brNCFileInfo;
 	CBrush	m_brProgressPercent;
@@ -115,6 +118,7 @@ private:
 	int			millingStartLine;
 	BOOL		isUSBConnected_;
 	CString		strDriverName_;
+	BOOL		isToolError_;
 
 	CRect	CUICRect_m;
 	LPPOINT NewPos;
@@ -123,6 +127,8 @@ private:
 	void init_status_layout();
 
 	void draw_model_info();
+
+	void draw_MaxxLink_info();
 
 	void initialize_OperButtons();
 	void destroy_OperButtons();

@@ -13,6 +13,7 @@ class CSetupSystemDlg : public CDialogListPage
 
 	CFont		fntMenuButton_;
 	CFont		fntButton_;
+	CFont		fntStatic_;
 
 	CBrush		brhBackButton_;
 	CBrush		brhStaticBg_;

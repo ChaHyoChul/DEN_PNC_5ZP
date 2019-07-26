@@ -50,7 +50,9 @@ private:
 
 	double			fJogStep_[10];	// 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0
 	int				nJogStep_;
-	int				nJogMode_;		// 0:Step, 1:Contiue
+	int				nJogMode_;		// 0:Step, 1:Continue
+	int				nPage_;			// 0:Coordinate Offset, 1:Teaching Point, 2:Option
+	BOOL			isJogClicked_;
 	int				nPressedJogButton_;
 	BOOL			bkeyboard_jog_btn_down_;
 
@@ -139,6 +141,7 @@ protected:
 public:
 	virtual BOOL PreTranslateMessage(MSG* pMsg);
 	virtual BOOL OnInitDialog();
+	afx_msg void OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct);
 	afx_msg void OnDestroy();
 	afx_msg void OnBnClickedButtonClose();
 // 	CNotifyButton btnJogXP_;
@@ -211,4 +214,27 @@ public:
 	afx_msg void OnBnClickedButtonServoOnoff();
 	afx_msg void OnBnClickedButtonSav();
 	afx_msg void OnBnClickedButtonUpoadToPc();
+	CButton btnCoordOffset_;
+	CButton btnTeachingPoint_;
+	CButton btnOption_;
+	BOOL isJogXP_;
+	BOOL isJogXM_;
+	BOOL isJogYP_;
+	BOOL isJogYM_;
+	BOOL isJogZP_;
+	BOOL isJogZM_;
+	BOOL isJogAP_;
+	BOOL isJogAM_;
+	BOOL isJogBP_;
+	BOOL isJogBM_;
+	CButton btnJogXP_;
+	CButton btnJogXM_;
+	CButton btnJogYP_;
+	CButton btnJogYM_;
+	CButton btnJogZP_;
+	CButton btnJogZM_;
+	CButton btnJogAP_;
+	CButton btnJogAM_;
+	CButton btnJogBP_;
+	CButton btnJogBM_;
 };

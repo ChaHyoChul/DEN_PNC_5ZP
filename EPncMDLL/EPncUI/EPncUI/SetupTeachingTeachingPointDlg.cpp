@@ -86,7 +86,7 @@ BOOL CSetupTeachingTeachingPointDlg::OnInitDialog()
 
 	pTeachingPointListBox_ = new CPointDataListBox();
 	pTeachingPointListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pTeachingPointListBox_->SetFontSize( 0, 16 );
+	pTeachingPointListBox_->SetFontSize( 10, 20 );
 	pTeachingPointListBox_->SetItemHeight( 35 );
 	pTeachingPointListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pTeachingPointListBox_->SetID( IDC_STATIC_TEACHING_POINT );

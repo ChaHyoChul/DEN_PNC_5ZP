@@ -13,7 +13,7 @@ IMPLEMENT_DYNAMIC(CSetupSystemATCTestDlg, CDialog)
 CSetupSystemATCTestDlg::CSetupSystemATCTestDlg(CWnd* pParent /*=NULL*/)
 	: CDialog(CSetupSystemATCTestDlg::IDD, pParent)
 {
-	for( int i = 0; i<8; i++ ) { 
+	for( int i = 0; i<pa::TOOL_NUM; i++ ) { 
 		bEnaTooln_[i] = FALSE;
 		strEditTooln_[i].Format( _T(""));
 		strEditToolnME_[i].Format( _T(""));
@@ -36,6 +36,10 @@ void CSetupSystemATCTestDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Check(pDX, IDC_CHECK_TOOL6, bEnaTooln_[5]);
 	DDX_Check(pDX, IDC_CHECK_TOOL7, bEnaTooln_[6]);
 	DDX_Check(pDX, IDC_CHECK_TOOL8, bEnaTooln_[7]);
+	DDX_Check(pDX, IDC_CHECK_TOOL9, bEnaTooln_[8]);
+	DDX_Check(pDX, IDC_CHECK_TOOL10, bEnaTooln_[9]);
+	DDX_Check(pDX, IDC_CHECK_TOOL11, bEnaTooln_[10]);
+	DDX_Check(pDX, IDC_CHECK_TOOL12, bEnaTooln_[11]);
 
 	DDX_Text(pDX, IDC_EDIT_TOOL1, strEditTooln_[0]);
 	DDX_Text(pDX, IDC_EDIT_TOOL2, strEditTooln_[1]);
@@ -45,6 +49,10 @@ void CSetupSystemATCTestDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Text(pDX, IDC_EDIT_TOOL6, strEditTooln_[5]);
 	DDX_Text(pDX, IDC_EDIT_TOOL7, strEditTooln_[6]);
 	DDX_Text(pDX, IDC_EDIT_TOOL8, strEditTooln_[7]);
+	DDX_Text(pDX, IDC_EDIT_TOOL9, strEditTooln_[8]);
+	DDX_Text(pDX, IDC_EDIT_TOOL10, strEditTooln_[9]);
+	DDX_Text(pDX, IDC_EDIT_TOOL11, strEditTooln_[10]);
+	DDX_Text(pDX, IDC_EDIT_TOOL12, strEditTooln_[11]);
 
 	DDX_Text(pDX, IDC_EDIT_TOOL1_ME, strEditToolnME_[0]);
 	DDX_Text(pDX, IDC_EDIT_TOOL2_ME, strEditToolnME_[1]);
@@ -54,6 +62,10 @@ void CSetupSystemATCTestDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Text(pDX, IDC_EDIT_TOOL6_ME, strEditToolnME_[5]);
 	DDX_Text(pDX, IDC_EDIT_TOOL7_ME, strEditToolnME_[6]);
 	DDX_Text(pDX, IDC_EDIT_TOOL8_ME, strEditToolnME_[7]);
+	DDX_Text(pDX, IDC_EDIT_TOOL9_ME, strEditToolnME_[8]);
+	DDX_Text(pDX, IDC_EDIT_TOOL10_ME, strEditToolnME_[9]);
+	DDX_Text(pDX, IDC_EDIT_TOOL11_ME, strEditToolnME_[10]);
+	DDX_Text(pDX, IDC_EDIT_TOOL12_ME, strEditToolnME_[11]);
 
 	DDX_Control(pDX, IDC_COMBO_TOOL1, cboTooln_[0]);
 	DDX_Control(pDX, IDC_COMBO_TOOL2, cboTooln_[1]);
@@ -63,6 +75,10 @@ void CSetupSystemATCTestDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_COMBO_TOOL6, cboTooln_[5]);
 	DDX_Control(pDX, IDC_COMBO_TOOL7, cboTooln_[6]);
 	DDX_Control(pDX, IDC_COMBO_TOOL8, cboTooln_[7]);
+	DDX_Control(pDX, IDC_COMBO_TOOL9, cboTooln_[8]);
+	DDX_Control(pDX, IDC_COMBO_TOOL10, cboTooln_[9]);
+	DDX_Control(pDX, IDC_COMBO_TOOL11, cboTooln_[10]);
+	DDX_Control(pDX, IDC_COMBO_TOOL12, cboTooln_[11]);
 	DDX_Control(pDX, IDC_STATIC_WORKING_COUNT, stcWorkCount_);
 }
 
@@ -71,9 +87,7 @@ void CSetupSystemATCTestDlg::DoDataExchange(CDataExchange* pDX)
 BEGIN_MESSAGE_MAP(CSetupSystemATCTestDlg, CDialog)
 	ON_WM_DESTROY()
 	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CSetupSystemATCTestDlg::OnBnClickedButtonClose)
-//	ON_BN_CLICKED(IDC_BUTTON_MEASURE_START, &CSetupSystemATCTestDlg::OnBnClickedButtonMeasureStart)
 	ON_BN_CLICKED(IDC_BUTTON_MEASURE_COUNT, &CSetupSystemATCTestDlg::OnBnClickedButtonMeasureCount)
-//	ON_BN_CLICKED(IDC_BUTTON_MEASURE_STOP, &CSetupSystemATCTestDlg::OnBnClickedButtonMeasureStop)
 	ON_WM_TIMER()
 	ON_BN_CLICKED(IDC_BUTTON_MEASURE_START, &CSetupSystemATCTestDlg::OnBnClickedButtonMeasureStart)
 END_MESSAGE_MAP()
@@ -112,7 +126,7 @@ BOOL CSetupSystemATCTestDlg::OnInitDialog()
 		cboTooln_[i].ResetContent();			// combobox 데이터를 모두 삭제 한다 
 	}
 
-	((CButton*)GetDlgItem(IDC_BUTTON_MEASURE_COUNT))->SetWindowText( _T("20") );	// 디폴트 20회 
+	((CButton*)GetDlgItem(IDC_BUTTON_MEASURE_COUNT))->SetWindowText( _T("3") );	// 디폴트 3회 
 
 	((CButton*)GetDlgItem(IDC_BUTTON_MEASURE_START))->EnableWindow( TRUE );
 
@@ -189,35 +203,6 @@ void CSetupSystemATCTestDlg::OnBnClickedButtonMeasureCount()
 {
 	get_num(IDC_BUTTON_MEASURE_COUNT);
 }
-
-// 측정을 시작 한다 
-//void CSetupSystemATCTestDlg::OnBnClickedButtonMeasureStart()
-//{
-//	UpdateData( TRUE );
-//
-//	CString strTemp;
-//	((CButton*)GetDlgItem(IDC_BUTTON_MEASURE_COUNT))->GetWindowText( strTemp );
-//	int nVal = (int)_ttoi( (LPCTSTR)strTemp );
-//
-//	for( int i = 0; i<8; i++ ) {
-//		pa::PPAStatus->GetThreadState()->bATCTest_EnaTool[i] = bEnaTooln_[i];
-//	}
-//	pa::PPAStatus->GetThreadState()->nATCTest_MeasureCount	= nVal;
-//	pa::PPAStatus->GetThreadState()->nATCTest_WorkCount		= 0;
-//	for( int i = 0; i<8; i++ ) {
-//		for( int j = 0; j<30; j++ ) {
-//			pa::PPAStatus->GetThreadState()->fATCTest_MeasureResult[8][30] = 0.0;
-//		}
-//	}
-//
-//	PPNC_IPC_CLIENT->Start_ATCTest();
-//}
-
-// 측정을 종료 한다 
-//void CSetupSystemATCTestDlg::OnBnClickedButtonMeasureStop()
-//{
-//	PPNC_IPC_CLIENT->Stop_ATCTest();
-//}
 
 void CSetupSystemATCTestDlg::OnTimer(UINT_PTR nIDEvent)
 {
@@ -308,9 +293,11 @@ void CSetupSystemATCTestDlg::updateButtonState()
 	static int PREV_CLOSE_BTN = -1;
 	UINT nIDs[] = {
 		IDC_CHECK_TOOL1, IDC_CHECK_TOOL2, IDC_CHECK_TOOL3, IDC_CHECK_TOOL4, 
-		IDC_CHECK_TOOL5, IDC_CHECK_TOOL6, IDC_CHECK_TOOL7, IDC_CHECK_TOOL8, 
+		IDC_CHECK_TOOL5, IDC_CHECK_TOOL6, IDC_CHECK_TOOL7, IDC_CHECK_TOOL8,
+		IDC_CHECK_TOOL9, IDC_CHECK_TOOL10, IDC_CHECK_TOOL11, IDC_CHECK_TOOL12,
 		IDC_COMBO_TOOL1, IDC_COMBO_TOOL2, IDC_COMBO_TOOL3, IDC_COMBO_TOOL4, 
-		IDC_COMBO_TOOL5, IDC_COMBO_TOOL6, IDC_COMBO_TOOL7, IDC_COMBO_TOOL8, 
+		IDC_COMBO_TOOL5, IDC_COMBO_TOOL6, IDC_COMBO_TOOL7, IDC_COMBO_TOOL8,
+		IDC_COMBO_TOOL9, IDC_COMBO_TOOL10, IDC_COMBO_TOOL11, IDC_COMBO_TOOL12,
 		IDC_BUTTON_MEASURE_COUNT
 	};
 	int curr_close_btn = ( run_mode == pa::RUNMODE_RUN ) ? 0 : 1;
@@ -318,7 +305,7 @@ void CSetupSystemATCTestDlg::updateButtonState()
 	{
 		PREV_CLOSE_BTN = curr_close_btn;
 		((CButton*)GetDlgItem(IDC_BUTTON_CLOSE))->EnableWindow( curr_close_btn );
-		for( int i = 0; i<17; i++ ) {
+		for( int i = 0; i<25; i++ ) {
 			((CWnd*)GetDlgItem(nIDs[i]))->EnableWindow( curr_close_btn );
 		}
 	}
@@ -368,7 +355,7 @@ void CSetupSystemATCTestDlg::OnBnClickedButtonMeasureStart()
 			((CButton*)GetDlgItem(IDC_BUTTON_MEASURE_COUNT))->GetWindowText( strTemp );
 			int nVal = (int)_ttoi( (LPCTSTR)strTemp );
 
-			for( int i = 0; i<8; i++ ) {
+			for( int i = 0; i<pa::TOOL_NUM; i++ ) {
 				pa::PPAStatus->GetThreadState()->bATCTest_EnaTool[i] = bEnaTooln_[i];
 			}
 		
@@ -376,7 +363,7 @@ void CSetupSystemATCTestDlg::OnBnClickedButtonMeasureStart()
 			pa::PPAStatus->GetThreadState()->nATCTest_WorkCount		= 0;
 			PREV_WORKING_COUNT = -1;
 
-			for( int i = 0; i<8; i++ ) {
+			for( int i = 0; i<pa::TOOL_NUM; i++ ) {
 				for( int j = 0; j<30; j++ ) {
 					pa::PPAStatus->GetThreadState()->fATCTest_MeasureResult[i][j] = 0.0;
 				}
@@ -410,7 +397,7 @@ void CSetupSystemATCTestDlg::updateResult()
 	double fMaxErr = 0.0;
 	CString strTemp;
 
-	for( int i = 0; i<8; i++ )
+	for( int i = 0; i<pa::TOOL_NUM; i++ )
 	{
 		fAvg = 0.0;
 		fMaxErr = 0.0;

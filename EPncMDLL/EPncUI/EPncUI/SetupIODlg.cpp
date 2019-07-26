@@ -53,7 +53,6 @@ void CSetupIODlg::UpdatePage()
 
 BEGIN_MESSAGE_MAP(CSetupIODlg, CDialogListPage)
 	ON_WM_DESTROY()
-	ON_BN_CLICKED(IDC_BUTTON_BACK, &CSetupIODlg::OnBnClickedButtonBack)
 	ON_WM_CTLCOLOR()
 	ON_WM_TIMER()
 	ON_WM_PAINT()
@@ -67,6 +66,14 @@ BOOL CSetupIODlg::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
+
+	if (pMsg->message == WM_LBUTTONUP )
+	{
+		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_BACK)->GetSafeHwnd())
+		{
+			OnBnClickedButtonBack();
+		}
+	}
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
@@ -82,7 +89,7 @@ BOOL CSetupIODlg::OnInitDialog()
 	//////////////////////////////////////////////////////////////////////////
 	//
 	fntMenuButton_.CreateFont(
-		17, 0, 
+		22, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -148,25 +155,6 @@ void CSetupIODlg::OnBnClickedButtonBack()
 	pParentWnd_->PostMessage( WM_SETUP, (WPARAM)SETUP_BACK, (LPARAM)0 );
 }
 
-//void CSetupIODlg::OnBnClickedButtonEmoReset()
-//{
-//	if( pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR ) {
-//		//////////////////////////////////////////////////////////////////////////
-//		// log
-//		writeLog( _T("reset button click") );
-//		//////////////////////////////////////////////////////////////////////////
-//		// Reset
-//		PPNC_IPC_CLIENT->ErrorReset();
-//	} else {
-//		//////////////////////////////////////////////////////////////////////////
-//		// log
-//		writeLog( _T("emo button click") );
-//		//////////////////////////////////////////////////////////////////////////
-//		// EMO
-//		PPNC_IPC_CLIENT->Emergency();
-//	}
-//}
-
 HBRUSH CSetupIODlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 {
 	HBRUSH hbr = CDialogListPage::OnCtlColor(pDC, pWnd, nCtlColor);
@@ -226,8 +214,8 @@ void CSetupIODlg::initialize_inputlistbox()
 	pInputListBox_ = new CIOListBoxEx( (CIOListBoxEx::EN_TYPE)0 ); //CIOListBoxEx::TYPE_INPUT );
 	ASSERT( pInputListBox_ );
 	pInputListBox_->SetBackgroundColor( pa::CLR_SETUP_IO );
-	pInputListBox_->SetFontSize( 0, 12 );
-	pInputListBox_->SetItemHeight( 32 );
+	pInputListBox_->SetFontSize( 8, 16 );
+	pInputListBox_->SetItemHeight( 40 );
 	pInputListBox_->Create( WS_CHILD | WS_VISIBLE, rcTemp, this, IDC_SETUP_IOLISTBOX_INPUT );
 
 	//////////////////////////////////////////////////////////////////////////
@@ -287,8 +275,8 @@ void CSetupIODlg::initialize_outputlistbox()
 	pOutputListBox_ = new CIOListBoxEx( (CIOListBoxEx::EN_TYPE)1 ); //CIOListBoxEx::TYPE_OUTPUT );
 	ASSERT( pOutputListBox_ );
 	pOutputListBox_->SetBackgroundColor( pa::CLR_SETUP_IO );
-	pOutputListBox_->SetFontSize( 0, 12 );
-	pOutputListBox_->SetItemHeight( 32 );
+	pOutputListBox_->SetFontSize( 8, 16 );
+	pOutputListBox_->SetItemHeight( 40 );
 	pOutputListBox_->Create( WS_CHILD | WS_VISIBLE, rcTemp, this, IDC_SETUP_IOLISTBOX_INPUT );
 
 	//////////////////////////////////////////////////////////////////////////

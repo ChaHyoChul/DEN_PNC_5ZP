@@ -149,26 +149,18 @@ void CSetupOptionDlg::updateState()
 BEGIN_MESSAGE_MAP(CSetupOptionDlg, CDialogListPage)
 	ON_WM_DESTROY()
 	ON_WM_CTLCOLOR()
-	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CSetupOptionDlg::OnBnClickedButtonClose)
-	ON_BN_CLICKED(IDC_BUTTON_SAVE, &CSetupOptionDlg::OnBnClickedButtonSave)
-	ON_BN_CLICKED(IDC_BUTTON_BLOCK_GRIP_INTERVAL, &CSetupOptionDlg::OnBnClickedButtonBlockGripInterval)
-	ON_BN_CLICKED(IDC_BUTTON_AIR_PRESSURE_INTERVAL, &CSetupOptionDlg::OnBnClickedButtonAirPressureInterval)
-	ON_BN_CLICKED(IDC_CHECK_DEMO_MODE, &CSetupOptionDlg::OnBnClickedCheckDemoMode)
 	ON_WM_TIMER()
+	ON_WM_PAINT()
+	ON_BN_CLICKED(IDC_CHECK_DEMO_MODE, &CSetupOptionDlg::OnBnClickedCheckDemoMode)
 	ON_BN_CLICKED(IDC_RADIO_SELECT_OPER_M28, &CSetupOptionDlg::OnBnClickedRadioSelectOperM28)
 	ON_BN_CLICKED(IDC_RADIO_SELECT_OPER_M28_2, &CSetupOptionDlg::OnBnClickedRadioSelectOperM282)
 	ON_BN_CLICKED(IDC_CHECK_USING_BLOCK_AUTOLOADER, &CSetupOptionDlg::OnBnClickedCheckUsingBlockAutoloader)
 	ON_BN_CLICKED(IDC_CHECK_USING_DETECT_BLOCK_SENSOR, &CSetupOptionDlg::OnBnClickedCheckUsingDetectBlockSensor)
-	ON_BN_CLICKED(IDC_BUTTON_FLOW_SENSOR_TIMEOUT, &CSetupOptionDlg::OnBnClickedButtonFlowSensorTimeout)
-	ON_BN_CLICKED(IDC_BUTTON_DOWNLOAD_TO_COLTROLLOR, &CSetupOptionDlg::OnBnClickedButtonDownloadToColtrollor)
 	ON_BN_CLICKED(IDC_CHECK_USING_FLOW_SENSOR, &CSetupOptionDlg::OnBnClickedCheckUsingFlowSensor)
 	ON_BN_CLICKED(IDC_CHECK_INVALID_NC_CODE, &CSetupOptionDlg::OnBnClickedCheckInvalidNcCode)
 	ON_BN_CLICKED(IDC_CHECK_NC_FILE_TAG, &CSetupOptionDlg::OnBnClickedCheckNcFileTag)
 	ON_BN_CLICKED(IDC_CHECK_TRANSFORM_COORDINATE, &CSetupOptionDlg::OnBnClickedCheckTransformCoordinate)
 	ON_BN_CLICKED(IDC_CHECK_USING_SPINDLE_AIR_PURGE, &CSetupOptionDlg::OnBnClickedCheckUsingSpindleAirPurge)
-	ON_WM_PAINT()
-//	ON_BN_CLICKED(IDC_BUTTON_LOAD, &CSetupOptionDlg::OnBnClickedButtonLoad)
-	ON_BN_CLICKED(IDC_BUTTON_LOAD_FROM_FILE, &CSetupOptionDlg::OnBnClickedButtonLoadFromFile)
 	ON_BN_CLICKED(IDC_CHECK_USING_OP_PANEL, &CSetupOptionDlg::OnBnClickedCheckUsingOpPanel)
 	ON_BN_CLICKED(IDC_CHECK_USING_AIR_PRESSURE_LIMIT, &CSetupOptionDlg::OnBnClickedCheckUsingAirPressureLimit)
 	ON_BN_CLICKED(IDC_CHECK_USING_LOGGING, &CSetupOptionDlg::OnBnClickedCheckUsingLogging)
@@ -188,6 +180,44 @@ BOOL CSetupOptionDlg::PreTranslateMessage(MSG* pMsg)
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
 
+	if (pMsg->message == WM_LBUTTONUP )
+	{
+		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CLOSE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonClose();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SAVE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSave();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_BLOCK_GRIP_INTERVAL)->GetSafeHwnd())
+		{
+			OnBnClickedButtonBlockGripInterval();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_AIR_PRESSURE_INTERVAL)->GetSafeHwnd())
+		{
+			OnBnClickedButtonAirPressureInterval();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_FLOW_SENSOR_TIMEOUT)->GetSafeHwnd())
+		{
+			OnBnClickedButtonFlowSensorTimeout();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_DOWNLOAD_TO_COLTROLLOR)->GetSafeHwnd())
+		{
+			OnBnClickedButtonDownloadToColtrollor();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_LOAD_FROM_FILE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonLoadFromFile();
+		}
+	}
+
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
 
@@ -201,7 +231,7 @@ BOOL CSetupOptionDlg::OnInitDialog()
 	//////////////////////////////////////////////////////////////////////////
 	//
 	fntMenuButton_.CreateFont(
-		17, 0, 
+		22, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -223,7 +253,7 @@ BOOL CSetupOptionDlg::OnInitDialog()
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_CLOSE), this, &recbutton, &CUIrectSO);
 
 	fntCheckBox_.CreateFont(
-		16, 0, 
+		20, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -262,7 +292,7 @@ BOOL CSetupOptionDlg::OnInitDialog()
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USING_LOGGING), this, &recbutton, &CUIrectSO);
 
 	fntEditBox_.CreateFont(
-		16, 0, 
+		20, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -324,6 +354,8 @@ BOOL CSetupOptionDlg::OnInitDialog()
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USING_BLOCK_AUTOLOADER), this, &recbutton, &CUIrectSO);
 
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_DEMO_MODE), this, &recbutton, &CUIrectSO);
+
+	((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->ShowWindow(SW_HIDE);
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.

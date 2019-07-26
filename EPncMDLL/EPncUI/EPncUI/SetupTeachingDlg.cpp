@@ -73,8 +73,20 @@ void CSetupTeachingDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_BUTTON_JOG_MODE_STEP, btnJogModeStep_);
 	DDX_Control(pDX, IDC_BUTTON_JOG_MODE_CONTINUE, btnJogModeContinue_);
 	DDX_Control(pDX, IDC_BUTTON_SERVO_ON, btnSRV_ON_);
-	DDX_Radio(pDX, IDC_RADIO_COORDINATE_OFFSET, nCurrSelectedPage_);
 	DDX_Control(pDX, IDC_BUTTON_SERVO_ONOFF, btnServoOnOff_);
+	DDX_Control(pDX, IDC_RADIO_COORDINATE_OFFSET, btnCoordOffset_);
+	DDX_Control(pDX, IDC_RADIO_TEACHING_POINT, btnTeachingPoint_);
+	DDX_Control(pDX, IDC_RADIO_OPTION, btnOption_);
+	DDX_Control(pDX, IDC_BUTTON_JOG_XP, btnJogXP_);
+	DDX_Control(pDX, IDC_BUTTON_JOG_XM, btnJogXM_);
+	DDX_Control(pDX, IDC_BUTTON_JOG_YP, btnJogYP_);
+	DDX_Control(pDX, IDC_BUTTON_JOG_YM, btnJogYM_);
+	DDX_Control(pDX, IDC_BUTTON_JOG_ZP, btnJogZP_);
+	DDX_Control(pDX, IDC_BUTTON_JOG_ZM, btnJogZM_);
+	DDX_Control(pDX, IDC_BUTTON_JOG_AP, btnJogAP_);
+	DDX_Control(pDX, IDC_BUTTON_JOG_AM, btnJogAM_);
+	DDX_Control(pDX, IDC_BUTTON_JOG_BP, btnJogBP_);
+	DDX_Control(pDX, IDC_BUTTON_JOG_BM, btnJogBM_);
 }
 
 void CSetupTeachingDlg::StartPageWork()
@@ -113,6 +125,7 @@ void CSetupTeachingDlg::StartPageWork()
 
 	nJogStep_ = 0;
 	nJogMode_ = 0;
+	nPage_ = 0;
 	OnBnClickedButtonJogModeStep();
 
 	pPositionWnd_->SetCoordinate( pa::COORD_G53 );
@@ -155,74 +168,152 @@ void CSetupTeachingDlg::UpdatePage()
 
 BEGIN_MESSAGE_MAP(CSetupTeachingDlg, CDialogListPage)
 	ON_WM_DESTROY()
-	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CSetupTeachingDlg::OnBnClickedButtonClose)
 	ON_MESSAGE(WM_NOTIFY_BUTTON2, &CSetupTeachingDlg::OnNotifyButton)
-	ON_BN_CLICKED(IDC_CHECK_JOG_MODE, &CSetupTeachingDlg::OnBnClickedCheckJogMode)
-	ON_BN_CLICKED(IDC_BUTTON_STEP_VAL, &CSetupTeachingDlg::OnBnClickedButtonStepVal)
 	ON_WM_TIMER()
-	ON_BN_CLICKED(IDC_BUTTON_DOWNLOAD_TO_CTRL, &CSetupTeachingDlg::OnBnClickedButtonDownloadToCtrl)
-//	ON_BN_CLICKED(IDC_BUTTON_UPOAD_TO_PC, &CSetupTeachingDlg::OnBnClickedButtonUpoadToPc)
-//	ON_BN_CLICKED(IDC_BUTTON_SAV, &CSetupTeachingDlg::OnBnClickedButtonSav)
-	ON_BN_CLICKED(IDC_BUTTON_G53, &CSetupTeachingDlg::OnBnClickedButtonG53)
-	ON_BN_CLICKED(IDC_BUTTON_G54, &CSetupTeachingDlg::OnBnClickedButtonG54)
-	ON_BN_CLICKED(IDC_BUTTON_G55, &CSetupTeachingDlg::OnBnClickedButtonG55)
-	ON_BN_CLICKED(IDC_BUTTON_SPINDLE_CLAMP, &CSetupTeachingDlg::OnBnClickedButtonSpindleClamp)
-	ON_BN_CLICKED(IDC_BUTTON_BLOCK_CLMAP, &CSetupTeachingDlg::OnBnClickedButtonBlockClmap)
+	ON_WM_CTLCOLOR()
+	ON_WM_LBUTTONDOWN()
+	ON_WM_LBUTTONUP()
+	ON_MESSAGE(WM_HCCHA_KEY_MSG, &CSetupTeachingDlg::OnHcchaKeyMeg)
+	ON_WM_PAINT()
 	ON_BN_CLICKED(IDC_RADIO_COORDINATE_OFFSET, &CSetupTeachingDlg::OnBnClickedRadioCoordinateOffset)
 	ON_BN_CLICKED(IDC_RADIO_TEACHING_POINT, &CSetupTeachingDlg::OnBnClickedRadioTeachingPoint)
 	ON_BN_CLICKED(IDC_RADIO_OPTION, &CSetupTeachingDlg::OnBnClickedRadioOption)
-	ON_WM_CTLCOLOR()
-	ON_BN_CLICKED(IDC_BUTTON_M28, &CSetupTeachingDlg::OnBnClickedButtonM28)
-	ON_BN_CLICKED(IDC_BUTTON_MOVE_XY, &CSetupTeachingDlg::OnBnClickedButtonMoveXy)
-//	ON_BN_CLICKED(IDC_BUTTON_AB_JOG, &CSetupTeachingDlg::OnBnClickedButtonAbJog)
-	ON_WM_LBUTTONDOWN()
-	ON_WM_LBUTTONUP()
-	ON_BN_CLICKED(IDC_BUTTON_JOG_SPEED_UP, &CSetupTeachingDlg::OnBnClickedButtonJogSpeedUp)
-	ON_BN_CLICKED(IDC_BUTTON_JOG_SPEED_DOWN, &CSetupTeachingDlg::OnBnClickedButtonJogSpeedDown)
-	ON_MESSAGE(WM_HCCHA_KEY_MSG, &CSetupTeachingDlg::OnHcchaKeyMeg)
-	ON_BN_CLICKED(IDC_CHECK_JOG_MODE2, &CSetupTeachingDlg::OnBnClickedCheckJogMode2)
-	ON_BN_CLICKED(IDC_BUTTON_JOG_MODE_STEP, &CSetupTeachingDlg::OnBnClickedButtonJogModeStep)
-	ON_BN_CLICKED(IDC_BUTTON_JOG_MODE_CONTINUE, &CSetupTeachingDlg::OnBnClickedButtonJogModeContinue)
-	ON_BN_CLICKED(IDC_BUTTON_SERVO_ON, &CSetupTeachingDlg::OnBnClickedButtonServoOn)
-	ON_WM_PAINT()
-	ON_BN_CLICKED(IDC_BUTTON_AUTO_CALC_TOOLPOS, &CSetupTeachingDlg::OnBnClickedButtonAutoCalcToolpos)
-	ON_BN_CLICKED(IDC_BUTTON_SERVO_ONOFF, &CSetupTeachingDlg::OnBnClickedButtonServoOnoff)
-	ON_BN_CLICKED(IDC_BUTTON_SAV, &CSetupTeachingDlg::OnBnClickedButtonSav)
-	ON_BN_CLICKED(IDC_BUTTON_UPOAD_TO_PC, &CSetupTeachingDlg::OnBnClickedButtonUpoadToPc)
+	ON_WM_DRAWITEM()
+	ON_BN_CLICKED(IDC_BUTTON_STEP_VAL, &CSetupTeachingDlg::OnBnClickedButtonStepVal)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
 // CSetupTeachingDlg 메시지 처리기입니다.
 //////////////////////////////////////////////////////////////////////////
-#define WM_POINTERENTER                 0x0249
-#define WM_POINTERUP                  0x0247
-
 
 void CSetupTeachingDlg::JOG_START_STOP( int button_id, pa::EN_AXIS axis_no, BOOL dir, MSG *pMsg ) {
 
 	if ( nJogMode_ == 0 ) {
 		if( GetDlgItem(button_id)->GetSafeHwnd() == pMsg->hwnd ) {
-			if( pMsg->message == WM_LBUTTONDOWN || pMsg->message == WM_POINTERENTER ) {
+			if( pMsg->message == WM_LBUTTONDOWN ) {
 				startJog( axis_no, dir );
 			}
-			else if( pMsg->message == WM_LBUTTONUP || pMsg->message == WM_POINTERUP ) {
-				if( nJogMode_ == 1 ) {	
-					stopJog( axis_no, dir );
-				}
+			else if( pMsg->message == WM_LBUTTONUP ) {
+				stopJog( axis_no, dir );
 			}
 		}
 	} else {
 		if( GetDlgItem(button_id)->GetSafeHwnd() == pMsg->hwnd) {
 			if( pMsg->message == WM_LBUTTONDOWN || pMsg->message == WM_POINTERENTER ) {
 				if (nJogMode_ == 1 && !isJogging) {
-					isJogging = TRUE;
 					startJog( axis_no, dir );
+					switch(axis_no)
+					{
+					case pa::AXIS_X:
+						if (dir == TRUE) {
+							isJogXP_ = TRUE;
+							btnJogXP_.Invalidate(FALSE); 
+						}
+						else {
+							isJogXM_ = TRUE;
+							btnJogXM_.Invalidate(FALSE); 
+						}
+						break;
+					case pa::AXIS_Y:
+						if (dir == TRUE) {
+							isJogYP_ = TRUE;
+							btnJogYP_.Invalidate(FALSE); 
+						}
+						else {
+							isJogYM_ = TRUE;
+							btnJogYM_.Invalidate(FALSE); 
+						}
+						break;
+					case pa::AXIS_Z:
+						if (dir == TRUE) {
+							isJogZP_ = TRUE;
+							btnJogZP_.Invalidate(FALSE); 
+						}
+						else {
+							isJogZM_ = TRUE;
+							btnJogZM_.Invalidate(FALSE); 
+						}
+						break;
+					case pa::AXIS_A:
+						if (dir == TRUE) {
+							isJogAP_ = TRUE;
+							btnJogAP_.Invalidate(FALSE); 
+						}
+						else {
+							isJogAM_ = TRUE;
+							btnJogAM_.Invalidate(FALSE); 
+						}
+						break;
+					case pa::AXIS_B:
+						if (dir == TRUE) {
+							isJogBP_ = TRUE;
+							btnJogBP_.Invalidate(FALSE); 
+						}
+						else {
+							isJogBM_ = TRUE;
+							btnJogBM_.Invalidate(FALSE); 
+						}
+						break;
+					}
 				}
 			}
 			else if( pMsg->message == WM_LBUTTONUP || pMsg->message == WM_POINTERUP ) {
 				if( nJogMode_ == 1 ) {	
-					isJogging = FALSE;
 					stopJog( axis_no, dir );
+					btnJogXP_.Invalidate(FALSE);
+					switch(axis_no)
+					{
+					case pa::AXIS_X:
+						if (dir == TRUE) {
+							isJogXP_ = FALSE;
+							btnJogXP_.Invalidate(FALSE); 
+						}
+						else {
+							isJogXM_ = FALSE;
+							btnJogXM_.Invalidate(FALSE); 
+						}
+						break;
+					case pa::AXIS_Y:
+						if (dir == TRUE) {
+							isJogYP_ = FALSE;
+							btnJogYP_.Invalidate(FALSE); 
+						}
+						else {
+							isJogYM_ = FALSE;
+							btnJogYM_.Invalidate(FALSE); 
+						}
+						break;
+					case pa::AXIS_Z:
+						if (dir == TRUE) {
+							isJogZP_ = FALSE;
+							btnJogZP_.Invalidate(FALSE); 
+						}
+						else {
+							isJogZM_ = FALSE;
+							btnJogZM_.Invalidate(FALSE); 
+						}
+						break;
+					case pa::AXIS_A:
+						if (dir == TRUE) {
+							isJogAP_ = FALSE;
+							btnJogAP_.Invalidate(FALSE); 
+						}
+						else {
+							isJogAM_ = FALSE;
+							btnJogAM_.Invalidate(FALSE); 
+						}
+						break;
+					case pa::AXIS_B:
+						if (dir == TRUE) {
+							isJogBP_ = FALSE;
+							btnJogBP_.Invalidate(FALSE); 
+						}
+						else {
+							isJogBM_ = FALSE;
+							btnJogBM_.Invalidate(FALSE); 
+						}
+						break;
+					}
 				}
 			}
 		}
@@ -255,6 +346,124 @@ BOOL CSetupTeachingDlg::PreTranslateMessage(MSG* pMsg)
 	JOG_START_STOP( IDC_BUTTON_JOG_BP, pa::AXIS_B, TRUE, pMsg );
 	JOG_START_STOP( IDC_BUTTON_JOG_BM, pa::AXIS_B, FALSE, pMsg );
 	//////////////////////////////////////////////////////////////////////////
+
+	if (pMsg->message == WM_LBUTTONUP)
+	{
+		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CLOSE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonClose();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_JOG_MODE)->GetSafeHwnd())
+		{
+			OnBnClickedCheckJogMode();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_DOWNLOAD_TO_CTRL)->GetSafeHwnd())
+		{
+			OnBnClickedButtonDownloadToCtrl();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_G53)->GetSafeHwnd())
+		{
+			OnBnClickedButtonG53();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_G54)->GetSafeHwnd())
+		{
+			OnBnClickedButtonG54();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_G55)->GetSafeHwnd())
+		{
+			OnBnClickedButtonG55();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SPINDLE_CLAMP)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSpindleClamp();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_BLOCK_CLMAP)->GetSafeHwnd())
+		{
+			OnBnClickedButtonBlockClmap();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_M28)->GetSafeHwnd())
+		{
+			OnBnClickedButtonM28();
+		}
+	
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_MOVE_XY)->GetSafeHwnd())
+		{
+			OnBnClickedButtonMoveXy();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_JOG_SPEED_UP)->GetSafeHwnd())
+		{
+			OnBnClickedButtonJogSpeedUp();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_JOG_SPEED_DOWN)->GetSafeHwnd())
+		{
+			OnBnClickedButtonJogSpeedDown();
+		}
+	
+		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_JOG_MODE2)->GetSafeHwnd())
+		{
+			OnBnClickedCheckJogMode2();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_JOG_MODE_STEP)->GetSafeHwnd())
+		{
+			OnBnClickedButtonJogModeStep();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_JOG_MODE_CONTINUE)->GetSafeHwnd())
+		{
+			OnBnClickedButtonJogModeContinue();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SERVO_ON)->GetSafeHwnd())
+		{
+			OnBnClickedButtonServoOn();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_AUTO_CALC_TOOLPOS)->GetSafeHwnd())
+		{
+			OnBnClickedButtonAutoCalcToolpos();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SERVO_ONOFF)->GetSafeHwnd())
+		{
+			OnBnClickedButtonServoOnoff();
+		}
+	
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SAV)->GetSafeHwnd())
+		{
+			OnBnClickedButtonSav();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_UPOAD_TO_PC)->GetSafeHwnd())
+		{
+			OnBnClickedButtonUpoadToPc();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_RADIO_COORDINATE_OFFSET)->GetSafeHwnd())
+		{
+			OnBnClickedRadioCoordinateOffset();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_RADIO_TEACHING_POINT)->GetSafeHwnd())
+		{
+			OnBnClickedRadioTeachingPoint();
+		}
+
+		else if (pMsg->hwnd == GetDlgItem(IDC_RADIO_OPTION)->GetSafeHwnd())
+		{
+			OnBnClickedRadioOption();
+		}
+ 	}
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
@@ -303,7 +512,7 @@ BOOL CSetupTeachingDlg::OnInitDialog()
 
 	fntMenuButton_.CreateFont(
 //		18, 8, 
-		17, 0, 
+		22, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -325,7 +534,7 @@ BOOL CSetupTeachingDlg::OnInitDialog()
 
 	fntJogButton_.CreateFont(
 //		15, 0, 
-		14, 0, 
+		22, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -336,7 +545,7 @@ BOOL CSetupTeachingDlg::OnInitDialog()
 
 	fntJogSpd_.CreateFont(
 //		20, 0, 
-		18, 0, 
+		22, 0, 
 		0, 0, FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -411,7 +620,7 @@ BOOL CSetupTeachingDlg::OnInitDialog()
 		
 	fntManualButton_.CreateFont(
 //		14, 8, 
-		12, 0, 
+		20, 0, 
 		0, 0, FW_NORMAL, //FW_BOLD,
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -434,6 +643,17 @@ BOOL CSetupTeachingDlg::OnInitDialog()
 
 // 	initialize_JogButton();
 	bSaveToFileButtonState_[0] = bSaveToFileButtonState_[1] = bSaveToFileButtonState_[2] = TRUE;
+
+	isJogXP_ = FALSE;
+	isJogXM_ = FALSE;
+	isJogYP_ = FALSE;
+	isJogYM_ = FALSE;
+	isJogZP_ = FALSE;
+	isJogZM_ = FALSE;
+	isJogAP_ = FALSE;
+	isJogAM_ = FALSE;
+	isJogBP_ = FALSE;
+	isJogBM_ = FALSE;
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
@@ -860,44 +1080,6 @@ void CSetupTeachingDlg::OnTimer(UINT_PTR nIDEvent)
 			SetTimer( 1, 300, NULL );
 		}
 	}
-	else if( nIDEvent == 10 )
-	{
-		/*
-		KillTimer( 10 );
-		// hJogAxis 버튼이 눌려 있는지 확인 
-		BOOL			bPressed;
-		pmac::EN_AXIS	hAxis;
-		switch( nPressedJogButton_ )
-		{
-		case 0: bPressed = pbtnJog_[pmac::AXIS_X][0]->GetPressed(); hAxis = pmac::AXIS_X; break;
-		case 1: bPressed = pbtnJog_[pmac::AXIS_X][1]->GetPressed(); hAxis = pmac::AXIS_X; break;
-		case 2: bPressed = pbtnJog_[pmac::AXIS_Y][0]->GetPressed(); hAxis = pmac::AXIS_Y; break;
-		case 3: bPressed = pbtnJog_[pmac::AXIS_Y][1]->GetPressed(); hAxis = pmac::AXIS_Y; break;
-		case 4: bPressed = pbtnJog_[pmac::AXIS_Z][0]->GetPressed(); hAxis = pmac::AXIS_Z; break;
-		case 5: bPressed = pbtnJog_[pmac::AXIS_Z][1]->GetPressed(); hAxis = pmac::AXIS_Z; break;
-		case 6: bPressed = pbtnJog_[pmac::AXIS_A][0]->GetPressed(); hAxis = pmac::AXIS_A; break;
-		case 7: bPressed = pbtnJog_[pmac::AXIS_A][1]->GetPressed(); hAxis = pmac::AXIS_A; break;
-		case 8: bPressed = pbtnJog_[pmac::AXIS_B][0]->GetPressed(); hAxis = pmac::AXIS_B; break;
-		case 9: bPressed = pbtnJog_[pmac::AXIS_B][1]->GetPressed(); hAxis = pmac::AXIS_B; break;
-		}
-		if( bPressed == FALSE ) {
-			// Stop
-#ifdef _DEBUG
-// 			CString strDebug;
-// 			strDebug.Format( _T("Jog Button:%d - up\n"), nPressedJogButton_ );
-// 			TRACE( strDebug );
-#endif
-			PPNC_IPC_CLIENT->StopJog( hAxis );
-			nPressedJogButton_ = -1;
-			//////////////////////////////////////////////////////////////////////////
-			// log
-			writeLog( _T("stop jog") );
-			//////////////////////////////////////////////////////////////////////////
-		} else {
-			SetTimer( 10, 0, NULL );
-		}
-		*/
-	}
 
 	CDialogListPage::OnTimer(nIDEvent);
 }
@@ -1236,7 +1418,7 @@ void CSetupTeachingDlg::updateState_MenuButton()
 			nDownload		= 1;
 			nSave			= 1;
 			nLoadFromFile	= 1;
-			nMoveXY			= 1;
+			nMoveXY			= 0;
 		}
 		else if( hCurrSelectedSubPage_ == SUB_PAGE_AT_COORDINATE_OFFSET ||
 				 hCurrSelectedSubPage_ == SUB_PAGE_AT_SA_COORDINATE_OFFSET || 
@@ -2059,6 +2241,7 @@ void CSetupTeachingDlg::OnBnClickedRadioCoordinateOffset()
 	writeLog( _T("coordinate offset view button click") );
 	//////////////////////////////////////////////////////////////////////////
 
+	nPage_ = 0;
 	UpdateData( TRUE );
 	pDlgMap_->HideAll();
 	pDlgMap_->Show( _T("COORD_OFFSET") );
@@ -2066,6 +2249,10 @@ void CSetupTeachingDlg::OnBnClickedRadioCoordinateOffset()
 	UpdateData( FALSE );
 
 	upload_to_pc();
+
+	btnCoordOffset_.Invalidate( FALSE );
+	btnTeachingPoint_.Invalidate( FALSE );
+	btnOption_.Invalidate(FALSE);
 }
 
 void CSetupTeachingDlg::OnBnClickedRadioTeachingPoint()
@@ -2075,6 +2262,7 @@ void CSetupTeachingDlg::OnBnClickedRadioTeachingPoint()
 	writeLog( _T("teaching point view button click") );
 	//////////////////////////////////////////////////////////////////////////
 
+	nPage_ = 1;
 	UpdateData( TRUE );
 	pDlgMap_->HideAll();
 	pDlgMap_->Show( _T("TEACHING_POINT") );
@@ -2082,6 +2270,10 @@ void CSetupTeachingDlg::OnBnClickedRadioTeachingPoint()
 	UpdateData( FALSE );
 
 	upload_to_pc();
+
+	btnCoordOffset_.Invalidate( FALSE );
+	btnTeachingPoint_.Invalidate( FALSE );
+	btnOption_.Invalidate(FALSE);
 }
 
 void CSetupTeachingDlg::OnBnClickedRadioOption()
@@ -2091,6 +2283,7 @@ void CSetupTeachingDlg::OnBnClickedRadioOption()
 	writeLog( _T("option view button click") );
 	//////////////////////////////////////////////////////////////////////////
 
+	nPage_ = 2;
 	UpdateData( TRUE );
 	pDlgMap_->HideAll();
 	pDlgMap_->Show( _T("OPTION") );
@@ -2098,6 +2291,10 @@ void CSetupTeachingDlg::OnBnClickedRadioOption()
 	UpdateData( FALSE );
 
 	upload_to_pc();
+	
+	btnCoordOffset_.Invalidate( FALSE );
+	btnTeachingPoint_.Invalidate( FALSE );
+	btnOption_.Invalidate(FALSE);
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -2289,6 +2486,7 @@ void CSetupTeachingDlg::startJog( pa::EN_AXIS axis, BOOL dir )
 	//////////////////////////////////////////////////////////////////////////
 
 	PPNC_IPC_CLIENT->StartJog( axis, dir, is_step, stepVal );
+
 }
 
 void CSetupTeachingDlg::startJog( pa::EN_AXIS axis, BOOL dir, int nstep )
@@ -2319,6 +2517,7 @@ void CSetupTeachingDlg::startJog( pa::EN_AXIS axis, BOOL dir, int nstep )
 void CSetupTeachingDlg::stopJog( pa::EN_AXIS axis, BOOL dir )
 {
 	PPNC_IPC_CLIENT->StopJog( axis, dir );
+	isJogClicked_ = FALSE;
 // 	static TCHAR *AXIS_NAME = _T("XYZABC");
 // 	CString strLog;
 // 	strLog.Format( _T("stop jog. %s %c\n"), AXIS_NAME[axis], (dir ? _T("+") : _T("-")) );
@@ -3064,4 +3263,262 @@ BOOL CSetupTeachingDlg::load_from_file_sa_coordinate_offset( CString& strErrMsg 
 	return pa::PPAStatus->GetAutoCalSingleAbutmentCoordOffsetParam()->Load( pFilePath, strErrMsg );
 }
 
-//////////////////////////////////////////////////////////////////////////
+void CSetupTeachingDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct) 
+{
+	UINT state;
+	CDC dc;
+	RECT rctBtn;
+	TCHAR buffer[MAX_PATH];           //To store the Caption of the button.
+	ZeroMemory(buffer,MAX_PATH );     //Intializing the buffer to zero
+
+	dc.Attach(lpDrawItemStruct->hDC);  // Get the Button DC to CDC
+	rctBtn = lpDrawItemStruct->rcItem;     //Store the Button rect to our local rect.
+	dc.Draw3dRect(&rctBtn,RGB(191, 191, 191),RGB(191, 191, 191));
+	rctBtn.left++;
+	rctBtn.top++;
+	rctBtn.right--;
+	rctBtn.bottom--;
+
+	switch (nIDCtl)
+	{
+	case IDC_BUTTON_JOG_MODE_STEP:
+		if (nJogMode_ == 0)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+	case IDC_BUTTON_JOG_MODE_CONTINUE:
+		if (nJogMode_ == 1)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+	case IDC_RADIO_COORDINATE_OFFSET:
+		if (nPage_ == 0)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+	case IDC_RADIO_TEACHING_POINT:
+		if (nPage_ == 1)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+	case IDC_RADIO_OPTION:
+		if (nPage_ == 2)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+	case IDC_BUTTON_JOG_XP:
+		if (isJogXP_)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+	case IDC_BUTTON_JOG_XM:
+		if (isJogXM_)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+	case IDC_BUTTON_JOG_YP:
+		if (isJogYP_)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+	case IDC_BUTTON_JOG_YM:
+		if (isJogYM_)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+	case IDC_BUTTON_JOG_ZP:
+		if (isJogZP_)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+	case IDC_BUTTON_JOG_ZM:
+		if (isJogZM_)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+	case IDC_BUTTON_JOG_AP:
+		if (isJogAP_)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+	case IDC_BUTTON_JOG_AM:
+		if (isJogAM_)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+	case IDC_BUTTON_JOG_BP:
+		if (isJogBP_)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+	case IDC_BUTTON_JOG_BM:
+		if (isJogBP_)
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
+			break;
+		}
+
+		else
+		{
+			dc.FillSolidRect(&rctBtn, RGB( 255, 255, 255 ));   //Setting the Text Background color
+			dc.SetBkColor(RGB( 255, 255, 255 ));   //Setting the Text Background color
+			break;
+		}
+	}
+
+	dc.SetTextColor(RGB(0, 0, 0));     //Setting the Text Color
+
+	state = lpDrawItemStruct->itemState;
+
+	if (state & ODS_DISABLED)
+	{
+		dc.FillSolidRect(&rctBtn, pa::CLR_SETUP_MAIN);   //Setting the Text Background color
+		dc.SetBkColor(pa::CLR_SETUP_MAIN);   //Setting the Text Background color
+		dc.SetTextColor(RGB(131, 131, 131));     //Setting the Text Color
+	}
+
+	::GetWindowText(lpDrawItemStruct->hwndItem,buffer,MAX_PATH); //Get the Caption of Button Window 
+	dc.DrawText(buffer,&rctBtn,DT_CENTER|DT_VCENTER|DT_SINGLELINE);//Redraw the  Caption of Button Window 
+	dc.Detach();  // Detach the Button DC
+}

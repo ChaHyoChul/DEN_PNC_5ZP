@@ -91,7 +91,7 @@ BOOL CSetupTeachingCoordOffsetDlg::OnInitDialog()
 
 	pCoordOffsetListBox_ = new CPointDataListBox();
 	pCoordOffsetListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pCoordOffsetListBox_->SetFontSize( 0, 16 );
+	pCoordOffsetListBox_->SetFontSize( 10, 20 );
 	pCoordOffsetListBox_->SetItemHeight( 35 );
 	pCoordOffsetListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pCoordOffsetListBox_->SetID( IDC_STATIC_COORD_OSSET );
@@ -146,7 +146,7 @@ LRESULT CSetupTeachingCoordOffsetDlg::OnNotifyPointDataListBox(WPARAM wparam, LP
 		return 0;
 	}
 
-	if( nCurSel >= pa::COORD_NUM && nCurSelItem >= pa::MODEL_INFO.GetNumAxis() + 1 )
+	if( nCurSel >= pa::COORD_NUM || nCurSelItem >= pa::MODEL_INFO.GetNumAxis() + 1 )
 	{
 		return 0;
 	}

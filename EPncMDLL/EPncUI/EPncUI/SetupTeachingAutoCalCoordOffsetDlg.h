@@ -14,7 +14,8 @@ class CSetupTeachingAutoCalCoordOffsetDlg : public CDialogListPage
 	COptionDataListBox*	pParamListBox_;
 
 	CBrush	brhBkgnd_;		// 배경색 
-	CFont	fntBtn_;		// Run 버튼  
+	CFont	fntBtn_;		// Run 버튼
+	CFont	fntText_;
 	CRect	CUIrectSTAO; 
 	
 	int 	nIsPressStopButton_;
@@ -59,4 +60,11 @@ public:
 	afx_msg void OnBnClickedCheckBaxisHoriz();
 	afx_msg void OnBnClickedCheckYaxisCenter();
 	afx_msg void OnBnClickedCheckZaxisOrgOffset();
+
+	CButton chkBtnDummy_;
+	CButton chkBtnAAxisHoriz_;
+	CButton chkBtnXAxisCenter_;
+	CButton chkBtnBAxisHoriz_;
+	CButton chkBtnYAxisCenter_;
+	CButton chkBtnZAxisOrgOffset_;
 };

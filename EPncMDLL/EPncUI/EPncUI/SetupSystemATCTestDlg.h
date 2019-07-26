@@ -33,10 +33,10 @@ public:
 	virtual BOOL OnInitDialog();
 	afx_msg void OnDestroy();
 	afx_msg void OnBnClickedButtonClose();
-	BOOL	bEnaTooln_[8];
-	CString strEditTooln_[8];
-	CString strEditToolnME_[8];
-	CComboBox cboTooln_[8];
+	BOOL	bEnaTooln_[pa::TOOL_NUM];
+	CString strEditTooln_[pa::TOOL_NUM];
+	CString strEditToolnME_[pa::TOOL_NUM];
+	CComboBox cboTooln_[pa::TOOL_NUM];
 //	afx_msg void OnBnClickedButtonMeasureStart();
 	afx_msg void OnBnClickedButtonMeasureCount();
 //	afx_msg void OnBnClickedButtonMeasureStop();

@@ -184,7 +184,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 
 		//////////////////////////////////////////////////////////////////////////
 		// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
-		if( (GetTickCount() - dwTime) > 10*1000 )
+		if( (GetTickCount() - dwTime) > 30*1000 )
 		{
 		//	AfxMessageBox( _T("not 1") );
 			ShowConnectFailDialog( 1 );
@@ -222,7 +222,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 
 		//////////////////////////////////////////////////////////////////////////
 		// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
-		if( (GetTickCount() - dwTime) > 10*1000 )
+		if( (GetTickCount() - dwTime) > 30*1000 )
 		{
 		//	AfxMessageBox( _T("not 2") );
 			ShowConnectFailDialog( 2 );
@@ -442,7 +442,8 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		if( ShowPowerOnTestFailDialog( dwErr, dwSysErr, nRespErrCode, nRespSysErrCode, coord_offset, teaching_point, multi_origin, cleaning_timeout ) == IDCANCEL )
 		{
 			// Turn off power 메시지 출력 
-			ShowPowerOffDialog();
+			// ShowPowerOffDialog();
+			return FALSE;
 		}
 
 		//////////////////////////////////////////////////////////////////////////
@@ -594,20 +595,24 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		return FALSE;
 	}
 
-	// 10. ServerSocket 초기화 
-//	int nRemoteSocket_PortNo = 10089;
-// 	PREMOTE_SERVER = new CPncRemoteServer();
-
-	//////////////////////////////////////////////////////////////////////////
-	//
-	// 	int nMaxxLinkRemoteServer_PortNo = 21000;
-	// 화면 전송 서버를 21000으로 하고, 
-	// 기존 서저를 21010으로 수정한다 
-// 	P_MLSERVER = new maxxlink::CMLServer();
-
 	//////////////////////////////////////////////////////////////////////////
 	// 2017.12.08 추가 new-maxxlink
-// 	P_REMOTE_SERVER = new CRemoteServer();
+	P_REMOTE_SERVER = new CRemoteServer();
+	if( P_REMOTE_SERVER == NULL ) {
+		strErrMsg.Format( _T("memory alloc error for P_REMOTE_SERVER object") );
+		return FALSE;
+	}
+	if( P_REMOTE_SERVER->Listen( 21000 ) != 0 ) {
+		//		strErrMsg.Format( _T("remote_server listen error") );
+		strErrMsg.Format( _T("maxxlink remote server. listen error") );
+		return FALSE;
+	}
+	P_SCRN_CAPTURE = new CScreenCapture();
+	if( P_SCRN_CAPTURE == NULL ) {
+		strErrMsg.Format( _T("memory alloc error for P_SCRN_CAPTURE") );
+		return FALSE;
+	}
+	P_SCRN_CAPTURE->Initialize();
 
 	//////////////////////////////////////////////////////////////////////////
 	// 
