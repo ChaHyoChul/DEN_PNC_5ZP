@@ -168,7 +168,10 @@ char* pa::CPAAsyncComm::STR_COMMAND[] =
 	"M131",		// 2018.05.24 퍼지에어 ON
 	"M132",		// 퍼지에어 OFF
 
-	"RDT"		// 2018.09.11 PA시간
+	"RDT",		// 2018.09.11 PA시간
+
+	"WTCS",		// 2019.12.06 충격감지 Threshold 쓰기
+	"WTCL"		// Tool 교체시 Output Torque Limit 쓰기
 };
 
 BOOL pa::CPAAsyncComm::B_IS_RUNNING_COMPLETE[CMD_NUM];						// 동작중이면 TRUE, 그렇지 않으면 FALSE
@@ -1788,6 +1791,8 @@ void pa::CPAAsyncComm::parsing_rnd_cdt_data( char* pData, BOOL is_error )
 					pRefPAStatus_->nMotorMovingFlag				= (nTemp & 0x00000040) == 0 ? 0 : 1;	// 모터이동중 1, 멈춤 0
 					pRefPAStatus_->nMotorMovingFlagAutoloader	= (nTemp & 0x00000080) == 0 ? 0 : 1;	// 오토로더
 					pRefPAStatus_->nM00CommandFlag				= (nTemp & 0x00000100) == 0 ? 0 : 1;	// M00 Command
+					pRefPAStatus_->nClampOnFlag					= (nTemp & 0x00000200) == 0 ? 0 : 1;	// Spindle Clamp On
+					pRefPAStatus_->nPurgeAirOpenFlag			= (nTemp & 0x00000400) == 0 ? 0 : 1;	// Pirge air open
 				}
 				break;
 			case 20: // RND ErrorMessage 
