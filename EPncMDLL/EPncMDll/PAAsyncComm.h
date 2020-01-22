@@ -194,6 +194,10 @@ public:
 		// 2018.09.10
 		CMD_RDT,
 
+		// 2019.12.06		// 충격감지 기능 관련
+		CMD_WTCS,
+		CMD_WTCL,
+
 		CMD_NUM
 	};
 
