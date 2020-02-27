@@ -16,11 +16,30 @@ CString	STR_USER_MODE[USER_MODE_NUM] =
 	_T("RND")
 };
 
+CString GET_RND_PASSWORD()
+{
+	CString strRndPassword;
+
+	int month = pa::PPAStatus->GetThreadState()->nPAMonth;
+	int day = pa::PPAStatus->GetThreadState()->nPADay;
+
+	int mTenth = month / 10 + 1;
+	int mOneth = (month % 10 + 1) % 10;
+
+	int dTenth = day / 10;
+	int dOneth = day % 10;
+
+	// Password is a four digit passcode: (M+1)(M+1)DD
+	strRndPassword.Format(_T("%d%d%d%d"), mTenth, mOneth, dTenth, dOneth);
+
+	return strRndPassword;
+}
+
 CString	STR_USER_MODE_PW[USER_MODE_NUM] =
 {
 	_T(""),
-	_T("1234"),
-	_T("100321")
+	_T("100321"),
+	_T("Noused")
 };
 
 void SET_CURRENT_USERMODE(EN_USER_MODE user_mode)

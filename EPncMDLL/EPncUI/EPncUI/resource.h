@@ -448,6 +448,8 @@
 #define IDC_BUTTON_STEP_03              1304
 #define IDC_STATIC_PA_CONTROLLER_VER    1304
 #define IDC_BUTTON_STEP_05              1305
+#define IDC_STATIC_IP_ADDRESS2          1305
+#define IDC_STATIC_PA_CONTROLLER_DATE   1305
 #define IDC_BUTTON_STEP_07              1306
 #define IDC_BUTTON_JOG_SPEED_UP         1308
 #define IDC_STATIC_JOG_SPEED            1310

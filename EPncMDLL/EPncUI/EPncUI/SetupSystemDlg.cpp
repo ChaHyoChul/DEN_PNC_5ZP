@@ -240,6 +240,7 @@ BOOL CSetupSystemDlg::OnInitDialog()
 	((CStatic*)GetDlgItem(IDC_STATIC_IP_ADDRESS))->SetFont( &fntStatic_, TRUE );
 	((CStatic*)GetDlgItem(IDC_STATIC_IO_MAP_VERSION))->SetFont( &fntStatic_, TRUE );
 	((CStatic*)GetDlgItem(IDC_STATIC_PA_CONTROLLER_VER))->SetFont( &fntStatic_, TRUE );
+	((CStatic*)GetDlgItem(IDC_STATIC_PA_CONTROLLER_DATE))->SetFont( &fntStatic_, TRUE );
 
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_SOFT_LIMIT), this, &recbutton, &CUIrectSS);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_SPINDLE_INFO), this, &recbutton, &CUIrectSS);
@@ -264,6 +265,7 @@ BOOL CSetupSystemDlg::OnInitDialog()
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_IP_ADDRESS), this, &recbutton, &CUIrectSS);
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_IO_MAP_VERSION), this, &recbutton, &CUIrectSS);
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_PA_CONTROLLER_VER), this, &recbutton, &CUIrectSS);
+	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_PA_CONTROLLER_DATE), this, &recbutton, &CUIrectSS);
 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -344,6 +346,7 @@ HBRUSH CSetupSystemDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 
 		case IDC_STATIC_EPNCUI_VER:
 		case IDC_STATIC_PA_CONTROLLER_VER:
+		case IDC_STATIC_PA_CONTROLLER_DATE:
 		case IDC_STATIC_IP_ADDRESS:
 		case IDC_STATIC_IO_MAP_VERSION:
 		case IDC_BUTTON_SET_HOME_OFFSET:
@@ -391,6 +394,12 @@ void CSetupSystemDlg::display_program_version()
 
 	strTemp.Format( _T("Ip Address : %s"),  pa::PPAStatus->GetThreadState()->szIpAddress );
 	((CStatic *)GetDlgItem( IDC_STATIC_IP_ADDRESS ))->SetWindowText( strTemp );
+
+	strTemp.Format(_T("PA Controller Date : %d-%d-%d"), 
+		pa::PPAStatus->GetThreadState()->nPAYear, 
+		pa::PPAStatus->GetThreadState()->nPAMonth, 
+		pa::PPAStatus->GetThreadState()->nPADay);
+	((CStatic *)GetDlgItem(IDC_STATIC_PA_CONTROLLER_DATE))->SetWindowText(strTemp);
 
 #ifdef _PA_G2400_
 	strTemp.Format( _T("I/O Map Version : PA_G2400") );

@@ -1295,6 +1295,7 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 		bBLINK_STATE = !bBLINK_STATE;
 
 		// PA Controller와 연결 끊기면 모든 버튼 disable
+#ifdef _USE_PA_
 		if( pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0 ) {
  			for( int i = 0; i<OPER_BTN_PROGRAM_COLLAPSE; i++ )
  			{
@@ -1302,6 +1303,7 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
  			}
 			return;
 		}
+#endif
 
 		SetTimer( 1, 500, NULL );
 	}
@@ -3160,7 +3162,6 @@ void CEPncUIDlg2::updateButtonState()
 	//////////////////////////////////////////////////////////////////////////
 
 	//////////////////////////////////////////////////////////////////////////
-
 	for( int i = 0; i<OPER_BTN_NUM; i++ )
 	{
 		if( PREV_BTN_ENA[i] != btn_ena[i] ) {
