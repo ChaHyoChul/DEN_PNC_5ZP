@@ -598,6 +598,10 @@ BOOL pa::CPConfig::load_from_file_sw_config_data( int& using_autoloader, CString
 	hIniFile.GetValue( strKeyName, _T("FlowSensorStartTimeout"), (int*)&nTemp );
 	pConfig_->nFlowSensorStartTimeout = nTemp;
 
+	hIniFile.GetValue( strKeyName, _T("PurgeAirHoldTime"), (int*)&nTemp);
+	strTemp.Format(_T("%d"), nTemp);
+	pConfig_->nPurgeAirHoldTime = nTemp;
+
 	// 11. M28 Operation (WET / DRY)
 	hIniFile.GetValue( strKeyName, _T("M28_Oprtation"), (int*)&nTemp );
 	pConfig_->nSelectM28Operation = nTemp;

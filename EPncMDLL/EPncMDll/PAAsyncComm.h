@@ -198,6 +198,10 @@ public:
 		CMD_WTCS,
 		CMD_WTCL,
 
+		// 2020.03.13 
+		CMD_WPAR, 
+		CMD_RPAR,
+
 		CMD_NUM
 	};
 

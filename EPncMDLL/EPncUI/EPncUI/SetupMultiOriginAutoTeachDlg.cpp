@@ -474,20 +474,37 @@ LRESULT CSetupMultiOriginAutoTeachDlg::OnNotifyPointDataListBox(WPARAM wparam, L
 
 	//////////////////////////////////////////////////////////////////////////
 	// 2017.04.28 
-	switch( nCurSel )
+// 	switch( nCurSel )
+// 	{
+// 	case pa::SAutoTeachMultiOrgParam::PARAM_TOOL_NO:
+// 	case pa::SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER:
+// 		break;
+// 	default:
+// 		return 0;
+// 	}
+	//////////////////////////////////////////////////////////////////////////
+	// 2020.02.26 
+	if (pa::GET_CURRENT_USERMODE() == pa::USER_MODE_USR)
 	{
-	case pa::SAutoTeachMultiOrgParam::PARAM_TOOL_NO:
-	case pa::SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER:
-		break;
-	default:
 		return 0;
+	}
+	else if (pa::GET_CURRENT_USERMODE() == pa::USER_MODE_MGR)
+	{
+		switch (nCurSel)
+		{
+		case pa::SAutoTeachMultiOrgParam::PARAM_TOOL_NO:
+		case pa::SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER:
+			break;
+		default:
+			return 0;
+		}
 	}
 	//////////////////////////////////////////////////////////////////////////
-
-	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_RND )
-	{
-		return 0;
-	}
+	// 2020.02.26 주석 처리 
+// 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_RND )
+// 	{
+// 		return 0;
+// 	}
 
 	dlg.SetIsFloatType( TRUE );
 	dlg.SetPrevNumber( hTempAutoTeachMultiOrgParam_.fParam[nCurSel] );

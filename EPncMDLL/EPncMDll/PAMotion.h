@@ -249,6 +249,11 @@ public:
 	// 2018.05.16 워터 플로우 센서 측정 파라메타를 전달 한다 
 	void RND_SFSF( BOOL blocking, int using_waterflow_sensor, int startTimeout, int sensingTimeout );
 
+	//////////////////////////////////////////////////////////////////////////
+	// 2020.02.18 퍼지에어 홀딩 타임 파라메타를 전달 한다 
+	void RND_WPAR( BOOL blocking, int purge_air_hold_time );
+
+
 public:
 	CPAMotion(void);
 	~CPAMotion(void);

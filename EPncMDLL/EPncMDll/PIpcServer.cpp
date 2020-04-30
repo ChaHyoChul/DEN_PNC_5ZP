@@ -185,6 +185,7 @@ void pa::CPIpcServer::Execute()
 					cmd.param.sp.s_cmd == IPC_SUBCMD_STOP_ATC_TEST ||
 					cmd.param.sp.s_cmd == IPC_SUBCMD_SEND_SALF ||
 					cmd.param.sp.s_cmd == IPC_SUBCMD_SEND_SFSF ||
+					cmd.param.sp.s_cmd == IPC_SUBCMD_SEND_WPAR || 
 					cmd.param.sp.s_cmd == IPC_SUBCMD_CHANGE_IP_ADDRESS ||
 					cmd.param.sp.s_cmd == IPC_SUBCMD_UPLOAD_IP_ADDRESS )
 				{
@@ -645,6 +646,17 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 			int startTimeout = PConfig->pConfig_->nFlowSensorStartTimeout;
 			int sensingTimeout = PConfig->pConfig_->nFlowSensorTimeout;
 			PAMotion->RND_SFSF( TRUE, nUsingWaterFlowSensor, startTimeout, sensingTimeout);
+		}
+		break;
+
+	case IPC_SUBCMD_SEND_WPAR:
+		{
+			strLog.Format( _T("IPC_SUBCMD_SEND_WPAR") );
+			writeLog_IPC( strLog );
+
+			BOOL bUsingSpindleAirPurge = PConfig->pConfig_->bUsingSpindleAirPurge;
+			int nPurgeAirHoldTime = (bUsingSpindleAirPurge == TRUE) ? PConfig->pConfig_->nPurgeAirHoldTime : 0;
+			PAMotion->RND_WPAR( TRUE, nPurgeAirHoldTime );
 		}
 		break;
 	}

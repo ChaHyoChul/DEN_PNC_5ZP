@@ -106,4 +106,6 @@ public:
 	afx_msg void OnBnClickedRadioToolErrOccuredRestartFromBegin();
 	afx_msg void OnBnClickedRadioToolErrOccuredStartNextNcFile();
 	afx_msg void OnBnClickedRadioToolErrOccuredUserConfirm();
+	CButton btnPurgeAirHoldTime_;
+	afx_msg void OnBnClickedButtonPurgeAirHoldTime();
 };

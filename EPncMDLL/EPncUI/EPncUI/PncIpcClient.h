@@ -171,6 +171,10 @@ public:
 	
 	void ReturnItems();
 
+	//////////////////////////////////////////////////////////////////////////
+
+	void SendWPAR();
+
 public:
 	CPncIpcClient(void);
 	~CPncIpcClient(void);

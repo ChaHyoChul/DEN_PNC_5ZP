@@ -43,6 +43,7 @@ void CSetupOptionDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_CHECK_TRANSFORM_COORDINATE, chkTransformCoord_);
 	DDX_Control(pDX, IDC_CHECK_USING_SPINDLE_AIR_PURGE, chkUsingSpindleAirPurge_);
 	DDX_Control(pDX, IDC_CHECK_USING_LOGGING, chkUsingLogging_);
+	DDX_Control(pDX, IDC_BUTTON_PURGE_AIR_HOLD_TIME, btnPurgeAirHoldTime_);
 }
 
 void CSetupOptionDlg::StartPageWork()
@@ -132,6 +133,8 @@ void CSetupOptionDlg::updateState()
 	chkTransformCoord_.SetCheck( pa::PSWConfig->GetConfigData()->bTransformNcFile );
 
 	chkUsingSpindleAirPurge_.SetCheck( pa::PSWConfig->GetConfigData()->bUsingSpindleAirPurge );
+	strTemp.Format(_T("%d"), pa::PSWConfig->GetConfigData()->nPurgeAirHoldTime);
+	btnPurgeAirHoldTime_.SetWindowText(strTemp);
 
 	chkUsingLogging_.SetCheck(
 		pa::PSWConfig->GetConfigData()->nEnableOperationLog &&
@@ -169,6 +172,7 @@ BEGIN_MESSAGE_MAP(CSetupOptionDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_RADIO_TOOL_ERR_OCCURED_RESTART_FROM_BEGIN, &CSetupOptionDlg::OnBnClickedRadioToolErrOccuredRestartFromBegin)
 	ON_BN_CLICKED(IDC_RADIO_TOOL_ERR_OCCURED_START_NEXT_NC_FILE, &CSetupOptionDlg::OnBnClickedRadioToolErrOccuredStartNextNcFile)
 	ON_BN_CLICKED(IDC_RADIO_TOOL_ERR_OCCURED_USER_CONFIRM, &CSetupOptionDlg::OnBnClickedRadioToolErrOccuredUserConfirm)
+	ON_BN_CLICKED(IDC_BUTTON_PURGE_AIR_HOLD_TIME, &CSetupOptionDlg::OnBnClickedButtonPurgeAirHoldTime)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -271,15 +275,20 @@ BOOL CSetupOptionDlg::OnInitDialog()
 	chkDemoMode_.SetFont( &fntCheckBox_, TRUE );
 	chkUsingFlowSensor_.SetFont( &fntCheckBox_, TRUE );
 	btnFlowSensorTimeout_.SetFont( &fntCheckBox_, TRUE );
+	btnPurgeAirHoldTime_.SetFont( &fntCheckBox_, TRUE );
 	chkUsingSpindleAirPurge_.SetFont( &fntCheckBox_, TRUE );
 	chkUsingLogging_.SetFont( &fntCheckBox_, TRUE );
 	((CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL))->SetFont( &fntCheckBox_, TRUE );
 	((CStatic*)GetDlgItem(IDC_STATIC_AIR_PRESSURE_INTERVAL))->SetFont( &fntCheckBox_, TRUE );
+	((CStatic*)GetDlgItem(IDC_STATIC_PURGE_AIR_HOLD_TIME))->SetFont( &fntCheckBox_, TRUE );
 	
 	((CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL2))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_STATIC_FLOW_SENSOR_TIMEOUT))->SetFont( &fntCheckBox_, TRUE );
+
+	hcutil::reposstatic((CStatic*)GetDlgItem(IDC_STATIC_PURGE_AIR_HOLD_TIME), this, &recbutton, &CUIrectSO);
+	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_PURGE_AIR_HOLD_TIME), this, &recbutton, &CUIrectSO);
 
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL), this, &recbutton, &CUIrectSO);
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_AIR_PRESSURE_INTERVAL), this, &recbutton, &CUIrectSO);
@@ -408,6 +417,8 @@ HBRUSH CSetupOptionDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 		case IDC_STATIC_AIR_PRESSURE_INTERVAL:
 		case IDC_BUTTON_BLOCK_GRIP_INTERVAL:
 		case IDC_BUTTON_AIR_PRESSURE_INTERVAL:
+		case IDC_BUTTON_PURGE_AIR_HOLD_TIME:
+		case IDC_STATIC_PURGE_AIR_HOLD_TIME:
 		case IDC_STATIC_BLOCK_GRIP_INTERVAL2:
 		case IDC_RADIO_SELECT_OPER_M28:
 		case IDC_RADIO_SELECT_OPER_M28_2:
@@ -630,6 +641,23 @@ void CSetupOptionDlg::OnBnClickedButtonSave()
 		return ;
 	}
 
+	//////////////////////////////////////////////////////////////////////////
+	// 2020.03.24. 
+	pa::PPAStatus->SetIpcCommandComplete( FALSE );
+	PPNC_IPC_CLIENT->SendWPAR();
+	Sleep( 100 );
+	DWORD dwTime = GetTickCount();
+	while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
+		if( ( GetTickCount() - dwTime ) > 5*1000 ) {
+			// 에러 
+			strMsg.Format( _T("Timeout error: send purge air hold time data") );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
+		Sleep( 100 );
+	}
+
 	CMsgDlgThread::GetInstance()->Hide();
 }
 
@@ -693,6 +721,11 @@ BOOL CSetupOptionDlg::save_sw_config_data( CString& strErrMsg )
 	nTemp = _ttoi( strTemp );
 	hIniFile.SetValue( strKeyName, _T("FlowSensorTimeout"), (int)nTemp );
 	pa::PSWConfig->GetConfigData()->nFlowSensorTimeout = nTemp;
+
+	btnPurgeAirHoldTime_.GetWindowText(strTemp);
+	nTemp = _ttoi(strTemp);
+	hIniFile.SetValue(strKeyName, _T("PurgeAirHoldTime"), (int)nTemp);
+	pa::PSWConfig->GetConfigData()->nPurgeAirHoldTime = nTemp;
 
 	// 11. M28 Operation (WET / DRY)
 	hIniFile.SetValue( strKeyName, _T("M28_Oprtation"), (int)nSelectOperationM28_ );
@@ -846,6 +879,11 @@ BOOL CSetupOptionDlg::load_sw_config_data( CString& strErrMsg )
 	btnFlowSensorTimeout_.SetWindowText( strTemp );
 	pa::PSWConfig->GetConfigData()->nFlowSensorTimeout = nTemp;
 
+	hIniFile.GetValue( strKeyName, _T("PurgeAirHoldTime"), (int*)&nTemp);
+	strTemp.Format(_T("%d"), nTemp);
+	btnPurgeAirHoldTime_.SetWindowText(strTemp);
+	pa::PSWConfig->GetConfigData()->nPurgeAirHoldTime = nTemp;
+
 	// 11. M28 Operation (WET / DRY)
 	hIniFile.GetValue( strKeyName, _T("M28_Oprtation"), (int*)&nTemp );
 	nSelectOperationM28_ = nTemp;
@@ -960,9 +998,10 @@ void CSetupOptionDlg::updateControlState()
 
 	//////////////////////////////////////////////////////////////////////////
 	// 2017.07.25. AirPressureLimit_ 옵션은 항상 Disable 시킨다 
-	if( chkUsingSpindleAirPurge_.IsWindowEnabled() == TRUE ) {
-		chkUsingSpindleAirPurge_.EnableWindow( FALSE );
-	}
+	// 2020.03.13. Mode에 따라 바뀌도록 수정 
+// 	if( chkUsingSpindleAirPurge_.IsWindowEnabled() == TRUE ) {
+// 		chkUsingSpindleAirPurge_.EnableWindow( FALSE );
+// 	}
 	//////////////////////////////////////////////////////////////////////////
 
 	//////////////////////////////////////////////////////////////////////////
@@ -980,6 +1019,7 @@ void CSetupOptionDlg::updateControlState()
 		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2))->EnableWindow( FALSE );
 		chkUsingAirPressureLimit_.EnableWindow( FALSE );
+		btnPurgeAirHoldTime_.EnableWindow(FALSE);
 		chkUsingOpPanel_.EnableWindow( FALSE );
 		btnAirPressureInterval_.EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_BUTTON_SAVE))->EnableWindow( FALSE );
@@ -989,7 +1029,7 @@ void CSetupOptionDlg::updateControlState()
 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_RESTART_FROM_BEGIN))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_START_NEXT_NC_FILE))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_USER_CONFIRM))->EnableWindow( FALSE );
-//		chkUsingSpindleAirPurge_.EnableWindow( FALSE );
+		chkUsingSpindleAirPurge_.EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_INVALID_NC_CODE))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_NC_FILE_TAG))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->EnableWindow( FALSE );
@@ -1003,7 +1043,8 @@ void CSetupOptionDlg::updateControlState()
 	}
 	//////////////////////////////////////////////////////////////////////////
 
-	if( PREV_STATE != curr_state ) 
+	// 2020.03.24 Run모드에 관계없이
+//	if( PREV_STATE != curr_state ) 
 	{
 		PREV_STATE = curr_state;
 
@@ -1111,6 +1152,7 @@ void CSetupOptionDlg::updateControlState()
 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_USER_CONFIRM))->EnableWindow( curr_state );
 
 // 		chkUsingSpindleAirPurge_.EnableWindow( curr_state );
+// 		btnPurgeAirHoldTime_.EnableWindow( curr_state );
 
 		((CButton*)GetDlgItem(IDC_CHECK_INVALID_NC_CODE))->EnableWindow( curr_state );
 		((CButton*)GetDlgItem(IDC_CHECK_NC_FILE_TAG))->EnableWindow( curr_state );
@@ -1148,6 +1190,14 @@ void CSetupOptionDlg::updateControlState()
 		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_TIMEOUT))->EnableWindow( bEnableFlowSensor );
 		((CStatic*)GetDlgItem(IDC_STATIC_FLOW_SENSOR_TIMEOUT))->EnableWindow( bEnableFlowSensor );
 		//////////////////////////////////////////////////////////////////////////
+		// PurgeAir 속성을 RND 모드에서만 변경할 수 있다 
+		BOOL bPurgeEnable = FALSE;
+		if (pa::GET_CURRENT_USERMODE() == pa::USER_MODE_RND)
+		{
+			bPurgeEnable = TRUE;
+		}
+		chkUsingSpindleAirPurge_.EnableWindow( bPurgeEnable );
+		btnPurgeAirHoldTime_.EnableWindow( bPurgeEnable );
 	}
 }
 
@@ -1525,8 +1575,17 @@ void CSetupOptionDlg::OnBnClickedCheckUsingSpindleAirPurge()
 {
 	BOOL b = ( chkUsingSpindleAirPurge_.GetCheck() == 0 ) ? FALSE : TRUE;
 
-//	pmac::PSWConfig->GetConfigData()->bUsingSpindleAirPurge = b;
 	pa::PSWConfig->GetConfigData()->bUsingSpindleAirPurge = b;
+
+	if (b == FALSE)
+	{
+		// hold time을 0으로 만든다. 
+		// 0으로 바꾸지 않는다
+		// 		pa::PSWConfig->GetConfigData()->nPurgeAirHoldTime = 0;
+		// 		CString strTemp;
+		// 		strTemp.Format( _T("%d"), pa::PSWConfig->GetConfigData()->nPurgeAirHoldTime );
+		// 		btnPurgeAirHoldTime_.SetWindowText( strTemp );
+	}
 }
 
 
@@ -1599,4 +1658,24 @@ void CSetupOptionDlg::OnBnClickedRadioToolErrOccuredStartNextNcFile()
 
 void CSetupOptionDlg::OnBnClickedRadioToolErrOccuredUserConfirm()
 {
+}
+
+void CSetupOptionDlg::OnBnClickedButtonPurgeAirHoldTime()
+{
+	CNumericInputDlg dlg;
+	CString strTemp;
+
+	btnPurgeAirHoldTime_.GetWindowText(strTemp);
+
+	dlg.SetIsFloatType( FALSE );
+	dlg.SetPrevNumber( (int)_ttoi((LPCTSTR)strTemp) );
+	dlg.SetProperty( 0 );
+
+	if( dlg.DoModal() == IDOK ) 
+	{
+		int nVal = (int)_ttoi( (LPCTSTR)dlg.GetNumber() );
+		CString strTemp;
+		strTemp.Format( _T("%d"), nVal );
+		btnPurgeAirHoldTime_.SetWindowText( strTemp );
+	}
 }

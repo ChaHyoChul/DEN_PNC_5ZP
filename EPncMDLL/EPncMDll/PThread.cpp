@@ -4696,24 +4696,43 @@ void pa::CPThread::doAutoCal_CoordinateOffset()
 		// 케이블 연결 메시지 박스를 띄운다. 모달로 띄워서 어떨지...확인 ! 
 		//////////////////////////////////////////////////////////////////////////
 	case 50070:
-		{
-// 			CAutoCalDlg dlg;
-// 			int ret = dlg.DoModal();
-// 			if( ret == IDOK ) {
+		step = 50071;
+		break;
+// 		{
+// 			CAutoCalDlg::SHOW_DLG();
+// 			int sel = CAutoCalDlg::WAIT_FOR_SELECT();
+// 			CAutoCalDlg::HIDE_DLG();
+// 			if( sel == IDOK ) {
 // 				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;
-// 			} else {
+// 			}
+// 			else {
 // 				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 2;
 // 			}
-			CAutoCalDlg::SHOW_DLG();
-			int sel = CAutoCalDlg::WAIT_FOR_SELECT();
-			CAutoCalDlg::HIDE_DLG();
-			if( sel == IDOK ) {
-				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;
-			}
+// 		}
+// 		step = 50080;
+// 		break;
+
+	case 50071:
+		CAutoCalDlg::SHOW_DLG();
+		step = 50072;
+		break;
+	case 50072:
+		{
+			int sel = CAutoCalDlg::WAIT_FOR_SELECT2();
+			if (sel == -1) break;
 			else {
-				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 2;
+				if (sel == IDOK) {
+					pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;
+				}
+				else {
+					pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 2;
+				}
+				CAutoCalDlg::HIDE_DLG();
+				step = 50073;
 			}
 		}
+		break;
+	case 50073:
 		step = 50080;
 		break;
 
@@ -5380,7 +5399,8 @@ BOOL pa::CPThread::doAutoCal_AXBY( BOOL bResetStep, pa::EN_AXIS hAxis )
 		//
 	case 600:
 	//	if( fabs(AXIS_OFFSET) < 0.005 ) {
-		if( fabs(AXIS_OFFSET) < 0.002 ) {	// 2016.11.18
+	//	if( fabs(AXIS_OFFSET) < 0.002 ) {	// 2016.11.18
+		if( fabs(AXIS_OFFSET) < 0.004 ) {	// 2020.03.24
 			writeLog_AutoCal( _T("stop measure"), FALSE );
 			step = 700;	// complete 
 		} 
@@ -5823,7 +5843,8 @@ BOOL pa::CPThread::doAutoCal_ZOrgOffset( BOOL bResetStep )
 
 //			if( fabs(fABOffset) > 0.005 ) {
 		//	if( fabs(fZOrgOffset) > 0.005 ) {
-			if( fabs(fZOrgOffset) > 0.002 ) {	// 2016.11.18
+		//	if( fabs(fZOrgOffset) > 0.002 ) {	// 2016.11.18
+			if( fabs(fZOrgOffset) > 0.004 ) {	// 2020.03.24
 				B_REMEASURE = TRUE;
 			} else {
 				B_REMEASURE = FALSE;
@@ -6230,16 +6251,41 @@ void pa::CPThread::doAutoTeaching_ToolPocket8()
 		// 케이블 연결 메시지 박스를 띄운다
 		//////////////////////////////////////////////////////////////////////////
 	case 52050:
+		step = 52051;
+		break;
+// 		{
+// 			CAutoCalDlg::SHOW_DLG();
+// 			int sel = CAutoCalDlg::WAIT_FOR_SELECT();
+// 			CAutoCalDlg::HIDE_DLG();
+// 			if( sel == IDOK ) {
+// 				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;	// 계속 진행 
+// 			} else {
+// 				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 2;	// 측정 멈춤 
+// 			}
+// 		}
+// 		step = 52060;
+//		break;
+	case 52051:
+		CAutoCalDlg::SHOW_DLG();
+		step = 52052;
+		break;
+	case 52052:
 		{
-			CAutoCalDlg::SHOW_DLG();
-			int sel = CAutoCalDlg::WAIT_FOR_SELECT();
-			CAutoCalDlg::HIDE_DLG();
-			if( sel == IDOK ) {
-				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;	// 계속 진행 
-			} else {
-				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 2;	// 측정 멈춤 
+			int sel = CAutoCalDlg::WAIT_FOR_SELECT2();
+			if (sel == -1) break;
+			else {
+				if (sel == IDOK) {
+					pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;
+				}
+				else {
+					pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 2;
+				}
+				CAutoCalDlg::HIDE_DLG();
+				step = 52053;
 			}
 		}
+		break;
+	case 52053:
 		step = 52060;
 		break;
 
@@ -6707,16 +6753,42 @@ void pa::CPThread::doAutoTeaching_ToolPocket12()
 		// 케이블 연결 메시지 박스를 띄운다
 		//////////////////////////////////////////////////////////////////////////
 	case 52050:
+		step = 52051;
+		break;
+// 		{
+// 			CAutoCalDlg::SHOW_DLG();
+// 			int sel = CAutoCalDlg::WAIT_FOR_SELECT();
+// 			CAutoCalDlg::HIDE_DLG();
+// 			if( sel == IDOK ) {
+// 				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;	// 계속 진행 
+// 			} else {
+// 				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 2;	// 측정 멈춤 
+// 			}
+// 		}
+// 		step = 52060;
+// 		break;
+
+	case 52051:
+		CAutoCalDlg::SHOW_DLG();
+		step = 52052;
+		break;
+	case 52052:
 		{
-			CAutoCalDlg::SHOW_DLG();
-			int sel = CAutoCalDlg::WAIT_FOR_SELECT();
-			CAutoCalDlg::HIDE_DLG();
-			if( sel == IDOK ) {
-				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;	// 계속 진행 
-			} else {
-				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 2;	// 측정 멈춤 
+			int sel = CAutoCalDlg::WAIT_FOR_SELECT2();
+			if (sel == -1) break;
+			else {
+				if (sel == IDOK) {
+					pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;
+				}
+				else {
+					pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 2;
+				}
+				CAutoCalDlg::HIDE_DLG();
+				step = 52053;
 			}
 		}
+		break;
+	case 52053:
 		step = 52060;
 		break;
 
@@ -7312,20 +7384,46 @@ void pa::CPThread::doAutoTeaching_MultiOrigin()
 		// 케이블 연결 메시지 박스를 띄운다 
 		//////////////////////////////////////////////////////////////////////////
 	case 56200:
+		step = 56201;
+		break;
+// 		{
+// #ifdef _WRITE_LOG_PA_COMMAND_
+// 			pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;
+// #else 
+// 			CAutoCalDlg::SHOW_DLG();
+// 			int sel = CAutoCalDlg::WAIT_FOR_SELECT();
+// 			CAutoCalDlg::HIDE_DLG();
+// 			if( sel == IDOK ) {
+// 				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;	// 계속 진행 
+// 			} else {
+// 				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 2;	// 측정 멈춤 
+// 			}
+// #endif 
+// 		}
+// 		step = 56210;
+// 		break;
+
+	case 56201:
+		CAutoCalDlg::SHOW_DLG();
+		step = 56202;
+		break;
+	case 56202:
 		{
-#ifdef _WRITE_LOG_PA_COMMAND_
-			pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;
-#else 
-			CAutoCalDlg::SHOW_DLG();
-			int sel = CAutoCalDlg::WAIT_FOR_SELECT();
-			CAutoCalDlg::HIDE_DLG();
-			if( sel == IDOK ) {
-				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;	// 계속 진행 
-			} else {
-				pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 2;	// 측정 멈춤 
+			int sel = CAutoCalDlg::WAIT_FOR_SELECT2();
+			if (sel == -1) break;
+			else {
+				if (sel == IDOK) {
+					pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 1;
+				}
+				else {
+					pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 2;
+				}
+				CAutoCalDlg::HIDE_DLG();
+				step = 56203;
 			}
-#endif 
 		}
+		break;
+	case 56203:
 		step = 56210;
 		break;
 

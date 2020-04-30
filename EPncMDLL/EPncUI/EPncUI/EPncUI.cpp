@@ -272,7 +272,19 @@ BOOL CEPncUIApp::InitInstance()
 
 //	P_VERSION = _T("PNC-20190401-0001-release");			//
 
-	P_VERSION = _T("PNC-20190601-0002-release");
+// 	P_VERSION = _T("PNC-20190601-0002-release");
+// 
+// 	P_VERSION = _T("DS-20200203-0001-release");				// pa::CPAAsyncComm::parsing_rnd_status_data_each_set( char* p, EN_COMMAND cmd ) 함수에서 
+// 															// LineNumber에 값을 저장할 때, PA제어기에서 오는 값을 그대로 사용하도록 수정 
+// 	P_VERSION = _T("DS-20200203-0001-release");				// PurgeAirHoldTime 파라메타 추가
+// 	P_VERSION = _T("DS-20200203-0001-working");				// MultiOrigin AutoTeaching 
+// 															// - 동작 파라메터 설정을 AutoCal.과 동일하게 수정 
+// 															// PurgeAirHoldTime 파라메타를 RND 모드에서만 수정할 수 있도록 수정 
+// 	P_VERSION = _T("DS-20200203-0002-debug");				// UserMode를 USER,MANAGER 만 보이도록 수정 
+// 															// Auto Cal.중 케이블 연결 다이얼로그 보이는 상태에서도 제어기 상태 읽는 기능 동작 하도록 수정
+
+	P_VERSION = _T("DS-20200203-0002-release");
+
 
 	if( isRunningProgram() ) {
 		// TODO: is this fine to do?

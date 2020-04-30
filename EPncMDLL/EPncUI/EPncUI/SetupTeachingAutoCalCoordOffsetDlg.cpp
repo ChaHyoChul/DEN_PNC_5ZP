@@ -288,28 +288,41 @@ LRESULT CSetupTeachingAutoCalCoordOffsetDlg::OnNotifyPointDataListBox(WPARAM wpa
 	//////////////////////////////////////////////////////////////////////////
 	// 2017.04.28 
 	// User 모드에 관계없이, Tool 번호와 Tool Diameter, Disk Thickness 이외 데이터를 수정할 수 없도록 한다 
+	//////////////////////////////////////////////////////////////////////////
+	// 2020.02.26 
+	// User 모드일 경우, 이 함수에 들어올 수없다.
+	// Manager 모드일 경우, 아래 if 문에서 변경할 수 있는 파라메타를 선택한다 
+	// RND 모드일 경우, 아래 if문을 그대로 통과해서 모든 파라메타를 바꿀수 있게 한다 
+	// 아래 "2016.04.28 데이터 확인" 은 각 파라메타에 입력될 수 있는 데이터값 인지를 확인 한다 
 	/*
 	PARAM_TOOL_NO,					// P6050
 	PARAM_TOOL_DIAMETER,			// P6058 
 	PARAM_MEASURE_COUNT,			// P6051
 	PARAM_DISK_THICK,				// P6052
 	*/
-	switch( nCurSel )
+	if (pa::GET_CURRENT_USERMODE() == pa::USER_MODE_USR)
 	{
-	case pa::SAutoCalCoordinateOffsetParam::PARAM_TOOL_NO:
-	case pa::SAutoCalCoordinateOffsetParam::PARAM_TOOL_DIAMETER:
-	case pa::SAutoCalCoordinateOffsetParam::PARAM_DISK_THICK:
-		break;
-	default:
 		return 0;
+	}
+	else if (pa::GET_CURRENT_USERMODE() == pa::USER_MODE_MGR)
+	{
+		switch( nCurSel )
+		{
+		case pa::SAutoCalCoordinateOffsetParam::PARAM_TOOL_NO:
+		case pa::SAutoCalCoordinateOffsetParam::PARAM_TOOL_DIAMETER:
+		case pa::SAutoCalCoordinateOffsetParam::PARAM_DISK_THICK:
+			break;
+		default:
+			return 0;
+		}
 	}
 
 	//////////////////////////////////////////////////////////////////////////
-
-	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_RND )
-	{
-		return 0;
-	}
+	// 2020.02.26. 아래 주석 처리 
+// 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_RND )
+// 	{
+// 		return 0;
+// 	}
 
 	dlg.SetIsFloatType( TRUE );
 	dlg.SetPrevNumber( pa::PPAStatus->GetAutoCalCoordinateOffsetParam()->fParam[nCurSel] );

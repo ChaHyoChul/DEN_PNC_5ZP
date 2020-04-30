@@ -10,8 +10,6 @@ BOOL pa::CPAMotion::STREAM_MODE_ERROR= FALSE;
 
 //////////////////////////////////////////////////////////////////////////
 
-
-
 pa::CPAMotion::CPAMotion(void)
 {
 	InitializeCriticalSection( &hCS_ );
@@ -2560,3 +2558,17 @@ void pa::CPAMotion::RND_SFSF( BOOL blocking, int using_waterflow_senor, int star
 		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_SFSF, 3000 );
 	}
 }
+
+void pa::CPAMotion::RND_WPAR( BOOL blocking, int purge_air_hold_time )
+{
+	char szParam[64];
+
+	sprintf_s( szParam, 64, "%d", purge_air_hold_time );
+	PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_WPAR, szParam );
+
+	if( blocking )
+	{
+		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_WPAR, 3000 );
+	}
+}
+

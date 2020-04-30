@@ -160,6 +160,9 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	CREATE_NECESSARY_DIRECTORIES();
 
 	// 1. PAComm 초기화 및 연결 
+	PPAAsyncComm[0] = NULL;
+	PPAAsyncComm[1] = NULL;
+
 	PPAAsyncComm[0] = new CPAAsyncComm(2048);
 	if( PPAAsyncComm[0] == NULL ) {
 		strErrMsg.Format( _T("memory alloc error for pa::PAAsyncComm[0] object") );
@@ -543,7 +546,13 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		int startTimeout = PConfig->pConfig_->nFlowSensorStartTimeout;
 		int sensingTimeout = PConfig->pConfig_->nFlowSensorTimeout;
 		PAMotion->RND_SFSF( TRUE, nUsingWaterFlowSensor, startTimeout, sensingTimeout);
+
 		//////////////////////////////////////////////////////////////////////////
+		// 2020.02.18 PurgeAirHoldTime 파라메타를 제어기로 전달 한다 
+		BOOL bUsingSpindleAirPurge = PConfig->pConfig_->bUsingSpindleAirPurge;
+		int nPurgeAirHoldTime = (bUsingSpindleAirPurge == TRUE) ? PConfig->pConfig_->nPurgeAirHoldTime : 0;
+		PAMotion->RND_WPAR( TRUE, nPurgeAirHoldTime );
+
 #endif
 		//////////////////////////////////////////////////////////////////////////
 	}
@@ -556,10 +565,12 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	DWORD	dwErr = 0;
 	int		nRespErrCode = 0;
 	try {
+#ifdef _USE_PA_
 		PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_RDT );		// Command 전송
 		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_RDT, 10000 );
 		dwErr = CPAAsyncComm::DW_RESPONSE_RDT_CMD;
 		nRespErrCode = CPAAsyncComm::N_ERRORCODE_RDT_CMD;
+#endif 
 	}
 	catch ( pa::CPException& e ) {
 		dwErr = 0;
