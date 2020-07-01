@@ -229,23 +229,41 @@ LRESULT CSetupTeachingAutoTeachingDlg::OnNotifyPointDataListBox(WPARAM wparam, L
 	int		nCurSel		= LOWORD( lparam );		// low  word
 	int		nCurSelItem = HIWORD( lparam );		// high word
 
-	//////////////////////////////////////////////////////////////////////////
-	// 2017.04.28 
-	switch( nCurSel )
+	// 2020.03.13 UserMode에 대한 동작 수정 
+// 	//////////////////////////////////////////////////////////////////////////
+// 	// 2017.04.28 
+// 	switch( nCurSel )
+// 	{
+// 	case pa::SAutoTeachToolPocketParam::PARAM_TOOL_NO:
+// 	case pa::SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER:
+// 		break;
+// 	default:
+// 		return 0;
+// 	}
+// 	//////////////////////////////////////////////////////////////////////////
+// 
+// 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_RND )
+// 	{
+// 		return 0;
+// 	}
+	// 2020.003.13 
+	if (pa::GET_CURRENT_USERMODE() == pa::USER_MODE_USR)
 	{
-	case pa::SAutoTeachToolPocketParam::PARAM_TOOL_NO:
-	case pa::SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER:
-		break;
-	default:
 		return 0;
 	}
-	//////////////////////////////////////////////////////////////////////////
-
-	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_RND )
+	else if (pa::GET_CURRENT_USERMODE() == pa::USER_MODE_MGR)
 	{
-		return 0;
+		switch (nCurSel)
+		{
+		case pa::SAutoTeachToolPocketParam::PARAM_TOOL_NO:
+		case pa::SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER:
+			break;
+		default:
+			return 0;
+		}
 	}
 
+	//
 	dlg.SetIsFloatType( TRUE );
 	dlg.SetPrevNumber( pa::PPAStatus->GetAutoTeachToolPocketParam()->fParam[nCurSel] );
 	dlg.SetProperty( 0 );

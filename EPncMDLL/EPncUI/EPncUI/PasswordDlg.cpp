@@ -163,9 +163,8 @@ BOOL CPasswordDlg::OnInitDialog()
 
 	strPassword_.Format( _T("") );
 
-	for( int i = 0; i<(int)pa::USER_MODE_NUM; i++ ) {
-		cboUsrMode_.AddString( pa::STR_USER_MODE[i] );
-	}
+	cboUsrMode_.AddString(pa::STR_USER_MODE[0]);
+	cboUsrMode_.AddString(pa::STR_USER_MODE[1]);
 	cboUsrMode_.SetCurSel( 0 );
 
 	UpdateData( FALSE );
@@ -217,39 +216,30 @@ void CPasswordDlg::OnBnClickedButtonClr()
 
 void CPasswordDlg::OnBnClickedButtonEnt()
 {
-// 	TCHAR	*PASSWORD = _T("2684");
-// 
-// 	UpdateData( TRUE );
-// 
-// 	if( strPassword_ == CString( PASSWORD ) ) {
-// 	if( strPassword_ == STR_PASSWORD[hLevel_] ) {
-// 		CDialog::OnOK();
-// 	}
-// 	else {
-// 		CDialog::OnCancel();
-// 	}
-
 	UpdateData( TRUE );
 
-	CString strTemp;
-	int		nCurSel = ((CComboBox*)GetDlgItem(IDC_COMBO_SEL_USER))->GetCurSel(); 
-	strTemp.Format( _T("%s"), pa::STR_USER_MODE_PW[nCurSel] );
+	int nCurSel = ((CComboBox*)GetDlgItem(IDC_COMBO_SEL_USER))->GetCurSel();
 
-
-	if( strTemp == strPassword_ ) 
+	if( pa::STR_USER_MODE_PW[pa::USER_MODE_USR] == strPassword_ && nCurSel == pa::USER_MODE_USR) 
 	{
-		switch( nCurSel )
-		{
-		case 0:	pa::SET_CURRENT_USERMODE( pa::USER_MODE_USR ); break;	//	pa::USER_MODE = pa::USER_MODE_USR; break;
-		case 1: pa::SET_CURRENT_USERMODE( pa::USER_MODE_MGR ); break;	//	pa::USER_MODE = pa::USER_MODE_MGR; break;
-		case 2: pa::SET_CURRENT_USERMODE( pa::USER_MODE_RND ); break;	//	pa::USER_MODE = pa::USER_MODE_RND; break;
-		default:pa::SET_CURRENT_USERMODE( pa::USER_MODE_USR ); break;	//	pa::USER_MODE = pa::USER_MODE_USR; break;
-		}
+		pa::SET_CURRENT_USERMODE( pa::USER_MODE_USR );	//	pa::USER_MODE = pa::USER_MODE_USR;
 		CDialog::OnOK();
 	}
+
+	else if ( pa::STR_USER_MODE_PW[pa::USER_MODE_MGR] == strPassword_ && nCurSel == pa::USER_MODE_MGR)
+	{
+		pa::SET_CURRENT_USERMODE( pa::USER_MODE_MGR );	//	pa::USER_MODE = pa::USER_MODE_MGR;
+		CDialog::OnOK();
+	}
+
+	else if ( strPassword_ == pa::GET_RND_PASSWORD() && nCurSel == pa::USER_MODE_MGR )
+	{
+		pa::SET_CURRENT_USERMODE( pa::USER_MODE_RND );	//	pa::USER_MODE = pa::USER_MODE_RND;
+		CDialog::OnOK();
+	}
+
 	else 
 	{
-	//	pa::USER_MODE = pa::USER_MODE_USR;
 		pa::SET_CURRENT_USERMODE( pa::USER_MODE_USR ); 
 		CDialog::OnCancel();
 	}

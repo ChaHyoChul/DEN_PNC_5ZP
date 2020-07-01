@@ -1020,3 +1020,15 @@ void CPncIpcClient::ReturnItems()
 	pIpcClient_->Write( &cmd );
 }
 
+void CPncIpcClient::SendWPAR()
+{
+	pa::SIpcCommCommand cmd;
+
+	ASSERT( pIpcClient_ );
+
+	cmd.m_cmd				= pa::IPC_COMMAND_MANUAL;
+	cmd.param.sp.s_cmd		= pa::IPC_SUBCMD_SEND_WPAR;
+
+	pIpcClient_->Write( &cmd );
+}
+

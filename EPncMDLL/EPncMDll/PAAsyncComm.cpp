@@ -171,7 +171,10 @@ char* pa::CPAAsyncComm::STR_COMMAND[] =
 	"RDT",		// 2018.09.11 PA시간
 
 	"WTCS",		// 2019.12.06 충격감지 Threshold 쓰기
-	"WTCL"		// Tool 교체시 Output Torque Limit 쓰기
+	"WTCL",		// Tool 교체시 Output Torque Limit 쓰기
+
+	"WPAR",		// 2020.03.13.  Purge air hold time 저장  
+	"RPAR"
 };
 
 BOOL pa::CPAAsyncComm::B_IS_RUNNING_COMPLETE[CMD_NUM];						// 동작중이면 TRUE, 그렇지 않으면 FALSE
@@ -180,7 +183,7 @@ DWORD pa::CPAAsyncComm::DW_RECV_RUNNING_COMMAND[CMD_NUM];					//	명령을 보낸시간
 DWORD pa::CPAAsyncComm::DW_SEND_RECV_MAX[CMD_NUM];							// 
 pa::EN_COORDINATE		pa::CPAAsyncComm::H_TEMP_COORDINATE_NO;				//
 pa::EN_TEACHING_POINT	pa::CPAAsyncComm::H_TEMP_TEACHING_POINT_NO;			// 업로드한 Teaching Point 번호 
-int		pa::CPAAsyncComm::N_TEMP_JOG_SPEED = 0;								//
+//int		pa::CPAAsyncComm::N_TEMP_JOG_SPEED = 0;								//
 double	pa::CPAAsyncComm::F_TEMP_MEASURE_RESULT = 0.0;						// 
 TCHAR	pa::CPAAsyncComm::SZ_RND_ERR_MSG[256];								//
 TCHAR	pa::CPAAsyncComm::SZ_PA_CTRL_VER[128];
@@ -468,7 +471,8 @@ void pa::CPAAsyncComm::process_response( char* pResponse )
 
 		case CMD_RJSS: // Jog speed 
 			parsing_data( pDataPtr, ',', (int*)ntemp );
-			N_TEMP_JOG_SPEED = ntemp[0];
+			//N_TEMP_JOG_SPEED = ntemp[0];
+			PPAStatus->GetThreadState()->nJogSpeed_ = ntemp[0];
 			break;
 		case CMD_WJSS:
 			break;
@@ -1246,7 +1250,7 @@ void pa::CPAAsyncComm::parsing_rnd_status_data_each_set( char* p, EN_COMMAND cmd
 		if( cmd == CMD_RND_STATUS )
 		{
 			// filename 
-			int nLineNumber;
+			//int nLineNumber;
 			ptmp2 = strstr(ptmp1+1, ":");
 			memset((void*)(pRefPAStatus_->szCurrentFileName), 0, sizeof(char)*128);
 			memcpy((void*)(pRefPAStatus_->szCurrentFileName), ptmp1+1, (ptmp2-ptmp1-1));
@@ -1255,16 +1259,18 @@ void pa::CPAAsyncComm::parsing_rnd_status_data_each_set( char* p, EN_COMMAND cmd
 			ptmp2 = strstr(ptmp1+1, ":");
 			memset((void*)sztemp, 0, sizeof(char)*32);
 			memcpy((void*)sztemp, ptmp1+1, (ptmp2-ptmp1-1));
-			nLineNumber = atoi(sztemp);
-			if (pRefPAStatus_->nRunStatus == 0)
-			{
-				nLineNumber = 0;
-			}
+			pRefPAStatus_->nBlockNumber = atoi(sztemp);
 
-			if (pRefPAStatus_->nLineNumber < nLineNumber)
-			{
-				pRefPAStatus_->nLineNumber = nLineNumber;
-			}
+			//nLineNumber = atoi(sztemp);
+			//if (pRefPAStatus_->nRunStatus == 0)
+			//{
+			//	nLineNumber = 0;
+			//}
+
+			//if (pRefPAStatus_->nLineNumber < nLineNumber)
+			//{
+			//	pRefPAStatus_->nLineNumber = nLineNumber;
+			//}
 			//
 			ptmp1 = ptmp2;
 		}
@@ -1273,6 +1279,10 @@ void pa::CPAAsyncComm::parsing_rnd_status_data_each_set( char* p, EN_COMMAND cmd
 		memset((void*)sztemp, 0, sizeof(char)*32);
 		memcpy((void*)sztemp, ptmp1+1, (ptmp2-ptmp1-1));
 		pRefPAStatus_->nLineNumber = atoi(sztemp);
+		if (pRefPAStatus_->nLineNumber < 0)
+		{
+			pRefPAStatus_->nLineNumber = 0;
+		}
 		// nGPLErrorCode
 		ptmp1 = ptmp2;
 		ptmp2 = strstr(ptmp1+1, ":");

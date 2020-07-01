@@ -29,17 +29,22 @@ void CRemoteServer::OnAccept()
 		return ;
 	}
 
+	P_LOG->WriteLog(CLog::TYPE_OPER, 0, _T("Maxxlink -> CRemoteServer::OnAccept()"));
+
 	if( pClient_->GetConnectState() != hcsock::ISocket::NOT_CONNECT )
 	{
 		pClient_->Close();
+		P_LOG->WriteLog(CLog::TYPE_OPER, 0, _T("Maxxlink -> pClient->Close()"));
 	}
 
 	if( Accept( *pClient_ ) == FALSE )
 	{
 		// 접속 에러 
 		pClient_->Close();
+		P_LOG->WriteLog(CLog::TYPE_OPER, 0, _T("Maxxlink -> Accept Fail"));
 	}
 	TRACE( _T("RemoteServer::OnAccept() -- OK !!!\n") );
+	P_LOG->WriteLog(CLog::TYPE_OPER, 0, _T("Maxxlink -> Accept OK"));
 
 	//////////////////////////////////////////////////////////////////////////
 	// client socket 의 옵션을 변경한다 
@@ -417,6 +422,14 @@ void CRemoteClient::send_sw_version()
 	Send( (const char*)szEPncM, sizeof(TCHAR)*128 );
 	Send( (const char*)szEPncUI, sizeof(TCHAR)*128 );
 	Send( (const char*)szFR2, sizeof(TCHAR)*128 );
+
+	CString strDbg;
+	strDbg.Format(_T("Maxxlink -> Send EPncM Version : %s"), szEPncM);
+	P_LOG->WriteLog(CLog::TYPE_OPER, 0, strDbg);
+	strDbg.Format(_T("Maxxlink -> Send EPncUI Version : %s"), szEPncUI);
+	P_LOG->WriteLog(CLog::TYPE_OPER, 0, strDbg);
+	strDbg.Format(_T("Maxxlink -> Send FR2 Version : %s"), szFR2);
+	P_LOG->WriteLog(CLog::TYPE_OPER, 0, strDbg);
 
 	LeaveCriticalSection( &cs_ );
 }

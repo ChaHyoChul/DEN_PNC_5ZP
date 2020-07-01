@@ -47,4 +47,5 @@ public:
 	static void HIDE_DLG();
 	static BOOL IS_SHOW_DLG();
 	static int CAutoCalDlg::WAIT_FOR_SELECT();
+	static int CAutoCalDlg::WAIT_FOR_SELECT2();
 };

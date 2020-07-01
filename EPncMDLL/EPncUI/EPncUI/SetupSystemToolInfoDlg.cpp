@@ -59,6 +59,16 @@ BOOL CSetupSystemToolInfoDlg::OnInitDialog()
 	CDialog::OnInitDialog();
 
 	//////////////////////////////////////////////////////////////////////////
+	if (pa::GET_CURRENT_USERMODE() == pa::USER_MODE_USR || pa::GET_CURRENT_USERMODE() == pa::USER_MODE_MGR)
+	{
+		((CButton*)GetDlgItem(IDC_BUTTON_HOUR))->EnableWindow(FALSE);
+		((CButton*)GetDlgItem(IDC_BUTTON_MIN))->EnableWindow(FALSE);
+		((CButton*)GetDlgItem(IDC_BUTTON_SEC))->EnableWindow(FALSE);
+		((CButton*)GetDlgItem(IDC_BUTTON_SET))->ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_RESET))->ShowWindow(SW_HIDE);
+	}
+
+	//////////////////////////////////////////////////////////////////////////
 
 	fntEdit_.CreateFont(
 		20, 0, 

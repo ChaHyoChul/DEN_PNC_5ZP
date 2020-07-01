@@ -38,6 +38,95 @@ void CSetupSystemDlg::StartPageWork()
 
 	PPNC_IPC_CLIENT->UploadIPAddress();
 
+// 	pa::SModelInfo2::EN_PA_CTRL_TYPE hPaCtrlType = pa::MODEL_INFO.GetPaCtrlType();
+// 	switch( hPaCtrlType )
+// 	{
+// 	case pa::SModelInfo2::PA_CTRL_TYPE_2410:
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET))->ShowWindow( SW_HIDE );		
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->ShowWindow( SW_HIDE );
+// 		break;
+// 	case pa::SModelInfo2::PA_CTRL_TYPE_1600:
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET))->ShowWindow( SW_SHOW );		
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->ShowWindow( SW_SHOW );
+// 		break;
+// 	case 6:	// 5M
+// 	default:
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET))->ShowWindow( SW_HIDE );		
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->ShowWindow( SW_HIDE );
+// 		break;
+// 	}
+// 	//////////////////////////////////////////////////////////////////////////
+// 
+// 	//////////////////////////////////////////////////////////////////////////
+// 	// User Level에 따른 버튼 상태 변경 
+// 	if( pa::GET_CURRENT_USERMODE() == pa::USER_MODE_USR )
+// 	{
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SOFT_LIMIT))->EnableWindow( FALSE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SPINDLE_INFO))->EnableWindow( FALSE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_RUN_TIME_INFO))->EnableWindow( FALSE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET))->EnableWindow( FALSE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->EnableWindow( FALSE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_UPGRADE))->EnableWindow( FALSE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_ATC_TEST))->EnableWindow( FALSE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_CHANGE_IP))->EnableWindow( FALSE );
+// 	}
+// 	else if( pa::GET_CURRENT_USERMODE() == pa::USER_MODE_MGR )
+// 	{
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SOFT_LIMIT))->EnableWindow( FALSE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SPINDLE_INFO))->EnableWindow( FALSE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_RUN_TIME_INFO))->EnableWindow( FALSE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET))->EnableWindow( FALSE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->EnableWindow( FALSE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_UPGRADE))->EnableWindow( TRUE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_ATC_TEST))->EnableWindow( FALSE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_CHANGE_IP))->EnableWindow( FALSE );
+// 	}
+// 	else if( pa::GET_CURRENT_USERMODE() == pa::USER_MODE_RND )
+// 	{
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SOFT_LIMIT))->EnableWindow( TRUE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SPINDLE_INFO))->EnableWindow( TRUE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_RUN_TIME_INFO))->EnableWindow( TRUE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET))->EnableWindow( TRUE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->EnableWindow( TRUE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_UPGRADE))->EnableWindow( TRUE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_ATC_TEST))->EnableWindow( TRUE );
+// 		((CButton*)GetDlgItem(IDC_BUTTON_CHANGE_IP))->EnableWindow( TRUE );
+// 	}
+// 	//////////////////////////////////////////////////////////////////////////
+
+	//////////////////////////////////////////////////////////////////////////
+	// User Level에 따른 버튼 상태 변경 
+	if( pa::GET_CURRENT_USERMODE() == pa::USER_MODE_USR )
+	{
+		((CButton*)GetDlgItem(IDC_BUTTON_SOFT_LIMIT))->ShowWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_BUTTON_SPINDLE_INFO))->ShowWindow( TRUE );
+		((CButton*)GetDlgItem(IDC_BUTTON_RUN_TIME_INFO))->ShowWindow( TRUE );
+		//((CButton*)GetDlgItem(IDC_BUTTON_UPGRADE))->ShowWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_BUTTON_ATC_TEST))->ShowWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_BUTTON_CHANGE_IP))->ShowWindow( FALSE );
+	}
+	else if( pa::GET_CURRENT_USERMODE() == pa::USER_MODE_MGR )
+	{
+		((CButton*)GetDlgItem(IDC_BUTTON_SOFT_LIMIT))->ShowWindow( TRUE );
+		((CButton*)GetDlgItem(IDC_BUTTON_SPINDLE_INFO))->ShowWindow( TRUE );
+		((CButton*)GetDlgItem(IDC_BUTTON_RUN_TIME_INFO))->ShowWindow( TRUE );
+		//((CButton*)GetDlgItem(IDC_BUTTON_UPGRADE))->ShowWindow( TRUE );
+		((CButton*)GetDlgItem(IDC_BUTTON_ATC_TEST))->ShowWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_BUTTON_CHANGE_IP))->ShowWindow( TRUE );
+	}
+	else if( pa::GET_CURRENT_USERMODE() == pa::USER_MODE_RND )
+	{
+		((CButton*)GetDlgItem(IDC_BUTTON_SOFT_LIMIT))->ShowWindow( TRUE );
+		((CButton*)GetDlgItem(IDC_BUTTON_SPINDLE_INFO))->ShowWindow( TRUE );
+		((CButton*)GetDlgItem(IDC_BUTTON_RUN_TIME_INFO))->ShowWindow( TRUE );
+		//((CButton*)GetDlgItem(IDC_BUTTON_UPGRADE))->ShowWindow( TRUE );
+		((CButton*)GetDlgItem(IDC_BUTTON_ATC_TEST))->ShowWindow( TRUE );
+		((CButton*)GetDlgItem(IDC_BUTTON_CHANGE_IP))->ShowWindow( TRUE );
+	}
+	// 5Zc는 upgrade를 사용하지 않음 
+	((CButton*)GetDlgItem(IDC_BUTTON_UPGRADE))->ShowWindow(FALSE);
+	//////////////////////////////////////////////////////////////////////////
+
 	pa::SModelInfo2::EN_PA_CTRL_TYPE hPaCtrlType = pa::MODEL_INFO.GetPaCtrlType();
 	switch( hPaCtrlType )
 	{
@@ -46,8 +135,17 @@ void CSetupSystemDlg::StartPageWork()
 		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->ShowWindow( SW_HIDE );
 		break;
 	case pa::SModelInfo2::PA_CTRL_TYPE_1600:
-		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET))->ShowWindow( SW_SHOW );		
-		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->ShowWindow( SW_SHOW );
+		if (pa::GET_CURRENT_USERMODE() == pa::USER_MODE_RND)
+		{
+			((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET))->ShowWindow( SW_SHOW );		
+			((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->ShowWindow( SW_SHOW );
+		}
+
+		else
+		{
+			((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET))->ShowWindow( SW_HIDE );		
+			((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->ShowWindow( SW_HIDE );
+		}
 		break;
 	case 6:	// 5M
 	default:
@@ -55,44 +153,6 @@ void CSetupSystemDlg::StartPageWork()
 		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->ShowWindow( SW_HIDE );
 		break;
 	}
-	//////////////////////////////////////////////////////////////////////////
-
-	//////////////////////////////////////////////////////////////////////////
-	// User Level에 따른 버튼 상태 변경 
-	if( pa::GET_CURRENT_USERMODE() == pa::USER_MODE_USR )
-	{
-		((CButton*)GetDlgItem(IDC_BUTTON_SOFT_LIMIT))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_SPINDLE_INFO))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_RUN_TIME_INFO))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_UPGRADE))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_ATC_TEST))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_CHANGE_IP))->EnableWindow( FALSE );
-	}
-	else if( pa::GET_CURRENT_USERMODE() == pa::USER_MODE_MGR )
-	{
-		((CButton*)GetDlgItem(IDC_BUTTON_SOFT_LIMIT))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_SPINDLE_INFO))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_RUN_TIME_INFO))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_UPGRADE))->EnableWindow( TRUE );
-		((CButton*)GetDlgItem(IDC_BUTTON_ATC_TEST))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_BUTTON_CHANGE_IP))->EnableWindow( FALSE );
-	}
-	else if( pa::GET_CURRENT_USERMODE() == pa::USER_MODE_RND )
-	{
-		((CButton*)GetDlgItem(IDC_BUTTON_SOFT_LIMIT))->EnableWindow( TRUE );
-		((CButton*)GetDlgItem(IDC_BUTTON_SPINDLE_INFO))->EnableWindow( TRUE );
-		((CButton*)GetDlgItem(IDC_BUTTON_RUN_TIME_INFO))->EnableWindow( TRUE );
-		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET))->EnableWindow( TRUE );
-		((CButton*)GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET_AB))->EnableWindow( TRUE );
-		((CButton*)GetDlgItem(IDC_BUTTON_UPGRADE))->EnableWindow( TRUE );
-		((CButton*)GetDlgItem(IDC_BUTTON_ATC_TEST))->EnableWindow( TRUE );
-		((CButton*)GetDlgItem(IDC_BUTTON_CHANGE_IP))->EnableWindow( TRUE );
-	}
-	//////////////////////////////////////////////////////////////////////////
 
 	display_program_version();
 }
@@ -240,6 +300,7 @@ BOOL CSetupSystemDlg::OnInitDialog()
 	((CStatic*)GetDlgItem(IDC_STATIC_IP_ADDRESS))->SetFont( &fntStatic_, TRUE );
 	((CStatic*)GetDlgItem(IDC_STATIC_IO_MAP_VERSION))->SetFont( &fntStatic_, TRUE );
 	((CStatic*)GetDlgItem(IDC_STATIC_PA_CONTROLLER_VER))->SetFont( &fntStatic_, TRUE );
+	((CStatic*)GetDlgItem(IDC_STATIC_PA_CONTROLLER_DATE))->SetFont( &fntStatic_, TRUE );
 
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_SOFT_LIMIT), this, &recbutton, &CUIrectSS);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_SPINDLE_INFO), this, &recbutton, &CUIrectSS);
@@ -264,6 +325,7 @@ BOOL CSetupSystemDlg::OnInitDialog()
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_IP_ADDRESS), this, &recbutton, &CUIrectSS);
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_IO_MAP_VERSION), this, &recbutton, &CUIrectSS);
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_PA_CONTROLLER_VER), this, &recbutton, &CUIrectSS);
+	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_PA_CONTROLLER_DATE), this, &recbutton, &CUIrectSS);
 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -344,6 +406,7 @@ HBRUSH CSetupSystemDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 
 		case IDC_STATIC_EPNCUI_VER:
 		case IDC_STATIC_PA_CONTROLLER_VER:
+		case IDC_STATIC_PA_CONTROLLER_DATE:
 		case IDC_STATIC_IP_ADDRESS:
 		case IDC_STATIC_IO_MAP_VERSION:
 		case IDC_BUTTON_SET_HOME_OFFSET:
@@ -391,6 +454,12 @@ void CSetupSystemDlg::display_program_version()
 
 	strTemp.Format( _T("Ip Address : %s"),  pa::PPAStatus->GetThreadState()->szIpAddress );
 	((CStatic *)GetDlgItem( IDC_STATIC_IP_ADDRESS ))->SetWindowText( strTemp );
+
+	strTemp.Format(_T("PA Controller Date : %d-%d-%d"), 
+		pa::PPAStatus->GetThreadState()->nPAYear, 
+		pa::PPAStatus->GetThreadState()->nPAMonth, 
+		pa::PPAStatus->GetThreadState()->nPADay);
+	((CStatic *)GetDlgItem(IDC_STATIC_PA_CONTROLLER_DATE))->SetWindowText(strTemp);
 
 #ifdef _PA_G2400_
 	strTemp.Format( _T("I/O Map Version : PA_G2400") );

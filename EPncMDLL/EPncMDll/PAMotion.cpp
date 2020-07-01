@@ -10,8 +10,6 @@ BOOL pa::CPAMotion::STREAM_MODE_ERROR= FALSE;
 
 //////////////////////////////////////////////////////////////////////////
 
-
-
 pa::CPAMotion::CPAMotion(void)
 {
 	InitializeCriticalSection( &hCS_ );
@@ -277,7 +275,8 @@ void pa::CPAMotion::WJSS( int jog_speed )
 	PPAAsyncComm[1]->Wait( CPAAsyncComm::CMD_WJSS );
 	//////////////////////////////////////////////////////////////////////////
 	// 변수에 저장 
-	CPAAsyncComm::N_TEMP_JOG_SPEED = jog_speed;
+	//CPAAsyncComm::N_TEMP_JOG_SPEED = jog_speed;
+	PPAStatus->GetThreadState()->nJogSpeed_ = jog_speed;
 	//////////////////////////////////////////////////////////////////////////
 }
 
@@ -352,8 +351,8 @@ void pa::CPAMotion::RTCP( EN_TEACHING_POINT hTeachingPoint )
 	sprintf_s( param, 32, "%d", tp_no );
 
 	CPAAsyncComm::H_TEMP_TEACHING_POINT_NO = hTeachingPoint;
-	PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_RTCP, param );
-	PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_RTCP );
+	PPAAsyncComm[1]->SendCommand( CPAAsyncComm::CMD_RTCP, param );
+	PPAAsyncComm[1]->Wait( CPAAsyncComm::CMD_RTCP );
 }
 
 // 0:Set Teaching Point 
@@ -385,8 +384,8 @@ void pa::CPAMotion::WTCP( int index, int tp_no, double val[] )
 	//	block-loader, block-work 위치도 다운로드 하지 않는다 	
 	if( tp_no != 9 ) //&& tp_no !=10 && tp_no != 11 )
 	{
-		PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_WTCP, param );
-		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_WTCP );
+		PPAAsyncComm[1]->SendCommand( CPAAsyncComm::CMD_WTCP, param );
+		PPAAsyncComm[1]->Wait( CPAAsyncComm::CMD_WTCP );
 	}
 	else
 	{
@@ -2560,3 +2559,17 @@ void pa::CPAMotion::RND_SFSF( BOOL blocking, int using_waterflow_senor, int star
 		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_SFSF, 3000 );
 	}
 }
+
+void pa::CPAMotion::RND_WPAR( BOOL blocking, int purge_air_hold_time )
+{
+	char szParam[64];
+
+	sprintf_s( szParam, 64, "%d", purge_air_hold_time );
+	PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_WPAR, szParam );
+
+	if( blocking )
+	{
+		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_WPAR, 3000 );
+	}
+}
+

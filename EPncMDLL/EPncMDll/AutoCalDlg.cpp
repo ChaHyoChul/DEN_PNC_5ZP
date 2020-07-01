@@ -85,6 +85,30 @@ int CAutoCalDlg::WAIT_FOR_SELECT()
 	return ret; 
 }
 
+int CAutoCalDlg::WAIT_FOR_SELECT2()
+{
+	DWORD dwWaitResult = WaitForSingleObject(CAutoCalDlg::hWAIT_EVENT, 10);
+	int ret = 0;
+
+	if (dwWaitResult == WAIT_TIMEOUT)
+	{
+		ret = -1;
+	}
+	else 
+	{
+		if (CAutoCalDlg::P_AUTO_CAL_DLG)
+		{
+			ret = CAutoCalDlg::P_AUTO_CAL_DLG->nRet_;
+		}
+		else 
+		{
+			ret = IDCANCEL;
+		}
+	}
+
+	return ret;
+}
+
 //////////////////////////////////////////////////////////////////////////
 // CAutoCalDlg 대화 상자입니다.
 

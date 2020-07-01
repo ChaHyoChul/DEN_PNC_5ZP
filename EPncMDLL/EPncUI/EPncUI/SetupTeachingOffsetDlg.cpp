@@ -133,7 +133,8 @@ LRESULT CSetupTeachingOffsetDlg::OnNotifyPointDataListBox(WPARAM wparam, LPARAM 
 	int		nCurSel = LOWORD( lparam );			// low word
 	int		nCurSelItem = HIWORD( lparam );		// high word
 
-	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_RND )
+//	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_RND )
+	if (pa::GET_CURRENT_USERMODE() < pa::USER_MODE_MGR)
 	{
 		return 0;
 	}

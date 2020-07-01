@@ -38,7 +38,7 @@ class CSetupAutoLoaderDlg : public CDialogListPage
 
 	BOOL isJogging;
 
-	int		nJogSpeedRate_;	// 초기 100% 만든 후 up/down 버튼이 누렸을때, 이 값을 기준으로 변경한다 
+//	int		nJogSpeedRate_;	// 초기 100% 만든 후 up/down 버튼이 누렸을때, 이 값을 기준으로 변경한다 
 							// 화면에 들어올때 마다 100% 초기화 한다 
 
 	CPositionMiniWnd*	pPositionMiniWnd_;
