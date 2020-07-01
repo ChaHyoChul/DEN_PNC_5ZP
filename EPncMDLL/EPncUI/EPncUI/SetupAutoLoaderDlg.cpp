@@ -248,7 +248,7 @@ BOOL CSetupAutoLoaderDlg::OnInitDialog()
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_JOG_SPEED_DOWN), this, &recbutton, &PCUIrectSAL);
 
 	CString strTemp;
-	strTemp.Format( _T("%d%%"), nJogSpeedRate_ );
+	strTemp.Format( _T("%d%%"), pa::PPAStatus->GetThreadState()->nJogSpeed_ ); 
 	((CStatic*)GetDlgItem(IDC_STATIC_JOG_SPEED))->SetWindowText( strTemp );
 
 	//////////////////////////////////////////////////////////////////////////
@@ -638,16 +638,23 @@ void CSetupAutoLoaderDlg::updateState_JobButton()
 			((CButton*)GetDlgItem(IDC_BUTTON_STEP_VAL))->EnableWindow( nEnable );
 			((CButton*)GetDlgItem(IDC_BUTTON_JOG_UP))->EnableWindow( nEnable );
 			((CButton*)GetDlgItem(IDC_BUTTON_JOG_DOWN))->EnableWindow( nEnable );
-			((CButton*)GetDlgItem(IDC_BUTTON_JOG_SPEED_UP))->EnableWindow( nEnable );
-			((CButton*)GetDlgItem(IDC_BUTTON_JOG_SPEED_DOWN))->EnableWindow( nEnable );
+
+			pa::PPAStatus->GetThreadState();
+			if (theApp.IsMotorStop()) {
+				((CButton*)GetDlgItem(IDC_BUTTON_JOG_SPEED_UP))->EnableWindow( nEnable );
+				((CButton*)GetDlgItem(IDC_BUTTON_JOG_SPEED_DOWN))->EnableWindow( nEnable );
+			} else {
+				((CButton*)GetDlgItem(IDC_BUTTON_JOG_SPEED_UP))->EnableWindow( FALSE );
+				((CButton*)GetDlgItem(IDC_BUTTON_JOG_SPEED_DOWN))->EnableWindow( FALSE );
+			}
 		}
 	}
 	// Jog Speed Rate¸¦ update ÇÑ´Ù 
 	static int PREV_JOG_SPEED_RATE = -1;
-	if( PREV_JOG_SPEED_RATE != nJogSpeedRate_ ) {
-		PREV_JOG_SPEED_RATE = nJogSpeedRate_;
+	if( PREV_JOG_SPEED_RATE != pa::PPAStatus->GetThreadState()->nJogSpeed_ ) { 
+		PREV_JOG_SPEED_RATE = pa::PPAStatus->GetThreadState()->nJogSpeed_;
 		CString strTemp;
-		strTemp.Format( _T("%d%%"), nJogSpeedRate_ );
+		strTemp.Format( _T("%d%%"), PREV_JOG_SPEED_RATE );
 		((CStatic*)GetDlgItem(IDC_STATIC_JOG_SPEED))->SetWindowText( strTemp );
 	}
 }
@@ -728,13 +735,13 @@ void CSetupAutoLoaderDlg::stopJog( int axis, BOOL dir )
 
 void CSetupAutoLoaderDlg::OnBnClickedButtonJogSpeedUp()
 {
-	int nNewSpdRate = nJogSpeedRate_ + 5; 
+	int nNewSpdRate = pa::PPAStatus->GetThreadState()->nJogSpeed_ + 5; 
 	setJogSpeedRate( nNewSpdRate );
 }
 
 void CSetupAutoLoaderDlg::OnBnClickedButtonJogSpeedDown()
 {
-	int nNewSpdRate = nJogSpeedRate_ - 5; 
+	int nNewSpdRate = pa::PPAStatus->GetThreadState()->nJogSpeed_ - 5; 
 	setJogSpeedRate( nNewSpdRate );
 }
 
@@ -754,20 +761,21 @@ void CSetupAutoLoaderDlg::setMotorOverride( int nNewOvr )
 
 void CSetupAutoLoaderDlg::setJogSpeedRate( int nNewSpdRate )
 {
-	nJogSpeedRate_ = nNewSpdRate;
+	int nJogSpeedRate = nNewSpdRate;
 
-	if( nJogSpeedRate_ < 5 ) {
-		nJogSpeedRate_ = 5;
+	if( nJogSpeedRate < 5 ) {
+		nJogSpeedRate = 5;
 	} 
-	else if( nJogSpeedRate_ > 100 ) {
-		nJogSpeedRate_ = 100;
+	else if( nJogSpeedRate > 100 ) {
+		nJogSpeedRate = 100;
 	}
 
 	//////////////////////////////////////////////////////////////////////////
 	//
 	char szTemp[64];
-	sprintf_s( szTemp, 64, "WJSS %d", nJogSpeedRate_ );
+	sprintf_s( szTemp, 64, "WJSS %d", nJogSpeedRate );
 	PPNC_IPC_CLIENT->SendCommand( szTemp, 5000 );
+	pa::PPAStatus->GetThreadState()->nJogSpeed_ = nJogSpeedRate;
 	//////////////////////////////////////////////////////////////////////////
 }
 

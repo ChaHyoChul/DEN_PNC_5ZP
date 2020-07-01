@@ -553,6 +553,10 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		int nPurgeAirHoldTime = (bUsingSpindleAirPurge == TRUE) ? PConfig->pConfig_->nPurgeAirHoldTime : 0;
 		PAMotion->RND_WPAR( TRUE, nPurgeAirHoldTime );
 
+		//////////////////////////////////////////////////////////////////////////
+		// 2020.05.01 JoSpeed ¼³Á¤ 
+		PAMotion->WJSS(100);
+
 #endif
 		//////////////////////////////////////////////////////////////////////////
 	}

@@ -183,7 +183,7 @@ DWORD pa::CPAAsyncComm::DW_RECV_RUNNING_COMMAND[CMD_NUM];					//	명령을 보낸시간
 DWORD pa::CPAAsyncComm::DW_SEND_RECV_MAX[CMD_NUM];							// 
 pa::EN_COORDINATE		pa::CPAAsyncComm::H_TEMP_COORDINATE_NO;				//
 pa::EN_TEACHING_POINT	pa::CPAAsyncComm::H_TEMP_TEACHING_POINT_NO;			// 업로드한 Teaching Point 번호 
-int		pa::CPAAsyncComm::N_TEMP_JOG_SPEED = 0;								//
+//int		pa::CPAAsyncComm::N_TEMP_JOG_SPEED = 0;								//
 double	pa::CPAAsyncComm::F_TEMP_MEASURE_RESULT = 0.0;						// 
 TCHAR	pa::CPAAsyncComm::SZ_RND_ERR_MSG[256];								//
 TCHAR	pa::CPAAsyncComm::SZ_PA_CTRL_VER[128];
@@ -471,7 +471,8 @@ void pa::CPAAsyncComm::process_response( char* pResponse )
 
 		case CMD_RJSS: // Jog speed 
 			parsing_data( pDataPtr, ',', (int*)ntemp );
-			N_TEMP_JOG_SPEED = ntemp[0];
+			//N_TEMP_JOG_SPEED = ntemp[0];
+			PPAStatus->GetThreadState()->nJogSpeed_ = ntemp[0];
 			break;
 		case CMD_WJSS:
 			break;

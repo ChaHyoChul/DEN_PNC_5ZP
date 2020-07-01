@@ -283,7 +283,14 @@ BOOL CEPncUIApp::InitInstance()
 // 	P_VERSION = _T("DS-20200203-0002-debug");				// UserMode를 USER,MANAGER 만 보이도록 수정 
 // 															// Auto Cal.중 케이블 연결 다이얼로그 보이는 상태에서도 제어기 상태 읽는 기능 동작 하도록 수정
 
-	P_VERSION = _T("DS-20200203-0002-release");
+// 	P_VERSION = _T("DS-20200203-0002-release");
+	P_VERSION = _T("DS-20200203-0003-test");				// Tool 리턴중 Teaching 화면전환시 Timeout 현상 수정 
+															// RND 암호 변경
+															// Auto Cal. retry 10회 에러시 예외 
+															// Maxxlink 현결시 log 추가 
+
+	P_VERSION = _T("DS-20200203-0004-test");				// Tool 화에서 동작 중일 경우, Back 버튼 Disable 
+	P_VERSION = _T("DS-20200203-0004-release");				// Tool 화에서 동작 중일 경우, Back 버튼 Disable 
 
 
 	if( isRunningProgram() ) {

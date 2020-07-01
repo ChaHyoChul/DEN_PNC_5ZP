@@ -116,11 +116,12 @@ void CSetupTeachingDlg::StartPageWork()
 	}
 	//////////////////////////////////////////////////////////////////////////
 
-	setJogSpeedRate( 100 );		// jog speed rate를 100% 설정 한다 
+	//setJogSpeedRate( 100 );		// jog speed rate를 100% 설정 한다 => 툴 체인지 중 명령 나가면 응답 못 받음 
 
 	// Jog speed rate를 update 한다 
 	CString strTemp;
-	strTemp.Format( _T("%d%%"), nJogSpeedRate_ );
+	//strTemp.Format( _T("%d%%"), nJogSpeedRate_ );
+	strTemp.Format( _T("%d%%"), pa::PPAStatus->GetThreadState()->nJogSpeed_ );
 	((CStatic*)GetDlgItem(IDC_STATIC_JOG_SPEED))->SetWindowText( strTemp );
 
 	nJogStep_ = 0;
@@ -615,7 +616,7 @@ BOOL CSetupTeachingDlg::OnInitDialog()
 	((CButton*)GetDlgItem(IDC_BUTTON_JOG_SPEED_DOWN))->SetFont( &fntJogButton_, TRUE );
 	((CStatic*)GetDlgItem(IDC_STATIC_JOG_SPEED))->SetFont(&fntJogSpd_, TRUE);
 	CString strTemp;
-	strTemp.Format( _T("%d%%"), nJogSpeedRate_ );
+	strTemp.Format( _T("%d%%"), pa::PPAStatus->GetThreadState()->nJogSpeed_ );
 	((CStatic*)GetDlgItem(IDC_STATIC_JOG_SPEED))->SetWindowText( strTemp );
 		
 	fntManualButton_.CreateFont(
@@ -1122,10 +1123,10 @@ void CSetupTeachingDlg::updateState_JogButton()
 
 	// Jog speed rate를 update 한다 
 	static int PREV_JOGSPD_RATE = -1;
-	if( PREV_JOGSPD_RATE != nJogSpeedRate_ ) {
-		PREV_JOGSPD_RATE = nJogSpeedRate_;
+	if( PREV_JOGSPD_RATE != pa::PPAStatus->GetThreadState()->nJogSpeed_) {
+		PREV_JOGSPD_RATE = pa::PPAStatus->GetThreadState()->nJogSpeed_;
 		CString strTemp;
-		strTemp.Format( _T("%d%%"), nJogSpeedRate_ );
+		strTemp.Format( _T("%d%%"), PREV_JOGSPD_RATE );
 		((CStatic*)GetDlgItem(IDC_STATIC_JOG_SPEED))->SetWindowText( strTemp );
 	}
 
@@ -1136,10 +1137,20 @@ void CSetupTeachingDlg::updateState_JogButton()
 		nEnable = 1;
 	}
 
-	if( PREV_ENABLE != nEnable ) {
+//	if( PREV_ENABLE != nEnable ) 
+	{
 		PREV_ENABLE = nEnable;
 		for( int i = 0; i<15; i++ ) {
-			((CButton*)GetDlgItem(btnID[i]))->EnableWindow( nEnable );
+			if ((btnID[i] == IDC_BUTTON_JOG_SPEED_UP) || (btnID[i] == IDC_BUTTON_JOG_SPEED_DOWN)) {
+				if ((theApp.IsMotorStop() == TRUE) && (theApp.MotionDone(FALSE) == TRUE)) {
+					((CButton*)GetDlgItem(btnID[i]))->EnableWindow( nEnable );
+				} else {
+					((CButton*)GetDlgItem(btnID[i]))->EnableWindow( FALSE );
+				}
+			}
+			else {
+				((CButton*)GetDlgItem(btnID[i]))->EnableWindow( nEnable );
+			}
 		}
 	}
 }
@@ -2527,34 +2538,36 @@ void CSetupTeachingDlg::stopJog( pa::EN_AXIS axis, BOOL dir )
 
 void CSetupTeachingDlg::OnBnClickedButtonJogSpeedUp()
 {
-	int nNewSpdRate = nJogSpeedRate_ + 5; 
+	int nNewSpdRate = pa::PPAStatus->GetThreadState()->nJogSpeed_ + 5; 
 
 	setJogSpeedRate( nNewSpdRate );
 }
 
 void CSetupTeachingDlg::OnBnClickedButtonJogSpeedDown()
 {
-	int nNewSpdRate = nJogSpeedRate_ - 5; 
+	int nNewSpdRate = pa::PPAStatus->GetThreadState()->nJogSpeed_ - 5; 
 
 	setJogSpeedRate( nNewSpdRate );
 }
 
 void CSetupTeachingDlg::setJogSpeedRate( int nNewSpdRate )
 {
-	nJogSpeedRate_ = nNewSpdRate;
+	int nJogSpeedRate = nNewSpdRate;
 
-	if( nJogSpeedRate_ < 5 ) {
-		nJogSpeedRate_ = 5;
+	if( nJogSpeedRate < 5 ) {
+		nJogSpeedRate = 5;
 	} 
-	else if( nJogSpeedRate_ > 100 ) {
-		nJogSpeedRate_ = 100;
+	else if( nJogSpeedRate > 100 ) {
+		nJogSpeedRate = 100;
 	}
 
 	//////////////////////////////////////////////////////////////////////////
 	//
 	char szTemp[64];
-	sprintf_s( szTemp, 64, "WJSS %d", nJogSpeedRate_ );
+	sprintf_s( szTemp, 64, "WJSS %d", nJogSpeedRate );
 	PPNC_IPC_CLIENT->SendCommand( szTemp, 5000 );
+
+	pa::PPAStatus->GetThreadState()->nJogSpeed_ = nJogSpeedRate;
 	//////////////////////////////////////////////////////////////////////////
 }
 
@@ -2629,12 +2642,12 @@ LRESULT CSetupTeachingDlg::OnHcchaKeyMeg(WPARAM wparam, LPARAM lparam)
 			break;
 
 		case 187:	// JogSpd+ => '='
-			setJogSpeedRate( nJogSpeedRate_ + 5 ); 
+			setJogSpeedRate( pa::PPAStatus->GetThreadState()->nJogSpeed_ + 5 ); 
 			ret = 1; 
 			break;
 
 		case 189:	// JpgSpd- => '-'
-			setJogSpeedRate( nJogSpeedRate_ - 5 );
+			setJogSpeedRate( pa::PPAStatus->GetThreadState()->nJogSpeed_ - 5 );
 			ret = 1;
 			break;
 

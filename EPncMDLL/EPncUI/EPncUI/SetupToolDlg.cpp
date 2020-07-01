@@ -539,6 +539,7 @@ void CSetupToolDlg::updateState_MenuButton()
 	static int PREV_CLEAR_ERROR = -1;
 	static int PREV_RESET_TIME	= -1;
 	static int PREV_EDIT_TOOL	= -1;
+	static int PREV_BACK_BTN	= -1;
 	int curr_get_tool;
 	int curr_tool_return;
 	int curr_reset_toolno;
@@ -548,6 +549,7 @@ void CSetupToolDlg::updateState_MenuButton()
 	int curr_clear_error;
 	int curr_reset_time;
 	int curr_edit_tool;
+	int curr_back_btn;
 
 	BOOL isMotorStop	= pa::PPAStatus->GetPAStatus()->nRunStatus == 0 ? TRUE : FALSE; //theApp.MotionDone( TRUE ); //theApp.IsMotorStop();
 	BOOL isStopMode		= (BOOL)( pa::PPAStatus->GetRunMode() == pa::RUNMODE_STOP && isMotorStop );
@@ -567,6 +569,7 @@ void CSetupToolDlg::updateState_MenuButton()
 	curr_clear_error= (BOOL)( isStopMode && isIpcComplete && !isSpindleRun ? 1 : 0 );
 	curr_reset_time= (BOOL)( isStopMode && isIpcComplete && !isSpindleRun ? 1 : 0 );
 	curr_edit_tool = (BOOL)( isStopMode && isIpcComplete && !isSpindleRun ? 1 : 0 );
+	curr_back_btn = (BOOL)( isStopMode && isIpcComplete && !isSpindleRun ? 1 : 0);
 
 	// 4w(?_ 가 아니면 disable 시킨다 
 	curr_atcdoor_open = ( pa::MODEL_INFO.IsUsingATCDoor() == 0 ) ? 0 : curr_atcdoor_open; 
@@ -617,6 +620,11 @@ void CSetupToolDlg::updateState_MenuButton()
 	{
 		PREV_EDIT_TOOL = curr_edit_tool;
 		((CButton*)GetDlgItem(IDC_BUTTON_EDIT_TOOL))->EnableWindow( PREV_EDIT_TOOL );
+	}
+	if (PREV_BACK_BTN != curr_back_btn)
+	{
+		PREV_BACK_BTN = curr_back_btn;
+		((CButton*)GetDlgItem(IDC_BUTTON_CLOSE))->EnableWindow(PREV_BACK_BTN);
 	}
 
 	//////////////////////////////////////////////////////////////////////////

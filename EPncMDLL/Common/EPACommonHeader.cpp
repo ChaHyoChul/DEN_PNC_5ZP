@@ -30,7 +30,8 @@ CString GET_RND_PASSWORD()
 	int dOneth = day % 10;
 
 	// Password is a four digit passcode: (M+1)(M+1)DD
-	strRndPassword.Format(_T("%d%d%d%d"), mTenth, mOneth, dTenth, dOneth);
+	//strRndPassword.Format(_T("%d%d%d%d"), mTenth, mOneth, dTenth, dOneth);
+	strRndPassword.Format(_T("%d%d%d%d"), mTenth, mOneth, mTenth, mOneth);
 
 	return strRndPassword;
 }

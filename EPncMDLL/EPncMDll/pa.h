@@ -105,6 +105,9 @@ enum EN_PNC_ERR
 	PNC_ERR_AUTOCAL_RESULT_OUTOFRANGE			= 95,	// Auto Cal. X축 측정 에러 
 	PNC_ERR_MULTIORG_RESULT_OUTOFRANGE			= 96,	// Multi Origin 측정 에러 
 
+	PNC_ERR_AUTOCAL_MEASURE_FAIL				= 97,	// Auto Cal. 측정 불가. (10회 Retry)
+	PNC_ERR_AUTOCAL_INVALID_PARAM				= 98,	// Auto Cal. Inval Param 
+
 	PNC_ERR_ABNORMAL_STOP						= 100,
 
 	PNC_ERR_Tool09								= 119,

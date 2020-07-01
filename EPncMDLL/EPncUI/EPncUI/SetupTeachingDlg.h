@@ -58,7 +58,7 @@ private:
 
 	BOOL			bDontMoveJOG_AB_;		// A.B축 Jog 버튼 Interlock
 
-	int				nJogSpeedRate_;	// 초기 100% 만든 후 up/down 버튼이 누렸을때, 이 값을 기준으로 변경한다 
+//	int				nJogSpeedRate_;	// 초기 100% 만든 후 up/down 버튼이 누렸을때, 이 값을 기준으로 변경한다 
 									// 화면에 들어올때 마다 100% 초기화 한다 
 
 	BOOL	bSaveToFileButtonState_[SUB_PAGE_NUM];	// SaveToFile 버튼의 상태, 값을 수정하면 FALSE, 다운로드 및 저장하면 TRUE 

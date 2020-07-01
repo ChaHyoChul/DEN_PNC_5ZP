@@ -5344,8 +5344,11 @@ BOOL pa::CPThread::doAutoCal_AXBY( BOOL bResetStep, pa::EN_AXIS hAxis )
 				}
 			}
 			else {
-				ASSERT( FALSE );
-				AfxMessageBox( _T("Invalid parameter (3)"), MB_OK|MB_ICONERROR );
+				//ASSERT( FALSE );
+				//AfxMessageBox( _T("Invalid parameter (3)"), MB_OK|MB_ICONERROR );
+				CString strErrMsg;
+				strErrMsg.Format( _T("Auto calibration. axis no fail(%d)"), (int)hAxis );
+				throw CPException( ERR_PNC, PNC_ERR_AUTOCAL_INVALID_PARAM, (LPCTSTR)strErrMsg );
 				step = 0;
 				break;
 			}
@@ -5411,8 +5414,12 @@ BOOL pa::CPThread::doAutoCal_AXBY( BOOL bResetStep, pa::EN_AXIS hAxis )
 			if( measure_count >= 10 ) {
 				// 10회 이상 측정해도 수렴하지 않으면 에러 !
 				strLog.Format( _T("measure error !!!") );
-				AfxMessageBox( strLog, MB_OK|MB_ICONERROR );
+				//AfxMessageBox( strLog, MB_OK|MB_ICONERROR );
 				writeLog_AutoCal( strLog, TRUE );
+
+				CString strErrMsg;
+				strErrMsg.Format( _T("Auto calibration. measure fail.") );
+				throw CPException( ERR_PNC, PNC_ERR_AUTOCAL_MEASURE_FAIL, (LPCTSTR)strErrMsg );
 				step = 0;
 			}
 			else {
@@ -9312,11 +9319,21 @@ void pa::CPThread::doAutoCal_SingleAbutmentCoordinateOffset_A()
 			writeLog_AutoCal( strLog, FALSE );
 			if( MEASURE_COUNT >= 10 ) {
 				// 10회 이상 측정해도 수렴하지 않으면 에러 !
+// 				strLog.Format( _T("measure error !!!") );
+// 				AfxMessageBox( strLog, MB_OK|MB_ICONERROR );
+// 				writeLog_AutoCal( strLog, TRUE );
+// 				step = 0;
+// 				changeRunMode( RUNMODE_STOP, TRUE );
+
+				// 10회 이상 측정해도 수렴하지 않으면 에러 !
 				strLog.Format( _T("measure error !!!") );
-				AfxMessageBox( strLog, MB_OK|MB_ICONERROR );
+				//AfxMessageBox( strLog, MB_OK|MB_ICONERROR );
 				writeLog_AutoCal( strLog, TRUE );
+
+				CString strErrMsg;
+				strErrMsg.Format( _T("Auto calibration. measure fail.") );
+				throw CPException( ERR_PNC, PNC_ERR_AUTOCAL_MEASURE_FAIL, (LPCTSTR)strErrMsg );
 				step = 0;
-				changeRunMode( RUNMODE_STOP, TRUE );
 			}
 			else {
 				strLog.Format( _T("retry measure : %d"), MEASURE_COUNT );

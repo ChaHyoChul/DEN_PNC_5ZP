@@ -42,22 +42,22 @@ public:
 		CMD_RND_ATTACH,
 		CMD_RND_COMMAND,
 
-		CMD_RND_HOME,
-		CMD_RND_ORG,
-		CMD_JOG,
-		CMD_JSTOP,
-		CMD_RJSS,
-		CMD_WJSS,
-		CMD_RCFG,
-		CMD_WCFG,
-		CMD_RTCP,
-		CMD_WTCP,
-		CMD_RZOO,
-		CMD_WZOO,
-		CMD_RTHS,
-		CMD_WTHS,
-		CMD_RTLS,
-		CMD_WTLS,
+		CMD_RND_HOME,		// PAsync[0]
+		CMD_RND_ORG,		// PAsync[0]
+		CMD_JOG,			// PAsync[0]
+		CMD_JSTOP,			// PAsync[0]
+		CMD_RJSS,			// PAsync[1]
+		CMD_WJSS,			// PAsync[1]
+		CMD_RCFG,			// PAsync[1]
+		CMD_WCFG,			// PAsync[1]
+		CMD_RTCP,			// PAsync[1]
+		CMD_WTCP,			// PAsync[1]
+		CMD_RZOO,			// PAsync[1]
+		CMD_WZOO,			// PAsync[1]
+		CMD_RTHS,			// PAsync[1]
+		CMD_WTHS,			// PAsync[1]
+		CMD_RTLS,			// PAsync[1]
+		CMD_WTLS,			// PAsync[1]
 
 		CMD_IOT,
 
@@ -249,7 +249,7 @@ public:
 	static DWORD	DW_SEND_RECV_MAX[CMD_NUM];					//	명령의 응답시간 중 Max 값을 저장한다 
 	static EN_COORDINATE		H_TEMP_COORDINATE_NO;			// 업로드한 Coordinate Offset 번호 
 	static EN_TEACHING_POINT	H_TEMP_TEACHING_POINT_NO;		// 업로드한 Teaching Point 번호 
-	static int		N_TEMP_JOG_SPEED;							// 
+//	static int		N_TEMP_JOG_SPEED;							// 
 	static double	F_TEMP_MEASURE_RESULT;						// GET_MEASURE_REAULT 결과 
 	static TCHAR	SZ_RND_ERR_MSG[256];
 	static TCHAR	SZ_PA_CTRL_VER[128];						// PA 제어기 버전 저장 
