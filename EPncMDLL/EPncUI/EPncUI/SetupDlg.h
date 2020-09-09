@@ -11,6 +11,8 @@ class CSetupDlg : public CDialog
 
 	CDialogMap	hDlgMap_;	
 
+	CPoint loadDialogOffset(void);
+
 public:
 	CSetupDlg(CWnd* pParent = NULL);	// 표준 생성자입니다.
 	virtual ~CSetupDlg();

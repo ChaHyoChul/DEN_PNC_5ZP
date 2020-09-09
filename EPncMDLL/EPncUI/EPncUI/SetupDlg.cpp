@@ -102,10 +102,14 @@ BOOL CSetupDlg::OnInitDialog()
 
 	brhBackground_.CreateSolidBrush( RGB(100, 100, 100) );
 
+	CPoint ptOffset = loadDialogOffset();
+
 	CenterWindow();
 	CRect rcTemp;
 	GetWindowRect( &rcTemp );
-	MoveWindow(rcTemp.left, rcTemp.top + 97, 1280, 648);
+// 	MoveWindow(rcTemp.left, rcTemp.top + 97, 1280, 648);
+//	MoveWindow(rcTemp.left, rcTemp.top + 97-17, 1280, 648);
+	MoveWindow(rcTemp.left+ptOffset.x, rcTemp.top+97+ptOffset.y , 1280, 648);
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
@@ -224,4 +228,24 @@ LRESULT CSetupDlg::OnWindowMove(WPARAM wparam, LPARAM lparam)
 	((CSetupMultiOriginDlg*)hDlgMap_.GetDialog(_T("MultiOrg")))->PostMessage(WM_NOTIFY_WINDOW_MOVE, (WPARAM)0, (LPARAM)lparam );
 
 	return 0;
+}
+
+CPoint CSetupDlg::loadDialogOffset()
+{
+	CCEIniFile iniFile;
+	CPoint	ptRet(0, 97);
+	int		x, y;
+
+	if (iniFile.Open(INI_SETUP_DIALOG_OFFSET_PATH) == TRUE)
+	{
+		iniFile.GetValue(_T("SetupDlg"), _T("XOffset"), (int*)&x);
+		iniFile.GetValue(_T("SetupDlg"), _T("YOffset"), (int*)&y);
+		
+		ptRet.x = x;
+		ptRet.y = y;
+
+		iniFile.Close();
+	}
+
+	return ptRet;
 }
