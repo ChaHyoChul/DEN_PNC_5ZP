@@ -291,6 +291,10 @@ BOOL CEPncUIApp::InitInstance()
 
 	P_VERSION = _T("DS-20200203-0004-test");				// Tool 화에서 동작 중일 경우, Back 버튼 Disable 
 	P_VERSION = _T("DS-20200203-0004-release");				// Tool 화에서 동작 중일 경우, Back 버튼 Disable 
+	P_VERSION = _T("DS-20200203-0005-test");				// SetupDialog 위치 조정 옵셋 적용 
+															// - setup_dialog_offset.ini 파일 
+															// - [SetupDlg] XOffset=0 YOffset=-17 
+	P_VERSION = _T("DS-20200203-0005-release");				// SetupDialog 위치 조정 옵셋 적용 
 
 
 	if( isRunningProgram() ) {
