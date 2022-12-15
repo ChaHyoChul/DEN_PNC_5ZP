@@ -46,15 +46,26 @@ END_MESSAGE_MAP()
 //////////////////////////////////////////////////////////////////////////
 // CMsgDlgThread 메시지 처리기입니다.
 //////////////////////////////////////////////////////////////////////////
+CMsgDlgThread* CMsgDlgThread::_obj = NULL; 
 
 CMsgDlgThread* CMsgDlgThread::GetInstance()
 {
-	static CMsgDlgThread *obj = NULL;
+	// static CMsgDlgThread *obj = NULL;
 
-	if( obj == NULL ) {
-		obj = new CMsgDlgThread();
-		obj->CreateThread();
+	if( _obj == NULL ) {
+		_obj = new CMsgDlgThread();
+		_obj->CreateThread();
 	}
 
-	return obj;
+	return _obj;
 }
+
+void CMsgDlgThread::DeleteInstance()
+{
+	if (_obj)
+	{
+		delete _obj;
+		_obj = NULL;
+	}
+}
+

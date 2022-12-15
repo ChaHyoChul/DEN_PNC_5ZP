@@ -433,6 +433,8 @@ void CEPncUIDlg2::OnDestroy()
 		delete NewPos;
 	}
 
+	CMsgDlgThread::DeleteInstance();
+
 	CDialog::OnDestroy();
 
 	//////////////////////////////////////////////////////////////////////////

@@ -6,6 +6,7 @@
 #include "EPncUIDlg.h"
 #include "EPncUIDlg2.h"
 
+
 #ifdef _DEBUG
 #define new DEBUG_NEW
 #endif
@@ -32,6 +33,10 @@ CEPncUIApp theApp;
 
 BOOL CEPncUIApp::InitInstance()
 {
+	// 2022.12.03 
+// 	_CrtDumpMemoryLeaks();
+// 	_CrtSetBreakAlloc(3706);
+
 
 	// 표준 초기화
 	// 이들 기능을 사용하지 않고 최종 실행 파일의 크기를 줄이려면
@@ -41,6 +46,7 @@ BOOL CEPncUIApp::InitInstance()
 	// TODO: 이 문자열을 회사 또는 조직의 이름과 같은
 	// 적절한 내용으로 수정해야 합니다.
 	SetRegistryKey(_T("로컬 응용 프로그램 마법사에서 생성된 응용 프로그램"));
+
 
 // 	P_VERSION = _T("DS200-20160504-1620-release");		//
 // 	P_VERSION = _T("DS200-20160505-1200-release");			// log 사용가능 

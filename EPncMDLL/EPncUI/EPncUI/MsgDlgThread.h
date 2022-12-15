@@ -74,6 +74,8 @@ protected:
 
 public:
 
+	static CMsgDlgThread* _obj;
 	static CMsgDlgThread* GetInstance();
+	static void DeleteInstance();
 };
 

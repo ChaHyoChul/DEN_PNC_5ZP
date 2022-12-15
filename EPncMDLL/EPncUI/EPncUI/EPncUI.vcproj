@@ -68,7 +68,8 @@
 			<Tool
 				Name="VCLinkerTool"
 				LinkIncremental="2"
-				UACExecutionLevel="1"
+				EnableUAC="false"
+				UACExecutionLevel="0"
 				GenerateDebugInformation="true"
 				SubSystem="2"
 				TargetMachine="1"

@@ -218,6 +218,7 @@ void CNCFileListBoxEx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 	hDC.DrawText( strTempFilePath, &rcFilePath, DT_LEFT );
 
 	hDC.SelectObject( &hFont_ );
+	strTempFilePath.Empty();
 
 	//////////////////////////////////////////////////////////////////////////
 	// Draw FileSize 

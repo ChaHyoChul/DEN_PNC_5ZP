@@ -327,6 +327,18 @@ BOOL CSetupToolDlg::OnInitDialog()
 
 void CSetupToolDlg::OnDestroy()
 {
+	for (int i = 0; i<pa::TOOL_NUM; i++)
+	{
+		for (int j = 0; j<pa::TOOL_ROW_NUM; j++) 
+		{
+			if (pa::PSWConfig->GetConfigData()->szToolInfo[i][j])
+			{
+				delete [] pa::PSWConfig->GetConfigData()->szToolInfo[i][j];
+				pa::PSWConfig->GetConfigData()->szToolInfo[i][j] = NULL;
+			}
+		}
+	}
+
 	if ( pCanvasCE_ )
 	{
 		delete pCanvasCE_;
@@ -711,11 +723,13 @@ void CSetupToolDlg::updateState_MenuButton()
 
 void CSetupToolDlg::updateSpindleRPM()
 {
+	TCHAR szTemp[64];
 	int curr_spindle_rpm = pa::PPAStatus->GetPAStatus()->nSpindleSpeedWithOverride;
-	CString strSpindleRPM;
-	strSpindleRPM.Format(_T("%d"), curr_spindle_rpm);
-
-	((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM))->SetWindowText(strSpindleRPM);
+// 	CString strSpindleRPM;
+// 	strSpindleRPM.Format(_T("%d"), curr_spindle_rpm);
+//	((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM))->SetWindowText(strSpindleRPM);
+	wprintf_s(szTemp, 64, _T("%d"), curr_spindle_rpm);
+	((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM))->SetWindowText(szTemp);
 }
 
 void CSetupToolDlg::updateUsingTime()

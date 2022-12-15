@@ -37,6 +37,7 @@ BEGIN_MESSAGE_MAP(CAutoLoaderRefillDlg, CDialog)
 	ON_BN_CLICKED(IDC_BUTTON_START, &CAutoLoaderRefillDlg::OnBnClickedButtonStart)
 	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CAutoLoaderRefillDlg::OnBnClickedButtonClose)
 	ON_WM_TIMER()
+	ON_WM_DESTROY()
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -99,6 +100,13 @@ BOOL CAutoLoaderRefillDlg::OnInitDialog()
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
+}
+
+void CAutoLoaderRefillDlg::OnDestroy()
+{
+	fntButton_.DeleteObject();
+
+	CDialog::OnDestroy();
 }
 
 void CAutoLoaderRefillDlg::OnBnClickedButtonStart()

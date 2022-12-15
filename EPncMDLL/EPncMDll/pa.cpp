@@ -690,6 +690,9 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 
 void pa::PA_DESTROY()
 {
+	if (P_SCRN_CAPTURE) { delete P_SCRN_CAPTURE; P_SCRN_CAPTURE = NULL; }
+	if (P_REMOTE_SERVER) { delete P_REMOTE_SERVER; P_REMOTE_SERVER = NULL; }
+
 	if( PThread ) {
 		PThread->Stop();
 	}

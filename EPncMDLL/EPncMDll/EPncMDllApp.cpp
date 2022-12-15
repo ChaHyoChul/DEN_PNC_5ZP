@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "EPncMDllApp.h"
 
+
 //////////////////////////////////////////////////////////////////////////
 //
 EPNCMDLL_API CEPncMDllApp theApp;
@@ -17,6 +18,9 @@ CEPncMDllApp::~CEPncMDllApp(void)
 // App 객체를 초기화 한다 
 int CEPncMDllApp::Initialize()
 {
+// 	_CrtDumpMemoryLeaks();
+// 	_CrtSetBreakAlloc(2209);
+
 	//////////////////////////////////////////////////////////////////////////
 	// 코드가 없으면, 다이얼로그를 만들 수 없다
 	AFX_MANAGE_STATE(AfxGetStaticModuleState());

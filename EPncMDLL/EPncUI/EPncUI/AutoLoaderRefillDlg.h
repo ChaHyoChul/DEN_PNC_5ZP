@@ -42,4 +42,5 @@ public:
 	CButton hBtnClose_;
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	CButton chkAutoClose_;
+	afx_msg void OnDestroy();
 };

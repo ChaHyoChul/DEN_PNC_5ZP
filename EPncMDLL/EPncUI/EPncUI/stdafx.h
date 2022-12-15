@@ -141,3 +141,5 @@ namespace pa
     extern CPSWConfig*      PSWConfig;
 }
 
+// 2022.12.03 
+#include <crtdbg.h>

@@ -263,6 +263,8 @@ void CEPncUIDlg::OnDestroy()
 		P_NCFILE_MGR_DLG2 = NULL;
 	}
 
+	CMsgDlgThread::DeleteInstance();
+
 	CDialog::OnDestroy();
 
 	//////////////////////////////////////////////////////////////////////////
