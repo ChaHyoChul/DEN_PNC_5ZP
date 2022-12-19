@@ -1192,55 +1192,6 @@ void pa::CPAAsyncComm::parsing_rnd_status_data_each_set( char* p, EN_COMMAND cmd
 	}
 	else if( p[0]=='D' && ( p[1]=='I' || p[1]=='O') ) 
 	{
-#ifdef _PA_G2400_
-		//////////////////////////////////////////////////////////////////////////
-		// G2400 제어기를 사용할 경우, 이 곳에서 I/O 데이터 값을 읽는다 
-		//////////////////////////////////////////////////////////////////////////
-		// DI1:1,DI101:88000289,DO1:0,DO101:80002 
-		char* ptemp1 = strstr(p, ":");
-		char* ptemp2 = NULL;
-		memset((void*)sztemp, 0, sizeof(char)*32);
-		memcpy((void*)sztemp, p+2, (int)(ptemp1 - p - 2) );
-		int nChannel = atoi(sztemp);
-
-		ptemp2 = strstr(ptemp1+1, ":");
-		memset((void*)sztemp, 0, sizeof(char)*32);
-		memcpy((void*)sztemp, ptemp1+1, (ptemp2-ptemp1-1));
-		DWORD dwData = parsing_io_data(sztemp);	// sztemp에는 데이터만 전달 
-
-		if( p[1] == 'I' ) {
-			switch( nChannel )
-			{
-			case 1:		break;
-			case 101:
-				{
-					DWORD dwMask = 1;
-					for( int i = 0; i<IN_NUM; i++ ) {
-						//	for( int i = IN_NUM-1; i>=0; i-- ) {
-						pRefPAStatus_->bInput[i] = ( dwData & dwMask ) ? TRUE : FALSE;
-						dwMask <<= 1;
-					}
-				}
-				break;
-			}
-		}
-		else if( p[1] == 'O' ) {
-			switch( nChannel ) 
-			{
-			case 1:		break;
-			case 101://	pPAStatus->hOUT.out1 = (unsigned int)(dwData);
-				{
-					DWORD dwMask = 1;
-					for( int i = 0; i<OUT_NUM; i++ ) {
-						//	for( int i = OUT_NUM-1; i>=0; i-- ) {
-						pRefPAStatus_->bOutput[i] = ( dwData & dwMask ) ? TRUE : FALSE;
-						dwMask <<= 1;
-					}
-				}
-				break;
-			}
-		}
-#endif
 	}
 	else if( p[0]=='P' && p[1]=='S' )
 	{

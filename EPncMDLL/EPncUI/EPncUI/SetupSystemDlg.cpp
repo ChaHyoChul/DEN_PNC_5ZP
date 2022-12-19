@@ -172,7 +172,7 @@ BEGIN_MESSAGE_MAP(CSetupSystemDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_SOFT_LIMIT, &CSetupSystemDlg::OnBnClickedButtonSoftLimit)
 	ON_WM_SHOWWINDOW()
 	ON_BN_CLICKED(IDC_BUTTON_SPINDLE_INFO, &CSetupSystemDlg::OnBnClickedButtonSpindleInfo)
-	ON_BN_CLICKED(IDC_BUTTON_UPGRADE, &CSetupSystemDlg::OnBnClickedButtonUpgrade)
+//	ON_BN_CLICKED(IDC_BUTTON_UPGRADE, &CSetupSystemDlg::OnBnClickedButtonUpgrade)
 	ON_WM_PAINT()
 	ON_BN_CLICKED(IDC_BUTTON_SET_HOME_OFFSET, &CSetupSystemDlg::OnBnClickedButtonSetHomeOffset)
 	ON_BN_CLICKED(IDC_BUTTON_SET_HOME_OFFSET_AB, &CSetupSystemDlg::OnBnClickedButtonSetHomeOffsetAb)
@@ -461,12 +461,7 @@ void CSetupSystemDlg::display_program_version()
 		pa::PPAStatus->GetThreadState()->nPADay);
 	((CStatic *)GetDlgItem(IDC_STATIC_PA_CONTROLLER_DATE))->SetWindowText(strTemp);
 
-#ifdef _PA_G2400_
-	strTemp.Format( _T("I/O Map Version : PA_G2400") );
-#endif 
-#ifdef _PA_G1600_
 	strTemp.Format( _T("I/O Map Version : PA_G1600") );
-#endif 
 	((CStatic *)GetDlgItem( IDC_STATIC_IO_MAP_VERSION ))->SetWindowText( strTemp );
 }
 
@@ -475,7 +470,8 @@ void CSetupSystemDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 	CDialogListPage::OnShowWindow(bShow, nStatus);
 
 	// TODO: 여기에 메시지 처리기 코드를 추가합니다.
-	if( bShow ) {
+	if( bShow ) 
+	{
 		PPNC_IPC_CLIENT->UploadIPAddress();
 		display_program_version();
 	}
@@ -495,121 +491,6 @@ void CSetupSystemDlg::OnBnClickedButtonSpindleInfo()
 {
 	CSetupSystemToolInfoDlg dlg;
 	dlg.DoModal();
-}
-
-// USB의 EPnc_Upgrade 폴더에 upgrade.ini 파일을 확인
-//	필요한 파일이 다 있는지 확인 한 후, 
-//	SD Memory의 Upgrade 폴더에 복사 한다 
-// 다시 식작할때, 
-//	Startup 프로그래에서 업그레이드 파일이 있는지 확인 한 후 있으면 복사 하고
-//	파일을 모두 삭제 한다
-// 2016.12.15 
-//	장비 ID번호를 사용해서 enpc_upgrade_modelname 폴더를 찾도록 수정한다 
-void CSetupSystemDlg::OnBnClickedButtonUpgrade()
-{
-	//////////////////////////////////////////////////////////////////////////
-	// 	CString strFilePath( _T("/하드 디스크/epnc_upgrade/") );
-	// 2016.12.15 추가/수정 
-//	CString strModelName = pa::PSWConfig->GetConfigData()->szModelName;
-//	TCHAR	*pModelName = pa::PSWConfig->GetConfigData()->szModelName + 5;	// remove "MAXX "
-	TCHAR	*pModelName = pa::MODEL_INFO.GetModelName() + 5;		// remove "MAXX "
-// 	CString strFilePath( _T("/하드 디스크/epnc_upgrade_") );
-// 	strFilePath += strModelName + CString( _T("/") );
-	CString	strFilePath;
-	strFilePath.Format( _T("/하드 디스크/epnc_upgrade_%s/"), pModelName );
-	//////////////////////////////////////////////////////////////////////////
-
-	CString strIniFilePath = strFilePath + CString( _T("upgrade.ini") );
-	CString strMsg;
-	BOOL	bError = FALSE;
-
-	//////////////////////////////////////////////////////////////////////////
-	// 1. ini 파일이 있는지 확인한다 
-	if( !hcutil::IsExistFile( strIniFilePath ) ) {
-		strMsg.Format( _T("Not found upgrade.ini file") );
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-		CMsgDlgThread::GetInstance()->Wait();
-		return ;
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// 2. ini 파일에 등장하는, 업그이드 파일이 있는지 확인한다 
-	CCEIniFile	hIniFile;
-	CString		strKeyName, strValueName;
-	CString		strTemp;
-	int			nNumFile;
-
-	CString strCopyingFiles[100];
-	int		nNumCopyingFiles = 0;
-
-	hIniFile.Open( strIniFilePath );
-	
-	strKeyName.Format( _T("copy") );
-	hIniFile.GetValue( strKeyName, _T("num"), (int*)&nNumFile );
-
-	strCopyingFiles[0].Format( _T("upgrade.ini") );
-
-	for( int i = 0; i<nNumFile; i++ )
-	{
-		strValueName.Format( _T("file_%d_src"), i+1 );
-		hIniFile.GetValue( strKeyName, strValueName, (CString*)&strTemp );
-		strCopyingFiles[i+1] = strTemp;
-
-		// 파일이 있는지 확인. 하나라도 없으면 에러. 
-		strTemp = strFilePath + strTemp;
-		if( !hcutil::IsExistFile( strTemp ) ) {
-			bError = TRUE;
-			break;
-		}
-	}
-	if( bError ) {
-		strMsg.Format( _T("Upgrade file not found.\r\n(") );
-		strMsg += strTemp;
-		strMsg += CString( _T(")") );
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-		CMsgDlgThread::GetInstance()->Wait();
-		hIniFile.Close();
-		return ;
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// 3, 파일을 복사할지 여부를 확인한다 
-	strMsg.Format( _T("Do you want to upgrade program ?") );
-	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
-	CMsgDlg::EN_RET hRet = CMsgDlgThread::GetInstance()->Wait();
-	if( hRet == CMsgDlg::RET_CANCEL ) {
-		hIniFile.Close();
-		return;
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// 4. SD에 Upgrade 폴더가 없을 경우, 폴더를 만든다 
-	CString strDestFolder( UPGRADE_PATH );
-	if( !hcutil::IsExistDir( strDestFolder ) ) {
-		CreateDirectory( strDestFolder, NULL );
-		Sleep( 500 ); // 500msec 대기 
-		if( !hcutil::IsExistDir( strDestFolder ) ) {
-			// 에러 
-			strMsg.Format( _T("Fail to create upgrade folder at SD Card") );
-			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-			CMsgDlgThread::GetInstance()->Wait();
-			hIniFile.Close();
-			return ;
-		}
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// 5. 파일을 Upgrade 폴더에 복사 한다 
-	CFileCopyDlg dlg;
-
-	nNumCopyingFiles = nNumFile + 1;	// upgrade.ini 파일 포함 
-
-	dlg.SetSrcFileName(strCopyingFiles, nNumCopyingFiles );
-	dlg.SetSrcPath( strFilePath );
-	dlg.SetDstPath( strDestFolder );
-	dlg.DoModal();
-
-	hIniFile.Close();
 }
 
 #include "SetupSystemMultiOriginDlg.h"
@@ -661,18 +542,6 @@ void CSetupSystemDlg::OnPaint()
 #include "ResetOriginDlg.h"
 void CSetupSystemDlg::OnBnClickedButtonSetHomeOffset()
 {
-// 	CString strMsg;
-// 
-// 	strMsg.Format( _T("do you want to set home offset ?") );
-// 	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_INFO, strMsg );
-// 	CMsgDlg::EN_RET hRet = CMsgDlgThread::GetInstance()->Wait();
-// 
-// 	if( hRet == CMsgDlg::RET_OK )
-// 	{
-// 		// 명령 전송 
-// 		PPNC_IPC_CLIENT->SetHomeOffset();
-// 	}
-
 	CString strMsg;
 
 	strMsg.Format( _T("checking softlimit data...") );
@@ -685,8 +554,10 @@ void CSetupSystemDlg::OnBnClickedButtonSetHomeOffset()
 	double	fSoftLimit[pa::AXIS_NUM][2];
 	PPNC_IPC_CLIENT->UploadSoftLimit();
 	Sleep( 500 );
-	while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
-		if( GetTickCount() - dwTime > 10000 ) {
+	while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) 
+	{
+		if( GetTickCount() - dwTime > 10000 ) 
+		{
 			// Timeout 에러 
 			strMsg.Format( _T("timeout error occured !") );
 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
@@ -695,7 +566,8 @@ void CSetupSystemDlg::OnBnClickedButtonSetHomeOffset()
 		}
 		Sleep(100);
 	}
-	for( int i=0; i<pa::AXIS_NUM; i++ ) {
+	for( int i=0; i<pa::AXIS_NUM; i++ ) 
+	{
 		fSoftLimit[i][0] = pa::PPAStatus->GetThreadState()->fSoftLimit_[i][0];
 		fSoftLimit[i][1] = pa::PPAStatus->GetThreadState()->fSoftLimit_[i][1];
 
@@ -703,6 +575,7 @@ void CSetupSystemDlg::OnBnClickedButtonSetHomeOffset()
 		strLog.Format( _T("softlimit[%d] : %.3f %.3f"), i, fSoftLimit[i][0], fSoftLimit[i][1] );
 		writeLog( strLog );
 	}
+
 	CMsgDlgThread::GetInstance()->Hide();
 
 	//////////////////////////////////////////////////////////////////////////
@@ -721,7 +594,6 @@ void CSetupSystemDlg::OnBnClickedButtonSetHomeOffsetAb()
 
 	if( hRet == CMsgDlg::RET_OK )
 	{
-		// 명령 전송 
 		PPNC_IPC_CLIENT->SetHomeOffsetAB();
 	}
 }

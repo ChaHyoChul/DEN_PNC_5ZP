@@ -53,7 +53,7 @@ public:
 	afx_msg void OnBnClickedButtonSoftLimit();
 	afx_msg void OnShowWindow(BOOL bShow, UINT nStatus);
 	afx_msg void OnBnClickedButtonSpindleInfo();
-	afx_msg void OnBnClickedButtonUpgrade();
+//	afx_msg void OnBnClickedButtonUpgrade();
 //	afx_msg void OnBnClickedButtonMultiOrigin();
 protected:
 	virtual void PreInitDialog();

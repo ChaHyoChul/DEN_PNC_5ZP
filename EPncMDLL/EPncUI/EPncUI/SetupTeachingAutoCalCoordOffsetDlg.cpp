@@ -465,14 +465,7 @@ void CSetupTeachingAutoCalCoordOffsetDlg::updateButtonState()
 	//////////////////////////////////////////////////////////////////////////
 	// touch signal 
 	int prev_touch_signal = ((CButton*)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL))->GetCheck();
-
-#ifdef _PA_G2400_
-	int curr_touch_signal = pa::PPAStatus->GetPAStatus()->bInput[];
-#endif 
-#ifdef _PA_G1600_
 	int curr_touch_signal = pa::PPAStatus->GetPAStatus()->bInput[pa::IN10002_AutoCalibration];
-#endif 
-
 	if( prev_touch_signal != curr_touch_signal ) 
 	{
 		((CButton*)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL))->SetCheck( curr_touch_signal );
@@ -492,7 +485,6 @@ void CSetupTeachingAutoCalCoordOffsetDlg::updateButtonState()
 
 	pa::EN_RUNMODE hRunMode = pa::PPAStatus->GetRunMode();
 	int run_step = pa::PPAStatus->GetThreadState()->nRunMode_StepNo;	// >= 50000
-//	int axis_num = pa::PSWConfig->GetConfigData()->nNumAxis;
 	int axis_num = pa::MODEL_INFO.GetNumAxis();
 
 	if( axis_num == 4 || axis_num == 5 ) {

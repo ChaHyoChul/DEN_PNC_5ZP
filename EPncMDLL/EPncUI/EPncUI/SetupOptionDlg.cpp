@@ -1048,50 +1048,8 @@ void CSetupOptionDlg::updateControlState()
 	{
 		PREV_STATE = curr_state;
 
-#ifdef _PA_G2400_
-		chkUsingBlockAutoLoader_.EnableWindow( curr_state );
-		chkUsingOpPanel_.EnableWindow( curr_state );
-		chkUsingDetectBlockSensor_.EnableWindow( curr_state );
-		btnBlockGripInterval_.EnableWindow( curr_state );
-		chkUsingFlowSensor_.EnableWindow( curr_state );
-		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_TIMEOUT))->EnableWindow( curr_state );
-		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28))->EnableWindow( curr_state );
-		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2))->EnableWindow( curr_state );
-#endif 
-#ifdef _USE_AUTOLOADER_ //_PA_G1600_
-// 		// 2017.06.22 bychul2. 
-// 		switch( pa::PSWConfig->GetConfigData()->nModelID )
-// 		{
-// 		case 0:	// DS200-5Z
-// 		case 1: // DS200-4W
-// 		case 2:	// DS200-4WA
-// 		case 3:	// DS200-4WAS
-// 		case 6:	// DM200-5M
-// 		default:
-// 			chkUsingBlockAutoLoader_.EnableWindow( FALSE );
-// 			chkUsingDetectBlockSensor_.EnableWindow( FALSE );
-// 			break;
-// 		case 4:	// DM200-5P
-// 		case 5:	// DM200-5A
-// 			chkUsingBlockAutoLoader_.EnableWindow( curr_state );
-// 			chkUsingDetectBlockSensor_.EnableWindow( curr_state );
-// 			break;
-// 		}
-// 
-// 		btnBlockGripInterval_.EnableWindow( curr_state );
-// 		((CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL))->EnableWindow( curr_state );
-// 		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28))->EnableWindow( curr_state );
-// 		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2))->EnableWindow( curr_state );
-// 		((CStatic*)GetDlgItem(IDC_STATIC_SELECT_M28_OPERATION))->EnableWindow( curr_state );
-// #elif 
-// 		chkUsingBlockAutoLoader_.EnableWindow( FALSE );
-// 		chkUsingDetectBlockSensor_.EnableWindow( FALSE );
-// 		btnBlockGripInterval_.EnableWindow( FALSE );
-// 		((CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL))->EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28))->EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2))->EnableWindow( FALSE );
-// 		((CStatic*)GetDlgItem(IDC_STATIC_SELECT_M28_OPERATION))->EnableWindow( FALSE );
-// #endif 
+#ifdef _USE_AUTOLOADER_ 
+
 		// 2017.06.22 bychul2. 
 		BOOL bEnableAutoLaoder = (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE) ? FALSE : TRUE;
 		if( bEnableAutoLaoder == FALSE ) 
@@ -1108,8 +1066,6 @@ void CSetupOptionDlg::updateControlState()
 		btnBlockGripInterval_.EnableWindow( curr_state );
 		((CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL))->EnableWindow( curr_state );
 
-		// 		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28))->EnableWindow( curr_state );			// WET
-		// 		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2))->EnableWindow( curr_state );		// DRY
 		((CStatic*)GetDlgItem(IDC_STATIC_SELECT_M28_OPERATION))->EnableWindow( curr_state );	//
 		switch( pa::MODEL_INFO.GetM28Type() )
 		{
@@ -1164,26 +1120,6 @@ void CSetupOptionDlg::updateControlState()
 
 		//////////////////////////////////////////////////////////////////////////
 		// Flow Sensor ¿É¼Ç
-// 		BOOL bEnableFlowSensor = FALSE;
-// 		switch( pa::PSWConfig->GetConfigData()->nModelID )
-// 		{
-// 		case 0: // DS200-5Z
-// 			bEnableFlowSensor = FALSE;
-// 			break;
-// 		case 1:	// DS200-4W
-// 		case 2:	// DS200-4WA
-// 		case 3:	// DS200-4WAS
-// 		case 6:	// DM200-5M
-// 			bEnableFlowSensor = TRUE;
-// 			break;
-// 		case 4:	// DM200-5P
-// 		case 5:	// DM200-5A
-// 			bEnableFlowSensor = TRUE;
-// 			break;
-// 		}
-// 		chkUsingFlowSensor_.EnableWindow( bEnableFlowSensor );
-// 		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_TIMEOUT))->EnableWindow( bEnableFlowSensor );
-// 		((CStatic*)GetDlgItem(IDC_STATIC_FLOW_SENSOR_TIMEOUT))->EnableWindow( bEnableFlowSensor );
 		BOOL bEnableFlowSensor = (pa::MODEL_INFO.IsUsingFlowSensor() == 0) ? FALSE : TRUE;
 
 		chkUsingFlowSensor_.EnableWindow( bEnableFlowSensor );

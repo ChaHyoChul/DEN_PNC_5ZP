@@ -1232,12 +1232,7 @@ void CSetupTeachingDlg::updateState_ManualButton()
 
 	// Spindle State
 	static int PREV_SPINDLE_STATE = -1;
-#ifdef _PA_G2400_
-	int spindle_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT119_TOOL_CLAMP];
-#endif 
-#ifdef _PA_G1600_
 	int spindle_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp];
-#endif 
 
 	if( PREV_SPINDLE_STATE != spindle_state ) {
 		PREV_SPINDLE_STATE = spindle_state;
@@ -1248,56 +1243,9 @@ void CSetupTeachingDlg::updateState_ManualButton()
 		}
 	}
 
-	// Block State
-#ifdef _PA_G2400_
-	static int PREV_BLOCK_STATE = -1;
-	int block_state = pa::PPAStatus->GetPAStatus()->hOUT.out2.nOut117_BlockClamp;		//pmac::PState->GetPmacState()->nOut01_BlockClamp;
-
-	if( PREV_BLOCK_STATE != block_state ) {
-		PREV_BLOCK_STATE = block_state;
-		if( block_state == 0 ) {
-			btnBlockClamp_.SetWindowText( _T("Block\r\nUnclamp") );
-		} else {
-			btnBlockClamp_.SetWindowText( _T("Block\r\nClamp") );
-		}
-	}
-#endif 
-#ifdef _PA_G1600_
-	;
-#endif 
-
 	// M28/M29 
 	static int PREV_M28_M29_STATE = -1;
-#ifdef _PA_G2400_
-	int m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT106_WATER_PUMP];
-#endif 
-#ifdef _PA_G1600_
-	int m28_m29_state = 0; //pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20042_VacuumPumpOnSignal];
-// 	switch( pa::PSWConfig->GetConfigData()->nModelID )
-// 	{
-// 	case 0: 
-// 		// DS200-5Z
-// 		m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal];
-// 		break;
-// 	case 1:
-// 	case 2:
-// 	case 3:
-// 		// DS200-4W(A/S)
-// 		m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal];
-// 		break;
-// 	case 4:
-// 	case 5:
-// 	case 6:
-// 		// DM200-5P, DM200-5A, DM200-5M 
-// 		if( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 0 ) {
-// 			m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal];
-// 		} 
-// 		else {
-// 			m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal];
-// 		}
-// 		break;
-// 	}
-
+	int m28_m29_state = 0; 
 	int nType = 0;	// DRY:0, WET:1 
 	switch( pa::MODEL_INFO.GetM28Type() )
 	{
@@ -1316,8 +1264,6 @@ void CSetupTeachingDlg::updateState_ManualButton()
 	} else {
 		m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal];
 	}
-
-#endif 
 
 	if( PREV_M28_M29_STATE != m28_m29_state ) {
 		PREV_M28_M29_STATE = m28_m29_state;
@@ -2143,18 +2089,16 @@ void CSetupTeachingDlg::OnBnClickedButtonG55()
 
 void CSetupTeachingDlg::OnBnClickedButtonSpindleClamp()
 {
-#ifdef _PA_G2400_
-	if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT119_TOOL_CLAMP] != FALSE ) {
-#endif 
-#ifdef _PA_G1600_
-	if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp] != FALSE ) {
-#endif 
+	if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp] != FALSE ) 
+	{
 		//////////////////////////////////////////////////////////////////////////
 		// log
 		writeLog( _T("tool clamp button click") );
 		//////////////////////////////////////////////////////////////////////////
 		PPNC_IPC_CLIENT->ToolClamp( FALSE );	// clamp
-	} else {
+	}
+	else 
+	{
 		//////////////////////////////////////////////////////////////////////////
 		// log
 		writeLog( _T("tool unclamp click") );
@@ -2166,60 +2110,22 @@ void CSetupTeachingDlg::OnBnClickedButtonSpindleClamp()
 
 void CSetupTeachingDlg::OnBnClickedButtonBlockClmap()
 {
-#ifdef _PA_G2400_
-	if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT117_BLOCK_CLAMP] == FALSE ) {
-		//////////////////////////////////////////////////////////////////////////
-		// log
-		writeLog( _T("block clamp click") );
-		//////////////////////////////////////////////////////////////////////////
-		PPNC_IPC_CLIENT->BlockClamp( FALSE );	// clamp
-	} else {
-		//////////////////////////////////////////////////////////////////////////
-		// log
-		writeLog( _T("block unclamp click") );
-		//////////////////////////////////////////////////////////////////////////
-		PPNC_IPC_CLIENT->BlockClamp( TRUE );	// unclamp
-	}
-#endif
 }
 
 void CSetupTeachingDlg::OnBnClickedButtonM28()
 {
-#ifdef _PA_G2400_
-	if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT106_WATER_PUMP] == FALSE ) {
-#endif 
-#ifdef _PA_G1600_
 	BOOL bSignal = FALSE;
-// 	switch( pa::PSWConfig->GetConfigData()->nModelID )
-// 	{
-// 	case 0: 
-// 		// DS200-5Z
-// 		bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal];
-// 		break;
-// 	case 1:
-// 	case 2:
-// 	case 3:
-// 		// DS200-4W(A/S)
-// 		bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal];
-// 		break;
-// 	case 4:
-// 	case 5:
-// 	case 6:
-// 		// DM200-5P, DM200-5A, DM200-5M
-// 		if( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 0 ) {
-// 			bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal];
-// 		} else {
-// 			bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal];
-// 		}
-// 		break;
-// 	}
-	if( pa::MODEL_INFO.GetM28Type() == pa::SModelInfo2::M28_TYPE_DRY ) {
+
+	if( pa::MODEL_INFO.GetM28Type() == pa::SModelInfo2::M28_TYPE_DRY ) 
+	{
 		bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal];
 	}
-	else if( pa::MODEL_INFO.GetM28Type() == pa::SModelInfo2::M28_TYPE_WET ) {
+	else if( pa::MODEL_INFO.GetM28Type() == pa::SModelInfo2::M28_TYPE_WET ) 
+	{
 		bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal];
 	}
-	else if( pa::MODEL_INFO.GetM28Type() == pa::SModelInfo2::M28_TYPE_SELECT ) {
+	else if( pa::MODEL_INFO.GetM28Type() == pa::SModelInfo2::M28_TYPE_SELECT ) 
+	{
 		if( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 0 ) {
 			bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal];
 		} else {
@@ -2227,14 +2133,16 @@ void CSetupTeachingDlg::OnBnClickedButtonM28()
 		}
 	}
 
-	if( bSignal == FALSE ) {
-#endif 
+	if( bSignal == FALSE ) 
+	{
 		//////////////////////////////////////////////////////////////////////////
 		// log
 		writeLog( _T("M28 button click") );
 		//////////////////////////////////////////////////////////////////////////
 		PPNC_IPC_CLIENT->SendMDACommand( "M28" );
-	} else {
+	}
+	else 
+	{
 		//////////////////////////////////////////////////////////////////////////
 		// log
 		writeLog( _T("M29 button click") );

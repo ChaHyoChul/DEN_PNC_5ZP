@@ -1186,55 +1186,20 @@ void pa::CPAMotion::ToolClamp( EN_STATE hState )
 		ASSERT( FALSE );
 		return ;
 	}
-
-#ifdef _PA_G2400_
-	IOT( pa::OUT119_TOOL_CLAMP, nSignal );
-#endif 
-#ifdef _PA_G1600_
 	IOT( pa::OUT20040_ToolClamp, nSignal );
-#endif
 }
 
 // Block Clamp/Unclamp
 void pa::CPAMotion::BlockClamp( EN_STATE hState )
 {
-	// 	int nSignal_On = 0;
-	// 	int nSignal_Off = 0;
-	// 
-	// 	switch( hState )
-	// 	{
-	// 	case CLAMP:		nSignal_On = pa::OUT117_BLOCK_CLAMP;   nSignal_Off = pa::OUT118_BLOCK_UNCLAMP; break;
-	// 	case UNCLAMP:	nSignal_On = pa::OUT118_BLOCK_UNCLAMP; nSignal_Off = pa::OUT117_BLOCK_CLAMP;   break;
-	// 	default: 
-	// 		ASSERT( FALSE );
-	// 		return ;
-	// 	}
-	// 
-	// 	IOT( nSignal_Off, 0 );
-	// 	IOT( nSignal_On, 1 );
-
-	// 2017.06.21 
-	// bychul2 
-// 	int signal = 0;
-// 
-// 	switch( hState )
-// 	{
-// 	case CLAMP:
-// 	default:		signal = 0; break;
-// 	case UNCLAMP:	signal = 1; break;
-// 	}
-// 
-// 	IOT( pa::OUT20053_AB_Gripper_Ungrip, signal );
-
 	switch( hState )
 	{
-	case CLAMP: default:
-	//	MDA( TRUE, "M912" );
+	case CLAMP: 
+	default:
 		PPAAsyncComm[0]->SendCommand( (CPAAsyncComm::EN_COMMAND)CPAAsyncComm::CMD_M912 );
 		PPAAsyncComm[0]->Wait((CPAAsyncComm::EN_COMMAND)CPAAsyncComm::CMD_M912);
 		break;
 	case UNCLAMP:
-	//	MDA( TRUE, "M913" );
 		PPAAsyncComm[0]->SendCommand( (CPAAsyncComm::EN_COMMAND)CPAAsyncComm::CMD_M913 );
 		PPAAsyncComm[0]->Wait((CPAAsyncComm::EN_COMMAND)CPAAsyncComm::CMD_M913);
 		break;
@@ -1255,19 +1220,17 @@ void pa::CPAMotion::ATCDoor( EN_STATE hState )
 		return ;
 	}
 
-#ifdef _PA_G2400_
-	IOT( pa::OUT120_ATC_DOOR_OPEN, nSignal );
-#endif 
-#ifdef _PA_G1600_
 	if( pa::MODEL_INFO.IsUsingATCDoor() )
 	{
-		if( nSignal == 0 ) {
+		if( nSignal == 0 ) 
+		{
 			MDA( TRUE, "M702" );	// Close
-		} else {
+		}
+		else
+		{
 			MDA( TRUE, "M701" );	// Open
 		}
 	}
-#endif 
 }
 
 // 2016.12.19
@@ -1275,28 +1238,10 @@ void pa::CPAMotion::ATCDoor( EN_STATE hState )
 //	M28/M29 매크로 사용으로 수정 한다 
 void pa::CPAMotion::ClearRoom( BOOL bOn )
 {
-// #ifdef _PA_G2400_
-// 	;
-// #endif
-// #ifdef _PA_G1600_
-// 	if( bOn ) {
-// 		IOT( pa::OUT20041_RoomCleaning, 1 );
-// 		Sleep(500);
-// 		IOT( pa::OUT20047_VacuumPumpOnSignal, 1 );
-// 	}
-// 	else {
-// 		IOT( pa::OUT20047_VacuumPumpOnSignal, 0 );
-// 		Sleep(500);
-// 		IOT( pa::OUT20041_RoomCleaning, 0 );
-// 	}
-// #endif 
-#ifdef _PA_G2400_
-	;
-#endif 
-#ifdef _PA_G1600_
 	if( bOn )
 	{
-		if( pa::MODEL_INFO.IsUsingCleanRoomSol() ) {
+		if( pa::MODEL_INFO.IsUsingCleanRoomSol() ) 
+		{
 			// DS200-5Z일 경우,
 			IOT( pa::OUT20041_RoomCleaning, 1 );
 		}
@@ -1309,12 +1254,12 @@ void pa::CPAMotion::ClearRoom( BOOL bOn )
 		// M29 
 		MDA( TRUE, "M29" );
 		Sleep( 500 );
-		if( pa::MODEL_INFO.IsUsingCleanRoomSol() ) {
+		if( pa::MODEL_INFO.IsUsingCleanRoomSol() ) 
+		{
 			// DS200-5Z일 경우,
 			IOT( pa::OUT20041_RoomCleaning, 0 );
 		}
 	}
-#endif 
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -1378,36 +1323,6 @@ void pa::CPAMotion::UploadSoftLimit()
 
 void pa::CPAMotion::DownloadSoftLimit()
 {
-// 	double ftemp[20];
-// 
-// 	NOT_CHECK_STATUS = TRUE;
-// 
-// 	Sleep( 3000 );
-// 
-// 	try 
-// 	{
-// 		RDISABLE();
-// 	}
-// 	catch( CPException& e )
-// 	{
-// 	}
-// 
-// 	for( int i = 0; i<PConfig->pConfig_->nNumAxis; i++ ) {
-// 		ftemp[i] = PPAStatus->GetThreadState()->fSoftLimit_[i][0];
-// 	}
-// 	WMAXL( ftemp );
-// 
-// 	for( int i = 0; i<PConfig->pConfig_->nNumAxis; i++ ) {
-// 		ftemp[i] = PPAStatus->GetThreadState()->fSoftLimit_[i][1];
-// 	}
-// 	WMINL( ftemp );
-// 
-// 	RENABLE();
-// 
-// 	Sleep( 5000 );
-// 
-// 	NOT_CHECK_STATUS = FALSE;
-
 	double	ftemp[20][2];
 	int		nNumAxis = pa::MODEL_INFO.GetNumAxis();
 
@@ -1415,7 +1330,8 @@ void pa::CPAMotion::DownloadSoftLimit()
 
 	Sleep( 3000 );
 
-	try {
+	try 
+	{
 		RDISABLE();
 	}
 	catch( CPException& e ) {

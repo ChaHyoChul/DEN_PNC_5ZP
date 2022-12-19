@@ -222,13 +222,8 @@ void CSetupIODlg::initialize_inputlistbox()
 	// 데이터 추가 
 	//////////////////////////////////////////////////////////////////////////
 	CCEIniFile	hIniFile;
-#ifdef _PA_G2400_
-	CString		strPath = CString(CONFIG_FILEPATH) + CString(_T("\\Input_g2400.ini"));
-#endif
-#ifdef _PA_G1600_
 	CString strPath;
 	strPath = CString(CONFIG_FILEPATH) + CString(_T("\\")) + CString(pa::MODEL_INFO.GetInputFileName());
-#endif
 	CString		strKeyname;
 	int			nNum = 0;
 
@@ -283,13 +278,8 @@ void CSetupIODlg::initialize_outputlistbox()
 	// 데이터 추가 
 	//////////////////////////////////////////////////////////////////////////
 	CCEIniFile	hIniFile;
-#ifdef _PA_G2400_
-	CString		strPath = CString(CONFIG_FILEPATH) + CString(_T("\\output_g2400.ini"));
-#endif
-#ifdef _PA_G1600_
 	CString strPath;
 	strPath = CString(CONFIG_FILEPATH) + CString(_T("\\")) + CString(pa::MODEL_INFO.GetOutputFileName());
-#endif
 	CString		strKeyname;
 	int			nNum = 0;
 

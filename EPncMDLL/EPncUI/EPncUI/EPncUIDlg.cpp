@@ -1,4 +1,4 @@
-// EPncUIDlg.cpp : 구현 파일
+c// EPncUIDlg.cpp : 구현 파일
 //
 
 #include "stdafx.h"
@@ -989,12 +989,9 @@ void CEPncUIDlg::doButtonToolClampUnclamp()
 	// log 
 	writeLog( _T("tool clamp/unclamp button click") );
 	//////////////////////////////////////////////////////////////////////////
-#ifdef _PA_G2400_
-	if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT119_TOOL_CLAMP] == FALSE ) {
-#endif 
-#ifdef _PA_G1600_
-	if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp] == FALSE ) {
-#endif 
+	if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp] == FALSE ) 
+	{
+
 		PPNC_IPC_CLIENT->ToolClamp( TRUE );
 		//////////////////////////////////////////////////////////////////////////
 		// 언-클램프일 경우, 툴번호를 리셋 한다 
@@ -1002,29 +999,16 @@ void CEPncUIDlg::doButtonToolClampUnclamp()
 		writeLog( _T("reset tool no.") );
 		//////////////////////////////////////////////////////////////////////////
 		PPNC_IPC_CLIENT->SendMDACommand( "M139" );
-	} else {
+	} 
+	else 
+	{
 		PPNC_IPC_CLIENT->ToolClamp( FALSE );
 	}
 }
 
 void CEPncUIDlg::doButtonBlockGripUngrip()
 {
-#ifdef _PA_G2400_
-	//////////////////////////////////////////////////////////////////////////
-	// log 
-	writeLog( _T("block grib/ungrib button click") );
-	//////////////////////////////////////////////////////////////////////////
-	if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT117_BLOCK_CLAMP] == FALSE &&
-		pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT118_BLOCK_UNCLAMP] != FALSE )
-	{
-		// Clamp 상태. Unclamp 명령 전송
-		PPNC_IPC_CLIENT->BlockClamp( FALSE );
-	}
-	else {
-		// Unclamp 상태. Clamp 명령 전송 
-		PPNC_IPC_CLIENT->BlockClamp( TRUE );
-	}
-#endif 
+
 }
 
 #include "PasswordDlg.h"
@@ -1666,26 +1650,14 @@ void CEPncUIDlg::updateButtonState()
 		// tool 버튼 
 		btn_ena[nIndex] = ( hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
 		btn_blk[nIndex]	= 0;
-#ifdef _PA_G2400_
-		btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT119_TOOL_CLAMP] != FALSE ) ? 1 : 0;
-#endif 
-#ifdef _PA_G1600_
 		btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp] != FALSE ) ? 1 : 0;
-#endif 
 		nIndex++;
 
 		//////////////////////////////////////////////////////////////////////////
 		// block 버튼 
-#ifdef _PA_G2400_
-		btn_ena[nIndex]	= ( hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-		btn_blk[nIndex] = 0;
-		btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT117_BLOCK_CLAMP] == FALSE ) ? 0 : 1;
-#endif 
-#ifdef _PA_G1600_
 		btn_ena[nIndex] = 0;
 		btn_blk[nIndex] = 0;
 		btn_sel[nIndex] = 0;
-#endif 
 		nIndex++;
 
 		//////////////////////////////////////////////////////////////////////////

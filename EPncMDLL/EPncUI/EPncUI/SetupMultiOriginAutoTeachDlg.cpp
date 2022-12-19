@@ -361,20 +361,7 @@ void CSetupMultiOriginAutoTeachDlg::update_control_state()
 	//////////////////////////////////////////////////////////////////////////
 	// touch signal 
 	int prev_touch_signal = ((CButton*)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL2))->GetCheck();
-
-#ifdef _IO_MAP_VER1_
-	int curr_touch_signal = pmac::PState->GetPmacState()->nIn04_AutoCalibration_TouchSignal;
-#endif 
-#ifdef _IO_MAP_VER2_
-	int curr_touch_signal = pmac::PState->GetPmacState()->nIn04_AutoCalibration_TouchSignal;
-#endif
-
-#ifdef _PA_G2400_
-	int curr_touch_signal = pa::PPAStatus->GetPAStatus()->bInput[];
-#endif 
-#ifdef _PA_G1600_
 	int curr_touch_signal = pa::PPAStatus->GetPAStatus()->bInput[pa::IN10002_AutoCalibration];
-#endif
 
 	if( prev_touch_signal != curr_touch_signal ) 
 	{

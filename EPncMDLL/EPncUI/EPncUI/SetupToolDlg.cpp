@@ -645,47 +645,24 @@ void CSetupToolDlg::updateState_MenuButton()
 
 	// tool clamp
 	static int PREV_NAME_TOOL_CLAMP = -1;
-#ifdef _PA_G2400_
-	int curr_name_tool_clamp = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT119_TOOL_CLAMP];
-#endif 
-#ifdef _PA_G1600_
 	int curr_name_tool_clamp = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp];
-#endif 
-	if( PREV_NAME_TOOL_CLAMP != curr_name_tool_clamp ) {
+
+	if( PREV_NAME_TOOL_CLAMP != curr_name_tool_clamp ) 
+	{
 		PREV_NAME_TOOL_CLAMP = curr_name_tool_clamp;
 		if( curr_name_tool_clamp != 0 ) {
 			// clamp
-//			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetCheck(1);
 			isToolClamp_ = TRUE;
 			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nClamp") );
 		}
 		else {
 			// unclamp
-//			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetCheck(0);
 			isToolClamp_ = FALSE;
 			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nUnclamp") );
 		}
 	}
 
 	// atc door 
-#ifdef _PA_G2400_
-	static int PREV_NAME_ATC_DOOR = -1;
-	int curr_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN102_ATC_DOOR_CLOSE];
-	if( PREV_NAME_ATC_DOOR != curr_atc_door ) {
-		PREV_NAME_ATC_DOOR = curr_atc_door;
-		if( curr_atc_door != 0 ) {
-			// open
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
-		} 
-		else {
-			// close
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(1);
-			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
-		}
-	}
-#endif
-#ifdef _PA_G1600_
 	static int PREV_NAME_ATC_DOOR = -1;
 	if( PREV_ATCDOOR_OPEN != 0 )
 	{
@@ -696,14 +673,12 @@ void CSetupToolDlg::updateState_MenuButton()
 			if( curr_name_atc_door != 0 )
 			{
 				// open 
-//				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
 				isATCOpened_ = FALSE;
 				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
 			}
 			else 
 			{
 				// close 
-//				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(1);
 				isATCOpened_ = TRUE;
 				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
 			}
@@ -711,23 +686,17 @@ void CSetupToolDlg::updateState_MenuButton()
 	}
 	else 
 	{
-//		((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetCheck(0);
 		isATCOpened_ = FALSE;
 		if( pa::MODEL_INFO.IsUsingATCDoor() == 0 ) {
 			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("") );
 		}
 	}
-#endif 
-
 }
 
 void CSetupToolDlg::updateSpindleRPM()
 {
 	TCHAR szTemp[64];
 	int curr_spindle_rpm = pa::PPAStatus->GetPAStatus()->nSpindleSpeedWithOverride;
-// 	CString strSpindleRPM;
-// 	strSpindleRPM.Format(_T("%d"), curr_spindle_rpm);
-//	((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM))->SetWindowText(strSpindleRPM);
 	wprintf_s(szTemp, 64, _T("%d"), curr_spindle_rpm);
 	((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM))->SetWindowText(szTemp);
 }
@@ -945,27 +914,6 @@ void CSetupToolDlg::OnBnClickedCheckSpindleRun()
 
 void CSetupToolDlg::OnBnClickedCheckAtcDoor()
 {
-#ifdef _PA_G2400_
-	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN102_ATC_DOOR_CLOSE] != FALSE ) {
-		//////////////////////////////////////////////////////////////////////////
-		// log
-		writeLog( _T("atc door open button click") );
-		//////////////////////////////////////////////////////////////////////////
-		// atc door가 닫혀 있음. Door Open  
-		PPNC_IPC_CLIENT->ATCDoor( TRUE ); //FALSE ); //TRUE );
-	}
-	else {
-		//////////////////////////////////////////////////////////////////////////
-		// log
-		writeLog( _T("atc door close button click") );
-		//////////////////////////////////////////////////////////////////////////
-		// atc door가 열려 있음. Door Close
-		PPNC_IPC_CLIENT->ATCDoor( FALSE ); //TRUE ); //FALSE );
-	}
-#endif
-#ifdef _PA_G1600_
-	// DS200-5Z : ATC Door 없음 
-	// DS200-4W : ATC Door 있음 
 	if( pa::MODEL_INFO.IsUsingATCDoor() )
 	{
 		if (isATCOpened_ == FALSE)
@@ -978,16 +926,17 @@ void CSetupToolDlg::OnBnClickedCheckAtcDoor()
 			isATCOpened_ = FALSE;
 		}
 
- 		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_] == FALSE ) {
+ 		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_] == FALSE ) 
+		{
  			// open 되어 있으므로, close 한다 
  			PPNC_IPC_CLIENT->ATCDoor( FALSE );
  		} 
- 		else {
+ 		else 
+		{
  			// close 되어 있으므로 open 한다 
  			PPNC_IPC_CLIENT->ATCDoor( TRUE );
  		}
 	}
-#endif
 }
 
 void CSetupToolDlg::OnBnClickedButtonClearError()

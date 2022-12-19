@@ -771,12 +771,14 @@ void pa::PA_DESTROY()
 void pa::INIT_TOTAL_SPINDLE_RUN_TIME()
 {
 // 	TCHAR	*PATH = _T("/Flash Disk/rnd");	//_T("/SD Card/EPNC/rnd")
-	TCHAR	*PATH = _T("..\\..\\Data\\EPnc\\rnd");
+//	TCHAR	*PATH = _T("..\\..\\Data\\EPnc\\rnd");
+	TCHAR	*PATH = INI_SPINDLE_RUNTIME_PATH;
 	FILE *pf = _tfopen( PATH, _T("rb") );
 
 	if( pf == NULL ) {
 // 		pf = _tfopen( _T("/SD Card/EPNC/rnd"), _T("wb") );
-		pf = _tfopen( _T("..\\..\\Data\\EPnc\\rnd"), _T("wb") );
+//		pf = _tfopen( _T("..\\..\\Data\\EPnc\\rnd"), _T("wb") );
+		pf = _tfopen(INI_SPINDLE_RUNTIME_PATH, _T("wb"));
 		PPAStatus->GetThreadState()->dwTOTAL_SPINDLE_RUN_TIME = 0;
 		SAVE_TOTAL_SPINDLE_RUN_TIME();
 	}
@@ -789,7 +791,8 @@ void pa::INIT_TOTAL_SPINDLE_RUN_TIME()
 void pa::SAVE_TOTAL_SPINDLE_RUN_TIME()
 {
 // 	TCHAR	*PATH = _T("/Flash Disk/rnd");	//_T("/SD Card/EPNC/rnd")
-	TCHAR	*PATH = _T("..\\..\\Data\\EPnc\\rnd");
+//	TCHAR	*PATH = _T("..\\..\\Data\\EPnc\\rnd");
+	TCHAR	*PATH = INI_SPINDLE_RUNTIME_PATH;
 	FILE *pf = _tfopen( PATH, _T("wb") );
 
 	if( pf == NULL )
@@ -803,12 +806,14 @@ void pa::SAVE_TOTAL_SPINDLE_RUN_TIME()
 void pa::INIT_CLEAN_SPINDLE_RUN_TIME()
 {
 // 	TCHAR	*PATH = _T("/Flash Disk/clean");	//_T("/SD Card/EPNC/rnd")
-	TCHAR	*PATH = _T("..\\..\\Data\\EPnc\\clean");
+// 	TCHAR	*PATH = _T("..\\..\\Data\\EPnc\\clean");
+	TCHAR	*PATH = INI_SPINDLE_CLEAN_PATH;
 	FILE *pf = _tfopen( PATH, _T("rb") );
 
 	if( pf == NULL ) {
 // 		pf = _tfopen( _T("/SD Card/EPNC/clean"), _T("wb") );
-		pf = _tfopen( _T("..\\..\\Data\\EPnc\\clean"), _T("wb") );
+//		pf = _tfopen( _T("..\\..\\Data\\EPnc\\clean"), _T("wb") );
+		pf = _tfopen( INI_SPINDLE_CLEAN_PATH, _T("wb") );
 		PPAStatus->GetThreadState()->dwCLEAN_SPINDLE_RUN_TIME = 0;
 		SAVE_CLEAN_SPINDLE_RUN_TIME();
 	}
@@ -829,7 +834,8 @@ void pa::INIT_CLEAN_SPINDLE_RUN_TIME()
 void pa::SAVE_CLEAN_SPINDLE_RUN_TIME()
 {
 //	TCHAR	*PATH = _T("/Flash Disk/clean");	//_T("/SD Card/EPNC/rnd")
-	TCHAR	*PATH = _T("..\\..\\Data\\EPnc/clean");
+// 	TCHAR	*PATH = _T("..\\..\\Data\\EPnc/clean");
+	TCHAR	*PATH = INI_SPINDLE_CLEAN_PATH;
 	FILE *pf = _tfopen( PATH, _T("wb") );
 
 	if( pf == NULL )

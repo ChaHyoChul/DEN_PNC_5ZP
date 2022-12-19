@@ -32,36 +32,14 @@ void CSetupMenuDlg::StartPageWork()
 {
 	BOOL bEnableButton = FALSE;
 	
-#ifdef _PA_G2400_
-	if( pa::PAutoLoader && pa::PAutoLoader->IsUsingAutoLoader() ) {
-		bEnableButton = TRUE;
-	}
-#endif 
-#ifdef _PA_G1600_
-// 	switch( pa::PSWConfig->GetConfigData()->nModelID )
-// 	{
-// 	case 0:	// DS200-5Z
-// 	case 1:	// DS200-4W
-// 	case 2:	// DS200-4WA
-// 	case 3:	// DS200-4WAS
-// 		bEnableButton = FALSE;
-// 		break;
-// 	case 4:	// DS200-5P
-// 		bEnableButton = TRUE;
-// 		break;
-// 	}
-#endif 
-//	((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetCheck( theApp.bNoNeedEnterPassword_ );
 	isNoNeedPassword_ = theApp.bNoNeedEnterPassword_;
 
 	//////////////////////////////////////////////////////////////////////////
 	//
-//	if( pa::USER_MODE < pa::USER_MODE_RND )
 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_RND )
 	{
 		((CButton*)GetDlgItem(IDC_BUTTON_TERM))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->ShowWindow( FALSE );
-//		((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetCheck( FALSE );
 		isNoNeedPassword_ = FALSE;
 	}
 	else 
@@ -85,7 +63,6 @@ void CSetupMenuDlg::StopPageWork()
 
 	((CButton*)GetDlgItem(IDC_BUTTON_AUTOLOADER))->EnableWindow( bEnableButton );
 
-//	((CButton *)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetCheck( theApp.bNoNeedEnterPassword_ );
 	isNoNeedPassword_ = theApp.bNoNeedEnterPassword_;
 
 	//////////////////////////////////////////////////////////////////////////
@@ -94,7 +71,6 @@ void CSetupMenuDlg::StopPageWork()
 	{
 		((CButton*)GetDlgItem(IDC_BUTTON_TERM))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->ShowWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->SetCheck( FALSE );
 		isNoNeedPassword_ = FALSE;
 	}
 	else 
@@ -102,7 +78,6 @@ void CSetupMenuDlg::StopPageWork()
 		((CButton*)GetDlgItem(IDC_BUTTON_TERM))->EnableWindow( TRUE );
 		((CButton*)GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD))->ShowWindow( TRUE );
 	}
-
 }
 
 void CSetupMenuDlg::UpdatePage()

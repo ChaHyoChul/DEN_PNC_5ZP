@@ -5,7 +5,7 @@
 namespace pa
 {
 //////////////////////////////////////////////////////////////////////////
-class CPMotion;
+//class CPMotion;
 class CTransform;
 
 class CPThread : public CGeneralThread

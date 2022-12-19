@@ -23,6 +23,7 @@ protected:
 
 	hcipc::CSharedMem		*pShMemItemLocationState_;
 	ItemLocationState		*pItemLocationState_;
+
 public:
 	ACAutoLoader();
 	virtual ~ACAutoLoader() = 0;

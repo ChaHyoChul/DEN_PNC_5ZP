@@ -2133,87 +2133,6 @@ void CEPncUIDlg2::doButtonTool()
 
 void CEPncUIDlg2::doButtonBlock()
 {
-#ifdef _PA_G2400_
-	//////////////////////////////////////////////////////////////////////////
-	// log 
-	writeLog( _T("block grib/ungrib button click") );
-	//////////////////////////////////////////////////////////////////////////
-	if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT117_BLOCK_CLAMP] == FALSE && pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT118_BLOCK_UNCLAMP] != FALSE ) {
-		// Clamp 상태. Unclamp 명령 전송
-		PPNC_IPC_CLIENT->BlockClamp( FALSE );
-	}
-	else {
-		// Unclamp 상태. Clamp 명령 전송 
-		PPNC_IPC_CLIENT->BlockClamp( TRUE );
-	}
-#endif
-#ifdef _PA_G1600_
-	// not using block 
-	// DS200-5Z의 경우, Vacuum-Room으로 사용한다 
-	// DS200-4W(A/S)의 경우, Water pump를 사용한다 
-	// DS200-5P의 경우, Block Clamp/Unclamp로 사용한다 
-// 	switch( pa::PSWConfig->GetConfigData()->nModelID )
-// 	{
-// 	case 0:	// DS200-5Z
-// 		if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20041_RoomCleaning] == FALSE ) {
-// 			// start room clearning 
-// 			PPNC_IPC_CLIENT->CleanRoom( TRUE );
-// 		}
-// 		else {
-// 			// stop romm clearning 
-// 			PPNC_IPC_CLIENT->CleanRoom( FALSE );
-// 		}
-// 		break;
-// 
-// 	case 1:	// DS200-4W
-// 	case 2:	// DS200-4WA
-// 	case 3:	// DS200-4WAS
-// 		if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal] == FALSE ) {
-// 			// start water pump 
-// 			PPNC_IPC_CLIENT->CleanRoom( TRUE );
-// 		}
-// 		else {
-// 			// stop water pump
-// 			PPNC_IPC_CLIENT->CleanRoom( FALSE );
-// 		}
-// 		break;
-// 
-// 	case 6:	// DM200-5M. Select 상태에 따라 WET or DRY
-// 		if( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 0 ) {
-// 			// WET
-// 			if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal] == FALSE ) {
-// 				// start water pump 
-// 				PPNC_IPC_CLIENT->CleanRoom( TRUE );
-// 			}
-// 			else {
-// 				// stop water pump
-// 				PPNC_IPC_CLIENT->CleanRoom( FALSE );
-// 			}
-// 		} 
-// 		else if( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 1 ) { 
-// 			// DRY
-// 			if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal] == FALSE ) {
-// 				// start water pump 
-// 				PPNC_IPC_CLIENT->CleanRoom( TRUE );
-// 			}
-// 			else {
-// 				// stop water pump
-// 				PPNC_IPC_CLIENT->CleanRoom( FALSE );
-// 			}
-// 		}
-// 		break;
-// 
-// 	case 4:	// DM200-5P
-// 	case 5:	// DM200-5A
-// 		if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip] == 0 ) {
-// 			// 0이면 Grip 상태. 언그립 한다 
-// 			PPNC_IPC_CLIENT->BlockClamp( FALSE );
-// 		} else {
-// 			// 1이면 Ungrip 상태. 그립 한다 
-// 			PPNC_IPC_CLIENT->BlockClamp( TRUE );
-// 		}
-// 		break;
-// 	}
 	if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE)
 	{
 		pa::SModelInfo2::EN_M28_TYPE	hM28Type = pa::SModelInfo2::M28_TYPE_DRY;
@@ -2273,7 +2192,6 @@ void CEPncUIDlg2::doButtonBlock()
 			PPNC_IPC_CLIENT->BlockClamp(TRUE);
 		}
 	}
-#endif 
 }
 
 void CEPncUIDlg2::doButtonNcFileAdd()
@@ -2414,23 +2332,6 @@ void CEPncUIDlg2::doButtonToolCollet()
 	bToolButtonPressed_ = FALSE;
 	pa::PPAStatus->GetThreadState()->bOperationScreen_ToolButtonPressed = bToolButtonPressed_;
 
-#ifdef _PA_G2400_
-	if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT119_TOOL_CLAMP] == FALSE )
-	{
-		PPNC_IPC_CLIENT->ToolClamp( TRUE );
-		//////////////////////////////////////////////////////////////////////////
-		// 언-클램프일 경우, 툴번호를 리셋 한다 
-		// log
-		writeLog( _T("reset tool no.") );
-		//////////////////////////////////////////////////////////////////////////
-		PPNC_IPC_CLIENT->SendMDACommand( "M139" );
-	}
-	else 
-	{
-		PPNC_IPC_CLIENT->ToolClamp( FALSE );
-	}
-#endif
-#ifdef _PA_G1600_
 	if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp] == FALSE )
 	{
 		PPNC_IPC_CLIENT->ToolClamp( TRUE );
@@ -2444,7 +2345,6 @@ void CEPncUIDlg2::doButtonToolCollet()
 	{
 		PPNC_IPC_CLIENT->ToolClamp( FALSE );
 	}
-#endif
 }
 
 void CEPncUIDlg2::doButtonToolATCDoor()
@@ -2456,22 +2356,6 @@ void CEPncUIDlg2::doButtonToolATCDoor()
 	bToolButtonPressed_ = FALSE;
 	pa::PPAStatus->GetThreadState()->bOperationScreen_ToolButtonPressed = bToolButtonPressed_;
 
-#ifdef _PA_G2400_
-	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN102_ATC_DOOR_CLOSE] == FALSE )
-	{
-		// open 되어 있으므로, close 한다 
-		PPNC_IPC_CLIENT->ATCDoor( FALSE );
-	}
-	else 
-	{
-		// close 되어 있으므로, open 한다 
-		PPNC_IPC_CLIENT->ATCDoor( TRUE );
-	}
-#endif
-#ifdef _PA_G1600_
-	// DS200-5Z		: ATC Door 없음 
-	// DS200-4W(A/S): ATC Door 있음 
-	// ModelInfo의 ATCDoor 속성을 확인하도록 수정 
 	if (pa::MODEL_INFO.IsUsingATCDoor())
 	{
 		if (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_] == FALSE)
@@ -2485,7 +2369,6 @@ void CEPncUIDlg2::doButtonToolATCDoor()
 			PPNC_IPC_CLIENT->ATCDoor( TRUE );
 		}
 	}
-#endif
 }
 
 void CEPncUIDlg2::doButtonToolReturn()
@@ -2792,7 +2675,6 @@ void CEPncUIDlg2::updateButtonState()
 		btn_sel[nIndex] = 0;
 		nIndex++;
 
-
 		// File List View is open.
 		if ( pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) {
 			pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_HIDE );
@@ -2934,51 +2816,9 @@ void CEPncUIDlg2::updateButtonState()
 		} else {
 			if( pOperButtonsEx_[OPER_BTN_BLOCK]->IsWindowVisible() == FALSE && !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_SHOW ); }
 		}
-// 		btn_ena[nIndex] = ( bOriginComplete && bIsReady && pa::PAutoLoader->IsUsingAutoLoader() && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+		//btn_ena[nIndex] = ( bOriginComplete && bIsReady && pa::PAutoLoader->IsUsingAutoLoader() && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
 		btn_blk[nIndex] = 0;
-#ifdef _PA_G2400_
-		btn_ena[nIndex] = ( bOriginComplete && bIsReady && pa::PAutoLoader->IsUsingAutoLoader() && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-		btn_sel[nIndex] = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT117_BLOCK_CLAMP] != FALSE ) ? 1 : 0;
-#endif 
-#ifdef _PA_G1600_
 		btn_sel[nIndex] = 0;
-
-// 		switch( pa::PSWConfig->GetConfigData()->nModelID )
-// 		{
-// 		case 0: // DS200-5Z
-//  			btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-//  			btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal] != FALSE ) ? 1 : 0;
-// 			break;
-// 		case 1: // DS200-4W
-// 		case 2: // DS200-4WA
-// 		case 3: // DS200-4WAS
-// 			btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-// 			btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal] != FALSE ) ? 1 : 0;
-// 			break;
-// 		case 6:	// DM200-5M
-// 			btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-// 			if( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 0 ) {
-// 				// WET
-// 				btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal] != FALSE ) ? 1 : 0;
-// 			}
-// 			else if( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 1 ) {
-// 				// DRY 
-// 				btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal] != FALSE ) ? 1 : 0;
-// 			}
-// 			break;
-// 		case 4:	// DM200-5P
-// 			btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-// 			btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip] == FALSE ) ? 1 : 0;
-// 			break;
-// 		case 5:	// DM200-5A
-// 			btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-// 			btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip] == FALSE ) ? 0 : 1;
-// 			break;
-// 		default:
-// 			btn_ena[nIndex] = 0;
-// 			btn_sel[nIndex] = 0;
-// 			break;
-// 		}
 
 		if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE)
 		{
@@ -3009,7 +2849,6 @@ void CEPncUIDlg2::updateButtonState()
 			btn_ena[nIndex] = (bOriginComplete && bIsReady && hRunMode==pa::RUNMODE_STOP) ? 1 : 0;
 			btn_sel[nIndex] = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip]==FALSE) ? 0 : 1;
 		}
-#endif
 		nIndex++;
 
 		//////////////////////////////////////////////////////////////////////////
@@ -3053,38 +2892,11 @@ void CEPncUIDlg2::updateButtonState()
 			//////////////////////////////////////////////////////////////////////////
 			// Tool -> Collet 
 			btn_ena[nIndex] = ( bOriginComplete && bIsReady && !bIsSpindleRun && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-#ifdef _PA_G2400_
-			btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT119_TOOL_CLAMP] != FALSE ) ? 0 : 1;
-#endif 
-#ifdef _PA_G1600_
 			btn_sel[nIndex] = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp] != FALSE ) ? 0 : 1;
-#endif
 			nIndex++;
 
 			//////////////////////////////////////////////////////////////////////////
 			// Tool -> ATC-Door
-#ifdef _PA_G2400_
-			btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-			btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT120_ATC_DOOR_OPEN] == TRUE ) ? 1 : 0;
-#endif 
-#ifdef _PA_G1600_
-// 			switch( pa::PSWConfig->GetConfigData()->nModelID )
-// 			{
-// 			case 0:	// DS200-5Z
-// 				btn_ena[nIndex] = 0;
-// 				btn_sel[nIndex] = 0; 
-// 				break;
-// 			case 1:	// DS200-4W
-// 			case 2:	// DS200-4WA
-// 			case 3:	// DS200-4WAS
-// 			case 4:	// DM200-5P
-// 			case 5: // DM200-5A
-// 			case 6:	// DM200-5M
-// 				btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-// 				btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_] == TRUE ) ? 1 : 0;
-// 				break;
-// 			}
-
 			if (pa::MODEL_INFO.IsUsingATCDoor())
 			{
 				btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
@@ -3095,7 +2907,6 @@ void CEPncUIDlg2::updateButtonState()
 				btn_ena[nIndex] = 0;
 				btn_sel[nIndex] = 0; 
 			}
-#endif 
 			nIndex++;
 
 			//////////////////////////////////////////////////////////////////////////
@@ -3118,7 +2929,8 @@ void CEPncUIDlg2::updateButtonState()
 		}
 		//////////////////////////////////////////////////////////////////////////
 
-#else 
+#else // HAS_MACHINE 
+
 	for( int i = 0; i<OPER_BTN_NUM; i++ )
 	{
 		btn_ena[i] = 1;
@@ -3129,7 +2941,8 @@ void CEPncUIDlg2::updateButtonState()
 		// open 버튼 
 		btn_sel[OPER_BTN_OPEN] = ( pa::PNCFileMgr->GetCurrentWorkNCFileIndex() != -1 ) ? 1 : 0;
 	}
-#endif 
+
+#endif // HAS_MACHINE
 
 	//////////////////////////////////////////////////////////////////////////
 	// 2017.06.19
@@ -3656,14 +3469,7 @@ void CEPncUIDlg2::updateUsbMemConnectDisp()
 void CEPncUIDlg2::updateBlockExistDisp()
 {
 	static int PREV_STATE = -1;
-
-#ifdef _PA_G2400_
-	int curr_state = pa::PPAStatus->GetPAStatus()->bInput[pa::IN111_MODEL_BLOCK_EXIST];
-#endif
-#ifdef _PA_G1600_
-	// 	int curr_state = 0;
 	int curr_state = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock];
-#endif
 
 	if( pIconWnd_[STATUS_ICON_BLOCK] != NULL )
 	{

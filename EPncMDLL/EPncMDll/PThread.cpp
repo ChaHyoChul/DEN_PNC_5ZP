@@ -1025,33 +1025,12 @@ void pa::CPThread::checkState()
 		}
 	} 
 
-	//////////////////////////////////////////////////////////////////////////
-	// RUNMODE_RUN일 경우, Push-Limit 센서 상태를 확인 
-	/*
-	if( TRUE )
-	{
-#ifdef _PA_G2400_
-#endif
-#ifdef _PA_G1600_
-		int nATCPushLimitSensor = PPAStatus->GetPAStatus()->bInput[IN20010_AtcPushLimit];
-#endif
-		BOOL bIsRunning = ( PPAStatus->GetPAStatus()->nRunStatus == pa::PA_RUN_STATUS_RUN || PPAStatus->GetPAStatus()->nRunStatus == pa::PA_RUN_STATUS_PAUSE )
-							|| ( PPAStatus->GetPAStatus()->nMDCode == 3 );	// MDCode = [OFF/AUTO/STEP/MDA]
-			
-		if( (nATCPushLimitSensor != 0) &&
-			(hRunMode == RUNMODE_RUN || hRunMode == RUNMODE_TORUN || hRunMode == RUNMODE_TOSTOP || (hRunMode == RUNMODE_STOP && bIsRunning)) )
-		{
-			PAMotion->EMO( PNC_ERR_ATC_PUSH_LIMIT_SENSOR );
-		//	throw CPException( ERR_PNC, PNC_ERR_ATC_PUSH_LIMIT_SENSOR, _T("") );
-		}
-	}
-	*/
-
 #ifdef _USE_AUTOLOADER_
 	// 블록 감지 센서 확인 
-	if( hRunMode == RUNMODE_RUN && PConfig->pConfig_->bUsingDetectBlock && bIsSensingExistBlock_ ) {
-		if( PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock] == FALSE ) {
-			// 블록 감지 에러 
+	if( hRunMode == RUNMODE_RUN && PConfig->pConfig_->bUsingDetectBlock && bIsSensingExistBlock_ ) 
+	{
+		if( PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock] == FALSE ) 
+		{
 			throw CPException( ERR_PNC, PNC_ERR_BLOCK_NOT_DETECT, _T("") );
 		}
 	}
@@ -1297,165 +1276,7 @@ pa::CPThread::EN_CHECK_NC_CODE pa::CPThread::checkNCCode( char* pNCCode, int* pn
 
 void pa::CPThread::checkOpPanel()
 {
-#ifdef _PA_G2400_
-	static DWORD BTN_DELAY = 500;
-	static DWORD BTN_TIME = GetTickCount();
-	BOOL	bBtnProcess = FALSE;
-	BOOL	bRet = TRUE;
-	CString strErrMsg;
-	pa::EN_RUNMODE hRunMode = pa::PPAStatus->GetRunMode();
 
-	//////////////////////////////////////////////////////////////////////////
-	//
-	if( PConfig->pConfig_->bUsingOpPanel == FALSE ) {
-		return ;
-	}
-	//////////////////////////////////////////////////////////////////////////
-
-	//////////////////////////////////////////////////////////////////////////
-	// ERROR RESET. 스위치 입력 처리 
-	//////////////////////////////////////////////////////////////////////////
-	static int PREV_OPPANEL_BTN_ALARMCLEAR = -1;
-	int currOpPanelBtnAlarmClear = PPAStatus->GetPAStatus()->bInput[pa::IN115_ALARM_CLEAR_SWITCH];
-	
-	if( PREV_OPPANEL_BTN_ALARMCLEAR != currOpPanelBtnAlarmClear ) {
-		PREV_OPPANEL_BTN_ALARMCLEAR = currOpPanelBtnAlarmClear;
-		if( (BTN_TIME-GetTickCount()) < BTN_DELAY ) { return ; }
-		if( PREV_OPPANEL_BTN_ALARMCLEAR == 0 && hRunMode == RUNMODE_ERROR ) {
-			//////////////////////////////////////////////////////////////////////////
-			// log
-			writeLog_OpPanel( _T("oppanel reset button press") );
-			//////////////////////////////////////////////////////////////////////////
-			// 에러 리셋 
-			PMotion->ErrorReset();
-			bBtnProcess = TRUE;
-		}
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// RUN. 스위치 입력 처리 
-	//////////////////////////////////////////////////////////////////////////
-	CString strLog;
-	static int PREV_OPPANEL_BTN_RUN = -1;
-	int currOpPanelBtnRun = PPAStatus->GetPAStatus()->bInput[pa::IN113_RUN_SWITCH];
-
-	if( PREV_OPPANEL_BTN_RUN != currOpPanelBtnRun ) {
-		PREV_OPPANEL_BTN_RUN = currOpPanelBtnRun;
-		if( (BTN_TIME-GetTickCount()) < BTN_DELAY ) { return ; }
-		if( PREV_OPPANEL_BTN_RUN == 0 ) //&& ( hRunMode_ == RunMode_Stop || hRunMode_ == RunMode_Pause ) ) {
-		{
-			//////////////////////////////////////////////////////////////////////////
-			// log
-			writeLog_OpPanel( _T("oppanel run button press") );
-			//////////////////////////////////////////////////////////////////////////
-			switch( hRunMode )
-			{
-			case pa::RUNMODE_PAUSE:
-				//////////////////////////////////////////////////////////////////////////
-				// log
-				writeLog_OpPanel( _T("run from pause mode") );
-				//////////////////////////////////////////////////////////////////////////
-				DoRun(-1);
-				bBtnProcess = TRUE;
-				break;
-			case pa::RUNMODE_STOP:
-				{
-					int		nStartLine = 0;
-					BOOL	bRun = TRUE;
-					if( PPAStatus->GetThreadState()->bIsOpenNCFile )
-					{
-						// 열려 있는 파일이 있으면, 이어서 실행 
-						nStartLine = PPAStatus->GetThreadState()->hNCFileInfo.machining_lines;
-						if( nStartLine > 0 ) {
-							nStartLine -= 1;
-						}
-						//////////////////////////////////////////////////////////////////////////
-						// log 
-						strLog.Format( _T("run from continuous [line:%d]"), nStartLine );
-						writeLog_OpPanel( strLog );
-						//////////////////////////////////////////////////////////////////////////
-					}
-					else 
-					{
-						// 열려 있는 파일이 없으면, 첵크된 파일을 찾아 처음부터 실행 
-						int nNCFileIndex = PNCFileMgr->FindFirstCheckingNCFileIndex();
-						if( nNCFileIndex != -1 )
-						{
-							//////////////////////////////////////////////////////////////////////////
-							// log 
-							strLog.Format( _T("open ncfile(%d), and run from begining"), nNCFileIndex );
-							writeLog_OpPanel( strLog );
-							//////////////////////////////////////////////////////////////////////////
-							// 파일을 Open 한다 
-							if( OpenNCFile( nNCFileIndex, strErrMsg ) == FALSE )
-							{
-								// 에러.
-								throw CPException( ERR_PNC, PNC_ERR_FILE_OPEN, (LPCTSTR)strErrMsg );
-							}
-							nStartLine = 0;
-						}
-						else 
-						{
-							// 첵크된 파일도 없으면, 작업할 파일이 없다는 메시지 박스를 띄운다 
-							bRun = FALSE;
-							//////////////////////////////////////////////////////////////////////////
-							// log 
-							strLog.Format( _T("not selected ncfile") );
-							writeLog_OpPanel( strLog );
-							//////////////////////////////////////////////////////////////////////////
-						}
-					}
-					
-					if( bRun )
-					{
-						DoRun( nStartLine );
-					}
-				}
-
-				bBtnProcess = TRUE;
-
-				break;
-			}
-		}
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// STOP. 스위치 입력 처리 
-	//////////////////////////////////////////////////////////////////////////
-	static int PREV_OPPANEL_BTN_STOP = -1;
-	int currOpPanelBtnStop = PPAStatus->GetPAStatus()->bInput[IN114_STOP_SWITCH];
-	if( PREV_OPPANEL_BTN_STOP != currOpPanelBtnStop ) {
-		PREV_OPPANEL_BTN_STOP = currOpPanelBtnStop;
-		if( (BTN_TIME-GetTickCount()) < BTN_DELAY ) { return ; }
-		if( PREV_OPPANEL_BTN_STOP == 0 ) {
-			//////////////////////////////////////////////////////////////////////////
-			// log
-			P_LOG->WriteLog( CLog::TYPE_OPER, 8, _T("oppanel stop button press") );
-			//////////////////////////////////////////////////////////////////////////
-			switch( hRunMode )
-			{
-			case pa::RUNMODE_PAUSE:
-				DoStop(TRUE);
-				bBtnProcess = TRUE;
-				break;
-			case pa::RUNMODE_RUN:
-				DoPause();
-				bBtnProcess = TRUE;
-				break;
-			}
-		}
-	}
-
-	if( bBtnProcess ) {
-		BTN_TIME = GetTickCount();
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// 스위치 LED 처리 
-	//////////////////////////////////////////////////////////////////////////
-	// Rotary buffer가 열려있는 경우, 통신 에러가 발생할 수 있기 때문에
-	// LED의 On/Off는 toRun, toStop, toError 같은 함수에서 처리 한다 
-#endif
 }
 
 /** 
@@ -1464,7 +1285,6 @@ void pa::CPThread::checkOpPanel()
 void pa::CPThread::checkDoorOpen()
 {
 	static int PREV_DOOR_STATE = -1;		// 0:닫힘. 1:열림 
-// 	static int nDoorCode = 0;
 	static int N_DOOR_CODE = 0;			
 
 	pa::EN_RUNMODE hRunMode = PPAStatus->GetThreadState()->hRunMode;
@@ -1494,17 +1314,6 @@ void pa::CPThread::checkDoorOpen()
 
 	//////////////////////////////////////////////////////////////////////////
 
-#ifdef _PA_G2400_
-	if( PREV_DOOR_STATE != PPAStatus->GetPAStatus()->bInput[pa::IN105_FRONT_DOOR_CLOSE] ) {
-		if( PREV_DOOR_STATE == 0 && PPAStatus->GetPAStatus()->bInput[pa::IN105_FRONT_DOOR_CLOSE] != 0 ) {
-			N_DOOR_CODE = 1;
-		}
-		else if( PREV_DOOR_STATE == 0 && PPAStatus->GetPAStatus()->bInput[pa::IN105_FRONT_DOOR_CLOSE] == 0 ) {
-			N_DOOR_CODE = 2;
-		}
-	}
-#endif 
-#ifdef _PA_G1600_
 	if( PREV_DOOR_STATE != IN2007_FRONTDOORCHECK ) {
 		if( PREV_DOOR_STATE != 0 && IN2007_FRONTDOORCHECK == 0 ) {
 			// door is open 		
@@ -1516,54 +1325,9 @@ void pa::CPThread::checkDoorOpen()
 		}
 		PREV_DOOR_STATE = IN2007_FRONTDOORCHECK; 
 	}
-#endif 
 
 	if( N_DOOR_CODE == 1 )
 	{
-#ifdef _PA_G2400_
-		// Front Door 열림 
-		if( PPAStatus->GetPAStatus()->bInput[pa::IN116_INTERLOCK_SWITCH] == 0 )
-		{
-			//////////////////////////////////////////////////////////////////////////
-			// log 
-			writeLog_Door( _T("front door is open but interlock switch is off") );
-			//////////////////////////////////////////////////////////////////////////
-			// Interlock S/W가 꺼진 상태이면, 아무것도 안함 
-			;
-		}
-		else 
-		{
-			// Run 중이었으면 Pause 상태로 전환, ToRun, ToStop 상태이면 Stop 상태로 전환 
-			if( hRunMode == pa::RUNMODE_RUN )
-			{
-				// pause 상태로 전환 
-				DoPause();
-				//////////////////////////////////////////////////////////////////////////
-				// log 
-				writeLog_Door( _T("front door is open. change runmode to pause") );
-				//////////////////////////////////////////////////////////////////////////
-			}
-			else if( hRunMode==pa::RUNMODE_TOSTOP || hRunMode==pa::RUNMODE_TORUN )
-			{
-				// stop 상태로 전환 
-				DoStop( TRUE );
-				//////////////////////////////////////////////////////////////////////////
-				// log 
-				writeLog_Door( _T("front door is open. change runmode to stop") );
-				//////////////////////////////////////////////////////////////////////////
-			}
-			else 
-			{
-				//////////////////////////////////////////////////////////////////////////
-				// log 
-				writeLog_Door( _T("front door is open. change runmode to emo") );
-				//////////////////////////////////////////////////////////////////////////
-			//	pa::PMotion->EMO( PNC_ERR_INTERNAL_EMO_OPEN_DOOR );
-				throw CPException( ERR_PNC, PNC_ERR_OPEN_DOOR, _T("") );
-			}
-		}
-#endif 
-#ifdef _PA_G1600_
 		// Run 중이었으면 Pause 상태로 전환, ToRun, ToStop 상태이면 Stop 상태로 전환 
 		if( hRunMode == pa::RUNMODE_RUN )
 		{
@@ -1581,10 +1345,6 @@ void pa::CPThread::checkDoorOpen()
 		{
 			// stop 상태로 전환 
 			DoStop( TRUE );
-			//////////////////////////////////////////////////////////////////////////
-			// log 
-		//	writeLog_Door( _T("front door is open. change runmode to stop") );
-			//////////////////////////////////////////////////////////////////////////
 		}
 		else 
 		{
@@ -1596,14 +1356,11 @@ void pa::CPThread::checkDoorOpen()
 			//	pa::PMotion->EMO( PNC_ERR_INTERNAL_EMO_OPEN_DOOR );
 			throw CPException( ERR_PNC, PNC_ERR_OPEN_DOOR, _T("") );
 		}
-#endif 
+
 	}
 	else if( N_DOOR_CODE == 2 )
 	{
-		//////////////////////////////////////////////////////////////////////////
-		// log 
-	//	writeLog_Door( _T("front door is close") );
-		//////////////////////////////////////////////////////////////////////////
+
 	}
 }
 
@@ -2656,29 +2413,10 @@ void pa::CPThread::doToRun2()
 		step = 30;
 		break;
 
-#ifdef _PA_G2400_
-	case 30:
-		if( PPAStatus->GetPAStatus()->bInput[pa::IN102_ATC_DOOR_CLOSE] == 0 ) {
-			// ATC DOOR를 닫는다 (M702) 
-			PAMotion->MDA( "M702" );
-			step = 40;
-		} else {
-			step = 100;
-		}
-		break;
-	case 40:
-		if( PAMotion->MotionDone( CPAAsyncComm::CMD_RND_MDA, TRUE ) == TRUE ) {
-			step = 100;
-		}
-		break;
-#endif 
-#ifdef _PA_G1600_
 		// DS200-5Z일 경우, 집진기를 Spindle 쪽으로 돌린다 
 	case 30:
-	//	if(pa::PConfig)
 		step = 100;
 		break;
-#endif 
 
 	case 100:
 		//////////////////////////////////////////////////////////////////////////
@@ -2687,7 +2425,6 @@ void pa::CPThread::doToRun2()
 		step = ( nStartLineNo_ > 1) ? 190 : 3000;
 		if( step == 3000 ) {
 			// 처음부터 시작일 경우, 작업 시간을 초기화 한다
-		//	PPAStatus->GetThreadState()->dwRunningTime = 0;
 			PPAStatus->ResetRunningTime();
 		}
 		PPAStatus->GetThreadState()->dwFirstHalfRunningTime = 0;
@@ -4300,52 +4037,12 @@ void pa::CPThread::writeLog_UploadData( LPCTSTR logMsg )
 
 void pa::CPThread::change_external_button_led( pa::EN_RUNMODE runMode )
 {
-// 	int	nCurrSpindleAirPurge = 0;
-
-#ifdef _PA_G2400_
-	switch( runMode )
-	{
-	case pa::RUNMODE_INIT:
-		PAMotion->IOT( pa::OUT113_RUN_LAMP, 1 );
-		PAMotion->IOT( pa::OUT114_STOP_LAMP, 1 );
-		PAMotion->IOT( pa::OUT115_ALARM_CLEAR_LAMP, 1 );
-		nCurrSpindleAirPurge_ = 1;
-		break;
-
-	case pa::RUNMODE_TORUN:
-	case pa::RUNMODE_RUN:
-	case pa::RUNMODE_PAUSE:
-	case pa::RUNMODE_TOSTOP:
-		PAMotion->IOT( pa::OUT113_RUN_LAMP, 1 );
-		PAMotion->IOT( pa::OUT114_STOP_LAMP, 0 );
-		PAMotion->IOT( pa::OUT115_ALARM_CLEAR_LAMP, 0 );
-		nCurrSpindleAirPurge_ = 1;
-		break;
-
-	case pa::RUNMODE_STOP:
-		PAMotion->IOT( pa::OUT113_RUN_LAMP, 0 );
-		PAMotion->IOT( pa::OUT114_STOP_LAMP, 1 );
-		PAMotion->IOT( pa::OUT115_ALARM_CLEAR_LAMP, 0 );
-		nCurrSpindleAirPurge_ = 0;
-		break;
-
-	case pa::RUNMODE_ERROR:
-		PAMotion->IOT( pa::OUT113_RUN_LAMP, 0 );
-		PAMotion->IOT( pa::OUT114_STOP_LAMP, 0 );
-		PAMotion->IOT( pa::OUT115_ALARM_CLEAR_LAMP, 1 );
-		nCurrSpindleAirPurge_ = 0;
-		break;
-	}
-#endif 
-#ifdef _PA_G1600_
 	switch( runMode )
 	{
 	case pa::RUNMODE_INIT:
 		PAMotion->IOT( pa::OUT20044_LampGreen, 1 );
 		PAMotion->IOT( pa::OUT20045_LampBlue, 1 );
 		PAMotion->IOT( pa::OUT20046_LampRed, 1 );
-// 		nCurrSpindleAirPurge_ = 1;
-// 		PREV_SPINDLE_AIR_PURGE_ = -1;
 		break;
 
 	case pa::RUNMODE_TORUN:
@@ -4355,119 +4052,21 @@ void pa::CPThread::change_external_button_led( pa::EN_RUNMODE runMode )
 		PAMotion->IOT( pa::OUT20044_LampGreen, 1 );
 		PAMotion->IOT( pa::OUT20045_LampBlue, 0 );
 		PAMotion->IOT( pa::OUT20046_LampRed, 0 );
-// 		nCurrSpindleAirPurge_ = 1;
-// 		PREV_SPINDLE_AIR_PURGE_ = -1;
 		break;
 
 	case pa::RUNMODE_STOP:
 		PAMotion->IOT( pa::OUT20044_LampGreen, 0 );
 		PAMotion->IOT( pa::OUT20045_LampBlue, 1 );
 		PAMotion->IOT( pa::OUT20046_LampRed, 0 );
-// 		nCurrSpindleAirPurge_ = 0;
-// 		dwSpindleAirPurgeOffTime_ = GetTickCount() + ( 3 * 1000 );	// 시간이 넘어가면 바로 꺼질 수 있다 24일 마다 한번씩...)
-// 		PREV_SPINDLE_AIR_PURGE_ = -1;
 		break;
 
 	case pa::RUNMODE_ERROR:
 		PAMotion->IOT( pa::OUT20044_LampGreen, 0 );
 		PAMotion->IOT( pa::OUT20045_LampBlue, 0 );
 		PAMotion->IOT( pa::OUT20046_LampRed, 1 );
-// 		nCurrSpindleAirPurge_ = 0;									// ERROR 모드에서도 Purge Air를 끈다 
-// 		dwSpindleAirPurgeOffTime_ = GetTickCount() + ( 3 * 1000 );	// 
-// 		PREV_SPINDLE_AIR_PURGE_ = -1;
 		break;
 	}
-
-	//////////////////////////////////////////////////////////////////////////
-// 	if( pa::PConfig->pConfig_->bUsingSpindleAirPurge == FALSE )
-// 	{
-// 		// Spindle Air Purge를 자동으로 끄는 모드가 아니라면, 
-// 		// 계속 켜놓는다 
-// 		nCurrSpindleAirPurge_ = 1;
-// 		dwSpindleAirPurgeOffTime_ = 0;
-// 		PREV_SPINDLE_AIR_PURGE_ = -1;
-// 	}
-	//////////////////////////////////////////////////////////////////////////
-
-#endif
-
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// 모드에 따라 spindle air purge 조정 
-// 	nCurrSpindleAirPurge = pa::PConfig->pConfig_->bUsingSpindleAirPurge ? nCurrSpindleAirPurge : 1;
-// 
-// 	if( PREV_SPINDLE_AIR_PURGE_ != nCurrSpindleAirPurge )
-// 	{
-// 		PREV_SPINDLE_AIR_PURGE_ = nCurrSpindleAirPurge;
-// 		
-// 		if( PREV_SPINDLE_AIR_PURGE_ == 0 )
-// 		{
-// 			TRACE( _T("Spindle Air Purge -> OFF\n") );
-// #ifdef _PA_G2400_
-// 			PAMotion->IOT( pa::OUT110_SPINDLE_AIR_BLOW, 0 );
-// #endif 
-// #ifdef _PA_G1600_
-// // 			PAMotion->IOT( pa::OUT20035_PurgeAirOpen, 0 );
-// // 			PAMotion->IOT( pa::OUT20036_PurgeAirClose, 1 );
-// 			// 2016.08.01. Air Purge를 바로 끄지 않고, 30초 후에 끄도록 한다 
-// 
-// #endif
-// 		}
-// 		else 
-// 		{
-// 			TRACE( _T("Spindle Air Purge -> ON\n") );
-// #ifdef _PA_G2400_
-// 			PAMotion->IOT( pa::OUT110_SPINDLE_AIR_BLOW, 1 );
-// #endif 
-// #ifdef _PA_G1600_
-// 			PAMotion->IOT( pa::OUT20035_PurgeAirOpen, 1 );
-// 			PAMotion->IOT( pa::OUT20036_PurgeAirClose, 0 );
-// #endif 
-// 		}
-// 	}
-// 	/////////////////////////////////////////////////////////////////////////
 }
-
-// void pa::CPThread::checkSpindleAirPurge()
-// {
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// STOP 모드에서만 동작 
-// 	// ERROR 모드에서도 동작 (2016.08.01)
-// 	if( PPAStatus->GetRunMode() == pa::RUNMODE_STOP || PPAStatus->GetRunMode() == pa::RUNMODE_ERROR )
-// 	{
-// 		int nCurrSpindleAirPurge = 0;
-// 
-// 		nCurrSpindleAirPurge = pa::PConfig->pConfig_->bUsingSpindleAirPurge ? nCurrSpindleAirPurge : 1;
-// 
-// 		if( PREV_SPINDLE_AIR_PURGE_ != nCurrSpindleAirPurge )
-// 		{
-// 			PREV_SPINDLE_AIR_PURGE_ = nCurrSpindleAirPurge;
-// 
-// 			if( PREV_SPINDLE_AIR_PURGE_ == 0 )
-// 			{
-// 				TRACE( _T("Spindle Air Purge -> OFF\n") );
-// #ifdef _PA_G2400_
-// 				PAMotion->IOT( pa::OUT110_SPINDLE_AIR_BLOW, 0 );
-// #endif 
-// #ifdef _PA_G1600_
-// 				PAMotion->IOT( pa::OUT20035_PurgeAirOpen,  0 );
-// 				PAMotion->IOT( pa::OUT20036_PurgeAirClose, 1 );
-// #endif 
-// 			}
-// 			else 
-// 			{
-// 				TRACE( _T("Spindle Air Purge -> ON\n") );
-// #ifdef _PA_G2400_
-// 				PAMotion->IOT( pa::OUT110_SPINDLE_AIR_BLOW, 1 );
-// #endif 
-// #ifdef _PA_G1600_
-// 				PAMotion->IOT( pa::OUT20035_PurgeAirOpen,  1 );
-// 				PAMotion->IOT( pa::OUT20036_PurgeAirClose, 0 );
-// #endif 
-// 			}
-// 		}
-// 	}
-// 	/////////////////////////////////////////////////////////////////////////
-// }
 
 // Stop/Error 모드에서 일정시간이 지나면, Air Purge가 꺼지도록 수정 
 void pa::CPThread::checkSpindleAirPurge()
@@ -4478,7 +4077,6 @@ void pa::CPThread::checkSpindleAirPurge()
 	static int nPREV_M28 = -1;				// water pump/vacuum 상태 off:0 on:1
 	static int nPREV_AUTO_AIR_PURGE = 0;	// 0으로 초기화 
 	int d18 = PConfig->pConfig_->nAirPurge_AutoOff_Time_Minute;	// SW Config에서 설정
-// 	int d18 = 3;	// 3분 => 테스트용으로 시간을 3분으로 줄였음  
 
 	//////////////////////////////////////////////////////////////////////////
 	// 
@@ -4492,11 +4090,6 @@ void pa::CPThread::checkSpindleAirPurge()
 			nPREV_AUTO_AIR_PURGE = 1;
 			PREV_SPINDLE_AIR_PURGE_ = nCurrSpindleAirPurge_;
 			tmSpindleAirPurgeOffTime_ = 0;
-// 			PAMotion->IOT( pa::OUT20035_PurgeAirOpen,  1 );
-// 			PAMotion->IOT( pa::OUT20036_PurgeAirClose, 0 );
-// 			TRACE( _T("===>>> AIR PURGE ON \n") );
-// 			Sleep( 250 );
-// 			PAMotion->IOT( pa::OUT20035_PurgeAirOpen,  0 );
 
 			TRACE( _T("===>>> AIR PURGE ON \n") );
 			PAMotion->SendMotionCommand(pa::CPAAsyncComm::CMD_M131, TRUE);
@@ -4602,13 +4195,8 @@ void pa::CPThread::checkSpindleAirPurge()
 			// air purge on
 			PREV_SPINDLE_AIR_PURGE_ = nCurrSpindleAirPurge_;
 			tmSpindleAirPurgeOffTime_ = 0;
-// 			PAMotion->IOT( pa::OUT20035_PurgeAirOpen,  1 );
-// 			PAMotion->IOT( pa::OUT20036_PurgeAirClose, 0 );
-// 			TRACE( _T("===>>> AIR PURGE ON \n") );
-// 			Sleep( 250 );
-// 			PAMotion->IOT( pa::OUT20035_PurgeAirOpen,  0 );
 
- 			TRACE( _T("===>>> AIR PURGE ON \n") );
+			TRACE( _T("===>>> AIR PURGE ON \n") );
 			PAMotion->SendMotionCommand(pa::CPAAsyncComm::CMD_M131, TRUE);
 		}
 		else if( nCurrSpindleAirPurge_ == 0 && tmSpindleAirPurgeOffTime_ != 0 )
@@ -4619,13 +4207,8 @@ void pa::CPThread::checkSpindleAirPurge()
 			{
 				PREV_SPINDLE_AIR_PURGE_	= nCurrSpindleAirPurge_;
 				tmSpindleAirPurgeOffTime_ = 0;
-// 				PAMotion->IOT( pa::OUT20035_PurgeAirOpen,  0 );
-// 				PAMotion->IOT( pa::OUT20036_PurgeAirClose, 1 );
-// 				TRACE( _T("===>>> AIR PURGE OFF \n") );
-// 				Sleep( 250 );
-// 				PAMotion->IOT( pa::OUT20036_PurgeAirClose, 0 );
 
- 				TRACE( _T("===>>> AIR PURGE OFF \n") );
+				TRACE( _T("===>>> AIR PURGE OFF \n") );
 				PAMotion->SendMotionCommand(pa::CPAAsyncComm::CMD_M132, TRUE);
 			}
 		}
