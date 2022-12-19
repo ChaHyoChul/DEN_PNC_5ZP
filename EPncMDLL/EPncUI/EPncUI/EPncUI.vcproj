@@ -469,10 +469,6 @@
 				>
 			</File>
 			<File
-				RelativePath=".\SetupTeachingSAAutoCalCoordOffsetDlg.cpp"
-				>
-			</File>
-			<File
 				RelativePath=".\SetupTeachingTeachingPointDlg.cpp"
 				>
 			</File>
@@ -832,10 +828,6 @@
 			</File>
 			<File
 				RelativePath=".\SetupTeachingOffsetDlg.h"
-				>
-			</File>
-			<File
-				RelativePath=".\SetupTeachingSAAutoCalCoordOffsetDlg.h"
 				>
 			</File>
 			<File

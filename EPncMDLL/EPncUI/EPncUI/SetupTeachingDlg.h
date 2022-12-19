@@ -16,7 +16,6 @@ public:
 		SUB_PAGE_OPTION,
 		SUB_PAGE_AT_COORDINATE_OFFSET,		//
 		SUB_PAGE_AT_TOOL_TEACHING,			//
-		SUB_PAGE_AT_SA_COORDINATE_OFFSET,
 		SUB_PAGE_NUM
 	};
 
@@ -109,10 +108,6 @@ private:
 	BOOL load_from_file_auto_taching_for_coord_offset( CString& strErrMsg );
 	BOOL save_to_file_auto_teaching_for_toolpocket( CString& strErrMsg );		//
 	BOOL load_from_file_auto_teaching_for_toolpocket( CString& strErrMsg );
-
-	BOOL save_to_file_sa_coordinate_offset( CString& strErrMsg );				// single-abutment coordinate offset 데이터를 파일에 저장 
-	BOOL load_from_file_sa_coordinate_offset( CString& strErrMsg );				//
-
 
 	void reposbutton(CButton* Cbuttn);
 	void reposstatic(CStatic* pstatic);

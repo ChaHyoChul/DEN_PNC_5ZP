@@ -10,7 +10,6 @@
 #include "SetupTeachingOffsetDlg.h"
 #include "SetupTeachingAutoCalCoordOffsetDlg.h"
 #include "SetupTeachingAutoTeachingDlg.h"
-#include "SetupTeachingSAAutoCalCoordOffsetDlg.h"
 
 #include "MsgDlg.h"
 #include "MsgDlgThread.h"
@@ -788,13 +787,11 @@ void CSetupTeachingDlg::initialize_DlgMap()
 	pDlgMap_->AddDialog( _T("OPTION"), RUNTIME_CLASS(CSetupTeachingOffsetDlg), IDD_DIALOG_SETUP_TEACHING_OFFSET, rcDlg );
 	pDlgMap_->AddDialog( _T("AC_COORD_OFFSET"), RUNTIME_CLASS(CSetupTeachingAutoCalCoordOffsetDlg), IDD_DIALOG_SETUP_TEACHING_AUTOCAL_COORD_OFFSET, rcDlg2 );
 	pDlgMap_->AddDialog( _T("AUTO_TEACHING"), RUNTIME_CLASS(CSetupTeachingAutoTeachingDlg), IDD_DIALOG_SETUP_TEACHING_AUTO_TEACHING, rcDlg2 );
-	pDlgMap_->AddDialog( _T("SA_COORD_OFFSET"), RUNTIME_CLASS(CSetupTeachingSAAutoCalCoordOffsetDlg), IDD_DIALOG_SETUP_TEACHING_SA_AUTOCAL_COORD_OFFSET, rcDlg2 );
 	pDlgMap_->HideAll();
 	pDlgMap_->Show( _T("COORD_OFFSET") );
 
 	((CSetupTeachingAutoCalCoordOffsetDlg*)pDlgMap_->GetDialog( _T("AC_COORD_OFFSET") ))->SetParentWnd( this );
 	((CSetupTeachingAutoTeachingDlg*)pDlgMap_->GetDialog( _T("AUTO_TEACHING") ))->SetParentWnd( this );
-	((CSetupTeachingSAAutoCalCoordOffsetDlg*)pDlgMap_->GetDialog( _T("SA_COORD_OFFSET") ))->SetParentWnd( this );
 }
 
 void CSetupTeachingDlg::destroy_DlgMap()
@@ -1334,7 +1331,6 @@ void CSetupTeachingDlg::updateState_MenuButton()
 	// DOWNLOAD. UPLOAD 버튼의 상태 조건 하나 추가 
 	int nTempEnable = nEnable;
 	if( hCurrSelectedSubPage_ == SUB_PAGE_AT_COORDINATE_OFFSET ||
-		hCurrSelectedSubPage_ == SUB_PAGE_AT_SA_COORDINATE_OFFSET || 
 		hCurrSelectedSubPage_ == SUB_PAGE_AT_TOOL_TEACHING ) {
 		nTempEnable = 0;
 	}
@@ -1346,7 +1342,6 @@ void CSetupTeachingDlg::updateState_MenuButton()
 	int nLoadFromFile= nTempEnable;
 	int nMoveXY		= nEnable==1 && hCurrSelectedSubPage_ == SUB_PAGE_TEACHING;
 	int nAutoCal	= nEnable==1 && (	hCurrSelectedSubPage_==SUB_PAGE_COORDINATE || hCurrSelectedSubPage_==SUB_PAGE_AT_COORDINATE_OFFSET || 
-										hCurrSelectedSubPage_==SUB_PAGE_AT_SA_COORDINATE_OFFSET || 
 										hCurrSelectedSubPage_==SUB_PAGE_TEACHING || hCurrSelectedSubPage_==SUB_PAGE_AT_TOOL_TEACHING ) ;
 	
 	if( pa::GET_CURRENT_USERMODE() == pa::USER_MODE_MGR )
@@ -1359,7 +1354,6 @@ void CSetupTeachingDlg::updateState_MenuButton()
 			nMoveXY			= 0;
 		}
 		else if( hCurrSelectedSubPage_ == SUB_PAGE_AT_COORDINATE_OFFSET || 
-				 hCurrSelectedSubPage_ == SUB_PAGE_AT_SA_COORDINATE_OFFSET || 
 				 hCurrSelectedSubPage_ == SUB_PAGE_AT_TOOL_TEACHING )
 		{
 			nDownload		= 0;
@@ -1378,7 +1372,6 @@ void CSetupTeachingDlg::updateState_MenuButton()
 			nMoveXY			= 0;
 		}
 		else if( hCurrSelectedSubPage_ == SUB_PAGE_AT_COORDINATE_OFFSET ||
-				 hCurrSelectedSubPage_ == SUB_PAGE_AT_SA_COORDINATE_OFFSET || 
 				 hCurrSelectedSubPage_ == SUB_PAGE_AT_TOOL_TEACHING )
 		{
 			nDownload		= 0;
@@ -1400,7 +1393,6 @@ void CSetupTeachingDlg::updateState_MenuButton()
 	static int PREV_SUB_PAGE_BTN = -1;
 	int curr_sub_page_btn = ((nEnable==1) && 
 							 (hCurrSelectedSubPage_==SUB_PAGE_COORDINATE || hCurrSelectedSubPage_==SUB_PAGE_AT_COORDINATE_OFFSET ||
-							  hCurrSelectedSubPage_==SUB_PAGE_AT_SA_COORDINATE_OFFSET || 
 							  hCurrSelectedSubPage_==SUB_PAGE_TEACHING || hCurrSelectedSubPage_==SUB_PAGE_AT_TOOL_TEACHING) ) ? 1 : 0;
 
 	if( PREV_SUB_PAGE != hCurrSelectedSubPage_ ) {
@@ -1747,9 +1739,6 @@ void CSetupTeachingDlg::OnBnClickedButtonSav()
 	case SUB_PAGE_AT_COORDINATE_OFFSET:
 		strMsg.Format( _T("do you want to save auto teaching parameter data \"at_coordoffset.ini\" file ?" ) );
 		break;
-	case SUB_PAGE_AT_SA_COORDINATE_OFFSET:
-		strMsg.Format( _T("do you want to save auto teaching parameter data \"singleabutment_at_coordoffset_param.ini\" file ?") );
-		break;
 	case SUB_PAGE_AT_TOOL_TEACHING:
 		strMsg.Format( _T("do you want to save auto tool change parameter data \"at_coordoffset.ini\" file ?" ) );
 		break;
@@ -1839,25 +1828,6 @@ void CSetupTeachingDlg::OnBnClickedButtonSav()
 			CMsgDlgThread::GetInstance()->Wait();
 		}
 	}
-	else if( hCurrSelectedSubPage_ == SUB_PAGE_AT_SA_COORDINATE_OFFSET )
-	{
-		//////////////////////////////////////////////////////////////////////////
-		// log 
-		writeLog( _T("save auto teaching parameter(coordinate offset) data") );
-		//////////////////////////////////////////////////////////////////////////
-
-		strMsg.Format( _T("wait for save auto teaching parameter data") );
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
-
-		// 
-		if( save_to_file_sa_coordinate_offset( strErrMsg ) ) {
-			CMsgDlgThread::GetInstance()->Hide();
-		} else {
-			// ERROR
-			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strErrMsg );
-			CMsgDlgThread::GetInstance()->Wait();
-		}
-	}
 	else if( hCurrSelectedSubPage_ == SUB_PAGE_AT_TOOL_TEACHING )
 	{
 		//////////////////////////////////////////////////////////////////////////
@@ -1903,9 +1873,6 @@ void CSetupTeachingDlg::OnBnClickedButtonUpoadToPc()
 		break;
 	case SUB_PAGE_AT_COORDINATE_OFFSET:
 		strMsg.Format( _T("do you want to load auto teaching parameter data \"at_coordoffset.ini\" file ?" ) );
-		break;
-	case SUB_PAGE_AT_SA_COORDINATE_OFFSET:
-		strMsg.Format( _T("do you want to load auto teaching parameter data \"singleabutment_at_coordoffset_param.ini\" file ?" ) );
 		break;
 	case SUB_PAGE_AT_TOOL_TEACHING:
 		strMsg.Format( _T("do you want to load auto tool change parameter data \"at_toolpocketparam.ini\" file ?" ) );
@@ -1991,26 +1958,6 @@ void CSetupTeachingDlg::OnBnClickedButtonUpoadToPc()
 		if( load_from_file_auto_taching_for_coord_offset( strErrMsg ) ) { 
 			CMsgDlgThread::GetInstance()->Hide();
 			((CSetupTeachingAutoCalCoordOffsetDlg*)pDlgMap_->GetDialog( _T("AC_COORD_OFFSET")))->UpdateOptionListBox();
-		} else {
-			// ERROR
-			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strErrMsg );
-			CMsgDlgThread::GetInstance()->Wait();
-		}
-	}
-	else if( hCurrSelectedSubPage_ == SUB_PAGE_AT_SA_COORDINATE_OFFSET ) 
-	{
-		//////////////////////////////////////////////////////////////////////////
-		// log 
-		writeLog( _T("load auto teaching coordinate offset parameter data") );
-		//////////////////////////////////////////////////////////////////////////
-
-		strMsg.Format( _T("wait for loading auto teaching parameter (coordinate offset) data") );
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
-
-		// 
-		if( load_from_file_sa_coordinate_offset( strErrMsg ) ) { 
-			CMsgDlgThread::GetInstance()->Hide();
-			((CSetupTeachingSAAutoCalCoordOffsetDlg*)pDlgMap_->GetDialog( _T("SA_COORD_OFFSET")))->UpdateOptionListBox();
 		} else {
 			// ERROR
 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strErrMsg );
@@ -2249,9 +2196,6 @@ HBRUSH CSetupTeachingDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 			else pDC->SetTextColor( RGB(64, 64, 64) );
 		}
 		else if( nID == IDC_BUTTON_AUTO_CALC_TOOLPOS && hCurrSelectedSubPage_ == SUB_PAGE_AT_COORDINATE_OFFSET ) {
-			hbr = (HBRUSH)brhBackButton_;
-		}
-		else if( nID == IDC_BUTTON_AUTO_CALC_TOOLPOS && hCurrSelectedSubPage_ == SUB_PAGE_AT_SA_COORDINATE_OFFSET ) {
 			hbr = (HBRUSH)brhBackButton_;
 		}
 		else if( nID == IDC_BUTTON_AUTO_CALC_TOOLPOS && hCurrSelectedSubPage_ == SUB_PAGE_AT_TOOL_TEACHING ) {
@@ -2822,8 +2766,7 @@ void CSetupTeachingDlg::OnBnClickedButtonAutoCalcToolpos()
 	//////////////////////////////////////////////////////////////////////////
 
 	if( hCurrSelectedSubPage_ == SUB_PAGE_COORDINATE || 
-		hCurrSelectedSubPage_ == SUB_PAGE_AT_COORDINATE_OFFSET ||
-		hCurrSelectedSubPage_ == SUB_PAGE_AT_SA_COORDINATE_OFFSET ) 
+		hCurrSelectedSubPage_ == SUB_PAGE_AT_COORDINATE_OFFSET )
 	{
 		CString strCurrSelectedPageID = pDlgMap_->GetCurrSelectedPageID();
 
@@ -2835,17 +2778,9 @@ void CSetupTeachingDlg::OnBnClickedButtonAutoCalcToolpos()
 			UpdateData( TRUE );
 			pDlgMap_->HideAll();
 
-			if( pa::MODEL_INFO.GetModelID() == pa::SModelInfo2::MODEL_4WAS )
-			{
-				pDlgMap_->Show( _T("SA_COORD_OFFSET") );
-				hCurrSelectedSubPage_ = SUB_PAGE_AT_SA_COORDINATE_OFFSET;
-			}
-			else 
-			{
-				pDlgMap_->Show( _T("AC_COORD_OFFSET") );
-				hCurrSelectedSubPage_ = SUB_PAGE_AT_COORDINATE_OFFSET;
-			}
-
+			pDlgMap_->Show( _T("AC_COORD_OFFSET") );
+			hCurrSelectedSubPage_ = SUB_PAGE_AT_COORDINATE_OFFSET;
+	
 			UpdateData( FALSE );
 			upload_to_pc();
 			//////////////////////////////////////////////////////////////////////////
@@ -2864,8 +2799,6 @@ void CSetupTeachingDlg::OnBnClickedButtonAutoCalcToolpos()
 		}
 
 		bSaveToFileButtonState_[SUB_PAGE_AT_COORDINATE_OFFSET] = TRUE;
-		bSaveToFileButtonState_[SUB_PAGE_AT_SA_COORDINATE_OFFSET] = TRUE;
-
 	}
 	else if( hCurrSelectedSubPage_ == SUB_PAGE_TEACHING ||
 			 hCurrSelectedSubPage_ == SUB_PAGE_AT_TOOL_TEACHING )
@@ -3169,21 +3102,6 @@ BOOL CSetupTeachingDlg::load_from_file_auto_teaching_for_toolpocket( CString& st
 	return pa::PPAStatus->GetAutoTeachToolPocketParam()->Load( INI_AT_TOOL_POCKET_PARAM_PATH, strErrMsg );
 }
 
-// single-abutment coordinate offset 데이터를 파일에 저장 
-BOOL CSetupTeachingDlg::save_to_file_sa_coordinate_offset( CString& strErrMsg )
-{
-	TCHAR*	pFilePath = INI_SINGLE_ABUTMENT_AT_COORD_OFFSET_PARAM_PATH;
-
-	return pa::PPAStatus->GetAutoCalSingleAbutmentCoordOffsetParam()->Save( pFilePath, strErrMsg );
-}
-
-BOOL CSetupTeachingDlg::load_from_file_sa_coordinate_offset( CString& strErrMsg )
-{
-	TCHAR*	pFilePath = INI_SINGLE_ABUTMENT_AT_COORD_OFFSET_PARAM_PATH;
-
-	return pa::PPAStatus->GetAutoCalSingleAbutmentCoordOffsetParam()->Load( pFilePath, strErrMsg );
-}
-
 void CSetupTeachingDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct) 
 {
 	UINT state;
@@ -3443,3 +3361,4 @@ void CSetupTeachingDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct
 	dc.DrawText(buffer,&rctBtn,DT_CENTER|DT_VCENTER|DT_SINGLELINE);//Redraw the  Caption of Button Window 
 	dc.Detach();  // Detach the Button DC
 }
+

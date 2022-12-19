@@ -172,7 +172,7 @@ BEGIN_MESSAGE_MAP(CSetupSystemDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_SOFT_LIMIT, &CSetupSystemDlg::OnBnClickedButtonSoftLimit)
 	ON_WM_SHOWWINDOW()
 	ON_BN_CLICKED(IDC_BUTTON_SPINDLE_INFO, &CSetupSystemDlg::OnBnClickedButtonSpindleInfo)
-//	ON_BN_CLICKED(IDC_BUTTON_UPGRADE, &CSetupSystemDlg::OnBnClickedButtonUpgrade)
+// 	ON_BN_CLICKED(IDC_BUTTON_UPGRADE, &CSetupSystemDlg::OnBnClickedButtonUpgrade)
 	ON_WM_PAINT()
 	ON_BN_CLICKED(IDC_BUTTON_SET_HOME_OFFSET, &CSetupSystemDlg::OnBnClickedButtonSetHomeOffset)
 	ON_BN_CLICKED(IDC_BUTTON_SET_HOME_OFFSET_AB, &CSetupSystemDlg::OnBnClickedButtonSetHomeOffsetAb)
@@ -209,7 +209,7 @@ BOOL CSetupSystemDlg::PreTranslateMessage(MSG* pMsg)
 
 		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_UPGRADE)->GetSafeHwnd())
 		{
-			OnBnClickedButtonUpgrade();
+			// OnBnClickedButtonUpgrade();	
 		}
 
 		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SET_HOME_OFFSET)->GetSafeHwnd())

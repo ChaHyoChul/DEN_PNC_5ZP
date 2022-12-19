@@ -31,9 +31,6 @@ private:
 	hcipc::CSharedMem			*pShMemForAutoTeachMultiOrgParam_;
 	SAutoTeachMultiOrgParam		*pAutoTeachMultiOrgParam_;
 
-	hcipc::CSharedMem	*pShMemForAutoCalSingleAbutmentCoordinateOffsetParam_;		// Single Abutment 측정 파라메타 
-	SAutoCalSingleAbutmentCoordinateOffsetParam	*pAutoCalSingleAbutmentCoordinateOffsetParam_;
-
 	hcipc::CSharedMem			*pShMemForCoordinateOffsetDataRange_;		// coordinate offset의 데이터 값 범위
 	SCoordinateOffsetDataRange	*pCoordinateOffsetDataRange_;				//
 
@@ -73,8 +70,6 @@ public:
 
 	SAutoCalCoordinateOffsetParam* GetAutoCalCoordinateOffsetParam() { return pAutoCalCoordinateOffsetParam_; }
 
-	SAutoCalSingleAbutmentCoordinateOffsetParam* GetAutoCalSingleAbutmentCoordOffsetParam() { return pAutoCalSingleAbutmentCoordinateOffsetParam_; }
-
 	SAutoTeachMultiOrgParam* GetAutoTeachMultiOrgParam() { return pAutoTeachMultiOrgParam_; }
 
 	SAutoTeachToolPocketParam* GetAutoTeachToolPocketParam() { return pAutoTeachToolPocketParam_; }
@@ -88,6 +83,7 @@ public:
 	EN_RUNMODE GetRunMode() { return pThreadState_->hRunMode; }			
 	void SetRunMode( EN_RUNMODE hRunMode ) { 
 #ifdef _USE_PMAC_
+//#if _USE_PA_
 		pThreadState_->hRunMode = hRunMode; 
 #endif
 	} 

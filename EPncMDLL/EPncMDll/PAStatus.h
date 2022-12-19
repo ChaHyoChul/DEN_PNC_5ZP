@@ -31,9 +31,6 @@ namespace pa
 		hcipc::CSharedMem			*pShMemForAutoTeachMultiOrgParam_;
 		SAutoTeachMultiOrgParam		*pAutoTeachMultiOrgParam_;
 
-		hcipc::CSharedMem	*pShMemForAutoCalSingleAbutmentCoordinateOffsetParam_;		// Single Abutment 측정 파라메타 
-		SAutoCalSingleAbutmentCoordinateOffsetParam	*pAutoCalSingleAbutmentCoordinateOffsetParam_;
-
 		hcipc::CSharedMem			*pShMemForCoordinateOffsetDataRange_;		// coordinate offset의 데이터 값 범위
 		SCoordinateOffsetDataRange	*pCoordinateOffsetDataRange_;				//
 
@@ -74,7 +71,6 @@ namespace pa
 		SAutoTeachMultiOrgParam* GetAutoTeachMultiOrgParam() { return pAutoTeachMultiOrgParam_; }
 		SAutoTeachToolPocketParam* GetAutoTeachToolPocketParam() { return pAutoTeachToolPocketParam_; }
 		SAutoTeachMultiOrgParam* GetAutoTeachMultiIOrgParam() { return pAutoTeachMultiOrgParam_; }
-		SAutoCalSingleAbutmentCoordinateOffsetParam* GetAutoCalSingleAbutmentCoordOffsetParam() { return pAutoCalSingleAbutmentCoordinateOffsetParam_; }
 		SCoordinateOffsetDataRange* GetCoordinateOffsetDataRange() { return pCoordinateOffsetDataRange_; }
 		SMeasureParamEtc* GetMeasureParamEtc() { return pMeasureParamEtc_; }
 		SPowerOnTestConfig* GetPowerOnTestConfig() { return pPowerOnTestConfig_; }

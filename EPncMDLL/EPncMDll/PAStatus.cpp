@@ -104,23 +104,6 @@ BOOL pa::CPAStatus::Initialize( CString& strErrMsg )
 	pAutoTeachToolPocketParam_->Load( pAutoTeachToolPocketParam, strErrMsg );
 
 	//////////////////////////////////////////////////////////////////////////
-	// 5. AutoCal. SingleAbutment CoordinateOffset Param 
-	pShMemForAutoCalSingleAbutmentCoordinateOffsetParam_ = new hcipc::CSharedMem();
-	if( pShMemForAutoCalSingleAbutmentCoordinateOffsetParam_ == NULL ) {
-		strErrMsg.Format( _T("memory alloc error for pa::SAutoCalSingleAbutmentCoordinateOffsetParam") );
-		return FALSE;
-	}
-	pAutoCalSingleAbutmentCoordinateOffsetParam_ = 
-		(SAutoCalSingleAbutmentCoordinateOffsetParam *)pShMemForAutoCalSingleAbutmentCoordinateOffsetParam_->
-		Create( NULL, AUTOCAL_SINGLE_ABUTMENT_NAME, sizeof(SAutoCalSingleAbutmentCoordinateOffsetParam), FALSE, 0 );
-	if( pAutoCalSingleAbutmentCoordinateOffsetParam_ == NULL ) {
-		strErrMsg.Format( _T("create shared memory error for pa::SAutoCalSingleAbutmentCoordinateOffsetParam") );
-		return FALSE;
-	}
-//	pAutoCalSingleAbutmentCoordinateOffsetParam_->Load( AUTOCAL_SINGLE_ABUTMENT_FILEPATH, strErrMsg );
-	pAutoCalSingleAbutmentCoordinateOffsetParam_->Load( INI_SINGLE_ABUTMENT_AT_COORD_OFFSET_PARAM_PATH, strErrMsg );
-
-	//////////////////////////////////////////////////////////////////////////
 	// 6. Coordinate Offset Data Range 
 	pShMemForCoordinateOffsetDataRange_ = new hcipc::CSharedMem();
 	if( pShMemForCoordinateOffsetDataRange_ == NULL ) {
@@ -134,7 +117,6 @@ BOOL pa::CPAStatus::Initialize( CString& strErrMsg )
 		strErrMsg.Format( _T("create shared memory error for pa::SCoordinateOffsetDataRange") );
 		return FALSE;
 	}
-//	pCoordinateOffsetDataRange_->Load( COORDINATE_OFFSET_DATA_RANGE_FILEPATH, strErrMsg );
 	pCoordinateOffsetDataRange_->Load( INI_COORDINATE_OFFSET_DATA_RANGE_PATH, strErrMsg );
 
 	//////////////////////////////////////////////////////////////////////////
@@ -224,13 +206,6 @@ void pa::CPAStatus::Destroy()
 		delete pShMemForAutoTeachToolPocketParam_;
 		pShMemForAutoTeachToolPocketParam_ = NULL;
 		pAutoTeachToolPocketParam_ = NULL;
-	}
-
-	if( pShMemForAutoCalSingleAbutmentCoordinateOffsetParam_ ) {
-		pShMemForAutoCalSingleAbutmentCoordinateOffsetParam_->Destroy();
-		delete pShMemForAutoCalSingleAbutmentCoordinateOffsetParam_;
-		pShMemForAutoCalSingleAbutmentCoordinateOffsetParam_ = NULL;
-		pAutoCalSingleAbutmentCoordinateOffsetParam_ = NULL;
 	}
 
 	if( pShMemForCoordinateOffsetDataRange_ ) {

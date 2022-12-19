@@ -100,9 +100,6 @@ private:
 	void doAutoTeaching_MultiOrigin();							// step : 56000 ~ 58000
 	BOOL measure_RoundBar( BOOL bResetStep, int coord_index, int coord_no, int objectno );
 
-	void doAutoCal_SingleAbutmentCoordinateOffset();			// step : 58000 ~ 59999
-	void doAutoCal_SingleAbutmentCoordinateOffset_A();			// step : 60000 ~ 61999
-
 	void doATCTest();											// step : 62000 ~ 62999
 
 	BOOL doAutoloaderRescan( BOOL bResetStep );
