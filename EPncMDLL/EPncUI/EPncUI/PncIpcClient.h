@@ -57,8 +57,6 @@ public:
 
 	void StopAutoLoaderReFill();
 
-	void SaveConfig();
-
 	void SaveAutoLoaderConfig();
 
 	void UploadCoordinateOffset();

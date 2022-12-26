@@ -48,8 +48,9 @@ public:
 	void WJSS( int jog_speed );									// Set Jog Speed
 	void RCFG( EN_COORDINATE hCoordNo );						// Get Coordinate Offset 
 	void WCFG( int coordno, double val[] );						// Set Coordinate Offset 
-	void RTCP( EN_TEACHING_POINT hTeachingPoint );				// Get Teaching Point 
-	void WTCP( int index, int tp_no, double val[] );			// Set Teaching Point 
+	void RTCP(EN_TEACHING_POINT hTeachingPoint);				// Get Teaching Point 
+//	void WTCP( int index, int tp_no, double val[] );			// Set Teaching Point 
+	void WTCP(EN_TEACHING_POINT hTeachingPoint);
 	void RZOO();												// Get Z-Offset 
 	void WZOO( double z_offset );								// Set Z-Offset 
 	void RTHS();												// Get Tool Sensing High Speed 

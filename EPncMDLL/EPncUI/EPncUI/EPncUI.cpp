@@ -302,7 +302,9 @@ BOOL CEPncUIApp::InitInstance()
 															// - [SetupDlg] XOffset=0 YOffset=-17 
 //	P_VERSION = _T("DS-20200203-0005-release");				// SetupDialog 위치 조정 옵셋 적용 
 
-	P_VERSION = _T("DS-Upgrade-001");						// Single Abutment 기능 제거 
+//
+//	P_VERSION = _T("DS-Upgrade-001");						// Single Abutment 기능 제거 
+	P_VERSION = _T("DS-Upgrade-002");						// Tool pocket auto teaching 기능 정리 
 
 
 

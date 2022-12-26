@@ -77,24 +77,37 @@ CString STR_COORDINATE[COORD_NUM] =
 
 CString STR_TEACHING_POINT[TEACHING_POINT_NUM] =
 {
-	_T("Tool No.1"),
-	_T("Tool No.2"),
-	_T("Tool No.3"),
-	_T("Tool No.4"),
-	_T("Tool No.5"),
-	_T("Tool No.6"),
-	_T("Tool No.7"),
-	_T("Tool No.8"),
-	_T("Tool No.9"),
-	_T("Tool No.10"),
-	_T("Tool No.11"),
-	_T("Tool No.12"),
-	_T("Ready Position"),
-	_T("Block Loading"),
-	_T("Block Unloading"),	// 2017.06.28 추가
-	_T("Block Working"),
-	_T("Tool Sensing Up"),
-	_T("Tool Sensing Down")
+	_T("Tool No.1"),	// 1
+	_T("Tool No.2"),	// 2
+	_T("Tool No.3"),	// 3
+	_T("Tool No.4"),	// 4
+	_T("Tool No.5"),	// 5
+	_T("Tool No.6"),	// 6
+	_T("Tool No.7"),	// 7
+	_T("Tool No.8"),	// 8
+	_T("Tool No.9"),	// 29
+	_T("Tool No.10"),	// 30
+	_T("Tool No.11"),	// 31
+	_T("Tool No.12"),	// 32
+	_T("Tool No.13"),	// 33
+	_T("Tool No.14"),	// 34
+	_T("Tool No.15"),	// 35
+	_T("Tool No.16"),	// 36
+	_T("Tool No.17"),	// 37
+	_T("Tool No.18"),	// 38
+	_T("Tool No.19"),	// 39
+
+	_T("Ready Position"),		// 9
+	_T("Ready Position #2"),	// 18
+	_T("Ready Position #3"),	// 21 (? TBD)
+	_T("Ready Position #4"),	// 22 (? TBD)
+
+	_T("Block Loading"),		// 10
+	_T("Block Unloading"),		// 11 // 2017.06.28 추가
+	_T("Block Working"),		// 12
+
+	_T("Tool Sensing Up"),		// 19
+	_T("Tool Sensing Down")		// 20
 };
 
 int N_TEACHING_POINT_NO[TEACHING_POINT_NUM] =
@@ -107,14 +120,27 @@ int N_TEACHING_POINT_NO[TEACHING_POINT_NUM] =
 	6,
 	7,
 	8,
-  	29,
-  	30,
- 	31,
-  	32,
+	29,
+	30,
+	31,
+	32,
+	33,
+	34,
+	35,
+	36,
+	37,
+	38,
+	39,
+
 	9,
+	18,
+	21,	// Ready pos #3 (? TBD)
+	22,	// Ready pos #4 (? TBD)
+
 	10, 
 	11,
 	12, 
+
 	19,
 	20
 };

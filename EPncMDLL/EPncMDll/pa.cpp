@@ -26,6 +26,8 @@ ACAutoLoader*		PAutoLoader		= NULL;
 CPContinueRunInfo*	PContinueRunInfo= NULL;
 CPTool*				PTool			= NULL;
 
+CToolPocketAutoTeachingBase* PToolPocketAutoTeaching = NULL;
+
 BOOL				IS_SUCCESS_FIRST_CONNECT = FALSE;
 
 DWORD				todaySpindleRunTime = 0;
@@ -463,6 +465,30 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	}
 	//////////////////////////////////////////////////////////////////////////
 
+	// Tool Pocket Auto Teaching 초기화 
+	PToolPocketAutoTeaching = NULL;
+	switch (pa::MODEL_INFO.GetToolPocketType())
+	{
+	case pa::SModelInfo2::TOOL_POCKET_5Z: 
+		PToolPocketAutoTeaching = (CToolPocketAutoTeachingBase*)(new pa::CToolPocketAutoTeaching5Z());
+		break;
+	case pa::SModelInfo2::TOOL_POCKET_5ZC1: 
+		PToolPocketAutoTeaching = (CToolPocketAutoTeachingBase*)(new pa::CToolPocketAutoTeaching5ZC1());
+		break;
+	case pa::SModelInfo2::TOOL_POCKET_5ZC2: 
+		PToolPocketAutoTeaching = (CToolPocketAutoTeachingBase*)(new pa::CToolPocketAutoTeaching5ZC2());
+		break;
+	case pa::SModelInfo2::TOOL_POCKET_5A: 
+		PToolPocketAutoTeaching = (CToolPocketAutoTeachingBase*)(new pa::CToolPocketAutoTeaching5A());
+		break;
+	case pa::SModelInfo2::TOOL_POCKET_4WG_12:
+		PToolPocketAutoTeaching = (CToolPocketAutoTeachingBase*)(new pa::CToolPocketAutoTeaching4WG());
+		break;
+	default:
+		PToolPocketAutoTeaching = (CToolPocketAutoTeachingBase*)(new pa::CToolPocketAutoTeaching5Z());
+		break;
+	}
+
 	// 9. AutoLoader 초기화 
 	PAutoLoader = NULL;
 
@@ -748,6 +774,11 @@ void pa::PA_DESTROY()
 	if( PPAAsyncComm[1] ) {
 		delete PPAAsyncComm[1];
 		PPAAsyncComm[1] = NULL;
+	}
+
+	if (PToolPocketAutoTeaching) {
+		delete PToolPocketAutoTeaching;
+		PToolPocketAutoTeaching = NULL;
 	}
 
 	if( PConfig ) {

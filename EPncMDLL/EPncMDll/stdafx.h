@@ -60,6 +60,12 @@
 #include "PNCFileMgr.h"
 #include "PThread.h"
 #include "PTool.h"
+#include "ToolPocketAutoTeachingBase.h"
+#include "ToolPocketAutoTeaching5Z.h"
+#include "ToolPocketAutoTeaching5ZC1.h"
+#include "ToolPocketAutoTeaching5ZC2.h"
+#include "ToolPocketAutoTeaching5A.h"
+#include "ToolPocketAutoTeaching4WG.h"
 
 #include "EPncMDlg.h"
 #include "EPncMDllApp.h"

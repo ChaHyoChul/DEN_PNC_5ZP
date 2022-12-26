@@ -63,7 +63,7 @@
 			<Tool
 				Name="VCLinkerTool"
 				LinkIncremental="2"
-				UACExecutionLevel="2"
+				UACExecutionLevel="0"
 				GenerateDebugInformation="true"
 				SubSystem="2"
 				TargetMachine="1"
@@ -138,7 +138,7 @@
 			<Tool
 				Name="VCLinkerTool"
 				LinkIncremental="1"
-				UACExecutionLevel="2"
+				UACExecutionLevel="0"
 				GenerateDebugInformation="true"
 				SubSystem="2"
 				OptimizeReferences="2"
@@ -309,6 +309,30 @@
 				>
 			</File>
 			<File
+				RelativePath=".\ToolPocketAutoTeaching4WG.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolPocketAutoTeaching5A.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolPocketAutoTeaching5Z.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolPocketAutoTeaching5ZC1.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolPocketAutoTeaching5ZC2.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolPocketAutoTeachingBase.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\Transform.cpp"
 				>
 			</File>
@@ -444,6 +468,30 @@
 			</File>
 			<File
 				RelativePath=".\TonyJpegEncoder.h"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolPocketAutoTeaching4WG.h"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolPocketAutoTeaching5A.h"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolPocketAutoTeaching5Z.h"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolPocketAutoTeaching5ZC1.h"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolPocketAutoTeaching5ZC2.h"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolPocketAutoTeachingBase.h"
 				>
 			</File>
 			<File

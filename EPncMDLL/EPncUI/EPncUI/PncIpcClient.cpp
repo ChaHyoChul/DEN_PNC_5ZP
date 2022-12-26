@@ -350,19 +350,6 @@ void CPncIpcClient::StopAutoLoaderReFill()
 	pIpcClient_->Write( &cmd );
 }
 
-// 사용 안함 
-void CPncIpcClient::SaveConfig()
-{
-	pa::SIpcCommCommand cmd;
-
-	ASSERT( pIpcClient_ );
-
-	cmd.m_cmd				= pa::IPC_COMMAND_MANUAL;
-	cmd.param.sp.s_cmd		= pa::IPC_SUBCMD_SAVE_CONFIG;
-
-	pIpcClient_->Write( &cmd );
-}
-
 void CPncIpcClient::SaveAutoLoaderConfig()
 {
 	pa::SIpcCommCommand cmd;

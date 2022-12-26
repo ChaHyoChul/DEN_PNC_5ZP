@@ -83,91 +83,82 @@ BOOL pa::CPConfig::Load( int& using_autoloader, CString& strErrMsg )
 // => 각각 종류별로 저장하도록 수정 되어 있음 
 // => coordinate offset 화면에서 저장 버튼을 누르면, coordinateoffset 만 파일에 저장 
 // => teaching point 화면에서 저장 버튼을 누르면, teachingpoint 만 파일에 저장 
-BOOL pa::CPConfig::Save( CString& strErrMsg ) 
-{
-	if( !SaveCoordOffset( strErrMsg ) ) {
-		return FALSE;
-	}
-
-	if( !SaveTeachingPoint( strErrMsg ) ) {
-		return FALSE;
-	}
-
-	if( !SaveOption( strErrMsg ) ) {
-		return FALSE;
-	}
-
-	if( !SaveUsingDetectBlock( pConfig_->bUsingDetectBlock, strErrMsg ) ) {
-		return FALSE;
-	}
-
-	if( !SaveUsingAirLimitSensor( pConfig_->bUsingAirLimitSensor, strErrMsg ) ) {
-		return FALSE;
-	}
-
-	if( !SaveDelayGripBlock( pConfig_->nDelayGripBlock, strErrMsg ) ) {
-		return FALSE;
-	}
-
-	if( !SaveAirLimitInterval( pConfig_->nAirLimitInterval, strErrMsg ) ) {
-		return FALSE;
-	}
-
-	if( !SaveToolErrorOccureHandlingCode( pConfig_->nToolErrorOccure_HandlingCode, strErrMsg ) ) {
-		return FALSE;
-	}
-
-	if( !SaveUsingOpPanel( pConfig_->bUsingOpPanel, strErrMsg ) ) {
-		return FALSE;
-	}
-
-	if( !SaveUsingFlowSensor( strErrMsg ) ) {
-		return FALSE;
-	}
-
-	if( !SaveNcFileChecker( strErrMsg ) ) {
-		return FALSE;
-	}
-
-	if( !SaveSpindleAirPurge( strErrMsg ) ) {
-		return FALSE;
-	}
-
-	if( !SaveSpindleAirPurge( strErrMsg ) ) {
-		return FALSE;
-	}
-
-	// Auto Cal. 파라메타 저장 
-// 	if( !pa::PPAStatus->GetAutoCalCoordinateOffsetParam()->Save( AUTOCAL_PARAM_FILE_PATH, strErrMsg ) ) {
+// BOOL pa::CPConfig::Save( CString& strErrMsg ) 
+// {
+// 	if( !SaveCoordOffset( strErrMsg ) ) {
 // 		return FALSE;
 // 	}
-	if( !pa::PPAStatus->GetAutoCalCoordinateOffsetParam()->Save( INI_AUTO_TEACH_COORD_OFFSET_PARAM_PATH, strErrMsg ) ) {
-		return FALSE;
-	}
-
-	// Auto Teach. 파라메타 저장 
-// 	if( !pa::PPAStatus->GetAutoTeachMultiOrgParam()->Save( AUTOCAL_PARAM_FILE_PATH, strErrMsg ) ) {
+// 
+// 	if( !SaveTeachingPoint( strErrMsg ) ) {
 // 		return FALSE;
 // 	}
-	if( !pa::PPAStatus->GetAutoTeachMultiOrgParam()->Save( INI_AUTO_TEACH_COORD_OFFSET_PARAM_PATH, strErrMsg ) ) {
-		return FALSE;
-	}
-
-	// Auto Teach. 파라메타 저장 
-// 	if( !pa::PPAStatus->GetAutoTeachToolPocketParam()->Save( AUTOCAL_PARAM_FILE_PATH, strErrMsg ) ) {
+// 
+// 	if( !SaveOption( strErrMsg ) ) {
 // 		return FALSE;
 // 	}
-	if( !pa::PPAStatus->GetAutoTeachToolPocketParam()->Save( INI_AUTO_TEACH_COORD_OFFSET_PARAM_PATH, strErrMsg ) ) {
-		return FALSE;
-	}
-
-	// Log 파라메타 
-	if( !SaveUsingLog( strErrMsg ) ) {
-		return FALSE;
-	}
-
-	return TRUE;
-}
+// 
+// 	if( !SaveUsingDetectBlock( pConfig_->bUsingDetectBlock, strErrMsg ) ) {
+// 		return FALSE;
+// 	}
+// 
+// 	if( !SaveUsingAirLimitSensor( pConfig_->bUsingAirLimitSensor, strErrMsg ) ) {
+// 		return FALSE;
+// 	}
+// 
+// 	if( !SaveDelayGripBlock( pConfig_->nDelayGripBlock, strErrMsg ) ) {
+// 		return FALSE;
+// 	}
+// 
+// 	if( !SaveAirLimitInterval( pConfig_->nAirLimitInterval, strErrMsg ) ) {
+// 		return FALSE;
+// 	}
+// 
+// 	if( !SaveToolErrorOccureHandlingCode( pConfig_->nToolErrorOccure_HandlingCode, strErrMsg ) ) {
+// 		return FALSE;
+// 	}
+// 
+// 	if( !SaveUsingOpPanel( pConfig_->bUsingOpPanel, strErrMsg ) ) {
+// 		return FALSE;
+// 	}
+// 
+// 	if( !SaveUsingFlowSensor( strErrMsg ) ) {
+// 		return FALSE;
+// 	}
+// 
+// 	if( !SaveNcFileChecker( strErrMsg ) ) {
+// 		return FALSE;
+// 	}
+// 
+// 	if( !SaveSpindleAirPurge( strErrMsg ) ) {
+// 		return FALSE;
+// 	}
+// 
+// 	if( !SaveSpindleAirPurge( strErrMsg ) ) {
+// 		return FALSE;
+// 	}
+// 
+// 	// Auto Cal. 파라메타 저장 
+// 	if( !pa::PPAStatus->GetAutoCalCoordinateOffsetParam()->Save( INI_AUTO_TEACH_COORD_OFFSET_PARAM_PATH, strErrMsg ) ) {
+// 		return FALSE;
+// 	}
+// 
+// 	// Auto Teach. 파라메타 저장 
+// 	if( !pa::PPAStatus->GetAutoTeachMultiOrgParam()->Save( INI_AUTO_TEACH_COORD_OFFSET_PARAM_PATH, strErrMsg ) ) {
+// 		return FALSE;
+// 	}
+// 
+// 	// Auto Teach. 파라메타 저장 
+// 	if( !pa::PPAStatus->GetAutoTeachToolPocketParam()->Save( INI_AUTO_TEACH_COORD_OFFSET_PARAM_PATH, strErrMsg ) ) {
+// 		return FALSE;
+// 	}
+// 
+// 	// Log 파라메타 
+// 	if( !SaveUsingLog( strErrMsg ) ) {
+// 		return FALSE;
+// 	}
+// 
+// 	return TRUE;
+// }
 
 
 BOOL pa::CPConfig::SaveCoordOffset( CString& strErrMsg )

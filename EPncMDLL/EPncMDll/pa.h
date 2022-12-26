@@ -214,6 +214,12 @@ class ACAutoLoader;
 class CPContinueRunInfo;
 class CPTool;
 class CTransform;
+class CToolPocketAutoTeachingBase;
+class CToolPocketAutoTeaching5Z;
+class CToolPocketAutoTeaching5ZC1;
+class CToolPocketAutoTeaching5ZC2;
+class CToolPocketAutoTeaching5A;
+class CToolPocketAutoTeaching4WG;
 
 extern CPAAsyncComm*		PPAAsyncComm[2];
 extern CPAStatus*			PPAStatus;
@@ -227,6 +233,7 @@ extern CPConfig*			PConfig;
 extern ACAutoLoader*		PAutoLoader;
 extern CPContinueRunInfo*	PContinueRunInfo;
 extern CPTool*				PTool;
+extern CToolPocketAutoTeachingBase* PToolPocketAutoTeaching;
 
 extern BOOL IS_SUCCESS_FIRST_CONNECT;
 

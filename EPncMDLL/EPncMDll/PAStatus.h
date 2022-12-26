@@ -25,8 +25,8 @@ namespace pa
 		hcipc::CSharedMem	*pShMemForAutoCalCoordinateOffsetParam_;
 		SAutoCalCoordinateOffsetParam	*pAutoCalCoordinateOffsetParam_;
 
-		hcipc::CSharedMem			*pShMemForAutoTeachToolPocketParam_;
-		SAutoTeachToolPocketParam	*pAutoTeachToolPocketParam_;
+// 		hcipc::CSharedMem			*pShMemForAutoTeachToolPocketParam_;
+// 		SAutoTeachToolPocketParam	*pAutoTeachToolPocketParam_;
 
 		hcipc::CSharedMem			*pShMemForAutoTeachMultiOrgParam_;
 		SAutoTeachMultiOrgParam		*pAutoTeachMultiOrgParam_;
@@ -69,7 +69,7 @@ namespace pa
 		SMultiOriginData* GetMultiOriginData() { return pMultiOriginData_; }	//
 		SAutoCalCoordinateOffsetParam* GetAutoCalCoordinateOffsetParam() { return pAutoCalCoordinateOffsetParam_; }
 		SAutoTeachMultiOrgParam* GetAutoTeachMultiOrgParam() { return pAutoTeachMultiOrgParam_; }
-		SAutoTeachToolPocketParam* GetAutoTeachToolPocketParam() { return pAutoTeachToolPocketParam_; }
+// 		SAutoTeachToolPocketParam* GetAutoTeachToolPocketParam() { return pAutoTeachToolPocketParam_; }
 		SAutoTeachMultiOrgParam* GetAutoTeachMultiIOrgParam() { return pAutoTeachMultiOrgParam_; }
 		SCoordinateOffsetDataRange* GetCoordinateOffsetDataRange() { return pCoordinateOffsetDataRange_; }
 		SMeasureParamEtc* GetMeasureParamEtc() { return pMeasureParamEtc_; }

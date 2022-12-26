@@ -34,7 +34,7 @@ public:
 	void Destroy();
 
 	BOOL Load( int& using_autoloader, CString& strErrMsg );
-	BOOL Save( CString& strErrMsg );
+// 	BOOL Save( CString& strErrMsg );
 
 	BOOL SaveCoordOffset( CString& strErrMsg );
 	BOOL SaveTeachingPoint( CString& strErrMsg );

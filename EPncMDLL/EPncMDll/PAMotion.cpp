@@ -310,43 +310,14 @@ void pa::CPAMotion::WCFG( int coordno, double val[] )
 // 0:Get Teaching Point 
 void pa::CPAMotion::RTCP( EN_TEACHING_POINT hTeachingPoint )
 {
-	char param[32];
-	int  tp_no = N_TEACHING_POINT_NO[(int)hTeachingPoint];
-
-	//////////////////////////////////////////////////////////////////////////
-	// 2016.09.06.
-	//	ready position은 업로드 하지 않는다 (B축이 <0일 경우, A축이 -180 으로 바뀌는 현상 있음) 
-	/*
-	enum EN_TEACHING_POINT 
+	// dont read ready positions
+	if( hTeachingPoint == TEACHING_POINT_READYPOS || hTeachingPoint == TEACHING_POINT_READYPOS2 || hTeachingPoint == TEACHING_POINT_READYPOS3 || hTeachingPoint == TEACHING_POINT_READYPOS4 )
 	{
-	TEACHING_POINT_TOOL1 = 0,		// point no. 1
-	TEACHING_POINT_TOOL2,			// point no. 2
-	TEACHING_POINT_TOOL3,			// point no. 3
-	TEACHING_POINT_TOOL4,			// point no. 4
-	TEACHING_POINT_TOOL5,			// point no. 5
-	TEACHING_POINT_TOOL6,			// point no. 6
-	TEACHING_POINT_TOOL7,			// point no. 7
-	TEACHING_POINT_TOOL8,			// point no. 8
-	TEACHING_POINT_READYPOS,		// point no. 9
-	TEACHING_POINT_BLOCK_LOADER,	// point no. 10	=> autoloader 작업 영역. 추가  
-	TEACHING_POINT_BLOCK_UNLOADER,	// point no. 11	=> autoloader 작업 영역. 추가  
-	TEACHING_POINT_BLOCK_WORK,		// point no. 12
-	TEACHING_POINT_SENSING_UP,		// point no. 19
-	TEACHING_POINT_SENSING_DN,		// point no. 20
-	TEACHING_POINT_NUM
-	};
-	*/
-	//////////////////////////////////////////////////////////////////////////
-	// 2016.09.06.
-	//	ready position은 업로드 하지 않는다 (B축이 <0일 경우, A축이 -180 으로 바뀌는 현상 있음) 
-	// 2017.05.16 
-	//	block-loader, block-work 위치도 업로드 하지 않는다 
-	if( tp_no == 9 ) //|| tp_no == 10 || tp_no == 11 ) 
-	{
-		return ;
+		return;
 	}
 
-	//////////////////////////////////////////////////////////////////////////
+	char param[32];
+	int  tp_no = N_TEACHING_POINT_NO[(int)hTeachingPoint];
 
 	sprintf_s( param, 32, "%d", tp_no );
 
@@ -356,59 +327,39 @@ void pa::CPAMotion::RTCP( EN_TEACHING_POINT hTeachingPoint )
 }
 
 // 0:Set Teaching Point 
-void pa::CPAMotion::WTCP( int index, int tp_no, double val[] )
+void pa::CPAMotion::WTCP(EN_TEACHING_POINT hTeachingPoint)
 {
-	char param[256];
-
-	//////////////////////////////////////////////////////////////////////////
-	// 2016.09.08. A,B축은 0만 저장하도록 수정 
-// 	switch( PConfig->pConfig_->nNumAxis )
-// 	{
-// 	case 3:
-// 	default:
-// 		sprintf_s( param, 256, "%d,%.3f,%.3f,%.3f", tp_no, val[0], val[1], val[2] );
-// 		break;
-// 	case 4:
-// 		sprintf_s( param, 256, "%d,%.3f,%.3f,%.3f,%.3f", tp_no, val[0], val[1], val[2], val[3] );
-// 		break;
-// 	case 5:
-// 		sprintf_s( param, 256, "%d,%.3f,%.3f,%.3f,%.3f,%.3f", tp_no, val[0], val[1], val[2], val[3], val[4] );
-// 		break;
-// 	}
-	sprintf_s( param, 256, "%d,%.3f,%.3f,%.3f,0.0,0.0", tp_no, val[0], val[1], val[2] );
-
-	//////////////////////////////////////////////////////////////////////////
-	// 2016.09.06.
-	//	ready position은 다운로드 하지 않는다 (B축이 <0일 경우, A축이 -180 으로 바뀌는 현상 있음) 
-	// 2017.05.16 
-	//	block-loader, block-work 위치도 다운로드 하지 않는다 	
-	if( tp_no != 9 ) //&& tp_no !=10 && tp_no != 11 )
+	if( hTeachingPoint == TEACHING_POINT_READYPOS || hTeachingPoint == TEACHING_POINT_READYPOS2 || hTeachingPoint == TEACHING_POINT_READYPOS3 || hTeachingPoint == TEACHING_POINT_READYPOS4 )
 	{
-		PPAAsyncComm[1]->SendCommand( CPAAsyncComm::CMD_WTCP, param );
-		PPAAsyncComm[1]->Wait( CPAAsyncComm::CMD_WTCP );
-	}
-	else
-	{
-		// 파일에 저장한다 
-		TCHAR*		pFilePath =  INI_TEACHING_POINT_PATH;
+		// 파일에 저장한다 // save to the SD card file
+		TCHAR*		pFilePath =  _T("\\SD Card\\EPnc\\Config\\TeachingPoint.ini");
 		CString		strAxisName[] = { _T("_X"), _T("_Y"), _T("_Z"), _T("_A"), _T("_B") }; 
 		CCEIniFile	hIniFile;
 		CString		strValueName;
 
 		if( hIniFile.Open( pFilePath ) ) {
 			for( int j = 0; j<pa::AXIS_NUM; j++ ) {
-				strValueName = pa::STR_TEACHING_POINT[pa::TEACHING_POINT_READYPOS] + strAxisName[j];
-				hIniFile.SetValue( _T("TeachingPoint"), strValueName, (double)(pa::PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][j]) );
-			}		
+				strValueName = pa::STR_TEACHING_POINT[hTeachingPoint] + strAxisName[j];
+				hIniFile.SetValue( _T("TeachingPoint"), strValueName, (double)(pa::PConfig->pConfig_->fTeachingPoint[hTeachingPoint][j]) );
+			}
 			hIniFile.Close();
 		}
+	}
+	else
+	{
+		// send the point XYZ to the controller, set AB to 0
+		char param[256];
+		double * val = PConfig->pConfig_->fTeachingPoint[hTeachingPoint];
+		sprintf_s( param, 256, "%d,%.3f,%.3f,%.3f,0.0,0.0", N_TEACHING_POINT_NO[(int)hTeachingPoint], val[0], val[1], val[2] );
+		PPAAsyncComm[1]->SendCommand( CPAAsyncComm::CMD_WTCP, param );
+		PPAAsyncComm[1]->Wait( CPAAsyncComm::CMD_WTCP );		
 	}
 
 	//////////////////////////////////////////////////////////////////////////
 	// 변수에 저장 
-	for( int i = 0; i<pa::MODEL_INFO.GetNumAxis(); i++ ) {
-		PConfig->pConfig_->fTeachingPoint[index][i] = val[i];
-	}
+	// for( int i = 0; i<pa::MODEL_INFO.GetNumAxis(); i++ ) {
+	// PConfig->pConfig_->fTeachingPoint[index][i] = val[i];
+	// }
 	//////////////////////////////////////////////////////////////////////////
 }
 

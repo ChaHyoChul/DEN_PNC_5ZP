@@ -171,7 +171,6 @@ void pa::CPIpcServer::Execute()
 				if( cmd.param.sp.s_cmd == IPC_SUBCMD_JOGSTART ||
 					cmd.param.sp.s_cmd == IPC_SUBCMD_JOGSTOP ||
 					cmd.param.sp.s_cmd == IPC_SUBCMD_SERVO ||
-					cmd.param.sp.s_cmd == IPC_SUBCMD_SAVE_CONFIG ||
 					cmd.param.sp.s_cmd == IPC_SUBCMD_STOP_AUTOCAL_COORDINATE_OFFSET ||
 					cmd.param.sp.s_cmd == IPC_SUBCMD_STOP_SA_AUTOCAL_COORDINATE_OFFSET ||
 					cmd.param.sp.s_cmd == IPC_SUBCMD_STOP_SA_AUTOCAL_COORDINATE_OFFSET_A ||
@@ -345,13 +344,6 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		writeLog_IPC( strLog );
 		// AutoLoader ReFill. 동작 정지
 		pa::PThread->DoStopAutoLoaderReFill();
-		break;
-
-	case IPC_SUBCMD_SAVE_CONFIG:
-		strLog.Format( _T("IPC_SUBCMD_SAVE_CONFIG") );
-		writeLog_IPC( strLog );
-		// S/W Config 데이터를 모두 저장 
-		pa::PConfig->Save( strErrMsg );
 		break;
 
 	case IPC_SUBCMD_SAVE_AUTOLOAD_CONFIG:
@@ -732,13 +724,9 @@ void pa::CPIpcServer::downloadCoordinateOffset()
 
 void pa::CPIpcServer::downloadTeachingPoint()
 {
-	// int tp_no[20] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 19, 20 };
-	// N_TEACHING_POINT_NO
-
-	for( int i = 0; i<pa::TEACHING_POINT_NUM; i++ ) {
-		// 		pa::PAMotion->WTCP( (pa::EN_TEACHING_POINT)i, pa::PConfig->pConfig_->fTeachingPoint[i] );
-		//		pa::PAMotion->WTCP( i, (pa::EN_TEACHING_POINT)tp_no[i], pa::PConfig->pConfig_->fTeachingPoint[i] );
-		pa::PAMotion->WTCP( i, N_TEACHING_POINT_NO[i], pa::PConfig->pConfig_->fTeachingPoint[i] );		
+	for( int i = 0; i<pa::TEACHING_POINT_NUM; i++ ) 
+	{
+		pa::PAMotion->WTCP( (pa::EN_TEACHING_POINT)i );	
 
 		//////////////////////////////////////////////////////////////////////////
 		// logging 

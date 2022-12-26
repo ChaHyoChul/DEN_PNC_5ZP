@@ -16,11 +16,12 @@ class CSetupToolDlg : public CDialogListPage
 	TCHAR*	pResourcePath_;
 	CRect	PCUIrectST; 
 	hcutil::CCanvasCE*	pCanvasCE_;
-	CTitleBarWnd*	pTitleBarWnd_;
-	CToolIndexDispWnd*		pToolIndexDispWnd_;
-	CToolListBoxEx*		pToolListBox_;
-	CToolDrawWnd*	pToolDrawWnd_;
-	CToolDrawIndexWnd* pToolDrawIndexWnd_;
+
+	CTitleBarWnd*		pTitleBarWnd_;			// Tool Managenent 
+	CToolListBoxEx*		pToolListBox_;			// 
+	CToolIndexDispWnd*	pToolIndexDispWnd_;		// ListBox's Item (Tool 정보 표시) 
+	CToolDrawWnd*		pToolDrawWnd_;			// 오른쪽 Tool pocket 모양을 그리는 윈도우 
+	CToolDrawIndexWnd*	pToolDrawIndexWnd_;		// ToolDrawIndexWnd 윈도우 아래 "Curremt/Selected/Error" 화면 표시 
 
 	DWORD	dwPrevErr_[pa::TOOL_NUM];
 	DWORD	dwPrevMax_[pa::TOOL_NUM];
