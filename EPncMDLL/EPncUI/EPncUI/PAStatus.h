@@ -25,9 +25,6 @@ private:
 	hcipc::CSharedMem	*pShMemForAutoCalCoordinateOffsetParam_;
 	SAutoCalCoordinateOffsetParam	*pAutoCalCoordinateOffsetParam_;
 
-	hcipc::CSharedMem			*pShMemForAutoTeachToolPocketParam_;
-	SAutoTeachToolPocketParam	*pAutoTeachToolPocketParam_;
-
 	hcipc::CSharedMem			*pShMemForAutoTeachMultiOrgParam_;
 	SAutoTeachMultiOrgParam		*pAutoTeachMultiOrgParam_;
 
@@ -71,8 +68,6 @@ public:
 	SAutoCalCoordinateOffsetParam* GetAutoCalCoordinateOffsetParam() { return pAutoCalCoordinateOffsetParam_; }
 
 	SAutoTeachMultiOrgParam* GetAutoTeachMultiOrgParam() { return pAutoTeachMultiOrgParam_; }
-
-	SAutoTeachToolPocketParam* GetAutoTeachToolPocketParam() { return pAutoTeachToolPocketParam_; }
 
 	SCoordinateOffsetDataRange* GetCoordinateOffsetDataRange() { return pCoordinateOffsetDataRange_; }
 

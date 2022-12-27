@@ -266,7 +266,7 @@ void CSetupToolResetDlg::decSecond()
 
 void CSetupToolResetDlg::incBackupTool()
 {
-	if (dwBackupTool_ < pa::TOOL_NUM)
+	if (dwBackupTool_ < pa::MAX_TOOL_NUM)
 	{
 		if (nToolNo_ - 1 == dwBackupTool_ )
 		{
@@ -382,7 +382,9 @@ void CSetupToolResetDlg::OnTimer(UINT_PTR nIDEvent)
 
 void CSetupToolResetDlg::RegisterBackupTool()
 {
-	for (int i = 0; i < pa::TOOL_NUM; i++)
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
+
+	for (int i = 0; i < tool_num; i++)
 	{
 		pa::PPAStatus->GetThreadState()->dwBackupToolMatrix_[nToolNo_ - 1][i] = 0;
 		pa::PPAStatus->GetThreadState()->dwBackupToolMatrix_[i][nToolNo_ - 1] = 0;
@@ -392,7 +394,7 @@ void CSetupToolResetDlg::RegisterBackupTool()
 	nToolNum[0] = nToolNo_;
 	int k = 0;
 
-	if (nListCount > 0 && nListCount <= pa::TOOL_NUM)
+	if (nListCount > 0 && nListCount <= tool_num)
 	{
 		for (int i = 0; i < nListCount; i++)
 		{
@@ -402,7 +404,7 @@ void CSetupToolResetDlg::RegisterBackupTool()
 
 			nToolNum[i+1] = _ttoi(strToolNum);
 
-			for (int j = 0; j < pa::TOOL_NUM; j++)
+			for (int j = 0; j < tool_num; j++)
 			{
 				if (pa::PPAStatus->GetThreadState()->dwBackupToolMatrix_[nToolNum[i+1] - 1][j] == 1)
 				{
@@ -429,8 +431,10 @@ void CSetupToolResetDlg::RegisterBackupTool()
 
 void CSetupToolResetDlg::ReadBackupTool()
 {
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
 	CString strBackupTool;
-	for (int i = 0; i < pa::TOOL_NUM; i++)
+
+	for (int i = 0; i < tool_num; i++)
 	{
 		if (pa::PPAStatus->GetThreadState()->dwBackupToolMatrix_[nToolNo_ - 1][i] == 1)
 		{
@@ -466,9 +470,10 @@ void CSetupToolResetDlg::OnBnClickedButtonBDelete()
 
 void CSetupToolResetDlg::ResetListString()
 {
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
 	nListCount = m_BackupTool.GetCount();
 
-	for (int i = 0; i < pa::TOOL_NUM; i++)
+	for (int i = 0; i < tool_num; i++)
 	{
 		strListString[i].Format(_T(""));
 	}

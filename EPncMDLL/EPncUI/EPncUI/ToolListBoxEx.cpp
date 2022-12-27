@@ -124,19 +124,21 @@ HBRUSH CToolListBoxEx::CtlColor(CDC* /*pDC*/, UINT /*nCtlColor*/)
 
 void CToolListBoxEx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 {
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
+
 	CDC			hDC;
 	CRect		rcItem = lpDrawItemStruct->rcItem;
 	CRect		rcSubItem[pa::TOOL_ROW_NUM];
-	BOOL		bErrorStatus[pa::TOOL_NUM + 1];
+	BOOL		bErrorStatus[pa::MAX_TOOL_NUM + 1];
 	BOOL		bIsSelected = FALSE;
 	char**		pItemData = (char**)lpDrawItemStruct->itemData; 
 
 	int nitemID = lpDrawItemStruct->itemID;
 
-	if (nitemID >= pa::TOOL_NUM)
+	if (nitemID >= tool_num)
 	{
-		SetTopIndex(pa::TOOL_NUM - 9);
-		SetCurSel(pa::TOOL_NUM - 1);
+		SetTopIndex(tool_num - 9);
+		SetCurSel(tool_num - 1);
 		return;
 	}
 
@@ -215,13 +217,14 @@ void CToolListBoxEx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 
 void CToolListBoxEx::OnLButtonUp(UINT nFlags, CPoint point)
 {
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
 	int nCurSel = GetCurSel();
 	int nCurSelSub = -1;
 	int	i;
 
-	if (nCurSel >= pa::TOOL_NUM )
+	if (nCurSel >= tool_num )
 	{
-		nCurSel = pa::TOOL_NUM - 1;
+		nCurSel = tool_num - 1;
 	}
 
 	if( nCurSel != -1 ) {

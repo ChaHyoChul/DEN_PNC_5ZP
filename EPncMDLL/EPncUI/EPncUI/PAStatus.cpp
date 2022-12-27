@@ -84,19 +84,6 @@ BOOL pa::CPAStatus::Initialize( CString& strErrMsg )
 	}
 
 	//////////////////////////////////////////////////////////////////////////
-	// 4. Auto Teaching Tool Pocket
-	pShMemForAutoTeachToolPocketParam_ = new hcipc::CSharedMem();
-	if( pShMemForAutoTeachToolPocketParam_ == NULL ) {
-		strErrMsg.Format( _T("memory alloc error for pmac::SAutoTeachToolPocketParam") );
-		return FALSE;
-	}
-	pAutoTeachToolPocketParam_ = (SAutoTeachToolPocketParam *)pShMemForAutoTeachToolPocketParam_->Create( NULL, AUTOTEACH_TOOLPOCKET_PARAM_OBJECT_NAME, sizeof(SAutoTeachToolPocketParam), FALSE, 0 );
-	if( pAutoTeachToolPocketParam_ == NULL ) {
-		strErrMsg.Format( _T("memory alloc error for pmac::SAutoTeachToolPocketParam") );
-		return FALSE;
-	}
-
-	//////////////////////////////////////////////////////////////////////////
 	// 6. Coordinate Offset Data Range 
 	pShMemForCoordinateOffsetDataRange_ = new hcipc::CSharedMem();
 	if( pShMemForCoordinateOffsetDataRange_ == NULL ) {
@@ -178,13 +165,6 @@ void pa::CPAStatus::Destroy()
 		delete pShMemForAutoTeachMultiOrgParam_;
 		pShMemForAutoTeachMultiOrgParam_ = NULL;
 		pAutoTeachMultiOrgParam_ = NULL;
-	}
-
-	if( pShMemForAutoTeachToolPocketParam_ ) {
-		pShMemForAutoTeachToolPocketParam_->Destroy();
-		delete pShMemForAutoTeachToolPocketParam_;
-		pShMemForAutoTeachToolPocketParam_ = NULL;
-		pAutoTeachToolPocketParam_ = NULL;
 	}
 
 	if( pShMemForAutoTeachMultiOrgParam_ ) {

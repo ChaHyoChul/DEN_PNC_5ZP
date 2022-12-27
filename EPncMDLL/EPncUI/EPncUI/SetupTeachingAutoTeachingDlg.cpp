@@ -151,11 +151,12 @@ BOOL CSetupTeachingAutoTeachingDlg::OnInitDialog()
 	pParamListBox_->SetID( IDC_STATIC_LIST_AREA );
 	pParamListBox_->Create( WS_CHILD|WS_VISIBLE, rcTemp, this, IDC_STATIC_LIST_AREA );
 
-	for( int i = 0; i<(int)pa::SAutoTeachToolPocketParam::PARAM_NUM; i++ ) 
+	int params_num = pa::PUIToolPocketAutoTeaching->GetParamNum();
+	for (int i = 0; i<params_num; i++)
 	{
-		int index = pParamListBox_->AddString( pa::SAutoTeachToolPocketParam::STR_PARAM_NAME[i] );
-		void *p = &(pa::PPAStatus->GetAutoTeachToolPocketParam()->fParam[i]);
-		pParamListBox_->SetItemDataPtr( i, p );
+		int index = pParamListBox_->AddString(pa::PUIToolPocketAutoTeaching->GetParamName(i));
+		void *p = (void*)(pa::PUIToolPocketAutoTeaching->GetParamPtr(i));
+		pParamListBox_->SetItemDataPtr(i, p);
 	}
 	
 	CRect recbutton;
@@ -229,23 +230,6 @@ LRESULT CSetupTeachingAutoTeachingDlg::OnNotifyPointDataListBox(WPARAM wparam, L
 	int		nCurSel		= LOWORD( lparam );		// low  word
 	int		nCurSelItem = HIWORD( lparam );		// high word
 
-	// 2020.03.13 UserMode에 대한 동작 수정 
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// 2017.04.28 
-// 	switch( nCurSel )
-// 	{
-// 	case pa::SAutoTeachToolPocketParam::PARAM_TOOL_NO:
-// 	case pa::SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER:
-// 		break;
-// 	default:
-// 		return 0;
-// 	}
-// 	//////////////////////////////////////////////////////////////////////////
-// 
-// 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_RND )
-// 	{
-// 		return 0;
-// 	}
 	// 2020.003.13 
 	if (pa::GET_CURRENT_USERMODE() == pa::USER_MODE_USR)
 	{
@@ -265,7 +249,7 @@ LRESULT CSetupTeachingAutoTeachingDlg::OnNotifyPointDataListBox(WPARAM wparam, L
 
 	//
 	dlg.SetIsFloatType( TRUE );
-	dlg.SetPrevNumber( pa::PPAStatus->GetAutoTeachToolPocketParam()->fParam[nCurSel] );
+	dlg.SetPrevNumber(pa::PUIToolPocketAutoTeaching->GetParamDataD(nCurSel));
 	dlg.SetProperty( 0 );
 
 	if( dlg.DoModal() == IDOK ) 
@@ -314,7 +298,8 @@ LRESULT CSetupTeachingAutoTeachingDlg::OnNotifyPointDataListBox(WPARAM wparam, L
 			}
 		}
 
-		pa::PPAStatus->GetAutoTeachToolPocketParam()->fParam[nCurSel] = fVal;
+		//pa::PPAStatus->GetAutoTeachToolPocketParam()->fParam[nCurSel] = fVal;
+		pa::PUIToolPocketAutoTeaching->SetParamDataD(nCurSel, fVal);
 
 		//////////////////////////////////////////////////////////////////////////
 		// save to file 버튼의 상태를 변경 

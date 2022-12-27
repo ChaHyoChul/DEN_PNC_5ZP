@@ -7120,7 +7120,7 @@ void pa::CPThread::doATCTest()
 		break;
 	case 62300:
 		TOOL_NO += 1;
-		if( TOOL_NO >= pa::TOOL_NUM ) {
+		if( TOOL_NO >= pa::MAX_TOOL_NUM ) {
 			TOOL_NO = 0;
 			pa::PPAStatus->GetThreadState()->nATCTest_WorkCount += 1;
 		}

@@ -115,6 +115,8 @@
 #include "PTool.h"
 #include "PNCFileMgr.h"
 #include "PSWConfig.h"
+#include "UIToolPocketAutoTeachingBase.h"
+#include "UIToolPocketAutoTeaching5ZC2.h"
 
 //#include "NCFileMgrDlg.h"
 #include "FileListBox.h"
@@ -139,6 +141,8 @@ namespace pa
     extern CPNCFileMgr*     PNCFileMgr;
     extern CPTool*          PTool;
     extern CPSWConfig*      PSWConfig;
+
+	extern CUIToolPocketAutoTeachingBase*	PUIToolPocketAutoTeaching;
 }
 
 // 2022.12.03 

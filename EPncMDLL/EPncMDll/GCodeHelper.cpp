@@ -375,7 +375,8 @@ BOOL pa::CGCodeHelper::Check_ToolChange( char* pNCCode, int* pErrorToolNo, int *
 	int		toolNo = 0;
 	char*	pToolMacroCheck = NULL;
 	char*	pToolChangeCmd = NULL;
-	for( toolNo = 0; toolNo<16; toolNo++ ) {
+	for (toolNo = 0; toolNo<pa::MAX_TOOL_NUM; toolNo++) 
+	{
 		pToolMacroCheck = strstr( pNCCode, STR_M_CODE[toolNo] );
 		if( pToolMacroCheck ) {
 			pNCCode = STR_T_CODE[toolNo];
@@ -386,7 +387,8 @@ BOOL pa::CGCodeHelper::Check_ToolChange( char* pNCCode, int* pErrorToolNo, int *
 	//////////////////////////////////////////////////////////////////////////
 	// 명령에 툴 체인지 명령이 있는지 확인 
 	BOOL	bFind = FALSE;
-	for( toolNo = 1; toolNo<24; toolNo++ ) {
+	for (toolNo = 1; toolNo<pa::MAX_TOOL_NUM; toolNo++)\
+	{
 		CString strTemp;
 		strTemp = pNCCode;
 		int nTemp1 = strTemp.Find(_T("T"));
@@ -416,7 +418,7 @@ BOOL pa::CGCodeHelper::Check_ToolChange( char* pNCCode, int* pErrorToolNo, int *
 
 	//////////////////////////////////////////////////////////////////////////
 	// Tool 번호를 다시 계산 한다
-	toolNo %= pa::TOOL_NUM + 1;
+	toolNo %= pa::MAX_TOOL_NUM + 1;
 	//toolNo += 1;
 	if( pnToolNo ) {
 		*pnToolNo = toolNo;

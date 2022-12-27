@@ -13,6 +13,7 @@
 #include "NCFileMgrDlg2.h"
 #include "Dbt.h"
 
+
 //////////////////////////////////////////////////////////////////////////
 
 double CEPncUIDlg2::F_CURRENT_RUN_RATE = 0.0;
@@ -1063,6 +1064,8 @@ BOOL CEPncUIDlg2::initialize_pmac_object( CString& strErrMsg )
 	pa::PTool = new pa::CPTool();
 	pa::PTool->Initialize( strErrMsg );
 
+	initialize_ToolPocketObject();
+
 	return TRUE;
 }
 
@@ -1098,6 +1101,8 @@ void CEPncUIDlg2::destroy_pmac_object()
 		delete pa::PTool;
 		pa::PTool = NULL;
 	}
+
+	destroy_ToolPocketObject();
 }
 
 // NCFileMgr의 NC 파일 리스트를 보여 준다 
@@ -1191,6 +1196,16 @@ BOOL CEPncUIDlg2::initialize_SetupDlg()
 	return TRUE;
 }
 
+void CEPncUIDlg2::destroy_SetupDlg()
+{
+	if( PSETUP_DLG ) 
+	{
+		PSETUP_DLG->DestroyWindow();
+		delete PSETUP_DLG;
+		PSETUP_DLG = NULL;
+	}
+}
+
 BOOL CEPncUIDlg2::initialize_NcFileAddDlg()
 {
 	P_NCFILE_MGR_DLG2 = new CNCFileMgrDlg2();
@@ -1202,15 +1217,6 @@ BOOL CEPncUIDlg2::initialize_NcFileAddDlg()
 	return TRUE;
 }
 
-void CEPncUIDlg2::destroy_SetupDlg()
-{
-	if( PSETUP_DLG ) 
-	{
-		PSETUP_DLG->DestroyWindow();
-		delete PSETUP_DLG;
-		PSETUP_DLG = NULL;
-	}
-}
 
 void CEPncUIDlg2::destroy_NcFileAddDlg()
 {
@@ -1219,6 +1225,39 @@ void CEPncUIDlg2::destroy_NcFileAddDlg()
 		P_NCFILE_MGR_DLG2->DestroyWindow();
 		delete P_NCFILE_MGR_DLG2;
 		P_NCFILE_MGR_DLG2 = NULL;
+	}
+}
+
+BOOL CEPncUIDlg2::initialize_ToolPocketObject()
+{
+	pa::SModelInfo2::EN_TOOL_POCKET_TYPE tool_pocket_type = pa::MODEL_INFO.GetToolPocketType();
+
+	switch (tool_pocket_type)
+	{
+	case pa::SModelInfo2::TOOL_POCKET_5Z:
+		break;
+	case pa::SModelInfo2::TOOL_POCKET_5ZC1:
+		break;
+	case pa::SModelInfo2::TOOL_POCKET_5ZC2:
+	default:
+		pa::PUIToolPocketAutoTeaching = (pa::CUIToolPocketAutoTeachingBase*) new pa::CUIToolPocketAutoTeaching5ZC2();
+		pa::PUIToolPocketAutoTeaching->Initialize(INI_AT_TOOL_POCKET_PARAM_PATH);
+		break;
+	case pa::SModelInfo2::TOOL_POCKET_5A:
+		break;
+	case pa::SModelInfo2::TOOL_POCKET_4WG_12:
+		break;
+	}
+
+	return TRUE;
+}
+
+void CEPncUIDlg2::destroy_ToolPocketObject()
+{
+	if (pa::PUIToolPocketAutoTeaching)
+	{
+		delete pa::PUIToolPocketAutoTeaching;
+		pa::PUIToolPocketAutoTeaching = NULL;
 	}
 }
 
@@ -2783,7 +2822,8 @@ void CEPncUIDlg2::updateButtonState()
 		// tool 버튼 전환
 		static BOOL PrevToolError = TRUE;
 		isToolError_ = FALSE;
-		for (int i = 0; i < pa::TOOL_NUM; i++)
+
+		for (int i = 0; i<pa::PUIToolPocketAutoTeaching->GetToolNum(); i++)
 		{
 			DWORD dwErrCode = pa::PTool->GetToolData(i+1)->dwErrCode;
 			if (dwErrCode != 0)
@@ -3305,7 +3345,7 @@ int CEPncUIDlg2::calcExcpetTime( DWORD dwRunningTime, int nTotalLine, int nCurrL
 	if( nCurrLine > 0 )
 	{
 		nExcpetTime = (int)( ( dwRunningTime * ( nTotalLine - nCurrLine ) ) / nCurrLine + 0.5 );
-		nExcpetTime = ( nExcpetTime * 0.9 );			// 예상 종료 시간을 10% 줄인다  
+		nExcpetTime = (int)( nExcpetTime * 0.9 );			// 예상 종료 시간을 10% 줄인다  
 	}
 
 	return nExcpetTime;
@@ -3328,7 +3368,7 @@ int CEPncUIDlg2::calcExcpetTime2( DWORD dwRunningTime, int nTotalLine, int nCurr
 			double fGradient = (double)dwRunningTime / (double)nCurrLine;
 			// 			 nExcpetTime = ( fGradient * ( nToolChangeLine - nCurrLine ) ) + ( ( fGradient * 0.5 ) * ( nTotalLine - nToolChangeLine ) );
 			// 			 nExcpetTime = ( fGradient * ( nToolChangeLine - nCurrLine ) ) + ( ( fGradient * 0.7 ) * ( nTotalLine - nToolChangeLine ) );
-			nExcpetTime = ( fGradient * ( nToolChangeLine - nCurrLine ) ) + ( ( fGradient * 0.6 ) * ( nTotalLine - nToolChangeLine ) );
+			nExcpetTime = (int)( fGradient * ( nToolChangeLine - nCurrLine ) ) + ( ( fGradient * 0.6 ) * ( nTotalLine - nToolChangeLine ) );
 			nBEFORE_TOOLCHANGE_RUNNINGTIME_ = (int)dwRunningTime;
 		}
 		else if( nCurrLine < nToolChangeLine_plus ) 
@@ -3337,19 +3377,19 @@ int CEPncUIDlg2::calcExcpetTime2( DWORD dwRunningTime, int nTotalLine, int nCurr
 			// 			double fGradient = (double)nBEFORE_TOOLCHANGE_RUNNINGTIME_ / (double)nToolChangeLine * 0.5;
 			// 			double fGradient = (double)nBEFORE_TOOLCHANGE_RUNNINGTIME_ / (double)nToolChangeLine * 0.7;
 			double fGradient = (double)nBEFORE_TOOLCHANGE_RUNNINGTIME_ / (double)nToolChangeLine * 0.6;
-			nExcpetTime = ( fGradient * ( nTotalLine - nCurrLine ) );
+			nExcpetTime = (int)( fGradient * ( nTotalLine - nCurrLine ) );
 		}
 		else 
 		{
 			// Tool Change 라인 부터 다시 기울기를 구해서, 예상 시간은 계산한다 
 			double fGradient = (double)( dwRunningTime - nBEFORE_TOOLCHANGE_RUNNINGTIME_ ) / (double)( nCurrLine - nToolChangeLine );
-			nExcpetTime = fGradient * ( nTotalLine - nCurrLine );
+			nExcpetTime = (int)(fGradient * ( nTotalLine - nCurrLine ));
 		}
 	}
 	else 
 	{
 		double fGradient = (double)dwRunningTime / (double)nCurrLine;
-		nExcpetTime = ( fGradient * (nTotalLine - nCurrLine ) );
+		nExcpetTime = (int)( fGradient * (nTotalLine - nCurrLine ) );
 	}
 
 	return nExcpetTime;
@@ -3378,18 +3418,18 @@ int CEPncUIDlg2::findRemainingTime( int nTotalLine, int nCurrLine )
 		// constant estimate
 		double m1Constant = M1_CONSTANT;
 		double m2Constant = M1_M2_RATIO * m1Constant;
-		int constantEstimate = m1Constant * (nTC2 - nCurrLine) + m2Constant * (nTotalLine - nTC2);
+		int constantEstimate = (int)(m1Constant * (nTC2 - nCurrLine) + m2Constant * (nTotalLine - nTC2));
 
 		// learned estimate
 		double m1Learned = ((double) dwFirstHalfRunningTime) / nNCSoFar;
 		double m2Learned = M1_M2_RATIO * m1Learned;
-		int learnedEstimate = m1Learned * (nTC2 - nCurrLine) + m2Learned * (nTotalLine - nTC2);
+		int learnedEstimate = (int)(m1Learned * (nTC2 - nCurrLine) + m2Learned * (nTotalLine - nTC2));
 
 		// Constant를 이용한 시간, Learning을 이용한 시간 중 작은걸 사용. Constant -> Learning 으로 넘어갈때 스파이크를 없애주는 용도.
 		expectedRemainingTime = (nNCSoFar < REQUIRED_MIN_LINES || constantEstimate < learnedEstimate) ? constantEstimate : learnedEstimate;
 
 		// Tool Change 2 이후로 넘어갔을ㅤㄸㅒㅤ의 남은시간과 비례해 평균을 낸다. TC2 이후에 남은시간이 급격히 변하는걸 막아준다.
-		expectedRemainingTime = (((nTC2 - nCurrLine) * expectedRemainingTime) + (nCurrLine * M2_CONSTANT * (nTotalLine - nTC2))) / nTC2;
+		expectedRemainingTime = (int)((((nTC2 - nCurrLine) * expectedRemainingTime) + (nCurrLine * M2_CONSTANT * (nTotalLine - nTC2))) / nTC2);
 		// After tool change 2
 	}
 	else
@@ -3398,11 +3438,11 @@ int CEPncUIDlg2::findRemainingTime( int nTotalLine, int nCurrLine )
 
 		// constant estimate
 		double m2Constant = M2_CONSTANT;
-		int constantEstimate = m2Constant * (nTotalLine - nCurrLine);
+		int constantEstimate = (int)(m2Constant * (nTotalLine - nCurrLine));
 
 		// learned estimate
 		double m2Learned = ((double) dwSecondHalfRunningTime) / nNCSoFar;
-		int learnedEstimate = m2Learned * (nTotalLine - nCurrLine);
+		int learnedEstimate = (int)(m2Learned * (nTotalLine - nCurrLine));
 
 		// Constant를 이용한 시간, Learning을 이용한 시간 중 작은걸 사용. Constant -> Learning 으로 넘어갈때 스파이크를 없애주는 용도.
 		expectedRemainingTime = (nNCSoFar < REQUIRED_MIN_LINES || constantEstimate < learnedEstimate) ? constantEstimate : learnedEstimate;

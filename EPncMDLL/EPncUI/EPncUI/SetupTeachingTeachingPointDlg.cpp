@@ -94,7 +94,17 @@ BOOL CSetupTeachingTeachingPointDlg::OnInitDialog()
 
 	//////////////////////////////////////////////////////////////////////////
 	// 
-	for( int i = 0; i<pa::TEACHING_POINT_NUM; i++ ) 
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
+// 	for( int i = 0; i<pa::TEACHING_POINT_NUM; i++ ) 
+	int i = 0;
+	for (i = 0; i<tool_num; i++)
+	{
+		int index = pTeachingPointListBox_->AddString( pa::STR_TEACHING_POINT[i] );
+		void* p = pa::PSWConfig->GetConfigData()->fTeachingPoint[i];
+		pTeachingPointListBox_->SetItemDataPtr( index, p );
+	}
+	i = (pa::TEACHING_POINT_TOOL19 + 1);
+	for ( ; i<pa::TEACHING_POINT_NUM; i++)
 	{
 		int index = pTeachingPointListBox_->AddString( pa::STR_TEACHING_POINT[i] );
 		void* p = pa::PSWConfig->GetConfigData()->fTeachingPoint[i];
@@ -137,8 +147,10 @@ LRESULT CSetupTeachingTeachingPointDlg::OnNotifyPointDataListBox(WPARAM wparam, 
 	CNumericInputDlg dlg;
 	int		nCurSel = LOWORD( lparam );			// low word
 	int		nCurSelItem = HIWORD( lparam );		// high word
+	int		tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
 
-// 	if( pa::USER_MODE < pa::USER_MODE_MGR ) {
+	nCurSel = (nCurSel < tool_num) ? (nCurSel) : (nCurSel + (pa::TEACHING_POINT_TOOL19+1) - tool_num);
+
 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_MGR )
 	{
 		return 0;
@@ -152,7 +164,7 @@ LRESULT CSetupTeachingTeachingPointDlg::OnNotifyPointDataListBox(WPARAM wparam, 
 	dlg.SetIsFloatType( TRUE );
 	dlg.SetPrevNumber( pa::PSWConfig->GetConfigData()->fTeachingPoint[nCurSel][nCurSelItem] );
 
-	if (nCurSel < pa::TOOL_NUM && nCurSelItem == 2)
+	if (nCurSel < tool_num && nCurSelItem == 2)
 	{
 		dlg.SetProperty( CNumericInputDlg::PROPERTY_INPUT_SAMEDATA | CNumericInputDlg::PROPERTY_CALC_BUTTON );
 	}
@@ -168,7 +180,7 @@ LRESULT CSetupTeachingTeachingPointDlg::OnNotifyPointDataListBox(WPARAM wparam, 
 
 		if( dlg.GetEnterFollowingEnterySameData() == TRUE ) 
 		{ 
-			for( int i = 0; i<pa::TOOL_NUM; i++ ) 
+			for( int i = 0; i<tool_num; i++ ) 
 			{
 				pa::PSWConfig->GetConfigData()->fTeachingPoint[i][2] = fVal;
 			}
@@ -183,6 +195,15 @@ LRESULT CSetupTeachingTeachingPointDlg::OnNotifyPointDataListBox(WPARAM wparam, 
 pa::EN_TEACHING_POINT CSetupTeachingTeachingPointDlg::GetCurrentSelectedTeachingPoint()
 {
 	int nCurSel = pTeachingPointListBox_->GetCurSel();
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
+
+	if (nCurSel < tool_num) 
+	{
+	}
+	else 
+	{
+		nCurSel = (pa::TEACHING_POINT_TOOL19+1) + (nCurSel - tool_num);
+	}
 
 	return (pa::EN_TEACHING_POINT)nCurSel;
 }

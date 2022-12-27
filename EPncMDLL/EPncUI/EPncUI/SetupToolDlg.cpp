@@ -21,7 +21,7 @@ CSetupToolDlg::CSetupToolDlg(CWnd* pParent /*=NULL*/)
 
 	nPrevToolNo_	= -1;
 	nPrevSpindleRun_= -1;
-	for (int i = 0; i < pa::TOOL_NUM; i++)
+	for (int i = 0; i < pa::MAX_TOOL_NUM; i++)
 	{
 		for (int j = 0; j < pa::TOOL_ROW_NUM; j++)
 		{
@@ -165,6 +165,7 @@ BOOL CSetupToolDlg::OnInitDialog()
 	CDialogListPage::OnInitDialog();
 
 	const int LIST_BOX_ROW_NUM = 8;
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
 
 	CRect	rcTitleBar;
 	hcutil::GetControlPos2( IDC_STATIC_TOOL_TITLE_AREA, this, &rcTitleBar, &PCUIrectST, TRUE );
@@ -283,7 +284,7 @@ BOOL CSetupToolDlg::OnInitDialog()
 	pToolListBox_->Create( WS_CHILD|WS_VISIBLE, rcTemp, this, IDC_STATIC_TOOL_LIST_AREA );
 
 	// ListBox의 Tool Number 열에 데이터를 넣어준다
-	for (int i = 0; i < pa::TOOL_NUM; i++)
+	for (int i = 0; i < tool_num; i++)
 	{
 		CString strNum;
 		strNum.Format(_T("%d"), i+1);
@@ -291,13 +292,16 @@ BOOL CSetupToolDlg::OnInitDialog()
 		_tcscpy(pa::PSWConfig->GetConfigData()->szToolInfo[i][0], strNum);
 	}
 
-	for( int i = 0; i < pa::TOOL_NUM; i++ ) {
-		int index = pToolListBox_->AddString( pa::STR_TOOL[i] );
+	CString strToolName;
+	for( int i = 0; i < tool_num; i++ ) 
+	{
+		strToolName.Format(_T("TOOL_%02d"), i);
+		int index = pToolListBox_->AddString( strToolName );
 		void* p = &(pa::PSWConfig->GetConfigData()->szToolInfo[i]);	
 		pToolListBox_->SetItemDataPtr( index, p );
 	}
 
-	for (int i = 0; i < pa::TOOL_NUM; i++ )
+	for (int i = 0; i < tool_num; i++ )
 	{
 		dwPrevUsingTimeErr[i] = -1;
 		dwPrevUsingTimeMax[i] = -1;
@@ -327,7 +331,9 @@ BOOL CSetupToolDlg::OnInitDialog()
 
 void CSetupToolDlg::OnDestroy()
 {
-	for (int i = 0; i<pa::TOOL_NUM; i++)
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
+
+	for (int i = 0; i<tool_num; i++)
 	{
 		for (int j = 0; j<pa::TOOL_ROW_NUM; j++) 
 		{
@@ -394,10 +400,12 @@ HBRUSH CSetupToolDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 {
 	HBRUSH hbr = CDialogListPage::OnCtlColor(pDC, pWnd, nCtlColor);
 
-	if( nCtlColor == 4 ) {
+	if( nCtlColor == 4 ) 
+	{
 		hbr = (HBRUSH)brhBkgnd_;
 	}
-	else {
+	else 
+	{
 		UINT nID = pWnd->GetDlgCtrlID();
 		if( nID == IDC_BUTTON_CLOSE ) {
 			hbr = (HBRUSH)brhBackButton_;
@@ -481,32 +489,24 @@ void CSetupToolDlg::updateToolErrMsg()
 		_T("Short   "),
 		_T("Unknown ")
 	};
-#ifdef _TOOL_POCKET_8_
-	static DWORD PREV_TOOL_ERR[pa::TOOL_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1};
-#endif
+	static DWORD PREV_TOOL_ERR[pa::MAX_TOOL_NUM] = {-1, };
 
-#ifdef _TOOL_POCKET_12_
-	static DWORD PREV_TOOL_ERR[pa::TOOL_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
-#endif
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
 
-	for( int i = 0; i < pa::TOOL_NUM; i++ )
+	for( int i = 0; i < tool_num; i++ )
 	{
 		DWORD dwErrCode = pa::PTool->GetToolData(i+1)->dwErrCode;
 		DWORD dwMaximumTime = pa::PTool->GetToolData(i+1)->dwMaximumTime;
 		DWORD dwUsingTime = pa::PTool->GetToolData(i+1)->dwUsingTime;
 
-		if( PREV_TOOL_ERR[i] != dwErrCode ) {
+		if( PREV_TOOL_ERR[i] != dwErrCode ) 
+		{
 			PREV_TOOL_ERR[i] = dwErrCode;
-			if( PREV_TOOL_ERR[i] != 0 ) {
-				//				strErrMsg.Format( _T("ERR CODE : %d"), dwTemp );
+			if( PREV_TOOL_ERR[i] != 0 ) 
+			{
 				int err_msg_index = 0;
 				switch( dwErrCode )
 				{
-					// 				case 7: err_msg_index = 0; break;
-					// 				case 24: err_msg_index = 1; break;
-					// 				case 25: err_msg_index = 2; break;
-					// 				case 26: err_msg_index = 3; break;
-					// 				default: err_msg_index = 4; break;
 				case 10: 
 					err_msg_index = 0; 
 					break;
@@ -525,7 +525,9 @@ void CSetupToolDlg::updateToolErrMsg()
 				}
 				strErrMsg[i].Format( _T("%s"), P_ERR_MSG[err_msg_index] );
 				is_tool_error[i] = TRUE;
-			} else {
+			} 
+			else 
+			{
 				strErrMsg[i].Format( _T("") );
 				is_tool_error[i] = FALSE;
 			}
@@ -703,13 +705,14 @@ void CSetupToolDlg::updateSpindleRPM()
 
 void CSetupToolDlg::updateUsingTime()
 {
-	DWORD	dwErr[pa::TOOL_NUM];
-	DWORD	dwMax[pa::TOOL_NUM];
-	DWORD	dwCur[pa::TOOL_NUM];
-	double	fRate[pa::TOOL_NUM];
+	DWORD	dwErr[pa::MAX_TOOL_NUM];
+	DWORD	dwMax[pa::MAX_TOOL_NUM];
+	DWORD	dwCur[pa::MAX_TOOL_NUM];
+	double	fRate[pa::MAX_TOOL_NUM];
 	BOOL	isChanged = FALSE;
+	int	tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
 
-	for (int i = 0; i < pa::TOOL_NUM; i++)
+	for (int i = 0; i < tool_num; i++)
 	{
 		dwErr[i] = pa::PTool->GetToolData(i+1)->dwErrCode;
 		dwMax[i] = pa::PTool->GetToolData(i+1)->dwMaximumTime;
@@ -724,11 +727,11 @@ void CSetupToolDlg::updateUsingTime()
 
 			CTimeSpan tmsMax(dwMax[i]);
 			CTimeSpan tmsCur(dwCur[i]);
-			CString strMax[pa::TOOL_NUM]; // = tmsMax.Format( _T("%H:%M:%S") );
-			CString strCur[pa::TOOL_NUM]; // = tmsCur.Format( _T("%H:%M:%S") );
-			CString strMsg[pa::TOOL_NUM];
-			CString strRate[pa::TOOL_NUM];
-			int		h[pa::TOOL_NUM], m[pa::TOOL_NUM], s[pa::TOOL_NUM];
+			CString strMax[pa::MAX_TOOL_NUM]; // = tmsMax.Format( _T("%H:%M:%S") );
+			CString strCur[pa::MAX_TOOL_NUM]; // = tmsCur.Format( _T("%H:%M:%S") );
+			CString strMsg[pa::MAX_TOOL_NUM];
+			CString strRate[pa::MAX_TOOL_NUM];
+			int		h[pa::MAX_TOOL_NUM], m[pa::MAX_TOOL_NUM], s[pa::MAX_TOOL_NUM];
 			strRate[i].Format( _T(" (%.1f%%)"), fRate[i] );
 
 			h[i] = tmsMax.GetTotalHours();
@@ -757,8 +760,11 @@ void CSetupToolDlg::updateUsingTime()
 		}
 	}
 
-	for( int i = 0; i < pa::TOOL_NUM; i++ ) {
-		int index = pToolListBox_->AddString( pa::STR_TOOL[i] );
+	CString strToolName;
+	for( int i = 0; i < pa::MAX_TOOL_NUM; i++ ) 
+	{
+		strToolName.Format(_T("TOOL_%02d"), i);
+		int index = pToolListBox_->AddString(strToolName);
 		void* p = &(pa::PSWConfig->GetConfigData()->szToolInfo[i][1]);
 		pToolListBox_->SetItemDataPtr( index, p );
 	}
@@ -798,7 +804,9 @@ void CSetupToolDlg::OnBnClickedButtonUp()
 void CSetupToolDlg::OnBnClickedButtonDown()
 {
 	int nCurSel = pToolListBox_->GetCurSel();
-	if (nCurSel != pa::TOOL_NUM - 1)
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
+
+	if (nCurSel != (tool_num - 1))
 	{
 		pToolListBox_->SetCurSel( nCurSel + 1 );
 		RedrawToolDrawing();
@@ -982,6 +990,7 @@ void CSetupToolDlg::OnBnClickedButtonResetUsageTime()
 
 void CSetupToolDlg::OnBnClickedButtonEditTool()
 {
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
 	int nToolNo = GetCurSel() + 1;
 	CSetupToolResetDlg dlg;
 
@@ -1013,10 +1022,11 @@ void CSetupToolDlg::OnBnClickedButtonEditTool()
 			}
 		}
 
-		for (int i = 0; i < pa::TOOL_NUM; i++)
+		for (int i = 0; i < tool_num; i++)
 		{
 			strTemp.Format(_T("T%02d+"), 1 + i);
-			for (int j = 0; j < pa::TOOL_NUM; j++)
+
+			for (int j = 0; j < tool_num; j++)
 			{
 				if (i == j)
 				{
@@ -1047,7 +1057,7 @@ void CSetupToolDlg::OnBnClickedButtonEditTool()
 
 void CSetupToolDlg::RedrawBackupTool()
 {
-	CString strBackupTool[pa::TOOL_NUM];
+	CString strBackupTool[pa::MAX_TOOL_NUM];
 	CString strBackupToolPlus;
 
 	// 기존 백업툴 데이터 불러오기
@@ -1055,6 +1065,8 @@ void CSetupToolDlg::RedrawBackupTool()
 	CString strTemp[20] = {_T(""), };
 	int nTemp[20] = {0, };
 	int nNum = pa::PTool->GetNumRelatedToolData();
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
+
 	for(int i = 0; i < nNum; i++)
 	{
 		// 파싱
@@ -1080,7 +1092,7 @@ void CSetupToolDlg::RedrawBackupTool()
 			j++;
 		}
 
-		for (int k = 0; k < pa::TOOL_NUM; k++)
+		for (int k = 0; k < tool_num; k++)
 		{
 			int m = 1;
 
@@ -1096,10 +1108,11 @@ void CSetupToolDlg::RedrawBackupTool()
 	}
 	////////////////////////////////////
 
-	for (int i = 0; i < pa::TOOL_NUM; i++)
+	for (int i = 0; i < tool_num; i++)
 	{
 		strBackupTool[i].Format(_T(""));
-		for (int j = 0; j < pa::TOOL_NUM; j++)
+
+		for (int j = 0; j < tool_num; j++)
 		{
 			if (pa::PPAStatus->GetThreadState()->dwBackupToolMatrix_[i][j] == 1)
 			{
@@ -1118,8 +1131,11 @@ void CSetupToolDlg::RedrawBackupTool()
 		_tcscpy(pa::PSWConfig->GetConfigData()->szToolInfo[i][2], strBackupTool[i]);
 	}
 
-	for( int i = 0; i < pa::TOOL_NUM; i++ ) {
-		int index = pToolListBox_->AddString( pa::STR_TOOL[i] );
+	CString strToolName;
+	for( int i = 0; i < tool_num; i++ ) 
+	{
+		strToolName.Format(_T("TOOL_%02d"), i);
+		int index = pToolListBox_->AddString(strToolName);
 		void* p = &(pa::PSWConfig->GetConfigData()->szToolInfo[i][2]);
 		pToolListBox_->SetItemDataPtr( index, p );
 	}
@@ -1249,18 +1265,6 @@ void CSetupToolDlg::OnPaint()
 // tool info를 전송한다 
 void CSetupToolDlg::send_maxxlink_data()
 {
-// 	for( int i = 0; i<9; i++ )
-// 	{
-// 		pa::STool* p = pa::PTool->GetToolData(i);
-// 
-// 		pa::PPAStatus->GetThreadState()->hMaxxLink_ToolInfo.dwToolInfo[i][0] = p->dwMaximumTime;		// max
-// 		pa::PPAStatus->GetThreadState()->hMaxxLink_ToolInfo.dwToolInfo[i][1] = p->dwUsingTime;		// use
-// 		pa::PPAStatus->GetThreadState()->hMaxxLink_ToolInfo.dwToolInfo[i][2] = p->dwErrCode;			// err
-// 	}
-// 
-// 	pa::PPAStatus->GetThreadState()->hMaxxLink_ToolInfo.bUsingToolLife	= chkMaxToolUsageTime_.GetCheck();
-// 	pa::PPAStatus->GetThreadState()->hMaxxLink_ToolInfo.bUsingRelatedTool= chkUsingBackupTool_.GetCheck();
 
-//	SEND_MAXXLINK_DATA( maxxlink::SC_GET_TOOL_INFO )
 }
 

@@ -13,7 +13,8 @@ IMPLEMENT_DYNAMIC(CSetupSystemATCTestDlg, CDialog)
 CSetupSystemATCTestDlg::CSetupSystemATCTestDlg(CWnd* pParent /*=NULL*/)
 	: CDialog(CSetupSystemATCTestDlg::IDD, pParent)
 {
-	for( int i = 0; i<pa::TOOL_NUM; i++ ) { 
+	for( int i = 0; i<pa::MAX_TOOL_NUM; i++ ) 
+	{ 
 		bEnaTooln_[i] = FALSE;
 		strEditTooln_[i].Format( _T(""));
 		strEditToolnME_[i].Format( _T(""));
@@ -355,7 +356,8 @@ void CSetupSystemATCTestDlg::OnBnClickedButtonMeasureStart()
 			((CButton*)GetDlgItem(IDC_BUTTON_MEASURE_COUNT))->GetWindowText( strTemp );
 			int nVal = (int)_ttoi( (LPCTSTR)strTemp );
 
-			for( int i = 0; i<pa::TOOL_NUM; i++ ) {
+			for( int i = 0; i<pa::MAX_TOOL_NUM; i++ ) 
+			{
 				pa::PPAStatus->GetThreadState()->bATCTest_EnaTool[i] = bEnaTooln_[i];
 			}
 		
@@ -363,7 +365,8 @@ void CSetupSystemATCTestDlg::OnBnClickedButtonMeasureStart()
 			pa::PPAStatus->GetThreadState()->nATCTest_WorkCount		= 0;
 			PREV_WORKING_COUNT = -1;
 
-			for( int i = 0; i<pa::TOOL_NUM; i++ ) {
+			for( int i = 0; i<pa::MAX_TOOL_NUM; i++ ) 
+			{
 				for( int j = 0; j<30; j++ ) {
 					pa::PPAStatus->GetThreadState()->fATCTest_MeasureResult[i][j] = 0.0;
 				}
@@ -397,7 +400,7 @@ void CSetupSystemATCTestDlg::updateResult()
 	double fMaxErr = 0.0;
 	CString strTemp;
 
-	for( int i = 0; i<pa::TOOL_NUM; i++ )
+	for( int i = 0; i<pa::MAX_TOOL_NUM; i++ )
 	{
 		fAvg = 0.0;
 		fMaxErr = 0.0;

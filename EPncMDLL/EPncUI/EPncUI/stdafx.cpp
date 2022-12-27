@@ -16,4 +16,5 @@ namespace pa
     CPNCFileMgr*    PNCFileMgr = NULL;
     CPTool*         PTool = NULL;
     CPSWConfig*     PSWConfig = NULL;
+	CUIToolPocketAutoTeachingBase*	PUIToolPocketAutoTeaching = NULL;
 }

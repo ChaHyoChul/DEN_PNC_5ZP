@@ -23,13 +23,13 @@ class CSetupToolDlg : public CDialogListPage
 	CToolDrawWnd*		pToolDrawWnd_;			// 오른쪽 Tool pocket 모양을 그리는 윈도우 
 	CToolDrawIndexWnd*	pToolDrawIndexWnd_;		// ToolDrawIndexWnd 윈도우 아래 "Curremt/Selected/Error" 화면 표시 
 
-	DWORD	dwPrevErr_[pa::TOOL_NUM];
-	DWORD	dwPrevMax_[pa::TOOL_NUM];
-	DWORD	dwPrevCur_[pa::TOOL_NUM];
+	DWORD	dwPrevErr_[pa::MAX_TOOL_NUM];
+	DWORD	dwPrevMax_[pa::MAX_TOOL_NUM];
+	DWORD	dwPrevCur_[pa::MAX_TOOL_NUM];
 
-	DWORD	dwPrevUsingTimeErr[pa::TOOL_NUM];
-	DWORD	dwPrevUsingTimeMax[pa::TOOL_NUM];
-	DWORD	dwPrevUsingTimeCur[pa::TOOL_NUM];
+	DWORD	dwPrevUsingTimeErr[pa::MAX_TOOL_NUM];
+	DWORD	dwPrevUsingTimeMax[pa::MAX_TOOL_NUM];
+	DWORD	dwPrevUsingTimeCur[pa::MAX_TOOL_NUM];
 
 	int		nPrevToolNo_;
 	int		nPrevSpindleRun_;
@@ -56,8 +56,8 @@ public:
 	CButton chkBtnToolClamp_;
 	CButton	chkBtnSpindleRun_;
 
-	CString strErrMsg[pa::TOOL_NUM];
-	BOOL is_tool_error[pa::TOOL_NUM];
+	CString strErrMsg[pa::MAX_TOOL_NUM];
+	BOOL is_tool_error[pa::MAX_TOOL_NUM];
 
 	// 대화 상자 데이터입니다.
 	enum { IDD = IDD_DIALOG_SETUP_TOOL };

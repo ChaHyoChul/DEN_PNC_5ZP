@@ -476,6 +476,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		PToolPocketAutoTeaching = (CToolPocketAutoTeachingBase*)(new pa::CToolPocketAutoTeaching5ZC1());
 		break;
 	case pa::SModelInfo2::TOOL_POCKET_5ZC2: 
+	default:
 		PToolPocketAutoTeaching = (CToolPocketAutoTeachingBase*)(new pa::CToolPocketAutoTeaching5ZC2());
 		break;
 	case pa::SModelInfo2::TOOL_POCKET_5A: 
@@ -483,9 +484,6 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		break;
 	case pa::SModelInfo2::TOOL_POCKET_4WG_12:
 		PToolPocketAutoTeaching = (CToolPocketAutoTeachingBase*)(new pa::CToolPocketAutoTeaching4WG());
-		break;
-	default:
-		PToolPocketAutoTeaching = (CToolPocketAutoTeachingBase*)(new pa::CToolPocketAutoTeaching5Z());
 		break;
 	}
 

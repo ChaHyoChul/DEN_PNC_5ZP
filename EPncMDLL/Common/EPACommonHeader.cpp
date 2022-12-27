@@ -1136,11 +1136,14 @@ void SModelInfo2::Load()
 	hIniFile.GetValue( strKeyName, _T("using_atc_door"), (int*)&nUsingATCDoor );
 	hIniFile.GetValue( strKeyName, _T("autoloader_type"), (int*)&ntemp ); hAutoLoaderType = (EN_AL_TYPE)ntemp;
 	hIniFile.GetValue( strKeyName, _T("using_multi_origin"), (int*)&nUsingMultiOrigin );
+
 	hIniFile.GetValue( strKeyName, _T("input_filename"), (LPTSTR)szInputFileName, 128 );
 	hIniFile.GetValue( strKeyName, _T("output_filename"), (LPTSTR)szOutputFileName, 128 );
+	
 	hIniFile.GetValue( strKeyName, _T("m28_type"), (int*)&ntemp ); hM28Type = (EN_M28_TYPE)ntemp;
 	hIniFile.GetValue( strKeyName, _T("pa_ctrl_type"), (int*)&ntemp ); hPaCtrlType = (EN_PA_CTRL_TYPE)ntemp;
 	hIniFile.GetValue( strKeyName, _T("air_pressure_sensor_type"), (int*)&ntemp ); hAirPressureSensorType = (EN_AIR_PRESSURE_SENEOR_TYPE)ntemp;
+	hIniFile.GetValue( strKeyName, _T("tool_pocket_type"), (int*)&ntemp); hToolPocketType = (EN_TOOL_POCKET_TYPE)ntemp;
 	//////////////////////////////////////////////////////////////////////////
 
 	hIniFile.Close();

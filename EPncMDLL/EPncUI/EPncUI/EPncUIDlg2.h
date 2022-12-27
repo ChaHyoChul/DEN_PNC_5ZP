@@ -156,6 +156,9 @@ private:
 	BOOL initialize_StatusIconWnd();
 	void destroy_StatusIconWnd();
 
+	BOOL initialize_ToolPocketObject();
+	void destroy_ToolPocketObject();
+
 	void updateButtonState();						// 화면중 버튼 상태를 갱신 한다
 
 	void updateNCFileListBox();						// ncfile 리스트의 상태를 갱신한다 

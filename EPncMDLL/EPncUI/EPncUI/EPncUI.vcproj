@@ -532,6 +532,14 @@
 				RelativePath=".\ToolTimeDispWnd.cpp"
 				>
 			</File>
+			<File
+				RelativePath=".\UIToolPocketAutoTeaching5ZC2.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\UIToolPocketAutoTeachingBase.cpp"
+				>
+			</File>
 		</Filter>
 		<Filter
 			Name="헤더 파일"
@@ -880,6 +888,14 @@
 			</File>
 			<File
 				RelativePath=".\ToolTimeDispWnd.h"
+				>
+			</File>
+			<File
+				RelativePath=".\UIToolPocketAutoTeaching5ZC2.h"
+				>
+			</File>
+			<File
+				RelativePath=".\UIToolPocketAutoTeachingBase.h"
 				>
 			</File>
 		</Filter>

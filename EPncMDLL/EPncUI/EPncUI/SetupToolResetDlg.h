@@ -10,7 +10,7 @@ class CSetupToolResetDlg : public CDialog
 	int		nToolNo_;
 	int		nListCount;
 
-	CString	strListString[pa::TOOL_NUM];
+	CString	strListString[pa::MAX_TOOL_NUM];
 
 	DWORD	dwMaximumTime_;
 	DWORD	dwBackupTool_;
