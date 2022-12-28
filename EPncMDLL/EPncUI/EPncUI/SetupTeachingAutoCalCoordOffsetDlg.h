@@ -53,13 +53,6 @@ public:
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
 	LRESULT OnNotifyPointDataListBox(WPARAM wparam, LPARAM lparam);
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
-	afx_msg void OnBnClickedButtonStartStop();
-	afx_msg void OnBnClickedCheckDummy();
-	afx_msg void OnBnClickedCheckAaxisHoriz();
-	afx_msg void OnBnClickedCheckXaxisCenter();
-	afx_msg void OnBnClickedCheckBaxisHoriz();
-	afx_msg void OnBnClickedCheckYaxisCenter();
-	afx_msg void OnBnClickedCheckZaxisOrgOffset();
 
 	CButton chkBtnDummy_;
 	CButton chkBtnAAxisHoriz_;
@@ -67,4 +60,11 @@ public:
 	CButton chkBtnBAxisHoriz_;
 	CButton chkBtnYAxisCenter_;
 	CButton chkBtnZAxisOrgOffset_;
+	afx_msg void OnBnClickedButtonStartStop();
+	afx_msg void OnBnClickedCheckDummy();
+	afx_msg void OnBnClickedCheckAaxisHoriz();
+	afx_msg void OnBnClickedCheckBaxisHoriz();
+	afx_msg void OnBnClickedCheckXaxisCenter();
+	afx_msg void OnBnClickedCheckYaxisCenter();
+	afx_msg void OnBnClickedCheckZaxisOrgOffset();
 };

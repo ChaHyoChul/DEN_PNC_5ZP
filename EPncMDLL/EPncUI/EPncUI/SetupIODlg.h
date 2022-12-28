@@ -59,15 +59,13 @@ public:
 	virtual BOOL PreTranslateMessage(MSG* pMsg);
 	virtual BOOL OnInitDialog();
 	afx_msg void OnDestroy();
-	afx_msg void OnBnClickedButtonBack();
-//	afx_msg void OnBnClickedButtonEmoReset();
+// 	afx_msg void OnBnClickedButtonBack();
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
-
-// 	static int *P_INPUT[64];
-// 	static int *P_OUTPUT[64];
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
+
 protected:
 	virtual void PreInitDialog();
 public:
 	afx_msg void OnPaint();
+	afx_msg void OnBnClickedButtonBack();
 };

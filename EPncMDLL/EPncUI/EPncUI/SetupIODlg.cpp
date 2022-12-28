@@ -56,6 +56,7 @@ BEGIN_MESSAGE_MAP(CSetupIODlg, CDialogListPage)
 	ON_WM_CTLCOLOR()
 	ON_WM_TIMER()
 	ON_WM_PAINT()
+	ON_BN_CLICKED(IDC_BUTTON_BACK, &CSetupIODlg::OnBnClickedButtonBack)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -66,14 +67,6 @@ BOOL CSetupIODlg::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
-
-	if (pMsg->message == WM_LBUTTONUP )
-	{
-		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_BACK)->GetSafeHwnd())
-		{
-			OnBnClickedButtonBack();
-		}
-	}
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
@@ -398,3 +391,4 @@ void CSetupIODlg::OnPaint()
 		pCanvasCE_->Draw( dc.m_hDC, dc.m_ps.rcPaint );
 	}
 }
+

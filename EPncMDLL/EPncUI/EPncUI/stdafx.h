@@ -117,6 +117,9 @@
 #include "PSWConfig.h"
 #include "UIToolPocketAutoTeachingBase.h"
 #include "UIToolPocketAutoTeaching5ZC2.h"
+#include "UIToolPocketAutoTeaching5Z.h"
+#include "UIToolPocketAutoTeaching5A.h"
+#include "UIToolPocketAutoTeaching4WG.h"
 
 //#include "NCFileMgrDlg.h"
 #include "FileListBox.h"

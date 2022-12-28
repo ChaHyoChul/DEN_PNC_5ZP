@@ -69,6 +69,13 @@ BEGIN_MESSAGE_MAP(CSetupTeachingAutoCalCoordOffsetDlg, CDialogListPage)
 	ON_WM_CTLCOLOR()
 	ON_MESSAGE(WM_NOTIFY_OPTIONDATA_LISTBOX, &CSetupTeachingAutoCalCoordOffsetDlg::OnNotifyPointDataListBox)
 	ON_WM_TIMER()
+	ON_BN_CLICKED(IDC_BUTTON_START_STOP, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedButtonStartStop)
+	ON_BN_CLICKED(IDC_CHECK_DUMMY, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckDummy)
+	ON_BN_CLICKED(IDC_CHECK_AAXIS_HORIZ, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckAaxisHoriz)
+	ON_BN_CLICKED(IDC_CHECK_BAXIS_HORIZ, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckBaxisHoriz)
+	ON_BN_CLICKED(IDC_CHECK_XAXIS_CENTER, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckXaxisCenter)
+	ON_BN_CLICKED(IDC_CHECK_YAXIS_CENTER, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckYaxisCenter)
+	ON_BN_CLICKED(IDC_CHECK_ZAXIS_ORG_OFFSET, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckZaxisOrgOffset)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -79,44 +86,6 @@ BOOL CSetupTeachingAutoCalCoordOffsetDlg::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
-
-	if (pMsg->message == WM_LBUTTONUP)
-	{
-		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_START_STOP)->GetSafeHwnd())
-		{
-			OnBnClickedButtonStartStop();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_DUMMY)->GetSafeHwnd())
-		{
-			OnBnClickedCheckDummy();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_AAXIS_HORIZ)->GetSafeHwnd())
-		{
-			OnBnClickedCheckAaxisHoriz();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_XAXIS_CENTER)->GetSafeHwnd())
-		{
-			OnBnClickedCheckXaxisCenter();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_BAXIS_HORIZ)->GetSafeHwnd())
-		{
-			OnBnClickedCheckBaxisHoriz();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_YAXIS_CENTER)->GetSafeHwnd())
-		{
-			OnBnClickedCheckYaxisCenter();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_ZAXIS_ORG_OFFSET)->GetSafeHwnd())
-		{
-			OnBnClickedCheckZaxisOrgOffset();
-		}
-	}
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
@@ -623,26 +592,32 @@ void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedButtonStartStop()
 	}
 }
 
-void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckDummy() 
-{ 
+void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckDummy()
+{
+	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
 }
 
-void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckAaxisHoriz() 
-{ 
+void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckAaxisHoriz()
+{
+	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
 }
 
-void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckXaxisCenter() 
-{  
+void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckBaxisHoriz()
+{
+	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
 }
 
-void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckBaxisHoriz() 
-{ 
+void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckXaxisCenter()
+{
+	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
 }
 
-void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckYaxisCenter() 
-{ 
+void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckYaxisCenter()
+{
+	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
 }
 
 void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckZaxisOrgOffset()
-{  
+{
+	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
 }

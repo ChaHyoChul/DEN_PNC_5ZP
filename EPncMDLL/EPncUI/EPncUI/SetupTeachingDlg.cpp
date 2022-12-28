@@ -180,6 +180,23 @@ BEGIN_MESSAGE_MAP(CSetupTeachingDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_RADIO_OPTION, &CSetupTeachingDlg::OnBnClickedRadioOption)
 	ON_WM_DRAWITEM()
 	ON_BN_CLICKED(IDC_BUTTON_STEP_VAL, &CSetupTeachingDlg::OnBnClickedButtonStepVal)
+	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CSetupTeachingDlg::OnBnClickedButtonClose)
+	ON_BN_CLICKED(IDC_BUTTON_DOWNLOAD_TO_CTRL, &CSetupTeachingDlg::OnBnClickedButtonDownloadToCtrl)
+	ON_BN_CLICKED(IDC_BUTTON_G53, &CSetupTeachingDlg::OnBnClickedButtonG53)
+	ON_BN_CLICKED(IDC_BUTTON_G54, &CSetupTeachingDlg::OnBnClickedButtonG54)
+	ON_BN_CLICKED(IDC_BUTTON_G55, &CSetupTeachingDlg::OnBnClickedButtonG55)
+	ON_BN_CLICKED(IDC_BUTTON_SPINDLE_CLAMP, &CSetupTeachingDlg::OnBnClickedButtonSpindleClamp)
+	ON_BN_CLICKED(IDC_BUTTON_BLOCK_CLMAP, &CSetupTeachingDlg::OnBnClickedButtonBlockClmap)
+	ON_BN_CLICKED(IDC_BUTTON_M28, &CSetupTeachingDlg::OnBnClickedButtonM28)
+	ON_BN_CLICKED(IDC_BUTTON_MOVE_XY, &CSetupTeachingDlg::OnBnClickedButtonMoveXy)
+	ON_BN_CLICKED(IDC_BUTTON_JOG_SPEED_UP, &CSetupTeachingDlg::OnBnClickedButtonJogSpeedUp)
+	ON_BN_CLICKED(IDC_BUTTON_JOG_SPEED_DOWN, &CSetupTeachingDlg::OnBnClickedButtonJogSpeedDown)
+	ON_BN_CLICKED(IDC_BUTTON_JOG_MODE_STEP, &CSetupTeachingDlg::OnBnClickedButtonJogModeStep)
+	ON_BN_CLICKED(IDC_BUTTON_JOG_MODE_CONTINUE, &CSetupTeachingDlg::OnBnClickedButtonJogModeContinue)
+	ON_BN_CLICKED(IDC_BUTTON_AUTO_CALC_TOOLPOS, &CSetupTeachingDlg::OnBnClickedButtonAutoCalcToolpos)
+	ON_BN_CLICKED(IDC_BUTTON_SERVO_ONOFF, &CSetupTeachingDlg::OnBnClickedButtonServoOnoff)
+	ON_BN_CLICKED(IDC_BUTTON_SAV, &CSetupTeachingDlg::OnBnClickedButtonSav)
+	ON_BN_CLICKED(IDC_BUTTON_UPOAD_TO_PC, &CSetupTeachingDlg::OnBnClickedButtonUpoadToPc)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -346,124 +363,6 @@ BOOL CSetupTeachingDlg::PreTranslateMessage(MSG* pMsg)
 	JOG_START_STOP( IDC_BUTTON_JOG_BP, pa::AXIS_B, TRUE, pMsg );
 	JOG_START_STOP( IDC_BUTTON_JOG_BM, pa::AXIS_B, FALSE, pMsg );
 	//////////////////////////////////////////////////////////////////////////
-
-	if (pMsg->message == WM_LBUTTONUP)
-	{
-		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CLOSE)->GetSafeHwnd())
-		{
-			OnBnClickedButtonClose();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_JOG_MODE)->GetSafeHwnd())
-		{
-			OnBnClickedCheckJogMode();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_DOWNLOAD_TO_CTRL)->GetSafeHwnd())
-		{
-			OnBnClickedButtonDownloadToCtrl();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_G53)->GetSafeHwnd())
-		{
-			OnBnClickedButtonG53();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_G54)->GetSafeHwnd())
-		{
-			OnBnClickedButtonG54();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_G55)->GetSafeHwnd())
-		{
-			OnBnClickedButtonG55();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SPINDLE_CLAMP)->GetSafeHwnd())
-		{
-			OnBnClickedButtonSpindleClamp();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_BLOCK_CLMAP)->GetSafeHwnd())
-		{
-			OnBnClickedButtonBlockClmap();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_M28)->GetSafeHwnd())
-		{
-			OnBnClickedButtonM28();
-		}
-	
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_MOVE_XY)->GetSafeHwnd())
-		{
-			OnBnClickedButtonMoveXy();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_JOG_SPEED_UP)->GetSafeHwnd())
-		{
-			OnBnClickedButtonJogSpeedUp();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_JOG_SPEED_DOWN)->GetSafeHwnd())
-		{
-			OnBnClickedButtonJogSpeedDown();
-		}
-	
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_JOG_MODE2)->GetSafeHwnd())
-		{
-			OnBnClickedCheckJogMode2();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_JOG_MODE_STEP)->GetSafeHwnd())
-		{
-			OnBnClickedButtonJogModeStep();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_JOG_MODE_CONTINUE)->GetSafeHwnd())
-		{
-			OnBnClickedButtonJogModeContinue();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SERVO_ON)->GetSafeHwnd())
-		{
-			OnBnClickedButtonServoOn();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_AUTO_CALC_TOOLPOS)->GetSafeHwnd())
-		{
-			OnBnClickedButtonAutoCalcToolpos();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SERVO_ONOFF)->GetSafeHwnd())
-		{
-			OnBnClickedButtonServoOnoff();
-		}
-	
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SAV)->GetSafeHwnd())
-		{
-			OnBnClickedButtonSav();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_UPOAD_TO_PC)->GetSafeHwnd())
-		{
-			OnBnClickedButtonUpoadToPc();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_RADIO_COORDINATE_OFFSET)->GetSafeHwnd())
-		{
-			OnBnClickedRadioCoordinateOffset();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_RADIO_TEACHING_POINT)->GetSafeHwnd())
-		{
-			OnBnClickedRadioTeachingPoint();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_RADIO_OPTION)->GetSafeHwnd())
-		{
-			OnBnClickedRadioOption();
-		}
- 	}
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
@@ -717,8 +616,6 @@ void CSetupTeachingDlg::reposbutton(CButton* Cbuttn)
 	Cbuttn->MoveWindow(newleft,newtop, newright-newleft,newbottom-newtop);
 	Cbuttn->GetWindowRect( &Cbuttonpos );
 	ScreenToClient( &Cbuttonpos );
-
-
 }
 
 void CSetupTeachingDlg::reposstatic(CStatic* pstatic)
@@ -750,10 +647,7 @@ void CSetupTeachingDlg::reposstatic(CStatic* pstatic)
 	pstatic->MoveWindow(newleft,newtop, newright-newleft,newbottom-newtop);
 	pstatic->GetWindowRect( &Cstaticpos );
 	ScreenToClient( &Cstaticpos );
-
-
 }
-
 
 void CSetupTeachingDlg::OnBnClickedButtonClose()
 {
@@ -1003,33 +897,6 @@ LRESULT CSetupTeachingDlg::OnNotifyButton(WPARAM wparam, LPARAM lparam)
 	return 0;
 }
 
-// step 모드 
-void CSetupTeachingDlg::OnBnClickedCheckJogMode()
-{
-// 	int i = chkJogModeStep_.GetCheck();
-// 
-// 	if( i == 0 ) {
-// 		// Step
-// 		chkJogModeStep_.SetWindowText( _T("Step") );
-// 		CString strTemp;
-// 		strTemp.Format( _T("Step : %.2f"), fJogStep_[nJogStep_] );
-// 		btnJogStepVal_.SetWindowText( strTemp );
-// 		btnJogStepVal_.EnableWindow( TRUE );
-// 	} else {
-// 		// Continue
-// 		chkJogModeStep_.SetWindowText( _T("Continue") );
-// 		btnJogStepVal_.SetWindowText( _T("") );
-// 		btnJogStepVal_.EnableWindow( FALSE );
-// 	}
-	nJogMode_ = 0;
-}
-
-// continue 모드
-void CSetupTeachingDlg::OnBnClickedCheckJogMode2()
-{
-	nJogMode_ = 1;
-}
-
 #include "SelectJogStepDlg.h"
 void CSetupTeachingDlg::OnBnClickedButtonStepVal()
 {
@@ -1043,9 +910,6 @@ void CSetupTeachingDlg::OnBnClickedButtonStepVal()
 	dlg.SetJogStepIndex( nJogStep_ );
 	dlg.DoModal();
 
-// 	nJogStep_ = dlg.GetJogStepIndex();
-// 	strTemp.Format( _T("Step : %.2f"), fJogStep_[nJogStep_] );
-// 	btnJogStepVal_.SetWindowText( strTemp );
 	updateJogStepVal( dlg.GetJogStepIndex() );
 }
 
@@ -1108,7 +972,6 @@ void CSetupTeachingDlg::updateState_JogButton()
 
 	//////////////////////////////////////////////////////////////////////////
 	// UserMode가 Usr일 경우...
-//	if( pa::USER_MODE < pa::USER_MODE_MGR ) 
 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_MGR )
 	{
 		for( int i = 0; i<15; i++ ) {
@@ -1134,7 +997,6 @@ void CSetupTeachingDlg::updateState_JogButton()
 		nEnable = 1;
 	}
 
-//	if( PREV_ENABLE != nEnable ) 
 	{
 		PREV_ENABLE = nEnable;
 		for( int i = 0; i<15; i++ ) {
@@ -1165,7 +1027,6 @@ void CSetupTeachingDlg::updateState_ManualButton()
 
 	//////////////////////////////////////////////////////////////////////////
 	// 
-// 	if( pa::USER_MODE < pa::USER_MODE_MGR )
 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_MGR )
 	{
 		btnSpindleClamp_.EnableWindow( FALSE );
@@ -1185,12 +1046,11 @@ void CSetupTeachingDlg::updateState_ManualButton()
 		nEnable = 0;
 	}
 
-	if( PREV_ENABLE != nEnable ) {
+	if( PREV_ENABLE != nEnable ) 
+	{
 		PREV_ENABLE = nEnable;
-// 		btnSpindleClamp_.EnableWindow( nEnable );
 		btnBlockClamp_.EnableWindow( nEnable );
 		btnM28M29_.EnableWindow( nEnable );
-//		btnServoOnOff_.EnableWindow( nEnable );
 	}
 
 	if( hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_ERROR )
@@ -1299,7 +1159,6 @@ void CSetupTeachingDlg::updateState_MenuButton()
 	pa::EN_RUNMODE hRunMode = pa::PPAStatus->GetRunMode();		//pmac::PState->GetRunMode();
 	int nEnable = 1;
 
-// 	if( pa::USER_MODE == pa::USER_MODE_USR ) 
 	if( pa::GET_CURRENT_USERMODE() == pa::USER_MODE_USR )
 	{
 		btnDownLoadToController_.EnableWindow( FALSE );
@@ -1419,7 +1278,6 @@ void CSetupTeachingDlg::updateState_MenuButton()
 	//	auto cal.	50000 ~ 52000
 	//	auto teach.	52000 ~ 54000
 	static int PREV_BACK = -1;
-//	int curr_back = (hRunMode == pa::RUNMODE_RUN && (pa::PPAStatus->GetThreadState()->nRunMode_StepNo>=50000 && pa::PPAStatus->GetThreadState()->nRunMode_StepNo<54000)) ? 1 : 0;
 	int curr_back = ( ( hRunMode == pa::RUNMODE_RUN ) && 
 					  ( pa::PPAStatus->GetThreadState()->nRunMode_StepNo >= 50000 ) );
 	if( PREV_BACK != curr_back ) 
@@ -1551,171 +1409,6 @@ void CSetupTeachingDlg::OnBnClickedButtonDownloadToCtrl()
 	//////////////////////////////////////////////////////////////////////////
 	OnBnClickedButtonSav();
 }
-
-//void CSetupTeachingDlg::OnBnClickedButtonUpoadToPc()
-//{
-//	CString strMsg;
-//	DWORD dwTime = 0;
-//
-//	UpdateData( TRUE );
-//
-//	strMsg.Format( _T("Do you want to upload data from controllor ?") );
-//	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
-//	CMsgDlg::EN_RET hRet = CMsgDlgThread::GetInstance()->Wait();
-//	if( hRet == CMsgDlg::RET_CANCEL ) {
-//		return ;
-//	}
-//
-//	if( hCurrSelectedSubPage_ == SUB_PAGE_COORDINATE )
-//	{
-//		//////////////////////////////////////////////////////////////////////////
-//		// log
-//		writeLog( _T("upload coordinate offset data button click") );
-//		//////////////////////////////////////////////////////////////////////////
-//
-//		strMsg.Format( _T("wait for upload coordinate offset data") );
-//		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
-//
-//		// Coordinate Offset 
-//		pa::PPAStatus->SetIpcCommandComplete( FALSE );
-//		PPNC_IPC_CLIENT->UploadCoordinateOffset();
-//		Sleep( 100 );
-//		dwTime = GetTickCount();
-//		while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
-//			if( ( GetTickCount() - dwTime ) > 10000 ) {
-//				// 에러 
-//				strMsg.Format( _T("Failed  to upload coordinate offset data") );
-//				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-//				CMsgDlgThread::GetInstance()->Wait();
-//			
-//				return ;
-//			}
-//			Sleep( 100 );
-//		}
-//
-//		CMsgDlgThread::GetInstance()->Hide();
-//		((CSetupTeachingCoordOffsetDlg*)pDlgMap_->GetDialog( _T("COORD_OFFSET") ))->UpdateCoordOffsetListBox();
-//	}
-//	else if( hCurrSelectedSubPage_ == SUB_PAGE_TEACHING )
-//	{
-//		//////////////////////////////////////////////////////////////////////////
-//		// log
-//		writeLog( _T("upload teaching point data button click") );
-//		//////////////////////////////////////////////////////////////////////////
-//
-//		strMsg.Format( _T("wait for upload teaching point data") );
-//		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
-//
-//		// Teaching Point 
-//		pa::PPAStatus->SetIpcCommandComplete( FALSE );
-//		PPNC_IPC_CLIENT->UploadTeachingPoint();
-//		Sleep( 100 );
-//		dwTime = GetTickCount();
-//		while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
-//			if( ( GetTickCount() - dwTime ) > 10000 ) {
-//				// 에러 
-//				strMsg.Format( _T("Failed  to upload teaching point data") );
-//				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-//				CMsgDlgThread::GetInstance()->Wait();
-//				return ;
-//			}
-//			Sleep( 100 );
-//		}
-//		CMsgDlgThread::GetInstance()->Hide();
-//		((CSetupTeachingTeachingPointDlg*)pDlgMap_->GetDialog( _T("TEACHING_POINT") ))->UpdateTeachingPointListBox();
-//	}
-//	else if( hCurrSelectedSubPage_ == SUB_PAGE_OPTION )
-//	{
-//		//////////////////////////////////////////////////////////////////////////
-//		// log
-//		writeLog( _T("upload option data button click") );
-//		//////////////////////////////////////////////////////////////////////////
-//
-//		strMsg.Format( _T("wait for upload option data") );
-//		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
-//
-//		// Option 
-//		pa::PPAStatus->SetIpcCommandComplete( FALSE );
-//		PPNC_IPC_CLIENT->UploadOption();
-//		Sleep( 100 );
-//		dwTime = GetTickCount();
-//		while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
-//			if( ( GetTickCount() - dwTime ) > 10000 ) {
-//				// 에러 
-//				strMsg.Format( _T("Failed  to upload option data") );
-//				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-//				CMsgDlgThread::GetInstance()->Wait();
-//				return ;
-//			}
-//			Sleep( 100 );
-//		}
-//		CMsgDlgThread::GetInstance()->Hide();
-//		((CSetupTeachingOffsetDlg*)pDlgMap_->GetDialog( _T("OPTION") ))->UpdateOptionListBox();
-//	}
-//	else 
-//	{
-//		return ;
-//	}
-//}
-
-//void CSetupTeachingDlg::OnBnClickedButtonSav()
-//{
-//	CString strMsg;
-//	DWORD dwTime;
-//
-//	strMsg.Format( _T("Do you want to save system parameter ?") );
-//	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
-//	CMsgDlg::EN_RET ret = CMsgDlgThread::GetInstance()->Wait();
-//	if( ret == CMsgDlg::RET_CANCEL ) {
-//		return;
-//	}
-//
-//	//////////////////////////////////////////////////////////////////////////
-//	// log
-//	writeLog( _T("save button click") );
-//	//////////////////////////////////////////////////////////////////////////
-//
-//	strMsg.Format( _T("wait for save...") );
-//	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
-//
-//	// 파일에 저장 
-//	pa::PPAStatus->SetIpcCommandComplete( FALSE );
-//	PPNC_IPC_CLIENT->SaveConfig();
-//	Sleep( 100 );
-//	dwTime = GetTickCount();
-//	while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
-//		if( ( GetTickCount() - dwTime ) > 30000 ) {
-//			// 에러 
-//			strMsg.Format( _T("Timeout error") );
-//			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-//			CMsgDlgThread::GetInstance()->Wait();
-//			return ;
-//		}
-//		Sleep( 100 );
-//	}
-//
-//	// 제어기에 파라메타 저장 
-// 	pa::PPAStatus->SetIpcCommandComplete( FALSE );
-// 	PPNC_IPC_CLIENT->SaveParam();	
-// 	Sleep( 100 );
-// 	dwTime = GetTickCount();
-// 	while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
-// 		if( ( GetTickCount() - dwTime ) > 10000 ) {
-// 			// 에러 
-// 			strMsg.Format( _T("Timeout error") );
-// 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-// 			CMsgDlgThread::GetInstance()->Wait();
-// 			return ;
-// 		}
-// 		Sleep( 100 );
-// 	}
-//
-//	CMsgDlgThread::GetInstance()->Hide();
-//
-//	// 저장 완료 메시지
-//	strMsg.Format( _T("Save Complete !") );
-//	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
-//}
 
 // 화면 번호에 따라 다른 데이터를 저장 한다 
 void CSetupTeachingDlg::OnBnClickedButtonSav()
@@ -2247,7 +1940,6 @@ void CSetupTeachingDlg::OnBnClickedButtonMoveXy()
 		pa::PPAStatus->GetPAStatus()->fPosition[1],
 		pa::PPAStatus->GetPAStatus()->fPosition[3],
 		pa::PPAStatus->GetPAStatus()->fPosition[4] );
-//	PPNC_IPC_CLIENT->SendMDACommand( "G00 G90 G53 Z-1.0" );
 	PPNC_IPC_CLIENT->SendMDACommand( sztemp );
 	Sleep(500);
 	while( !theApp.MotionDone( TRUE ) ) {
@@ -2258,7 +1950,6 @@ void CSetupTeachingDlg::OnBnClickedButtonMoveXy()
 	sprintf_s( sztemp, 256, "G00 G90 G53 X%.3f Y%.3f Z0.0 A%.3f B%.3f", 
 		fPosition[0],
 		fPosition[1],
-//		pa::PPAStatus->GetPAStatus()->fPosition[2],
 		pa::PPAStatus->GetPAStatus()->fPosition[3],
 		pa::PPAStatus->GetPAStatus()->fPosition[4] );
 	PPNC_IPC_CLIENT->SendMDACommand( sztemp );
@@ -2311,22 +2002,11 @@ void CSetupTeachingDlg::OnBnClickedButtonMoveXy()
 
 void CSetupTeachingDlg::OnLButtonDown(UINT nFlags, CPoint point)
 {
-// 	TRACE( _T("CSetupTeachingDlg::OnLButtonDown()\n") );
-
 	CDialogListPage::OnLButtonDown(nFlags, point);
 }
 
 void CSetupTeachingDlg::OnLButtonUp(UINT nFlags, CPoint point)
 {
-// 	TRACE( _T("CSetupTeachingDlg::OnLButtonUp()\n") );
-// 
-// 	if( nPressedJogButton_ != -1 )
-// 	{
-// 		int axis = (int)(nPressedJogButton_ / 2);
-// 		int pm   = (int)(nPressedJogButton_ % 2);
-// 		pbtnJog_[axis][pm]->ResetPressed();
-// 	}
-
 	CDialogListPage::OnLButtonUp(nFlags, point);
 }
 
@@ -2381,11 +2061,6 @@ void CSetupTeachingDlg::stopJog( pa::EN_AXIS axis, BOOL dir )
 {
 	PPNC_IPC_CLIENT->StopJog( axis, dir );
 	isJogClicked_ = FALSE;
-// 	static TCHAR *AXIS_NAME = _T("XYZABC");
-// 	CString strLog;
-// 	strLog.Format( _T("stop jog. %s %c\n"), AXIS_NAME[axis], (dir ? _T("+") : _T("-")) );
-// 	writeLog( strLog );
-// 	TRACE( strLog );
 }
 
 void CSetupTeachingDlg::OnBnClickedButtonJogSpeedUp()
@@ -2444,17 +2119,6 @@ LRESULT CSetupTeachingDlg::OnHcchaKeyMeg(WPARAM wparam, LPARAM lparam)
 
 	if( pMsg->message == WM_KEYDOWN ) 
 	{
-// 		int is_step;
-//		if( bPressLCtrlKey ) { is_step = 0; }
-// 		else if( bPressLShiftKey ) { is_step = 0; }
-// 		else { is_step = -1; }
-// 		if( bPressLShiftKey ) { is_step = 0; }
-// 		else { is_step = 1; }
-
-		// 키보드가 연속으로 눌린 경우, 리턴 한다 
-// 		if( is_step == 1 && bkeyboard_jog_btn_down_ == TRUE ) {
-// 			return 1;
-// 		}
 		if( bkeyboard_jog_btn_down_ == TRUE ) {
 			return 1;
 		}
@@ -2570,23 +2234,6 @@ LRESULT CSetupTeachingDlg::OnHcchaKeyMeg(WPARAM wparam, LPARAM lparam)
 }
 
 //////////////////////////////////////////////////////////////////////////
-// 툴 1번, 8번의 위치를 사용해서 나머지 툴의 위치를 자동 계산 한다 
-//////////////////////////////////////////////////////////////////////////
-//void CSetupTeachingDlg::OnBnClickedButtonAutoCalcToolpos()
-//{
-//	CString strMsg;
-//
-//	strMsg.Format( _T("Using the position of tool#1 and tool#8, do you want to calculate the rest of the tool position ?") );
-//
-//	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, strMsg );
-//	CMsgDlg::EN_RET hRet = CMsgDlgThread::GetInstance()->Wait();
-//
-//	if( hRet == CMsgDlg::RET_OK ) {
-//		((CSetupTeachingTeachingPointDlg*)(pDlgMap_->GetDialog( _T("TEACHING_POINT") )))->ToolPositionAutoCalc();
-//	}
-//}
-
-//////////////////////////////////////////////////////////////////////////
 
 void CSetupTeachingDlg::OnBnClickedButtonJogModeStep()
 {
@@ -2606,15 +2253,6 @@ void CSetupTeachingDlg::OnBnClickedButtonJogModeContinue()
 
 	btnJogStepVal_.SetWindowText( _T("") );
 	btnJogStepVal_.EnableWindow( FALSE );
-}
-
-void CSetupTeachingDlg::OnBnClickedButtonServoOn()
-{
-// 	for( int i = 0; i<pmac::PSWConfig->GetConfigData()->nNumAxis; i++ )
-// 	{
-// 		PPNC_IPC_CLIENT->Servo( (pmac::EN_AXIS)i, TRUE );
-// 		Sleep(100);
-// 	}
 }
 
 void CSetupTeachingDlg::OnPaint()
@@ -3363,4 +3001,7 @@ void CSetupTeachingDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct
 	dc.DrawText(buffer,&rctBtn,DT_CENTER|DT_VCENTER|DT_SINGLELINE);//Redraw the  Caption of Button Window 
 	dc.Detach();  // Detach the Button DC
 }
+
+
+
 

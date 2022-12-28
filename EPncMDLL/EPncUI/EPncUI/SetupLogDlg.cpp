@@ -76,34 +76,6 @@ BOOL CSetupLogDlg::PreTranslateMessage(MSG* pMsg)
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
 
-	if (pMsg->message == WM_LBUTTONUP)
-	{
-		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_BACK)->GetSafeHwnd())
-		{
-			OnBnClickedButtonBack();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_REFRESH)->GetSafeHwnd())
-		{
-			OnBnClickedButtonRefresh();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_COPY_TO_USB)->GetSafeHwnd())
-		{
-			OnBnClickedButtonCopyToUsb();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SELECT_ALL)->GetSafeHwnd())
-		{
-			OnBnClickedButtonSelectAll();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_UNSELECT_ALL)->GetSafeHwnd())
-		{
-			OnBnClickedButtonUnselectAll();
-		}
-	}
-
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
 
@@ -206,25 +178,6 @@ void CSetupLogDlg::OnBnClickedButtonBack()
 	ASSERT( pParentWnd_ );
 	pParentWnd_->PostMessage( WM_SETUP, (WPARAM)SETUP_BACK, (LPARAM)0 );
 }
-
-//void CSetupLogDlg::OnBnClickedButtonEmoReset()
-//{
-//	if( pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR ) {
-//		//////////////////////////////////////////////////////////////////////////
-//		// log
-//		writeLog( _T("reset button click") );
-//		//////////////////////////////////////////////////////////////////////////
-//		// Reset
-//		PPNC_IPC_CLIENT->ErrorReset();
-//	} else {
-//		//////////////////////////////////////////////////////////////////////////
-//		// log
-//		writeLog( _T("emo button click") );
-//		//////////////////////////////////////////////////////////////////////////
-//		// EMO
-//		PPNC_IPC_CLIENT->Emergency();
-//	}
-//}
 
 void CSetupLogDlg::writeLog( LPCTSTR log_msg )
 {

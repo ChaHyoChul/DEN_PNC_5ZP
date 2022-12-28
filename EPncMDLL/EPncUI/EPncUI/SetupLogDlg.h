@@ -56,7 +56,6 @@ public:
 	afx_msg void OnDestroy();
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
 	afx_msg void OnBnClickedButtonBack();
-//	afx_msg void OnBnClickedButtonEmoReset();
 	afx_msg void OnBnClickedButtonRefresh();
 	afx_msg void OnBnClickedButtonCopyToUsb();
 	afx_msg void OnBnClickedButtonSelectAll();

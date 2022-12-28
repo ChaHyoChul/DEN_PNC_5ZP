@@ -72,14 +72,6 @@ BOOL CSetupTeachingAutoTeachingDlg::PreTranslateMessage(MSG* pMsg)
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
 
-	if (pMsg->message == WM_LBUTTONUP)
-	{
-		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_START_STOP)->GetSafeHwnd())
-		{
-			OnBnClickedButtonStartStop();
-		}
-	}
-
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
 
@@ -162,7 +154,6 @@ BOOL CSetupTeachingAutoTeachingDlg::OnInitDialog()
 	CRect recbutton;
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_START_STOP), this, &recbutton, &CUIrectSTAT);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL), this, &recbutton, &CUIrectSTAT);
-
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.

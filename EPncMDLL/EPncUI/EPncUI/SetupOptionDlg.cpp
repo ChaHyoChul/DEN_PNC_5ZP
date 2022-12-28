@@ -78,10 +78,6 @@ void CSetupOptionDlg::updateState()
 
 	chkUsingOpPanel_.SetCheck( pa::PSWConfig->GetConfigData()->bUsingOpPanel );
 
-// 	chkUsingCompleteMelody_.SetCheck( pa::PSWConfig->GetConfigData()->bUsingMelodyForComplete );
-
-// 	chkUsingErrorMelody_.SetCheck( pa::PSWConfig->GetConfigData()->bUsingMelodyForError );
-
 	chkUsingDetectBlockSensor_.SetCheck( pa::PSWConfig->GetConfigData()->bUsingDetectBlock );
 
 	chkUsingAirPressureLimit_.SetCheck( pa::PSWConfig->GetConfigData()->bUsingAirLimitSensor );
@@ -94,26 +90,6 @@ void CSetupOptionDlg::updateState()
 	strTemp.Format( _T("%d"), pa::PSWConfig->GetConfigData()->nAirLimitInterval );
 	btnAirPressureInterval_.SetWindowText( strTemp );
 
-	//////////////////////////////////////////////////////////////////////////
-	// M28 모드는 
-	//	- DS200-5Z는 DRY
-	//	- DS200-4W는 WET 로 고정 시킨다 
-// 	switch( pa::PSWConfig->GetConfigData()->nModelID )
-// 	{
-// 	case 0: 
-// 		// DS200-5Z : DRY 
-// 		nSelectOperationM28_ = 1;
-// 		break;
-// 	case 1:
-// 	case 2:
-// 	case 3:
-// 		// DS200-4W(A/S) : WET
-// 		nSelectOperationM28_ = 0;
-// 		break;
-// 	default:
-// 		nSelectOperationM28_ = 1;
-// 		break;
-// 	}
 	// 2017.03.24 
 	//	- 제어기에서 읽어서 표시하기 때문에 모델 구분이 필요 없음 
 	nSelectOperationM28_ = pa::PSWConfig->GetConfigData()->nSelectM28Operation;
@@ -173,6 +149,13 @@ BEGIN_MESSAGE_MAP(CSetupOptionDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_RADIO_TOOL_ERR_OCCURED_START_NEXT_NC_FILE, &CSetupOptionDlg::OnBnClickedRadioToolErrOccuredStartNextNcFile)
 	ON_BN_CLICKED(IDC_RADIO_TOOL_ERR_OCCURED_USER_CONFIRM, &CSetupOptionDlg::OnBnClickedRadioToolErrOccuredUserConfirm)
 	ON_BN_CLICKED(IDC_BUTTON_PURGE_AIR_HOLD_TIME, &CSetupOptionDlg::OnBnClickedButtonPurgeAirHoldTime)
+	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CSetupOptionDlg::OnBnClickedButtonClose)
+	ON_BN_CLICKED(IDC_BUTTON_SAVE, &CSetupOptionDlg::OnBnClickedButtonSave)
+	ON_BN_CLICKED(IDC_BUTTON_BLOCK_GRIP_INTERVAL, &CSetupOptionDlg::OnBnClickedButtonBlockGripInterval)
+	ON_BN_CLICKED(IDC_BUTTON_AIR_PRESSURE_INTERVAL, &CSetupOptionDlg::OnBnClickedButtonAirPressureInterval)
+	ON_BN_CLICKED(IDC_BUTTON_FLOW_SENSOR_TIMEOUT, &CSetupOptionDlg::OnBnClickedButtonFlowSensorTimeout)
+	ON_BN_CLICKED(IDC_BUTTON_DOWNLOAD_TO_COLTROLLOR, &CSetupOptionDlg::OnBnClickedButtonDownloadToColtrollor)
+	ON_BN_CLICKED(IDC_BUTTON_LOAD_FROM_FILE, &CSetupOptionDlg::OnBnClickedButtonLoadFromFile)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -183,44 +166,6 @@ BOOL CSetupOptionDlg::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
-
-	if (pMsg->message == WM_LBUTTONUP )
-	{
-		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CLOSE)->GetSafeHwnd())
-		{
-			OnBnClickedButtonClose();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SAVE)->GetSafeHwnd())
-		{
-			OnBnClickedButtonSave();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_BLOCK_GRIP_INTERVAL)->GetSafeHwnd())
-		{
-			OnBnClickedButtonBlockGripInterval();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_AIR_PRESSURE_INTERVAL)->GetSafeHwnd())
-		{
-			OnBnClickedButtonAirPressureInterval();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_FLOW_SENSOR_TIMEOUT)->GetSafeHwnd())
-		{
-			OnBnClickedButtonFlowSensorTimeout();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_DOWNLOAD_TO_COLTROLLOR)->GetSafeHwnd())
-		{
-			OnBnClickedButtonDownloadToColtrollor();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_LOAD_FROM_FILE)->GetSafeHwnd())
-		{
-			OnBnClickedButtonLoadFromFile();
-		}
-	}
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
@@ -268,8 +213,6 @@ BOOL CSetupOptionDlg::OnInitDialog()
 
 	chkUsingBlockAutoLoader_.SetFont( &fntCheckBox_, TRUE );
 	chkUsingOpPanel_.SetFont( &fntCheckBox_, TRUE );
-// 	chkUsingCompleteMelody_.SetFont( &fntCheckBox_, TRUE );
-// 	chkUsingErrorMelody_.SetFont( &fntCheckBox_, TRUE );
 	chkUsingDetectBlockSensor_.SetFont( &fntCheckBox_, TRUE );
 	chkUsingAirPressureLimit_.SetFont( &fntCheckBox_, TRUE );
 	chkDemoMode_.SetFont( &fntCheckBox_, TRUE );
@@ -357,8 +300,6 @@ BOOL CSetupOptionDlg::OnInitDialog()
 
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USING_SPINDLE_AIR_PURGE), this, &recbutton, &CUIrectSO);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USING_AIR_PRESSURE_LIMIT), this, &recbutton, &CUIrectSO);
-	//hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USING_COMPLETE_MELODY), this, &recbutton, &CUIrectSO);
-	//hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USING_ERROR_MELODY), this, &recbutton, &CUIrectSO);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USING_OP_PANEL), this, &recbutton, &CUIrectSO);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USING_BLOCK_AUTOLOADER), this, &recbutton, &CUIrectSO);
 
@@ -383,12 +324,6 @@ void CSetupOptionDlg::OnDestroy()
 		delete pCanvasCE_;
 		pCanvasCE_ = NULL;
 	}
-
-// 	if( pTitleBarWnd_ ) {
-// 		pTitleBarWnd_->DestroyWindow();
-// 		delete pTitleBarWnd_;
-// 		pTitleBarWnd_ = NULL;
-// 	}
 
 	CDialogListPage::OnDestroy();
 }
@@ -459,156 +394,6 @@ void CSetupOptionDlg::OnBnClickedButtonClose()
 }
 
 //////////////////////////////////////////////////////////////////////////
-
-// void CSetupOptionDlg::OnBnClickedButtonSave()
-// {
-// 	CString strTemp;
-// 	int		nTemp;
-// 	DWORD	dwTime;
-// 	CString strLog, strMsg;
-// 
-// 	strMsg.Format( _T("Do you want to save system parameter ?") );
-// 	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
-// 	CMsgDlg::EN_RET ret = CMsgDlgThread::GetInstance()->Wait();
-// 	if( ret == CMsgDlg::RET_CANCEL ) {
-// 		updateState();
-// 		return ;
-// 	}
-// 
-// 	strTemp.Format( _T("Wait for save data...") );
-// 	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strTemp );
-// 
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// log 
-// 	writeLog( _T("save button click") );
-// 
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// log
-// 	strLog.Format( _T("using block autoloader is %s"), (chkUsingBlockAutoLoader_.GetCheck() == 0) ? _T("FALSE") : _T("TRUE") );
-// 	P_LOG->WriteLog_EXT( strLog );
-// 	pa::PAutoLoader->SetUsingAutoLoader( chkUsingBlockAutoLoader_.GetCheck() );
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// log
-// 	strLog.Format( _T("using oppanel is %s"), (chkUsingOpPanel_.GetCheck() == 0) ? _T("FALSE") : _T("TRUE") );
-// 	P_LOG->WriteLog_EXT( strLog );
-// 	pa::PSWConfig->GetConfigData()->bUsingOpPanel	= chkUsingOpPanel_.GetCheck();
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// log
-// 	strLog.Format( _T("using detect block is %s"), (chkUsingDetectBlockSensor_.GetCheck() == 0) ? _T("FALSE") : _T("TRUE") );
-// 	P_LOG->WriteLog_EXT( strLog );
-// 	pa::PSWConfig->GetConfigData()->bUsingDetectBlock	= chkUsingDetectBlockSensor_.GetCheck();
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// log
-// 	strLog.Format( _T("using air limit sensor is %s"), (chkUsingAirPressureLimit_.GetCheck() == 0) ? _T("FALSE") : _T("TRUE") );
-// 	P_LOG->WriteLog_EXT( strLog );
-// 	pa::PSWConfig->GetConfigData()->bUsingAirLimitSensor = chkUsingAirPressureLimit_.GetCheck();
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// log
-// 	strLog.Format( _T("using demo mode is %s"), (chkDemoMode_.GetCheck() == 0) ? _T("FALSE") : _T("TRUE") );
-// 	P_LOG->WriteLog_EXT( strLog );
-// 	pa::PPAStatus->GetThreadState()->bIsDemoMode_ = chkDemoMode_.GetCheck();
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// log 
-// 	strLog.Format( _T("using flow sensor is %s"), (chkUsingFlowSensor_.GetCheck() == 0) ? _T("FALSE") : _T("TRUE") );
-// 	P_LOG->WriteLog_EXT( strLog );
-// 	pa::PSWConfig->GetConfigData()->bUsingFlowSensor = chkUsingFlowSensor_.GetCheck();
-// 	btnFlowSensorTimeout_.GetWindowText( strTemp );
-// 	nTemp = (int)_ttoi( strTemp );
-// 	strLog.Format( _T("flow sensor timeout is %d"), nTemp );
-// 	pa::PSWConfig->GetConfigData()->nFlowSensorTimeout = nTemp;
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// log
-// 	strLog.Format( _T("check invalid nc code is %s"), (chkInvalidNcCode_.GetCheck() == 0) ? _T("FALSE") : _T("TRUE") );
-// 	P_LOG->WriteLog_EXT( strLog );
-// 	pa::PSWConfig->GetConfigData()->bCheckInvalidNcCode = chkInvalidNcCode_.GetCheck();
-// 	strLog.Format( _T("check nc file tag is %s"), (chkNcFileTag_.GetCheck() == 0) ? _T("FALSE") : _T("TRUE") );
-// 	P_LOG->WriteLog_EXT( strLog );
-// 	pa::PSWConfig->GetConfigData()->bCheckNcFileTag = chkNcFileTag_.GetCheck();
-// 	strLog.Format( _T("transform coordinate is %s"), (chkTransformCoord_.GetCheck() == 0) ? _T("FALSE") : _T("TRUE") );
-// 	P_LOG->WriteLog_EXT( strLog );
-// 	pa::PSWConfig->GetConfigData()->bTransformNcFile = chkTransformCoord_.GetCheck();
-// 
-// 	//
-// 	btnBlockGripInterval_.GetWindowText( strTemp );
-// 	nTemp = (int)_ttoi( (LPCTSTR)strTemp );
-// 	pa::PSWConfig->GetConfigData()->nDelayGripBlock = nTemp;
-// 	// log
-// 	strLog.Format( _T("block grip interval is %d"), nTemp );
-// 	P_LOG->WriteLog_EXT( strLog );
-// 
-// 	// 
-// 	btnAirPressureInterval_.GetWindowText( strTemp );
-// 	nTemp = (int)_ttoi( (LPCTSTR)strTemp );
-// 	pa::PSWConfig->GetConfigData()->nAirLimitInterval = nTemp;
-// 	// log
-// 	strLog.Format( _T("air limit interval is %d"), nTemp );
-// 	P_LOG->WriteLog_EXT( strLog );
-// 
-// 	UpdateData( TRUE );
-// 	pa::PSWConfig->GetConfigData()->nToolErrorOccure_HandlingCode = nToolErrOccureHandingCode_;
-// 	// log
-// 	strLog.Format( _T("error occure handling code is %d"), nToolErrOccureHandingCode_ );
-// 	P_LOG->WriteLog_EXT( strLog );
-// 
-// 	//
-// 	if( chkUsingLogging_.GetCheck() == TRUE ) {
-// 		pa::PSWConfig->GetConfigData()->nEnableOperationLog = 1;
-// 		pa::PSWConfig->GetConfigData()->nEnableIpcCommLog	= 1;
-// 		pa::PSWConfig->GetConfigData()->nEnableThreadModeLog= 1;
-// 		pa::PSWConfig->GetConfigData()->nEnableOpPenalLog	= 1;
-// 		pa::PSWConfig->GetConfigData()->nEnableExtLog		= 1;
-// 	} else {
-// 		pa::PSWConfig->GetConfigData()->nEnableOperationLog = 0;
-// 		pa::PSWConfig->GetConfigData()->nEnableIpcCommLog	= 0;
-// 		pa::PSWConfig->GetConfigData()->nEnableThreadModeLog= 0;
-// 		pa::PSWConfig->GetConfigData()->nEnableOpPenalLog	= 0;
-// 		pa::PSWConfig->GetConfigData()->nEnableExtLog		= 0;
-// 	}
-// 	// log 
-// 	strLog.Format( _T("enable logging is %d"), chkUsingLogging_.GetCheck() );
-// 	P_LOG->WriteLog_EXT( strLog );
-// 
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// AutoLoader 데이터를 저장하지 않는다
-// 	/*
-// 	pa::PPAStatus->SetIpcCommandComplete( FALSE );
-// 	PPNC_IPC_CLIENT->SaveAutoLoaderConfig();
-// 	Sleep( 100 );
-// 	dwTime = GetTickCount();
-// 	while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
-// 		if( ( GetTickCount() - dwTime ) > 30000 ) {
-// 			// 에러 
-// 			strTemp.Format( _T("Timeout error") );
-// 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strTemp );
-// 			CMsgDlgThread::GetInstance()->Wait();
-// 			return ;
-// 		}
-// 		Sleep( 100 );
-// 	}
-// 	*/
-// 	//////////////////////////////////////////////////////////////////////////
-// 
-// 	//////////////////////////////////////////////////////////////////////////
-// 	//
-// 	pa::PPAStatus->SetIpcCommandComplete( FALSE );
-// 	PPNC_IPC_CLIENT->SaveConfig();
-// 	Sleep( 100 );
-// 	dwTime = GetTickCount();
-// 	while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
-// 		if( (GetTickCount() - dwTime ) > 30000 ) {
-// 			// 에러 
-// 			strTemp.Format( _T("Timeout error") );
-// 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strTemp );
-// 			CMsgDlgThread::GetInstance()->Wait();
-// 			return ;
-// 		}
-// 		Sleep( 100 );
-// 	}
-// 	// 저장 완료 메시지
-// 	strMsg.Format( _T("Save Complete !") );
-// 	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
-// 	//////////////////////////////////////////////////////////////////////////
-// }
 
 void CSetupOptionDlg::OnBnClickedButtonSave()
 {
@@ -997,16 +782,7 @@ void CSetupOptionDlg::updateControlState()
 	int	curr_state = ( pa::PPAStatus->GetRunMode() == pa::RUNMODE_STOP ) ? 1 : 0;
 
 	//////////////////////////////////////////////////////////////////////////
-	// 2017.07.25. AirPressureLimit_ 옵션은 항상 Disable 시킨다 
-	// 2020.03.13. Mode에 따라 바뀌도록 수정 
-// 	if( chkUsingSpindleAirPurge_.IsWindowEnabled() == TRUE ) {
-// 		chkUsingSpindleAirPurge_.EnableWindow( FALSE );
-// 	}
-	//////////////////////////////////////////////////////////////////////////
-
-	//////////////////////////////////////////////////////////////////////////
 	//
-//	if( pa::USER_MODE < pa::USER_MODE_MGR )
 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_MGR )
 	{
 		// 모든 컨트롤 disable 
@@ -1043,8 +819,6 @@ void CSetupOptionDlg::updateControlState()
 	}
 	//////////////////////////////////////////////////////////////////////////
 
-	// 2020.03.24 Run모드에 관계없이
-//	if( PREV_STATE != curr_state ) 
 	{
 		PREV_STATE = curr_state;
 
@@ -1107,9 +881,6 @@ void CSetupOptionDlg::updateControlState()
 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_START_NEXT_NC_FILE))->EnableWindow( curr_state );
 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_USER_CONFIRM))->EnableWindow( curr_state );
 
-// 		chkUsingSpindleAirPurge_.EnableWindow( curr_state );
-// 		btnPurgeAirHoldTime_.EnableWindow( curr_state );
-
 		((CButton*)GetDlgItem(IDC_CHECK_INVALID_NC_CODE))->EnableWindow( curr_state );
 		((CButton*)GetDlgItem(IDC_CHECK_NC_FILE_TAG))->EnableWindow( curr_state );
 		((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->EnableWindow( curr_state );
@@ -1145,7 +916,6 @@ void CSetupOptionDlg::updateState_MenuButton()
 
 	//////////////////////////////////////////////////////////////////////////
 	// 
-//	if( pa::USER_MODE < pa::USER_MODE_MGR ) 
 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_MGR )
 	{
 		((CButton*)GetDlgItem(IDC_BUTTON_DOWNLOAD_TO_COLTROLLOR))->EnableWindow( FALSE );
@@ -1167,51 +937,14 @@ void CSetupOptionDlg::updateState_MenuButton()
 	}
 }
 
-
-//void CSetupOptionDlg::OnBnClickedCheckUsingAirPressureLimit2()
-//{
-//	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
-//}
-
-//void CSetupOptionDlg::OnBnClickedButtonEmoReset4()
-//{
-//	if( pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR ) {
-//		//////////////////////////////////////////////////////////////////////////
-//		// log
-//		writeLog( _T("reset button click") );
-//		//////////////////////////////////////////////////////////////////////////
-//		// Reset
-//		PPNC_IPC_CLIENT->ErrorReset();
-//	} else {
-//		//////////////////////////////////////////////////////////////////////////
-//		// log
-//		writeLog( _T("emo button click") );
-//		//////////////////////////////////////////////////////////////////////////
-//		// EMO
-//		PPNC_IPC_CLIENT->Emergency();
-//	}
-//}
-
-// P2010=0
 void CSetupOptionDlg::OnBnClickedRadioSelectOperM28()
 {
-// 	PPNC_IPC_CLIENT->TerminalCommand( "P2010=0" );
-	// 파일에 저장 
-// 	CCEIniFile hIniFile;
-// 	hIniFile.Open( INI_INIT_DOWNLOAD_PATH );
-// 	hIniFile.SetValue( CString(_T("P2010")), CString(_T("Data")), (int)0 );
-// 	hIniFile.Close();
+
 }
 
-// P2010=1
 void CSetupOptionDlg::OnBnClickedRadioSelectOperM282()
 {
-// 	PPNC_IPC_CLIENT->TerminalCommand( "P2010=1" );
-	// 파일에 저장 
-// 	CCEIniFile hIniFile;
-// 	hIniFile.Open( INI_INIT_DOWNLOAD_PATH );
-// 	hIniFile.SetValue( CString(_T("P2010")), CString(_T("Data")), (int)1 );
-// 	hIniFile.Close();
+
 }
 
 // AutoLoader의 사용 유무를 변경할 때 마다, 툴 에러 처리 방법을 Default로 변경한다 
@@ -1276,13 +1009,11 @@ void CSetupOptionDlg::OnBnClickedCheckUsingDetectBlockSensor()
 	if( b )
 	{
 		// Block Sensor 사용 
-// 		PPNC_IPC_CLIENT->TerminalCommand( "P5109=0" );
 		val = 0;
 	}
 	else
 	{
 		// Block Sensot 미사용
-// 		PPNC_IPC_CLIENT->TerminalCommand( "P5109=1" );
 		val = 1;
 	}
 
@@ -1303,7 +1034,6 @@ void CSetupOptionDlg::OnBnClickedButtonFlowSensorTimeout()
 
 	dlg.SetIsFloatType( FALSE );
 	dlg.SetPrevNumber( (int)_ttoi((LPCTSTR)strTemp) );
-//	dlg.SetProperty( CNumericInputDlg::PROPERTY_CALC_BUTTON );
 	dlg.SetProperty( 0 );
 
 	if( dlg.DoModal() == IDOK ) 
@@ -1312,79 +1042,13 @@ void CSetupOptionDlg::OnBnClickedButtonFlowSensorTimeout()
 		CString strTemp;
 		strTemp.Format( _T("%d"), nVal );
 		btnFlowSensorTimeout_.SetWindowText( strTemp );
-//		bEnableDownloadButton_ = TRUE;
 	}
-
 }
 
 // PC에서 제어기로 데이터를 전송 한다
 //	- flow sensor 사용 유무, timeout 데이터  
 void CSetupOptionDlg::OnBnClickedButtonDownloadToColtrollor()
 {
-	/*
-	CString strMsg;
-	DWORD	dwTime;
-	
-	strMsg.Format( _T("Do you want to upload data from controllor ?") );
-	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
-	CMsgDlg::EN_RET hRet = CMsgDlgThread::GetInstance()->Wait();
-	if( hRet == CMsgDlg::RET_CANCEL ) {
-		updateState();
-		return ;
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// 데이터를 저장한다 
-	CString strTemp;
-	btnFlowSensorTimeout_.GetWindowText( strTemp );
-
-//	pmac::PSWConfig->GetConfigData()->bUsingFlowSensor	= chkUsingFlowSensor_.GetCheck();
-//	pmac::PSWConfig->GetConfigData()->nFlowSensorTimeout= _ttoi(strTemp);
-	pa::PSWConfig->GetConfigData()->bUsingFlowSensor	= chkUsingFlowSensor_.GetCheck();
-	pa::PSWConfig->GetConfigData()->nFlowSensorTimeout	= _ttoi(strTemp);
-
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("download option data button click") );
-	//////////////////////////////////////////////////////////////////////////
-
-	strMsg.Format( _T("wait for download option data") );
-	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
-
-	// 다운로드 
-//	pmac::PState->SetIpcCommandComplete( FALSE );
-	pa::PPAStatus->SetIpcCommandComplete( FALSE );
-	PPNC_IPC_CLIENT->DownloadFlowSensorData();
-	Sleep( 100 );
-	dwTime = GetTickCount();
-//	while( pmac::PState->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
-	while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
-		if( ( GetTickCount() - dwTime ) > 10000 ) {
-			// 에러 
-			//	CMsgDlgThread::GetInstance()->Hide();
-			strMsg.Format( _T("Failed to download option data") );
-			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_WARM, strMsg );
-			CMsgDlgThread::GetInstance()->Wait();
-			return ;
-		}
-		Sleep( 100 );
-	}
-
-	CMsgDlgThread::GetInstance()->Hide();
-
-	//////////////////////////////////////////////////////////////////////////
-	//
-	//////////////////////////////////////////////////////////////////////////
-
-	// 	strMsg.Format( _T("파라메타를 저장하시겠습니까 ?") );
-// 	strMsg.Format( _T("Do you want to save system parameter ?") );
-// 	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, strMsg );
-// 	CMsgDlg::EN_RET ret = CMsgDlgThread::GetInstance()->Wait();
-// 	if( ret == CMsgDlg::RET_OK ) {
-	OnBnClickedButtonSave();
-// 	}
-	*/
-
 	CString strMsg;
 
 	strMsg.Format( _T("not implemented !") );
@@ -1407,23 +1071,6 @@ void CSetupOptionDlg::upload_to_pc()
 
 	strMsg.Format( _T("wait for upload option data") );
 	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
-
-	// 업로드 
-	// 2016.04.05. 아래 내용을 option 데이터 전체를 읽어오는 것으로 수정해야 함 
-// 	pa::PPAStatus->SetIpcCommandComplete( FALSE );
-// 	PPNC_IPC_CLIENT->UploadFlowSensorData();
-// 	Sleep( 100 );
-// 	dwTime = GetTickCount();
-// 	while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
-// 		if( ( GetTickCount() - dwTime ) > 10000 ) {
-// 			// 에러 
-// 			strMsg.Format( _T("Failed to upload option data") );
-// 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_WARM, strMsg );
-// 			CMsgDlgThread::GetInstance()->Wait();
-// 			return ;
-// 		}
-// 		Sleep( 100 );
-// 	}
 
 	pa::PPAStatus->SetIpcCommandComplete( FALSE );
 	PPNC_IPC_CLIENT->UploadOperationM28();
@@ -1448,25 +1095,8 @@ void CSetupOptionDlg::upload_to_pc()
 
 void CSetupOptionDlg::OnBnClickedCheckUsingFlowSensor()
 {
-// 	bEnableDownloadButton_ = TRUE;
-}
 
-// BOOL b = chkUsingBlockAutoLoader_.GetCheck();
-// 
-// if( b ) 
-// {
-// 	// AutoLoader 사용 
-// 	//		nToolErrOccureHandingCode_ = 3;
-// 	chkUsingDetectBlockSensor_.SetCheck( TRUE );
-// }
-// else 
-// {
-// 	// AutoLoadre 미사용
-// 	//		nToolErrOccureHandingCode_ = 1;
-// 	chkUsingDetectBlockSensor_.SetCheck( FALSE );
-// }
-// 
-// UpdateData( FALSE );
+}
 
 void CSetupOptionDlg::OnBnClickedCheckInvalidNcCode()
 {
@@ -1615,3 +1245,4 @@ void CSetupOptionDlg::OnBnClickedButtonPurgeAirHoldTime()
 		btnPurgeAirHoldTime_.SetWindowText( strTemp );
 	}
 }
+

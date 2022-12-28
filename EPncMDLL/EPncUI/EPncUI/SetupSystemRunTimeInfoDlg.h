@@ -29,4 +29,5 @@ public:
 	afx_msg void OnDestroy();
 
 	CFont fntButton_;
+	virtual BOOL PreTranslateMessage(MSG* pMsg);
 };

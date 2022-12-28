@@ -45,7 +45,6 @@ private:
 	CPositionWnd		*pPositionWnd_;
 
 	CRect				PCUIrectST; 
-//	CNotifyButton2		*pbtnJog_[pmac::AXIS_NUM][2];
 
 	double			fJogStep_[10];	// 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0
 	int				nJogStep_;
@@ -56,9 +55,6 @@ private:
 	BOOL			bkeyboard_jog_btn_down_;
 
 	BOOL			bDontMoveJOG_AB_;		// A.B축 Jog 버튼 Interlock
-
-//	int				nJogSpeedRate_;	// 초기 100% 만든 후 up/down 버튼이 누렸을때, 이 값을 기준으로 변경한다 
-									// 화면에 들어올때 마다 100% 초기화 한다 
 
 	BOOL	bSaveToFileButtonState_[SUB_PAGE_NUM];	// SaveToFile 버튼의 상태, 값을 수정하면 FALSE, 다운로드 및 저장하면 TRUE 
 
@@ -89,7 +85,6 @@ private:
 
 	void stopJog( pa::EN_AXIS axis, BOOL dir );
 
-//	void setMotorOverride( int nNewOvr );
 	void setJogSpeedRate( int nNewSpdRate );
 
 	void upload_to_pc();		// 제어기에서 데이터를 읽어 화면에 표시 한다 
@@ -138,77 +133,44 @@ public:
 	virtual BOOL OnInitDialog();
 	afx_msg void OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct);
 	afx_msg void OnDestroy();
-	afx_msg void OnBnClickedButtonClose();
-// 	CNotifyButton btnJogXP_;
-// 	CNotifyButton btnJogXM_;
-// 	CNotifyButton btnJogYP_;
-// 	CNotifyButton btnJogYM_;
-// 	CNotifyButton btnJogZM_;
-// 	CNotifyButton btnJogZP_;
-// 	CNotifyButton btnJogAP_;
-// 	CNotifyButton btnJogAM_;
-// 	CNotifyButton btnJogBP_;
-// 	CNotifyButton btnJogBM_;
+
 	afx_msg LRESULT OnNotifyButton(WPARAM wparam, LPARAM lparam);
 	CButton chkJogModeStep_;
-	afx_msg void OnBnClickedCheckJogMode();
 	CButton btnJogStepVal_;
 	afx_msg void OnBnClickedButtonStepVal();
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
-	afx_msg void OnBnClickedButtonDownloadToCtrl();
-//	afx_msg void OnBnClickedButtonUpoadToPc();
-//	afx_msg void OnBnClickedButtonSav();
 	CButton btnDownLoadToController_;
 	CButton	btnLoadFromFile_;		//btnUploadToPC_;
 	CButton btnSaveToFile_;
 	CButton btnBack_;
 	CButton btnSetCurrentPosition_;
-	afx_msg void OnBnClickedButtonG53();
-	afx_msg void OnBnClickedButtonG54();
-	afx_msg void OnBnClickedButtonG55();
 	CButton btnG53_;
 	CButton btnG54_;
 	CButton btnG55_;
 	CButton btnSpindleClamp_;
 	CButton btnBlockClamp_;
-	afx_msg void OnBnClickedButtonSpindleClamp();
-	afx_msg void OnBnClickedButtonBlockClmap();
 	afx_msg void OnBnClickedRadioCoordinateOffset();
 	afx_msg void OnBnClickedRadioTeachingPoint();
 	afx_msg void OnBnClickedRadioOption();
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
-	afx_msg void OnBnClickedButtonM28();
-//	afx_msg void OnBnClickedButtonM29();
 	CButton btnM28M29_;
-//	afx_msg void OnBnClickedButtonEmoReset();
 	CButton btnMoveXY_;
-	afx_msg void OnBnClickedButtonMoveXy();
-//	afx_msg void OnBnClickedButtonAbJog();
 	afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
 	afx_msg void OnLButtonUp(UINT nFlags, CPoint point);
-	afx_msg void OnBnClickedButtonJogSpeedUp();
-	afx_msg void OnBnClickedButtonJogSpeedDown();
 	afx_msg LRESULT OnHcchaKeyMeg(WPARAM wparam, LPARAM lparam);
 	CButton btnToolPosAutoCalc_;
-//	afx_msg void OnBnClickedButtonAutoCalcToolpos();
 	CButton chkJogModeCont_;
-	afx_msg void OnBnClickedCheckJogMode2();
+
 	CButton btnJogModeStep_;
 	CButton btnJogModeContinue_;
-	afx_msg void OnBnClickedButtonJogModeStep();
-	afx_msg void OnBnClickedButtonJogModeContinue();
 	CButton btnSRV_ON_;
-	afx_msg void OnBnClickedButtonServoOn();
+
 protected:
 	virtual void PreInitDialog();
 public:
 	afx_msg void OnPaint();
 	int nCurrSelectedPage_;
-	afx_msg void OnBnClickedButtonAutoCalcToolpos();
 	CButton btnServoOnOff_;
-	afx_msg void OnBnClickedButtonServoOnoff();
-	afx_msg void OnBnClickedButtonSav();
-	afx_msg void OnBnClickedButtonUpoadToPc();
 	CButton btnCoordOffset_;
 	CButton btnTeachingPoint_;
 	CButton btnOption_;
@@ -232,4 +194,21 @@ public:
 	CButton btnJogAM_;
 	CButton btnJogBP_;
 	CButton btnJogBM_;
+	afx_msg void OnBnClickedButtonClose();
+	afx_msg void OnBnClickedButtonDownloadToCtrl();
+	afx_msg void OnBnClickedButtonG53();
+	afx_msg void OnBnClickedButtonG54();
+	afx_msg void OnBnClickedButtonG55();
+	afx_msg void OnBnClickedButtonSpindleClamp();
+	afx_msg void OnBnClickedButtonBlockClmap();
+	afx_msg void OnBnClickedButtonM28();
+	afx_msg void OnBnClickedButtonMoveXy();
+	afx_msg void OnBnClickedButtonJogSpeedUp();
+	afx_msg void OnBnClickedButtonJogSpeedDown();
+	afx_msg void OnBnClickedButtonJogModeStep();
+	afx_msg void OnBnClickedButtonJogModeContinue();
+	afx_msg void OnBnClickedButtonAutoCalcToolpos();
+	afx_msg void OnBnClickedButtonServoOnoff();
+	afx_msg void OnBnClickedButtonSav();
+	afx_msg void OnBnClickedButtonUpoadToPc();
 };

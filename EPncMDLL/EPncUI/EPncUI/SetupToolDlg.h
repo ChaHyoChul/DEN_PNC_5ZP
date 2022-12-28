@@ -101,7 +101,15 @@ public:
 
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
+	afx_msg void OnPaint();
 
+	BOOL isToolClamp_;
+	BOOL isSpindleRun_;
+	BOOL isATCOpened_;
+
+protected:
+	virtual void PreInitDialog();
+public:
 	afx_msg void OnBnClickedButtonUp();
 	afx_msg void OnBnClickedButtonDown();
 	afx_msg void OnBnClickedButtonClose();
@@ -116,13 +124,5 @@ public:
 	afx_msg void OnBnClickedButtonEditTool();
 	afx_msg void OnBnClickedCheckMaxUsageTime();
 	afx_msg void OnBnClickedCheckUsingBackupTool();
-	afx_msg void OnPaint();
-
-	BOOL isToolClamp_;
-	BOOL isSpindleRun_;
-	BOOL isATCOpened_;
-
-protected:
-	virtual void PreInitDialog();
 };
 

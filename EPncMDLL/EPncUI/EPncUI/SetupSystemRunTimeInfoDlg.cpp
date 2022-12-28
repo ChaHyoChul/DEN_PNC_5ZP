@@ -25,12 +25,21 @@ void CSetupSystemRunTimeInfoDlg::DoDataExchange(CDataExchange* pDX)
 	CDialog::DoDataExchange(pDX);
 }
 
+//////////////////////////////////////////////////////////////////////////
 
 BEGIN_MESSAGE_MAP(CSetupSystemRunTimeInfoDlg, CDialog)
 	ON_BN_CLICKED(IDC_BUTTON1, &CSetupSystemRunTimeInfoDlg::OnBnClickedButton1)
 	ON_WM_DESTROY()
 END_MESSAGE_MAP()
 
+
+BOOL CSetupSystemRunTimeInfoDlg::PreTranslateMessage(MSG* pMsg)
+{
+	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
+		return TRUE;
+
+	return CDialog::PreTranslateMessage(pMsg);
+}
 
 // CSetupSystemRunTimeInfoDlg 메시지 처리기입니다.
 

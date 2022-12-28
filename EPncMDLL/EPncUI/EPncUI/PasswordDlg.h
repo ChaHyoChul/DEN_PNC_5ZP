@@ -31,6 +31,12 @@ public:
 	virtual BOOL PreTranslateMessage(MSG* pMsg);
 	virtual BOOL OnInitDialog();
 	afx_msg void OnDestroy();
+
+	CString strPassword_;
+	CComboBox cboUsrMode_;
+	afx_msg void OnCbnSelchangeComboSelUser();
+	afx_msg void OnShowWindow(BOOL bShow, UINT nStatus);
+	afx_msg void OnKillFocus(CWnd* pNewWnd);
 	afx_msg void OnBnClickedButton1();
 	afx_msg void OnBnClickedButton2();
 	afx_msg void OnBnClickedButton3();
@@ -43,9 +49,4 @@ public:
 	afx_msg void OnBnClickedButton0();
 	afx_msg void OnBnClickedButtonClr();
 	afx_msg void OnBnClickedButtonEnt();
-	CString strPassword_;
-	CComboBox cboUsrMode_;
-	afx_msg void OnCbnSelchangeComboSelUser();
-	afx_msg void OnShowWindow(BOOL bShow, UINT nStatus);
-	afx_msg void OnKillFocus(CWnd* pNewWnd);
 };

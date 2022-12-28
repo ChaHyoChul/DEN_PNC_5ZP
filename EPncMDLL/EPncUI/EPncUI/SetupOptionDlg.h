@@ -25,17 +25,14 @@ class CSetupOptionDlg : public CDialogListPage
 	CRect CUIrectSO;
 
 	void updateState();
-
 	void updateControlState();
-
 	void updateState_MenuButton();
 
-	void writeLog( LPCTSTR log_msg );
-
 	void upload_to_pc();
-
 	BOOL save_sw_config_data( CString& strErrMsg );
 	BOOL load_sw_config_data( CString& strErrMsg );
+
+	void writeLog( LPCTSTR log_msg );
 
 public:
 	CSetupOptionDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.
@@ -59,16 +56,12 @@ public:
 	virtual BOOL OnInitDialog();
 	afx_msg void OnDestroy();
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
-	afx_msg void OnBnClickedButtonClose();
 	CButton chkUsingBlockAutoLoader_;
 	CButton chkUsingDetectBlockSensor_;
 	CButton chkUsingAirPressureLimit_;
 	CButton chkDemoMode_;
-	afx_msg void OnBnClickedButtonSave();
 	CButton btnBlockGripInterval_;
 	CButton btnAirPressureInterval_;
-	afx_msg void OnBnClickedButtonBlockGripInterval();
-	afx_msg void OnBnClickedButtonAirPressureInterval();
 	afx_msg void OnBnClickedCheckDemoMode();
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	CButton chkUsingOpPanel_;
@@ -80,8 +73,6 @@ public:
 	afx_msg void OnBnClickedCheckUsingDetectBlockSensor();
 	CButton chkUsingFlowSensor_;
 	CButton btnFlowSensorTimeout_;
-	afx_msg void OnBnClickedButtonFlowSensorTimeout();
-	afx_msg void OnBnClickedButtonDownloadToColtrollor();
 	afx_msg void OnBnClickedCheckUsingFlowSensor();
 	CButton chkInvalidNcCode_;
 	CButton chkNcFileTag_;
@@ -95,9 +86,7 @@ protected:
 	virtual void PreInitDialog();
 public:
 	afx_msg void OnPaint();
-//	afx_msg void OnBnClickedButtonLoad();
 	CButton chkUsingLogging_;
-	afx_msg void OnBnClickedButtonLoadFromFile();
 	afx_msg void OnBnClickedCheckUsingOpPanel();
 	afx_msg void OnBnClickedCheckUsingAirPressureLimit();
 	afx_msg void OnBnClickedCheckUsingLogging();
@@ -108,4 +97,11 @@ public:
 	afx_msg void OnBnClickedRadioToolErrOccuredUserConfirm();
 	CButton btnPurgeAirHoldTime_;
 	afx_msg void OnBnClickedButtonPurgeAirHoldTime();
+	afx_msg void OnBnClickedButtonClose();
+	afx_msg void OnBnClickedButtonSave();
+	afx_msg void OnBnClickedButtonBlockGripInterval();
+	afx_msg void OnBnClickedButtonAirPressureInterval();
+	afx_msg void OnBnClickedButtonFlowSensorTimeout();
+	afx_msg void OnBnClickedButtonDownloadToColtrollor();
+	afx_msg void OnBnClickedButtonLoadFromFile();
 };

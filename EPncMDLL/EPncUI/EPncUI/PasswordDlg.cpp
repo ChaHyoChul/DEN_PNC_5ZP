@@ -35,6 +35,18 @@ BEGIN_MESSAGE_MAP(CPasswordDlg, CDialog)
 	ON_CBN_SELCHANGE(IDC_COMBO_SEL_USER, &CPasswordDlg::OnCbnSelchangeComboSelUser)
 	ON_WM_SHOWWINDOW()
 	ON_WM_KILLFOCUS()
+	ON_BN_CLICKED(IDC_BUTTON_1, &CPasswordDlg::OnBnClickedButton1)
+	ON_BN_CLICKED(IDC_BUTTON_2, &CPasswordDlg::OnBnClickedButton2)
+	ON_BN_CLICKED(IDC_BUTTON_3, &CPasswordDlg::OnBnClickedButton3)
+	ON_BN_CLICKED(IDC_BUTTON_4, &CPasswordDlg::OnBnClickedButton4)
+	ON_BN_CLICKED(IDC_BUTTON_5, &CPasswordDlg::OnBnClickedButton5)
+	ON_BN_CLICKED(IDC_BUTTON_6, &CPasswordDlg::OnBnClickedButton6)
+	ON_BN_CLICKED(IDC_BUTTON_7, &CPasswordDlg::OnBnClickedButton7)
+	ON_BN_CLICKED(IDC_BUTTON_8, &CPasswordDlg::OnBnClickedButton8)
+	ON_BN_CLICKED(IDC_BUTTON_9, &CPasswordDlg::OnBnClickedButton9)
+	ON_BN_CLICKED(IDC_BUTTON_0, &CPasswordDlg::OnBnClickedButton0)
+	ON_BN_CLICKED(IDC_BUTTON_CLR, &CPasswordDlg::OnBnClickedButtonClr)
+	ON_BN_CLICKED(IDC_BUTTON_ENT, &CPasswordDlg::OnBnClickedButtonEnt)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -45,69 +57,6 @@ BOOL CPasswordDlg::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
-
-	if (pMsg->message == WM_LBUTTONUP )
-	{
-		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_1)->GetSafeHwnd())
-		{
-			OnBnClickedButton1();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_2)->GetSafeHwnd())
-		{
-			OnBnClickedButton2();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_3)->GetSafeHwnd())
-		{
-			OnBnClickedButton3();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_4)->GetSafeHwnd())
-		{
-			OnBnClickedButton4();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_5)->GetSafeHwnd())
-		{
-			OnBnClickedButton5();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_6)->GetSafeHwnd())
-		{
-			OnBnClickedButton6();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_7)->GetSafeHwnd())
-		{
-			OnBnClickedButton7();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_8)->GetSafeHwnd())
-		{
-			OnBnClickedButton8();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_9)->GetSafeHwnd())
-		{
-			OnBnClickedButton9();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_0)->GetSafeHwnd())
-		{
-			OnBnClickedButton0();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CLR)->GetSafeHwnd())
-		{
-			OnBnClickedButtonClr();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_ENT)->GetSafeHwnd())
-		{
-			OnBnClickedButtonEnt();
-		}
-	}
 
 	return CDialog::PreTranslateMessage(pMsg);
 }

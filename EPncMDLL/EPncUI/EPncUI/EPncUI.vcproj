@@ -533,6 +533,18 @@
 				>
 			</File>
 			<File
+				RelativePath=".\UIToolPocketAutoTeaching4WG.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\UIToolPocketAutoTeaching5A.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\UIToolPocketAutoTeaching5Z.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\UIToolPocketAutoTeaching5ZC2.cpp"
 				>
 			</File>
@@ -888,6 +900,18 @@
 			</File>
 			<File
 				RelativePath=".\ToolTimeDispWnd.h"
+				>
+			</File>
+			<File
+				RelativePath=".\UIToolPocketAutoTeaching4WG.h"
+				>
+			</File>
+			<File
+				RelativePath=".\UIToolPocketAutoTeaching5A.h"
+				>
+			</File>
+			<File
+				RelativePath=".\UIToolPocketAutoTeaching5Z.h"
 				>
 			</File>
 			<File
