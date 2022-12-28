@@ -223,9 +223,9 @@ void CSetupDlg::ShowToolSetup()
 //메인창의 위치정보를 받아 업데이트
 LRESULT CSetupDlg::OnWindowMove(WPARAM wparam, LPARAM lparam)
 {
-	LPPOINT ChangedPos=(LPPOINT)lparam;
-	MoveWindow(ChangedPos->x-1,ChangedPos->y+153, 1280,648);
-	((CSetupMultiOriginDlg*)hDlgMap_.GetDialog(_T("MultiOrg")))->PostMessage(WM_NOTIFY_WINDOW_MOVE, (WPARAM)0, (LPARAM)lparam );
+// 	LPPOINT ChangedPos=(LPPOINT)lparam;
+// 	MoveWindow(ChangedPos->x-1,ChangedPos->y+153, 1280,648);
+// 	((CSetupMultiOriginDlg*)hDlgMap_.GetDialog(_T("MultiOrg")))->PostMessage(WM_NOTIFY_WINDOW_MOVE, (WPARAM)0, (LPARAM)lparam );
 
 	return 0;
 }

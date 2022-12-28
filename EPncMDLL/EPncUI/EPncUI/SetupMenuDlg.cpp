@@ -94,6 +94,17 @@ BEGIN_MESSAGE_MAP(CSetupMenuDlg, CDialogListPage)
 	ON_WM_PAINT()
 	ON_WM_TIMER()
 	ON_WM_DRAWITEM()
+	ON_BN_CLICKED(IDC_BUTTON_MULTIORG, &CSetupMenuDlg::OnBnClickedButtonMultiorg)
+	ON_BN_CLICKED(IDC_BUTTON_TEACHING, &CSetupMenuDlg::OnBnClickedButtonTeaching)
+	ON_BN_CLICKED(IDC_BUTTON_TOOL, &CSetupMenuDlg::OnBnClickedButtonTool)
+	ON_BN_CLICKED(IDC_BUTTON_OPTION, &CSetupMenuDlg::OnBnClickedButtonOption)
+	ON_BN_CLICKED(IDC_BUTTON_LOG, &CSetupMenuDlg::OnBnClickedButtonLog)
+	ON_BN_CLICKED(IDC_BUTTON_IO, &CSetupMenuDlg::OnBnClickedButtonIo)
+	ON_BN_CLICKED(IDC_BUTTON_SYSTEM, &CSetupMenuDlg::OnBnClickedButtonSystem)
+	ON_BN_CLICKED(IDC_BUTTON_AUTOLOADER, &CSetupMenuDlg::OnBnClickedButtonAutoloader)
+	ON_BN_CLICKED(IDC_BUTTON_TERM, &CSetupMenuDlg::OnBnClickedButtonTerm)
+	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CSetupMenuDlg::OnBnClickedButtonClose)
+	ON_BN_CLICKED(IDC_CHECK_NO_NDDE_PASSWORD, &CSetupMenuDlg::OnBnClickedCheckNoNddePassword)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -104,64 +115,6 @@ BOOL CSetupMenuDlg::PreTranslateMessage(MSG* pMsg)
 {
 	if(pMsg->message == WM_KEYDOWN && (pMsg->wParam == VK_RETURN || pMsg->wParam == VK_ESCAPE))
 		return TRUE;
-
-	if (pMsg->message == WM_LBUTTONUP)
-	{
-		if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_TEACHING)->GetSafeHwnd())
-		{
-			OnBnClickedButtonTeaching();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_CLOSE)->GetSafeHwnd())
-		{
-			OnBnClickedButtonClose();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_TOOL)->GetSafeHwnd())
-		{
-			OnBnClickedButtonTool();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_AUTOLOADER)->GetSafeHwnd())
-		{
-			OnBnClickedButtonAutoloader();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_OPTION)->GetSafeHwnd())
-		{
-			OnBnClickedButtonOption();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_IO)->GetSafeHwnd())
-		{
-			OnBnClickedButtonIo();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_TERM)->GetSafeHwnd())
-		{
-			OnBnClickedButtonTerm();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_LOG)->GetSafeHwnd())
-		{
-			OnBnClickedButtonLog();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SYSTEM)->GetSafeHwnd())
-		{
-			OnBnClickedButtonSystem();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_BUTTON_SERVICE)->GetSafeHwnd())
-		{
-			OnBnClickedButtonService();
-		}
-
-		else if (pMsg->hwnd == GetDlgItem(IDC_CHECK_NO_NDDE_PASSWORD)->GetSafeHwnd())
-		{
-			OnBnClickedCheckNoNddePassword();
-		}
-	}
 
 	return CDialogListPage::PreTranslateMessage(pMsg);
 }
@@ -216,6 +169,7 @@ BOOL CSetupMenuDlg::OnInitDialog()
 	int nShowMultiOriginButton= (pa::MODEL_INFO.IsUsingMultiOrigin() == 0 ) ? SW_HIDE : SW_SHOW;
 	((CButton*)GetDlgItem(IDC_BUTTON_AUTOLOADER))->ShowWindow( nShowAutoLoaderButton );
 	((CButton*)GetDlgItem(IDC_BUTTON_MULTIORG))->ShowWindow( nShowMultiOriginButton );
+	((CButton*)GetDlgItem(IDC_BUTTON_MULTIORG))->EnableWindow(TRUE);
 	//////////////////////////////////////////////////////////////////////////
 
 	//////////////////////////////////////////////////////////////////////////
@@ -257,7 +211,7 @@ BOOL CSetupMenuDlg::OnInitDialog()
 	//////////////////////////////////////////////////////////////////////////
 	//
 	fntCheckBox_.CreateFont( 
-		20, 0, 
+		18, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -324,66 +278,6 @@ void CSetupMenuDlg::OnDestroy()
 	CDialogListPage::OnDestroy();
 }
 
-void CSetupMenuDlg::OnBnClickedButtonTeaching()
-{
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("teaching button click") );
-	//////////////////////////////////////////////////////////////////////////
-	ASSERT( pWndParent_ );
-	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_TEACHING, (LPARAM)0 );
-}
-
-void CSetupMenuDlg::OnBnClickedButtonTool()
-{
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("tool button click") );
-	//////////////////////////////////////////////////////////////////////////
-	ASSERT( pWndParent_ );
-	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_TOOL, (LPARAM)0 );
-}
-
-void CSetupMenuDlg::OnBnClickedButtonAutoloader()
-{
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("autoloader button click") );
-	//////////////////////////////////////////////////////////////////////////
-	ASSERT( pWndParent_ );
-	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_AUTOLOADER, (LPARAM)0 );
-}
-
-void CSetupMenuDlg::OnBnClickedButtonOption()
-{
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("option button click") );
-	//////////////////////////////////////////////////////////////////////////
-	ASSERT( pWndParent_ );
-	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_OPTION, (LPARAM)0 );
-}
-
-void CSetupMenuDlg::OnBnClickedButtonMultiorg()
-{
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("option button click") );
-	//////////////////////////////////////////////////////////////////////////
-	ASSERT( pWndParent_ );
-	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_MULTIORG, (LPARAM)0 );
-}
-
-void CSetupMenuDlg::OnBnClickedButtonTerm()
-{
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("term. button click") );
-	//////////////////////////////////////////////////////////////////////////
-	ASSERT( pWndParent_ );
-	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_TERM, (LPARAM)0 );
-}
-
 void CSetupMenuDlg::OnBnClickedButtonClose()
 {
 	//////////////////////////////////////////////////////////////////////////
@@ -394,68 +288,6 @@ void CSetupMenuDlg::OnBnClickedButtonClose()
 	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_EXIT, (LPARAM)0 );
 }
 
-void CSetupMenuDlg::OnBnClickedButtonIo()
-{
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("i/o button click") );
-	//////////////////////////////////////////////////////////////////////////
-	ASSERT( pWndParent_ );
-	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_IO, (LPARAM)0 );
-}
-
-void CSetupMenuDlg::OnBnClickedButtonLog()
-{
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("log button click") );
-	//////////////////////////////////////////////////////////////////////////
-	ASSERT( pWndParent_ );
-	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_LOG, (LPARAM)0 );
-}
-
-#include "PasswordDlg.h"
-void CSetupMenuDlg::OnBnClickedButtonSystem()
-{
-// 	PPNC_IPC_CLIENT->UploadSoftLimit();
-// 	Sleep(100);
-// 
-// 	while( pmac::PState->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
-// 		Sleep(100);
-// 	}
-// 
-// 	double f;
-// 	CString str;
-// 
-// 	for( int i = 0; i<5; i++ ) {
-// 		for( int j = 0; j<2; j++ ) {
-// 			f = pmac::PState->GetThreadState()->fSoftLimit_[i][j];
-// 			str.Format( _T("%d %d -> %.3f\n"), i, j, f );
-// 			TRACE( str );
-// 		}
-// 	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// log
-	writeLog( _T("system button click") );
-	//////////////////////////////////////////////////////////////////////////
-	BOOL b = TRUE;
-
-	if( b ) {
-		//////////////////////////////////////////////////////////////////////////
-		// log 
-		writeLog( _T("password ok. change setup mode") );
-		//////////////////////////////////////////////////////////////////////////
-		ASSERT( pWndParent_ );
-		pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_SYSTEM, (LPARAM)0 );
-	} else {
-		//////////////////////////////////////////////////////////////////////////
-		// log 
-		writeLog( _T("password fail.") );
-		//////////////////////////////////////////////////////////////////////////
-	}
-	//////////////////////////////////////////////////////////////////////////
-}
 
 HBRUSH CSetupMenuDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 {
@@ -560,12 +392,12 @@ void CSetupMenuDlg::OnPaint()
 //////////////////////////////////////////////////////////////////////////
 
 // Service Dialog를 띄우고, 연결 시도 
-#include "MaxxLinkServiceDlg.h"
-void CSetupMenuDlg::OnBnClickedButtonService()
-{
-	CMaxxLinkServiceDlg dlg;
-	dlg.DoModal();
-}
+// #include "MaxxLinkServiceDlg.h"
+// void CSetupMenuDlg::OnBnClickedButtonService()
+// {
+// 	CMaxxLinkServiceDlg dlg;
+// 	dlg.DoModal();
+// }
 
 //////////////////////////////////////////////////////////////////////////
 // 1. Connect 되어 있으면, Service버튼을 disable 시킨다 
@@ -703,4 +535,127 @@ void CSetupMenuDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct)
 
 
 	dc.Detach();  // Detach the Button DC
+}
+
+void CSetupMenuDlg::OnBnClickedButtonTeaching()
+{
+	//////////////////////////////////////////////////////////////////////////
+	// log
+	writeLog( _T("teaching button click") );
+	//////////////////////////////////////////////////////////////////////////
+	ASSERT( pWndParent_ );
+	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_TEACHING, (LPARAM)0 );
+}
+
+void CSetupMenuDlg::OnBnClickedButtonTool()
+{
+	//////////////////////////////////////////////////////////////////////////
+	// log
+	writeLog( _T("tool button click") );
+	//////////////////////////////////////////////////////////////////////////
+	ASSERT( pWndParent_ );
+	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_TOOL, (LPARAM)0 );
+}
+
+void CSetupMenuDlg::OnBnClickedButtonOption()
+{
+	//////////////////////////////////////////////////////////////////////////
+	// log
+	writeLog( _T("option button click") );
+	//////////////////////////////////////////////////////////////////////////
+	ASSERT( pWndParent_ );
+	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_OPTION, (LPARAM)0 );
+}
+
+void CSetupMenuDlg::OnBnClickedButtonLog()
+{
+	//////////////////////////////////////////////////////////////////////////
+	// log
+	writeLog( _T("log button click") );
+	//////////////////////////////////////////////////////////////////////////
+	ASSERT( pWndParent_ );
+	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_LOG, (LPARAM)0 );
+}
+
+void CSetupMenuDlg::OnBnClickedButtonIo()
+{
+	//////////////////////////////////////////////////////////////////////////
+	// log
+	writeLog( _T("i/o button click") );
+	//////////////////////////////////////////////////////////////////////////
+	ASSERT( pWndParent_ );
+	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_IO, (LPARAM)0 );
+}
+
+#include "PasswordDlg.h"
+void CSetupMenuDlg::OnBnClickedButtonSystem()
+{
+	// 	PPNC_IPC_CLIENT->UploadSoftLimit();
+	// 	Sleep(100);
+	// 
+	// 	while( pmac::PState->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
+	// 		Sleep(100);
+	// 	}
+	// 
+	// 	double f;
+	// 	CString str;
+	// 
+	// 	for( int i = 0; i<5; i++ ) {
+	// 		for( int j = 0; j<2; j++ ) {
+	// 			f = pmac::PState->GetThreadState()->fSoftLimit_[i][j];
+	// 			str.Format( _T("%d %d -> %.3f\n"), i, j, f );
+	// 			TRACE( str );
+	// 		}
+	// 	}
+
+	//////////////////////////////////////////////////////////////////////////
+	// log
+	writeLog( _T("system button click") );
+	//////////////////////////////////////////////////////////////////////////
+	BOOL b = TRUE;
+
+	if( b ) {
+		//////////////////////////////////////////////////////////////////////////
+		// log 
+		writeLog( _T("password ok. change setup mode") );
+		//////////////////////////////////////////////////////////////////////////
+		ASSERT( pWndParent_ );
+		pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_SYSTEM, (LPARAM)0 );
+	} else {
+		//////////////////////////////////////////////////////////////////////////
+		// log 
+		writeLog( _T("password fail.") );
+		//////////////////////////////////////////////////////////////////////////
+	}
+	//////////////////////////////////////////////////////////////////////////
+}
+
+void CSetupMenuDlg::OnBnClickedButtonMultiorg()
+{
+	//////////////////////////////////////////////////////////////////////////
+	// log
+	writeLog( _T("option button click") );
+	//////////////////////////////////////////////////////////////////////////
+	ASSERT( pWndParent_ );
+	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_MULTIORG, (LPARAM)0 );
+}
+
+void CSetupMenuDlg::OnBnClickedButtonAutoloader()
+{
+	//////////////////////////////////////////////////////////////////////////
+	// log
+	writeLog( _T("autoloader button click") );
+	//////////////////////////////////////////////////////////////////////////
+	ASSERT( pWndParent_ );
+	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_AUTOLOADER, (LPARAM)0 );
+}
+
+void CSetupMenuDlg::OnBnClickedButtonTerm()
+{
+	//////////////////////////////////////////////////////////////////////////
+	// log
+	writeLog( _T("term. button click") );
+	//////////////////////////////////////////////////////////////////////////
+	ASSERT( pWndParent_ );
+	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_TERM, (LPARAM)0 );
 }

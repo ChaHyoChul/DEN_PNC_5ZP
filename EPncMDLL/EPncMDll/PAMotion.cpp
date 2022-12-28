@@ -1,6 +1,5 @@
 #include "StdAfx.h"
 #include "PAMotion.h"
-// #include "EPncM.h"
 #include "EPncMDLL.h"
 
 //////////////////////////////////////////////////////////////////////////
@@ -77,8 +76,8 @@ void pa::CPAMotion::RESUME_MCODE_THREAD()
 // 1:RND_STOP
 void pa::CPAMotion::STOP( int is_stream /*=0*/ )
 {
-	try {
-// 		EnterCriticalSection( &hCS_ );
+	try 
+	{
 		if( is_stream == 0 ) 
 		{
 			PPAAsyncComm[1]->SendCommand( CPAAsyncComm::CMD_RND_STOP );
@@ -89,10 +88,9 @@ void pa::CPAMotion::STOP( int is_stream /*=0*/ )
 			PPAAsyncComm[1]->SendCommand( CPAAsyncComm::CMD_RND_STOP, "1" );
 			PPAAsyncComm[1]->Wait( CPAAsyncComm::CMD_RND_STOP, 30000 ); //0 );
 		}
-// 		LeaveCriticalSection( &hCS_ );
 	}
-	catch( CPException& e ) {
-// 		LeaveCriticalSection( &hCS_ );
+	catch( CPException& e ) 
+	{
 		throw e;
 	}
 }
@@ -100,15 +98,14 @@ void pa::CPAMotion::STOP( int is_stream /*=0*/ )
 // 1:RND_PAUSE
 void pa::CPAMotion::PAUSE()
 {
-	try {
-// 		EnterCriticalSection( &hCS_ );
+	try 
+	{
 		PPAAsyncComm[1]->SendCommand( CPAAsyncComm::CMD_RND_PAUSE );
 		PPAAsyncComm[1]->Wait( CPAAsyncComm::CMD_RND_PAUSE, 120*1000 );
-// 		LeaveCriticalSection( &hCS_ );
 		TRACE( _T("void pa::CPAMotion::PAUSE()\n") );
 	}
-	catch( CPException& e ) {
-// 		LeaveCriticalSection( &hCS_ );
+	catch( CPException& e ) 
+	{
 		throw e;
 	}
 }
@@ -116,15 +113,14 @@ void pa::CPAMotion::PAUSE()
 // 0:RND_CONTINUE
 void pa::CPAMotion::CONTINUE()
 {
-	try {
-// 		EnterCriticalSection( &hCS_ );
+	try 
+	{
 		PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_RND_CONTINUE );
 		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_RND_CONTINUE );
-// 		LeaveCriticalSection( &hCS_ );
 		TRACE( _T("void pa::CPAMotion::CONTINUE()\n") );
 	}
-	catch( CPException& e ) {
-// 		LeaveCriticalSection( &hCS_ );
+	catch( CPException& e ) 
+	{
 		throw e;
 	}
 }
@@ -144,29 +140,25 @@ void pa::CPAMotion::STATUS()
 pa::CPAAsyncComm::EN_COMMAND pa::CPAMotion::MDA( BOOL blocking, char* pCommand )
 {
 	PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_RND_MDA, pCommand );
+
 	if( blocking ) 
 	{
 		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_RND_MDA );
 	}
-	return CPAAsyncComm::CMD_RND_MDA;
 
-	// MDA 버그 수정 전까지 아래 기능으로 사용 
-// 	ATTACH( 0 );	// attach 0
-// 	ATTACH( 1 );	// attach 
-// 	MODE( CPAAsyncComm::PA_RUNMODE_MDA );
-// 	COMMAND( TRUE, pCommand );
-// 	MODE( CPAAsyncComm::PA_RUNMODE_AUTO );
-// 	ATTACH( 0 );
-// 	return CPAAsyncComm::CMD_RND_MDA;
+	return CPAAsyncComm::CMD_RND_MDA;
 }
 
 // 0:RND_ATTACH
 void pa::CPAMotion::ATTACH( int mode )
 {
 	char param[32];
-	if( mode == 0 ) {
+	if( mode == 0 ) 
+	{
 		sprintf_s( param, 32, "0" );
-	} else {
+	}
+	else 
+	{
 		sprintf_s( param, 32, "", mode );
 	}
 
@@ -178,10 +170,12 @@ void pa::CPAMotion::ATTACH( int mode )
 pa::CPAAsyncComm::EN_COMMAND pa::CPAMotion::COMMAND( BOOL blocking, char* pcommand )
 {
 	PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_RND_COMMAND, pcommand );
+
 	if( blocking )
 	{
 		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_RND_COMMAND, 0 );
 	}
+	
 	return CPAAsyncComm::CMD_RND_COMMAND;
 }
 
@@ -189,6 +183,7 @@ pa::CPAAsyncComm::EN_COMMAND pa::CPAMotion::COMMAND( BOOL blocking, char* pcomma
 pa::CPAAsyncComm::EN_COMMAND pa::CPAMotion::HOME( BOOL blocking )
 {
 	PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_RND_HOME );
+	
 	if( blocking ) 
 	{
 		// 2016.09.21. 
@@ -198,6 +193,7 @@ pa::CPAAsyncComm::EN_COMMAND pa::CPAMotion::HOME( BOOL blocking )
 		//	기존에는 INFINITE를 썼지만, 그럴 수 없어 시간을 크게 입력 (5분)
 		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_RND_HOME, 300*1000 );
 	}
+	
 	return CPAAsyncComm::CMD_RND_HOME;
 }
 
@@ -205,10 +201,12 @@ pa::CPAAsyncComm::EN_COMMAND pa::CPAMotion::HOME( BOOL blocking )
 pa::CPAAsyncComm::EN_COMMAND pa::CPAMotion::ORG( BOOL blocking )
 {
 	PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_RND_ORG );
+	
 	if( blocking )
 	{
 		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_RND_ORG );
 	}
+	
 	return CPAAsyncComm::CMD_RND_ORG;
 }
 
@@ -218,13 +216,15 @@ void pa::CPAMotion::JOG( EN_AXIS hAxis, BOOL bDir, BOOL bStep, double fStepDist 
 {
 	char param[64];
 
-	if( !bStep ) {
+	if( !bStep ) 
+	{
 		// Continuous
 		sprintf_s( param, 64, "%d,%d", (int)(hAxis+1), (bDir ? 1 : -1) );
 		PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_JOG, param );
 		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_JOG );
 	}
-	else {
+	else 
+	{
 		// Step 
 		double fPos[pa::AXIS_NUM+1] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };	// AutoLoader 축 추가. C축 
 		fPos[hAxis] = fStepDist * ( bDir ? 1.0 : -1.0 );
@@ -275,7 +275,6 @@ void pa::CPAMotion::WJSS( int jog_speed )
 	PPAAsyncComm[1]->Wait( CPAAsyncComm::CMD_WJSS );
 	//////////////////////////////////////////////////////////////////////////
 	// 변수에 저장 
-	//CPAAsyncComm::N_TEMP_JOG_SPEED = jog_speed;
 	PPAStatus->GetThreadState()->nJogSpeed_ = jog_speed;
 	//////////////////////////////////////////////////////////////////////////
 }
@@ -354,13 +353,6 @@ void pa::CPAMotion::WTCP(EN_TEACHING_POINT hTeachingPoint)
 		PPAAsyncComm[1]->SendCommand( CPAAsyncComm::CMD_WTCP, param );
 		PPAAsyncComm[1]->Wait( CPAAsyncComm::CMD_WTCP );		
 	}
-
-	//////////////////////////////////////////////////////////////////////////
-	// 변수에 저장 
-	// for( int i = 0; i<pa::MODEL_INFO.GetNumAxis(); i++ ) {
-	// PConfig->pConfig_->fTeachingPoint[index][i] = val[i];
-	// }
-	//////////////////////////////////////////////////////////////////////////
 }
 
 // 0:Get Z-Offset 
@@ -564,37 +556,6 @@ void pa::CPAMotion::RMAXL()
 	PPAAsyncComm[1]->Wait( CPAAsyncComm::CMD_RMAXL );
 }
 
-// Set S/W Limit+
-// void pa::CPAMotion::WMAXL( double fval[] )
-// {
-// 	int		nNumAxis = PConfig->pConfig_->nNumAxis;
-// 	char	param[256];
-// 
-// 	switch( nNumAxis )
-// 	{
-// 	default:
-// 	case 3:
-// 		sprintf_s( param, 256, "%.3f,%.3f,%.3f", fval[0], fval[1], fval[2] );
-// 		break;
-// 	case 4:
-// 		sprintf_s( param, 256, "%.3f,%.3f,%.3f,%.3f", fval[0], fval[1], fval[2], fval[3] );
-// 		break;
-// 	case 5:
-// 		sprintf_s( param, 256, "%.3f,%.3f,%.3f,%.3f,%.3f", fval[0], fval[1], fval[2], fval[3], fval[4] );
-// 		break;
-// 	}
-// 
-// 	PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_WMAXL, param );
-// 	PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_WMAXL, 0 );
-// 
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// 데이터 저장 
-// 	for( int i = 0; i<nNumAxis; i++ ) {
-// 		PPAStatus->GetThreadState()->fSoftLimit_[i][0] = fval[i];
-// 	}
-// 	//////////////////////////////////////////////////////////////////////////
-// }
-
 // Set Soft-Limit 
 void pa::CPAMotion::WMAXL( int axis, double fmax, double fmin )
 {
@@ -612,37 +573,6 @@ void pa::CPAMotion::RMINL()
 	PPAAsyncComm[1]->SendCommand( CPAAsyncComm::CMD_RMINL );
 	PPAAsyncComm[1]->Wait( CPAAsyncComm::CMD_RMINL );
 }
-
-// Set S/W Limit-
-// void pa::CPAMotion::WMINL( double fval[] )
-// {
-// 	int		nNumAxis = PConfig->pConfig_->nNumAxis;
-// 	char	param[256];
-// 
-// 	switch( nNumAxis )
-// 	{
-// 	default:
-// 	case 3:
-// 		sprintf_s( param, 256, "%.3f,%.3f,%.3f", fval[0], fval[1], fval[2] );
-// 		break;
-// 	case 4:
-// 		sprintf_s( param, 256, "%.3f,%.3f,%.3f,%.3f", fval[0], fval[1], fval[2], fval[3] );
-// 		break;
-// 	case 5:
-// 		sprintf_s( param, 256, "%.3f,%.3f,%.3f,%.3f,%.3f", fval[0], fval[1], fval[2], fval[3], fval[4] );
-// 		break;
-// 	}
-// 
-// 	PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_WMINL, param );
-// 	PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_WMINL, 0 );
-// 
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// 데이터 저장 
-// 	for( int i = 0; i<nNumAxis; i++ ) {
-// 		PPAStatus->GetThreadState()->fSoftLimit_[i][1] = fval[i];
-// 	}
-// 	//////////////////////////////////////////////////////////////////////////}
-// }
 
 void pa::CPAMotion::RENABLE()
 {
@@ -784,39 +714,12 @@ BOOL pa::CPAMotion::MotionDone( CPAAsyncComm::EN_COMMAND hCommand, BOOL isMotorS
 
 	bRet = PPAAsyncComm[0]->IsComplete(hCommand);		// !B_IS_RUNNING_COMPLETE[hCommand]; SEND : TRUE, RECV : FALSE
 
-	// 2018.03.14 
-	// MotionDone 확인에서 Motor 멈춤 확인 기능을 제거 한다. 
-	//	- xyzab 축 과 autoloader 축을 분리 해야 하기 때문에, 먼저 삭제 해 본다 
-	//	- 만약 필요하다면, isMotorStop 플래그를 따로 전의해서 사용해야 한다 
-	/*
-	if( isMotorStop == TRUE ) {
-		bRet &= IsMotorStop();
-	}
-	if( isMotorStop == TRUE ) {
-		bRet &= IsMotorStopAutoloader();
-	}
-	*/
-
 	return bRet;
 }
 
 // 모터 Stop 일 때, TRUE
 BOOL pa::CPAMotion::IsMotorStop()
 {
-	/*
-	for( int i = 0; i<pa::AXIS_NUM; i++ ) {
-		if( fabs(pa::PPAStatus->GetPAStatus()->fVelocity[i]) > 0.2 ) {	// > 0.05 
-			return FALSE;	// 동작중 FALSE
-		}
-	}
-	if( PAutoLoader->IsUsingAutoLoader() ) {
-		if( fabs(pa::PPAStatus->GetPAStatus()->fAutoLoaderVelocity > 0.2 ) ) {
-			return FALSE;
-		}	
-	}
-	return TRUE;
-	*/
-
 	BOOL bRet = (pa::PPAStatus->GetPAStatus()->nMotorMovingFlag == 0) ? TRUE : FALSE;
 
 	return bRet;
@@ -830,44 +733,10 @@ BOOL pa::CPAMotion::IsMotorStopAutoloader()
 }
 
 //////////////////////////////////////////////////////////////////////////
-
 // 비상 정지 
-// void pa::CPAMotion::EMO( EN_PNC_ERR hErrCode )
-// {
-// 	if( PPAStatus->GetThreadState()->hRunMode == pa::RUNMODE_RUN ) 
-// 	{
-// 		int nCurrNCFileIndex = PNCFileMgr->GetCurrentWorkNCFileIndex();
-// 		int nTempLineNo = 0;
-// 		if( nCurrNCFileIndex != -1 ) {
-// 			// 현재 라인번호 저장 
-// 			nTempLineNo = PPAStatus->GetThreadState()->nCurrentNCCodeStepNo;
-// //			PPAStatus->SetNCFileMachiningLine( PPAStatus->GetThreadState()->nCurrentNCCodeStepNo, FALSE );			
-// //			PPAStatus->SetNCFileState( NCFILE_STATE_ERROR, TRUE );
-// 			pa::PThread->SET_ERROR_LINENO( nTempLineNo );
-// 		}
-// 		//////////////////////////////////////////////////////////////////////////
-// 		// 아래 Halt가 들어가면, 가공중 툴-체인지에서 멈추지만,
-// 		// 일반 가공 코드에서는 멈추지 않는다 
-// // 		HALT();
-// // 		Sleep(10);
-// 		STOP();
-// 		Sleep(10);
-// 		StopStreamMode();
-// 	}
-// 	HALT();
-// 	Sleep(10);
-// 	HALT();
-// 	Sleep(10);
-// 
-// 	RDISABLE();	// Servo-Off 
-// 
-// 	throw CPException( pa::ERR_PNC, hErrCode, _T("") );
-// }
-
 void pa::CPAMotion::EMO( EN_PNC_ERR hErrCode )
 {
 	CString strDbg;
-// 	DWORD dwTime = 0; //GetTickCount();
 
 	//////////////////////////////////////////////////////////////////////////
 	// RST 명령이 실행중이면 리턴 한다 
@@ -910,33 +779,16 @@ void pa::CPAMotion::EMO( EN_PNC_ERR hErrCode )
 	}
 	else
 	{
-// 		dwTime = GetTickCount();
 		STOP();
 		Sleep( 50 );
-// 		dwTime = GetTickCount() - dwTime;
-// 		strDbg.Format( _T("pa::CPAMotion::EMO() STOP: %d\n"), dwTime );
-// 		TRACE( strDbg );
-		
-// 		dwTime = GetTickCount();
-		STOP();
-		Sleep( 50 );
-// 		dwTime = GetTickCount() - dwTime;
-// 		strDbg.Format( _T("pa::CPAMotion::EMO() STOP: %d\n"), dwTime );
-// 		TRACE( strDbg );
-	}
 
-// 	STOP( 1 );
-// 	Sleep( 50 );
-// 	STOP( 1 );
-// 	Sleep( 50 );
+		STOP();
+		Sleep( 50 );
+	}
 
 	//////////////////////////////////////////////////////////////////////////
 	// Servo-Off 
-// 	dwTime = GetTickCount();
 	RDISABLE();	
-// 	dwTime = GetTickCount() - dwTime;
-// 	strDbg.Format( _T("pa::CPAMotion::EMO() RDISABLE: %d\n"), dwTime );
-// 	TRACE( strDbg );
 	//////////////////////////////////////////////////////////////////////////
 
 	throw CPException( pa::ERR_PNC, hErrCode, _T("") );
@@ -1219,6 +1071,7 @@ void pa::CPAMotion::ClearRoom( BOOL bOn )
 
 void pa::CPAMotion::SendCommand( char* command, char* response, int len, DWORD dwTimeout  )
 {
+#ifdef _USE_PA_
 	char*	pcmd = NULL;
 	char*	pdata= NULL;
 	int		command_index = 0;
@@ -1253,13 +1106,17 @@ void pa::CPAMotion::SendCommand( char* command, char* response, int len, DWORD d
 	// 응답 데이터 저장 
 	if( response )
 	{
-		sprintf_s( response, len, "%s", PPAAsyncComm[0]->GetResponse() );
+		char* p = PPAAsyncComm[0]->GetResponse();
+		sprintf_s( response, len, "%s", PPAAsyncComm[0]->GetResponse() );	// 연결이 없는 경우, 이곳에서 다운됨 
 	}
+#endif 
 }
 
 void pa::CPAMotion::SendMDACommand( char* mda_command )
 {
+#ifdef _USE_PA_
 	MDA( FALSE, mda_command );
+#endif 
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -1522,14 +1379,13 @@ int  pa::CPAMotion::SendStreamCommand( char* pCommand, BOOL bPrepareCmd )
 	buffer_count = 0;
 
 	// 2017.08.14. 가공중 EMO 걸렸을 때, 멈추는 현상으로 수정 해 봄
-	try {
-// 		EnterCriticalSection( &hCS_ );
+	try 
+	{
 		// command 전송 
 		stream_send_and_receive( pCommand, &status_code, &line_number, &buffer_count );
-// 		LeaveCriticalSection( &hCS_ );
 	}
-	catch( CPException& e ) {
-// 		LeaveCriticalSection( &hCS_ );
+	catch( CPException& e ) 
+	{
 		throw e;
 	}
 
@@ -1538,12 +1394,14 @@ int  pa::CPAMotion::SendStreamCommand( char* pCommand, BOOL bPrepareCmd )
 	PPAStatus->GetPAStatus()->nStreamLineNumber = line_number;
 	PPAStatus->GetPAStatus()->nStreamBufferCount= buffer_count;
 		 
-	if( bPrepareCmd ) {
+	if( bPrepareCmd ) 
+	{
 		PPAStatus->GetThreadState()->nNumberOfPreparingStep += 1;
 	}
 		 
 	// 에러 처리 
-	if( status_code != 0 ) {
+	if( status_code != 0 ) 
+	{
 		// status 
 		throw CPException( ERR_PA_STREAM, status_code, _T("") );
 	} 

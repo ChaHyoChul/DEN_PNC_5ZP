@@ -48,26 +48,26 @@ public:
 	virtual BOOL PreTranslateMessage(MSG* pMsg);
 	virtual BOOL OnInitDialog();
 	afx_msg void OnDestroy();
-	afx_msg void OnBnClickedButtonTeaching();
-	afx_msg void OnBnClickedButtonClose();
-	afx_msg void OnBnClickedButtonTool();
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
-	afx_msg void OnBnClickedButtonAutoloader();
-	afx_msg void OnBnClickedButtonOption();
-	afx_msg void OnBnClickedCheckNoNddePassword();
-	afx_msg void OnBnClickedButtonIo();
-	afx_msg void OnBnClickedButtonTerm();
-	afx_msg void OnBnClickedButtonLog();
 	afx_msg void OnShowWindow(BOOL bShow, UINT nStatus);
-	afx_msg void OnBnClickedButtonSystem();
+
 protected:
 	virtual void PreInitDialog();
 public:
 	afx_msg void OnPaint();
-	afx_msg void OnBnClickedButtonMultiorg();
-	afx_msg void OnBnClickedButtonService();
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	afx_msg void OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct);
 	CButton btnNoNeedPassword_;
 	BOOL isNoNeedPassword_;
+	afx_msg void OnBnClickedButtonMultiorg();
+	afx_msg void OnBnClickedButtonTeaching();
+	afx_msg void OnBnClickedButtonTool();
+	afx_msg void OnBnClickedButtonOption();
+	afx_msg void OnBnClickedButtonLog();
+	afx_msg void OnBnClickedButtonIo();
+	afx_msg void OnBnClickedButtonSystem();
+	afx_msg void OnBnClickedButtonAutoloader();
+	afx_msg void OnBnClickedButtonTerm();
+	afx_msg void OnBnClickedButtonClose();
+	afx_msg void OnBnClickedCheckNoNddePassword();
 };
