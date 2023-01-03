@@ -1,6 +1,35 @@
 #include "StdAfx.h"
 #include "ToolPocketAutoTeachingBase.h"
 
+CString pa::SToolPocketAutoTeachingParam::STR_PARAM_NAME[] = 
+{
+	_T("MeausrePosX1"), 
+	_T("MeausrePosY1"), 
+	_T("MeausrePosZ1"), 
+	_T("MeausrePosX2"), 
+	_T("MeausrePosY2"), 
+	_T("MeausrePosZ2"), 
+	_T("MeausrePosX3"), 
+	_T("MeausrePosY3"), 
+	_T("MeausrePosZ3"), 
+
+	_T("Tool_No"),
+	_T("Tool_Diameter"),
+	_T("Measure_Count"),
+
+	_T("1stPocketPosX"),
+	_T("1stPocketPosY"),
+	_T("PocketXDist"),
+	_T("PocketYDist"),
+	_T("SensorXDist"),
+	_T("SensorYDist"),
+
+	_T("1st_MaxDistance"),
+	_T("2nd_MeasureOffset"),
+	_T("MoveSpeed_For_MeasurePosition") 
+};
+
+
 //////////////////////////////////////////////////////////////////////////
 
 #define SEND_CMD_MDA(StepVar, StepNo, NextStepNo, LineCmd)					\
@@ -15,6 +44,33 @@
 		if( PAMotion->MotionDone(CPAAsyncComm::CMD_RND_MDA, TRUE) )			\
 			StepVar = NextStepNo;											\
 		break;																\
+
+//////////////////////////////////////////////////////////////////////////
+
+
+BOOL pa::SToolPocketAutoTeachingParam::Load(CString strFilepath)
+{
+	CCEIniFile	iniFile;
+	double		fVal;
+
+	if (!iniFile.Open(strFilepath)) return FALSE;
+
+	for (int i = 0; i<SToolPocketAutoTeachingParam::NUM; i++)
+	{
+		fVal = 0.0;
+
+		iniFile.GetValue(
+			_T("AT_ToolPocket"), 
+			SToolPocketAutoTeachingParam::STR_PARAM_NAME[i], 
+			(double*)&fVal);
+
+		fParam[i] = fVal;
+	}
+
+	iniFile.Close();
+
+	return TRUE;
+}
 
 //////////////////////////////////////////////////////////////////////////
 
@@ -61,7 +117,7 @@ BOOL pa::CToolPocketAutoTeachingBase::create_shared_mem_object()
 		TRUE, 
 		0);
 
-	if (pToolPocketAutoTeachingParam_ = NULL)
+	if (pToolPocketAutoTeachingParam_ == NULL)
 	{
 		return FALSE;
 	}
@@ -71,6 +127,7 @@ BOOL pa::CToolPocketAutoTeachingBase::create_shared_mem_object()
 
 BOOL pa::CToolPocketAutoTeachingBase::load_parameter_data(CString strFilepath)
 {
+	pToolPocketAutoTeachingParam_->Load(strFilepath);
 	return TRUE;
 }
 
@@ -226,8 +283,6 @@ BOOL pa::CToolPocketAutoTeachingBase::measure_position(BOOL resetStep, int point
 		{
 			int measure_count = (int)pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::MEASURE_COUNT];
 			int move_speed = (int)pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::MOVESPEED_FOR_MEAS_POS];
-			double first_max_distance = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::FIRST_MAX_DISTANCE];
-			double second_measure_offset = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::SECOND_MEASURE_OFFSET] * -1.0;
 
 			switch (point)
 			{
@@ -235,6 +290,8 @@ BOOL pa::CToolPocketAutoTeachingBase::measure_position(BOOL resetStep, int point
 			case 1:
 				{
 					// -X축 접근 
+					double first_max_distance = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::FIRST_MAX_DISTANCE] * -1.0;
+					double second_measure_offset = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::SECOND_MEASURE_OFFSET];
 					PAMotion->DO_MEASURE(FALSE, 
 						pa::AXIS_X, 
 						-0.01, 0.001,
@@ -248,6 +305,8 @@ BOOL pa::CToolPocketAutoTeachingBase::measure_position(BOOL resetStep, int point
 			case 2:
 				{
 					// Y축 접근 
+					double first_max_distance = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::FIRST_MAX_DISTANCE];
+					double second_measure_offset = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::SECOND_MEASURE_OFFSET] * -1.0;
 					PAMotion->DO_MEASURE(FALSE, 
 						pa::AXIS_Y, 
 						-0.01, 0.001, 
@@ -256,7 +315,7 @@ BOOL pa::CToolPocketAutoTeachingBase::measure_position(BOOL resetStep, int point
 						first_max_distance * -1.0, 
 						second_measure_offset * -1.0);
 				}
-				break;				
+				break;				 
 			}
 		}
 		Sleep(300);

@@ -5666,6 +5666,7 @@ void pa::CPThread::doAutoTeach_ToolPocket()
 	int		ntemp= 0;
 	CString strLog;
 
+	// 2022.12.29. GetParam()의 데이터가 cxcxcxcx... 
 	SToolPocketAutoTeachingParam* p = PToolPocketAutoTeaching->GetParam();
 
 	switch( step )

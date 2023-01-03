@@ -18,6 +18,7 @@ namespace pa
 			P3_YPOS, 
 			P3_ZPOS,
 
+			TOOL_NO,
 			TOOL_DIAMETER, 
 			MEASURE_COUNT, 
 
@@ -41,8 +42,10 @@ namespace pa
 
 		SToolPocketAutoTeachingParam() 
 		{
-			memset((void*)this, 0, sizeof(SToolPocketAutoTeachingParam));
+		//	memset((void*)this, 0, sizeof(SToolPocketAutoTeachingParam));
 		}
+
+		static CString STR_PARAM_NAME[NUM];
 	};
 
 	class CToolPocketAutoTeachingBase

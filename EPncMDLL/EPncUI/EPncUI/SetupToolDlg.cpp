@@ -710,7 +710,8 @@ void CSetupToolDlg::updateUsingTime()
 	}
 
 	CString strToolName;
-	for( int i = 0; i < pa::MAX_TOOL_NUM; i++ ) 
+	//for( int i = 0; i < pa::MAX_TOOL_NUM; i++ ) 
+	for (int i = 0; i<tool_num; i++)
 	{
 		strToolName.Format(_T("TOOL_%02d"), i);
 		int index = pToolListBox_->AddString(strToolName);

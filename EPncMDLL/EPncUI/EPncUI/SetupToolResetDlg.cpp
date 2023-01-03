@@ -266,7 +266,9 @@ void CSetupToolResetDlg::decSecond()
 
 void CSetupToolResetDlg::incBackupTool()
 {
-	if (dwBackupTool_ < pa::MAX_TOOL_NUM)
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
+
+	if (dwBackupTool_ < tool_num)
 	{
 		if (nToolNo_ - 1 == dwBackupTool_ )
 		{

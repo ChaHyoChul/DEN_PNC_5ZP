@@ -32,7 +32,6 @@ void pa::CToolPocketAutoTeaching5ZC2::calc_pocket_position()
 	double fcos = cos(fRadian);
 	double fsin = sin(fRadian);
 
-
 	// ÂïÈù Á¡ÀÇ À§Ä¡ ±¸ÇÏ±â
 	p1 = x1 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
 	q1 = y1 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
