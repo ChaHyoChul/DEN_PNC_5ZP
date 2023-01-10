@@ -28,7 +28,7 @@ public:
 		pAutoLoaderConfig_->bUsingAutoLoader = b;
 	}
 
-	int  GetNumBlock() { return pAutoLoaderConfig_->nNumBlock_; }				
+	int  GetNumBlock() { return pAutoLoaderConfig_->nNumBlock_; }		// 2023.01.09
 	double GetAxisScale() { return pAutoLoaderConfig_->fScale_; }				
 	double GetTeachingPoint( EN_AUTOLOADER_TEACHING_POINT teachingPoint ) {		
 		return pAutoLoaderConfig_->fTeachingPoint_[teachingPoint];

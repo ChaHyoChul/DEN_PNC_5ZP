@@ -14,7 +14,6 @@ class CPIpcServer : public CGeneralThread
 {
 private:
 	hcipc::CIpcQueue	*pIpcQueue_;
-	barcode_comm		*pbarcode_comm_;
 
 	void subCommandProc( SIpcCommCommand& cmd );
 

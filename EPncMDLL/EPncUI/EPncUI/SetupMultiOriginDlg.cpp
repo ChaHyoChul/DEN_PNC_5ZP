@@ -25,6 +25,7 @@ CSetupMultiOriginDlg::~CSetupMultiOriginDlg()
 void CSetupMultiOriginDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CDialogListPage::DoDataExchange(pDX);
+	DDX_Control(pDX, IDC_LIST_HOLDER_LIST, lbHolderList_);
 }
 
 void CSetupMultiOriginDlg::StartPageWork()
@@ -38,8 +39,27 @@ void CSetupMultiOriginDlg::StartPageWork()
 	// 데이터 업로드 
 	upload_to_pc();
 
-	// 데이터를 임시 변수에 저장 
-	// 	memcpy((void*)&hTempMultiOriginData_, (void*)(pmac::PState->GetMultiOriginData()), sizeof(pmac::SMultiOriginData) );
+	//////////////////////////////////////////////////////////////////////////
+	// Holder 정보를 업데이트 한다 
+	int num_holder = pa::PPAStatus->GetMultiOriginHolderInfo()->GetNumOfHolder();
+	int selected_holder_index = pa::PPAStatus->GetMultiOriginHolderInfo()->GetSelectedIndex();
+	lbHolderList_.ResetContent();
+	if (num_holder == 0) 
+	{
+
+	}
+	else 
+	{
+		for (int i = 0; i<num_holder; i++)
+		{
+			CString strHolderNumber;
+			strHolderNumber.Format(_T("%d"), pa::PPAStatus->GetMultiOriginHolderInfo()->HolderNumber(i));
+			lbHolderList_.AddString(strHolderNumber);
+		}
+		lbHolderList_.SetCurSel(selected_holder_index);
+		
+		display_select_holder_number();
+	}
 
 	//////////////////////////////////////////////////////////////////////////
 	//
@@ -87,6 +107,8 @@ BEGIN_MESSAGE_MAP(CSetupMultiOriginDlg, CDialog)
 	ON_BN_CLICKED(IDC_BUTTON_AUTO_TEACH, &CSetupMultiOriginDlg::OnBnClickedButtonAutoTeach)
 	ON_BN_CLICKED(IDC_BUTTON_LOAD, &CSetupMultiOriginDlg::OnBnClickedButtonLoad)
 	ON_MESSAGE(WM_NOTIFY_WINDOW_MOVE,&CSetupMultiOriginDlg::OnWindowMove )
+	ON_STN_CLICKED(IDC_STATIC_TABLE2, &CSetupMultiOriginDlg::OnStnClickedStaticTable2)
+	ON_BN_CLICKED(IDC_BUTTON_SELECT_HOLDER, &CSetupMultiOriginDlg::OnBnClickedButtonSelectHolder)
 END_MESSAGE_MAP()
 
 
@@ -153,6 +175,16 @@ BOOL CSetupMultiOriginDlg::OnInitDialog()
 		DEFAULT_QUALITY, 
 		DEFAULT_PITCH, _T("Arial") );
 
+	fntHolderList_.CreateFont( 
+		19, 0,
+		0, 0, FW_BOLD, //FW_NORMAL, 
+		FALSE, FALSE, FALSE, 
+		ANSI_CHARSET, 
+		OUT_DEFAULT_PRECIS, 
+		CLIP_DEFAULT_PRECIS, 
+		DEFAULT_QUALITY, 
+		DEFAULT_PITCH, _T("Arial") );
+
 	((CButton*)GetDlgItem(IDC_BUTTON_DOWNLOAD_TO_CTRL))->SetFont( &fntButton_, FALSE );
 	((CButton*)GetDlgItem(IDC_BUTTON_SAV))->SetFont( &fntButton_, FALSE );
 	((CButton*)GetDlgItem(IDC_BUTTON_LOAD))->SetFont( &fntButton_, FALSE );
@@ -204,6 +236,23 @@ BOOL CSetupMultiOriginDlg::OnInitDialog()
 	pDataListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pDataListBox_->SetID( IDC_STATIC_TABLE2 );
 	pDataListBox_->Create( WS_CHILD|WS_VISIBLE, rcTemp, this, IDC_STATIC_TABLE2 );
+
+	// Holder Select 컨트롤 초기화 
+	hcutil::reposstatic((CStatic*)GetDlgItem(IDC_STATIC_HOLDER_LIST), this, &recbutton, &CUIrectSMO); 
+	hcutil::reposlist((CListBox*)GetDlgItem(IDC_LIST_HOLDER_LIST),this, &recbutton, &CUIrectSMO);
+	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_SELECT_HOLDER), this, &recbutton, &CUIrectSMO);
+	hcutil::reposstatic((CStatic*)GetDlgItem(IDC_STATIC_HOLDER_SELECT_TITLE), this, &recbutton, &CUIrectSMO);
+	hcutil::reposstatic((CStatic*)GetDlgItem(IDC_STATIC_HOLDER_SELECT_VAL), this, &recbutton, &CUIrectSMO);
+	((CStatic*)GetDlgItem(IDC_STATIC_HOLDER_LIST))->SetFont( &fntHolderList_, FALSE );	
+	((CButton*)GetDlgItem(IDC_BUTTON_SELECT_HOLDER))->SetFont( &fntButton_, FALSE );
+	((CListBox*)GetDlgItem(IDC_LIST_HOLDER_LIST))->SetFont( &fntButton_, FALSE);
+	((CStatic*)GetDlgItem(IDC_STATIC_HOLDER_SELECT_TITLE))->SetFont(&fntButton_, FALSE);
+	((CStatic*)GetDlgItem(IDC_STATIC_HOLDER_SELECT_VAL))->SetFont(&fntHolderList_, FALSE);
+
+
+	lbHolderList_.AddString(_T("Holder 1"));
+	lbHolderList_.AddString(_T("Holder 2"));
+	lbHolderList_.AddString(_T("Holder 3"));
 
 	//////////////////////////////////////////////////////////////////////////
 	// 데이터 업로드 
@@ -318,6 +367,7 @@ void CSetupMultiOriginDlg::OnDestroy()
 	KillTimer( 1 );
 
 	fntButton_.DeleteObject();
+	fntHolderList_.DeleteObject();
 
 	brhBackground_.DeleteObject();
 	brhBackButton_.DeleteObject();
@@ -494,6 +544,11 @@ HBRUSH CSetupMultiOriginDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 				}
 			}
 			break;
+		case IDC_STATIC_HOLDER_LIST:
+		case IDC_STATIC_HOLDER_SELECT_TITLE:
+		case IDC_STATIC_HOLDER_SELECT_VAL:
+			pDC->SetBkMode(TRANSPARENT);
+			return (HBRUSH)::GetStockObject(NULL_BRUSH);
 		}
 	}
 
@@ -530,9 +585,8 @@ void CSetupMultiOriginDlg::update_button_state()
 {
 	static int PREV_SAVE_BTN_STATE = -1;
 	static int PREV_BACK = -1;
-	int curr_save_btn_state; // = ( bIsModify_ == TRUE ) ? 1 : 0;
+	int curr_save_btn_state; 
 
-//	if( pa::USER_MODE < pa::USER_MODE_MGR ) {
 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_MGR )
 	{
 		((CButton*)GetDlgItem(IDC_BUTTON_SAV))->EnableWindow( FALSE );
@@ -562,10 +616,6 @@ void CSetupMultiOriginDlg::update_button_state()
 	((CButton*)GetDlgItem(IDC_BUTTON_LOAD))->EnableWindow( TRUE );
 
 	//////////////////////////////////////////////////////////////////////////
-	// teaching 버튼 상태 
-// 	((CButton*)GetDlgItem(IDC_BUTTON_AUTO_TEACH))->EnableWindow( TRUE );
-
-	//////////////////////////////////////////////////////////////////////////
 	// back 버튼 상태 
 	//	auto teach.	56000 ~ 60000
 	pa::EN_RUNMODE hRunMode = pa::PPAStatus->GetRunMode();
@@ -586,6 +636,18 @@ void CSetupMultiOriginDlg::update_button_state()
 			((CButton*)GetDlgItem(IDC_BUTTON_CLOSE))->EnableWindow( TRUE );
 		}
 	}
+
+	//////////////////////////////////////////////////////////////////////////
+	// select 버튼 상태 
+	static int PREV_SELECT_BTN = -1;
+	int select_btn = (hCurrSubPage_ == SUB_PAGE_MULTI_ORG_TEACH) ? 0 : 1;
+	if (PREV_SELECT_BTN != select_btn)
+	{
+		PREV_SELECT_BTN = select_btn; 
+		((CButton*)GetDlgItem(IDC_BUTTON_SELECT_HOLDER))->EnableWindow(select_btn);
+		((CListBox*)GetDlgItem(IDC_LIST_HOLDER_LIST))->EnableWindow(select_btn);
+	}
+
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -677,7 +739,8 @@ void CSetupMultiOriginDlg::OnBnClickedButtonSav()
 			// 		pmac::PState->GetMultiOriginData()->Save( INI_MULTI_ORIGIN_CONFIG_PATH );
 
 			// 파일에 저장 
-			hTempMultiOriginData_.Save( INI_MULTI_ORIGIN_CONFIG_PATH );
+			int holder_number = pa::PPAStatus->GetMultiOriginHolderInfo()->GetSelectedHolderNumber();
+			hTempMultiOriginData_.Save( INI_MULTI_ORIGIN_CONFIG_PATH, holder_number );
 // 			bIsModify_ = FALSE;
 
 			// 원본 데이터 저장 
@@ -760,7 +823,8 @@ void CSetupMultiOriginDlg::OnBnClickedButtonLoad()
 			pa::SMultiOriginData hT;
 			CString strErrMsg;
 
-			if( hT.Load( INI_MULTI_ORIGIN_CONFIG_PATH, strErrMsg, TRUE ) == FALSE )
+			int holder_number = pa::PPAStatus->GetMultiOriginHolderInfo()->GetSelectedHolderNumber();
+			if( hT.Load( INI_MULTI_ORIGIN_CONFIG_PATH, strErrMsg, TRUE, holder_number ) == FALSE )
 			{
 				// 데이터를 읽다 에러가 났을 경우
 				// 원래 데이터로 되돌리고 
@@ -868,5 +932,62 @@ LRESULT CSetupMultiOriginDlg::OnWindowMove(WPARAM wparam, LPARAM lparam)
 	
 	return 0;
 
+}
+
+void CSetupMultiOriginDlg::OnStnClickedStaticTable2()
+{
+
+}
+
+// List에서 선택된 Holder 정보로 변경한다 
+void CSetupMultiOriginDlg::OnBnClickedButtonSelectHolder()
+{
+	int nSel = lbHolderList_.GetCurSel();
+	int selected_holder_index = pa::PPAStatus->GetMultiOriginHolderInfo()->GetSelectedIndex();
+
+	if (nSel < 0 || nSel == selected_holder_index)
+	{
+		return ;
+	}
+
+	// User confirm 
+	CString strMsg;
+	strMsg.Format(_T("Would you want to change holder number (%d -> %d) ?"), 
+		pa::PPAStatus->GetMultiOriginHolderInfo()->HolderNumber(selected_holder_index), 
+		pa::PPAStatus->GetMultiOriginHolderInfo()->HolderNumber(nSel));
+	CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg);
+	CMsgDlg::EN_RET ret = CMsgDlgThread::GetInstance()->Wait();
+	if (ret == CMsgDlg::RET_CANCEL) 
+	{
+		return ;
+	}
+
+	// 대기 메시지를 보여 준다 
+	strMsg.Format(_T("Please wait. data loading..."));
+	CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg);
+
+	// 홀더 정보를 변경한다 
+	CString strErrMsg;
+	pa::PPAStatus->ReloadMultiOriginDataWithHolderIndex(nSel, strErrMsg, FALSE);
+	
+	// 데이터를 복사하고, 화면을 업데이트 한다 
+	memcpy((void*)&hTempMultiOriginData_, (void*)(pa::PPAStatus->GetMultiOriginData()), sizeof(pa::SMultiOriginData));
+	reflash_listbox();
+
+	// 
+	display_select_holder_number();
+	
+	// 
+	CMsgDlgThread::GetInstance()->Hide();
+}
+
+void CSetupMultiOriginDlg::display_select_holder_number()
+{
+	int selected_holder_number = pa::PPAStatus->GetMultiOriginHolderInfo()->GetSelectedHolderNumber();
+	CString strHolderNumber;
+
+	strHolderNumber.Format(_T("%d"), selected_holder_number);
+	((CStatic*)GetDlgItem(IDC_STATIC_HOLDER_SELECT_VAL))->SetWindowText(strHolderNumber);
+	Invalidate(TRUE);
 }
 

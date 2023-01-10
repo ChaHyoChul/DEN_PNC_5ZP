@@ -178,9 +178,10 @@ void CSetupSystemMultiOriginDlg::OnBnClickedButtonClose()
 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
 
 			// 데이터 저장 
+			int holder_number = pa::PPAStatus->GetMultiOriginHolderInfo()->GetSelectedHolderNumber();
 			pa::SMultiOriginData *p = pa::PPAStatus->GetMultiOriginData();
 			memcpy((void*)(p), (void*)&(hTempMultiOriginData_), sizeof(pa::SMultiOriginData) );
-			pa::PPAStatus->GetMultiOriginData()->Save( INI_MULTI_ORIGIN_CONFIG_PATH );
+			pa::PPAStatus->GetMultiOriginData()->Save( INI_MULTI_ORIGIN_CONFIG_PATH, holder_number );
 
 			CMsgDlgThread::GetInstance()->Hide();
 		} 
@@ -207,9 +208,10 @@ void CSetupSystemMultiOriginDlg::OnBnClickedButtonSave()
 		strMsg.Format( _T("Wait for save data...") );
 		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
 
+		int holder_number = pa::PPAStatus->GetMultiOriginHolderInfo()->GetSelectedHolderNumber();
 		pa::SMultiOriginData *p = pa::PPAStatus->GetMultiOriginData();
 		memcpy((void*)(p), (void*)&(hTempMultiOriginData_), sizeof(pa::SMultiOriginData) );
-		pa::PPAStatus->GetMultiOriginData()->Save( INI_MULTI_ORIGIN_CONFIG_PATH );
+		pa::PPAStatus->GetMultiOriginData()->Save( INI_MULTI_ORIGIN_CONFIG_PATH, holder_number);
 
 		CMsgDlgThread::GetInstance()->Hide();
 

@@ -315,7 +315,122 @@ COLORREF CLR_SETUP_BKGND		= RGB( 190, 190, 190 );
 // Multi-Origin Data
 //////////////////////////////////////////////////////////////////////////
 
-BOOL SMultiOriginData::Load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckError )
+SMultiOriginHolderInfo::SMultiOriginHolderInfo()
+{
+	nNumOfHolfer = 0;
+	for (int i = 0; i<50; i++) { nHolderNumber[i] = 0; }
+	nSelectedIndex = -1;
+}
+
+BOOL SMultiOriginHolderInfo::Load(TCHAR* pFilepath, CString& strErrMsg)
+{
+	CCEIniFile iniFile;
+	CString strKeyname, strValuename;
+	int		iTemp;
+
+	strErrMsg.Format(_T(""));
+
+	if (hcutil::IsExistFile(pFilepath) == FALSE) 
+	{
+		nNumOfHolfer = 0;
+		for (int i = 0; i<50; i++) {nHolderNumber[i] = 0;}
+		nSelectedIndex = -1;
+		return TRUE;
+	}
+
+	iniFile.Open(pFilepath);
+	strKeyname.Format(_T("Holder"));
+	iniFile.GetValue(strKeyname, _T("Num"), (int*)&iTemp); nNumOfHolfer = iTemp;
+	iniFile.GetValue(strKeyname, _T("SelectedIndex"), (int*)&iTemp); nSelectedIndex = iTemp;
+
+	for (int i = 0; i<nNumOfHolfer; i++)
+	{
+		strValuename.Format(_T("HolderID%d"), i);
+		iniFile.GetValue(strKeyname, strValuename, (int*)&iTemp); 
+		nHolderNumber[i] = iTemp;
+	}
+
+	iniFile.Close();
+
+	return TRUE;
+}
+
+int SMultiOriginHolderInfo::HolderIndex(int holder_number)
+{
+	for (int i = 0; i<nNumOfHolfer; i++)
+	{
+		if (nHolderNumber[i] == holder_number)
+		{
+			return i; 
+		}
+	}
+	return -1;
+}
+
+int SMultiOriginHolderInfo::HolderNumber(int holder_index)
+{
+	if (holder_index < 0 || holder_index > nNumOfHolfer)
+		return -1;
+	return nHolderNumber[holder_index];
+}
+
+int SMultiOriginHolderInfo::GetNumOfHolder()
+{
+	return nNumOfHolfer;
+}
+
+int SMultiOriginHolderInfo::GetSelectedIndex()
+{
+	return nSelectedIndex;	
+}
+
+int SMultiOriginHolderInfo::GetSelectedHolderNumber()
+{
+	if (nSelectedIndex < 0) return -1;
+	return nHolderNumber[nSelectedIndex];
+}
+
+BOOL SMultiOriginHolderInfo::SetSelectIndex(int nIndex)
+{
+	if (hcutil::IsExistFile(INI_MULTI_ORIGIN_HOLDERINFO_PATH) == FALSE) 
+		return FALSE;
+
+	if (nIndex < 0 || nIndex > nNumOfHolfer)
+		return FALSE;
+
+	nSelectedIndex = nIndex; 
+
+	// ini 파일에 저장 
+	CCEIniFile iniFile;
+	iniFile.Open(INI_MULTI_ORIGIN_HOLDERINFO_PATH);
+	iniFile.SetValue(_T("Holder"), _T("SelectedIndex"), (int)nSelectedIndex);
+
+	return TRUE;
+}
+
+BOOL SMultiOriginHolderInfo::SetSelectHolderNumber(int holder_number)
+{
+	if (hcutil::IsExistFile(INI_MULTI_ORIGIN_HOLDERINFO_PATH) == FALSE) 
+		return FALSE;
+
+	int selected_index = HolderIndex(holder_number);
+
+	if (selected_index == -1) 
+		return FALSE;
+
+	nSelectedIndex = selected_index;
+
+	// ini 파일에 저장 
+	CCEIniFile iniFile;
+	iniFile.Open(INI_MULTI_ORIGIN_HOLDERINFO_PATH);
+	iniFile.SetValue(_T("Holder"), _T("SelectedIndex"), (int)nSelectedIndex);
+
+	return TRUE;
+}
+
+//////////////////////////////////////////////////////////////////////////
+
+BOOL SMultiOriginData::Load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckError, int holder_number )
 {
 	CCEIniFile	hIniFile;
 	CString		strKeyName, strValueName;
@@ -335,13 +450,22 @@ BOOL SMultiOriginData::Load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckEr
 
 	hIniFile.Open( pFilePath );
 
-	strKeyName.Format( _T("multi_origin_gcode") );
+	if (holder_number == -1) 
+	{
+		strKeyName.Format(_T("multi_origin_gcode"));
+	}
+	else 
+	{
+		strKeyName.Format(_T("multi_origin_gcode.%d"), holder_number);
+	}
 
 	hIniFile.GetValue( strKeyName, _T("num"), (int*)&nNumGCode );
 
 	// 범위를 비교하기 위해, 범위 데이터를 먼저 읽는다 
 	hIniFile.GetValue( _T("Offset"), _T("Min"), (double*)&fOffset_Min_ );
 	hIniFile.GetValue( _T("Offset"), _T("Max"), (double*)&fOffset_Max_ );
+
+	// TwoPointMeasureTolernace 값을 읽는다  ????
 
 	for( int i = 0; i<nNumGCode; i++ )
 	{
@@ -353,7 +477,7 @@ BOOL SMultiOriginData::Load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckEr
 		strValueName.Format( _T("gcode_%d_num_sub_coord"), i+1 );
 		hIniFile.GetValue( strKeyName, strValueName, (int*)&num_sub_coord );
 
-		load_gcode_offset( &hIniFile, i, gcode_no, num_sub_coord );
+		load_gcode_offset( &hIniFile, i, gcode_no, num_sub_coord, holder_number );
 
 		if( bCheckError == TRUE )
 		{
@@ -387,7 +511,7 @@ BOOL SMultiOriginData::Load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckEr
 }
 
 // start_no:1, stop_no=10
-void SMultiOriginData::load_gcode_offset( CCEIniFile* pIniFile, int index, int gcode_no, int num_sub_coord )
+void SMultiOriginData::load_gcode_offset( CCEIniFile* pIniFile, int index, int gcode_no, int num_sub_coord, int holder_number )
 {
 	CString strKeyName;
 	double	fTemp;
@@ -398,7 +522,14 @@ void SMultiOriginData::load_gcode_offset( CCEIniFile* pIniFile, int index, int g
 
 	for( int i = 0; i<hMultiOrigin[index].nNumSubCoord; i++ )
 	{
-		strKeyName.Format( _T("G%d.%d"), gcode_no, i+1 );
+		if (holder_number == -1)
+		{
+			strKeyName.Format( _T("G%d.%d"), gcode_no, i+1 );
+		}
+		else
+		{
+			strKeyName.Format( _T("G%d.%d.%d"), gcode_no, i+1, holder_number );
+		}
 
 		pIniFile->GetValue( strKeyName, _T("x_dist"), (double*)&fTemp ); 
 		hMultiOrigin[index].fOffset[i][0] = fTemp;
@@ -418,14 +549,21 @@ void SMultiOriginData::load_gcode_offset( CCEIniFile* pIniFile, int index, int g
 	}
 }
 
-void SMultiOriginData::Save( TCHAR* pFilePath )
+void SMultiOriginData::Save( TCHAR* pFilePath, int holder_number )
 {
 	CCEIniFile	hIniFile;
 	CString		strKeyName, strValueName;
 
 	hIniFile.Open( pFilePath );
 
-	strKeyName.Format( _T("multi_origin_gcode") );
+	if (holder_number == -1)
+	{
+		strKeyName.Format( _T("multi_origin_gcode") );
+	}
+	else 
+	{
+		strKeyName.Format( _T("multi_origin_gcode.%d"), holder_number );
+	}
 
 	hIniFile.SetValue( strKeyName, _T("num"), nNumGCode );
 
@@ -434,20 +572,27 @@ void SMultiOriginData::Save( TCHAR* pFilePath )
 		int	gcode_no = hMultiOrigin[i].nGcode;
 		int num_sub_coord = hMultiOrigin[i].nNumSubCoord;
 
-		save_gcode_offset( &hIniFile, i, gcode_no, num_sub_coord );
+		save_gcode_offset( &hIniFile, i, gcode_no, num_sub_coord, holder_number );
 	}
 
 	hIniFile.Close();
 }
 
 // G57.1-G57.10까지 저장 
-void SMultiOriginData::save_gcode_offset( CCEIniFile* pIniFile, int index, int gcode_no, int num_sub_coord )
+void SMultiOriginData::save_gcode_offset( CCEIniFile* pIniFile, int index, int gcode_no, int num_sub_coord, int holder_number )
 {
 	CString strKeyName;
 
 	for( int i = 0; i<num_sub_coord; i++ )
 	{
-		strKeyName.Format( _T("G%d.%d"), gcode_no, i+1 );
+		if (holder_number == -1)
+		{
+			strKeyName.Format( _T("G%d.%d"), gcode_no, i+1 );
+		}
+		else 
+		{		
+			strKeyName.Format( _T("G%d.%d.%d"), gcode_no, i+1, holder_number );
+		}
 
 		pIniFile->SetValue( strKeyName, _T("x_dist"), (double)(hMultiOrigin[index].fOffset[i][0]) );
 		pIniFile->SetValue( strKeyName, _T("y_dist"), (double)(hMultiOrigin[index].fOffset[i][1]) );

@@ -43,6 +43,24 @@ BOOL pa::CPAStatus::Initialize( CString& strErrMsg )
 	}
 
 	//////////////////////////////////////////////////////////////////////////
+	// 1. Multi Origin Holder 기능 추가 
+	pShMemForMultiOriginHolderInfo_ = new hcipc::CSharedMem();
+	if (pShMemForMultiOriginHolderInfo_ == NULL) {
+		strErrMsg.Format( _T("memory alloc error for pa::SMultiOriginHolderInfo object") );
+		return FALSE;
+	}
+	pMultiOriginHolderInfo_ = (SMultiOriginHolderInfo *)pShMemForMultiOriginHolderInfo_->Create(NULL, MULTIORG_HOLDERINFO_OBJECT_NAME, sizeof(SMultiOriginHolderInfo), FALSE, 0);
+	if (pMultiOriginHolderInfo_ == NULL) {
+		strErrMsg.Format( _T("create shared memory error for pa::SMultiOriginHolderInfo object") );
+		return FALSE;
+	}
+	if (pMultiOriginHolderInfo_->Load(INI_MULTI_ORIGIN_HOLDERINFO_PATH, strErrMsg) == FALSE)
+	{
+		strErrMsg.Format(_T("load MultiOriginHolderInfo data from file"));
+		return FALSE;
+	}
+
+	//////////////////////////////////////////////////////////////////////////
 	// 1. Multi Origin Data
 	CString strMultiOriginFilePath = CONFIG_FILEPATH + CString(_T("\\MultiOriginData.ini"));
 	pShMemForMultiOrigin_ = new hcipc::CSharedMem();
@@ -55,8 +73,8 @@ BOOL pa::CPAStatus::Initialize( CString& strErrMsg )
 		strErrMsg.Format( _T("create shared memory error for pa::SMultiOriginData object") );
 		return FALSE;
 	}
-// 	pMultiOriginData_->Load(MULTIORIGIN_FILE_PATH, strErrMsg, FALSE);
-	pMultiOriginData_->Load(INI_MULTI_ORIGIN_CONFIG_PATH, strErrMsg, FALSE);
+	int holder_number = pMultiOriginHolderInfo_->GetSelectedHolderNumber();
+	pMultiOriginData_->Load(INI_MULTI_ORIGIN_CONFIG_PATH, strErrMsg, FALSE, holder_number);
 
 	//////////////////////////////////////////////////////////////////////////
 	// 2. Auto Cal. CoordinateOffsetParam
@@ -162,6 +180,13 @@ void pa::CPAStatus::Destroy()
 		delete pShMemForThreadState_;
 		pShMemForThreadState_ = NULL;
 		pThreadState_ = NULL;
+	}
+
+	if (pShMemForMultiOriginHolderInfo_) {
+		pShMemForMultiOriginHolderInfo_->Destroy();
+		delete pShMemForMultiOriginHolderInfo_;
+		pShMemForMultiOriginHolderInfo_ = NULL;
+		pMultiOriginHolderInfo_ = NULL;
 	}
 
 	if( pShMemForMultiOrigin_ ) {
@@ -450,3 +475,25 @@ void pa::CPAStatus::SAVE_RUNNING_TIME(BOOL b, TCHAR* pFilePath)
 	}
 }
 #endif
+
+
+// HolderIndex 번호를 사용해서 MultiOrigin 데이터를 Reload 한다
+BOOL pa::CPAStatus::ReloadMultiOriginDataWithHolderIndex(int holderIndex, CString& strErrMsg, BOOL bCheckError)
+{
+	pMultiOriginHolderInfo_->SetSelectIndex(holderIndex);
+	int holderNumber = pMultiOriginHolderInfo_->GetSelectedHolderNumber();
+	if (holderNumber == -1) {
+		return FALSE;
+	}
+	
+	return pMultiOriginData_->Load(INI_MULTI_ORIGIN_CONFIG_PATH, strErrMsg, FALSE, holderNumber);
+}
+
+// HolderNumber 번호를 사용해서 MultiOrigin 데이터를 Reload 한다
+BOOL pa::CPAStatus::ReloadMultiOriginDataWithHolderNumber(int holderNumber, CString& strErrMsg, BOOL bCheckError)
+{
+	int holderIndex = pMultiOriginHolderInfo_->HolderIndex(holderNumber);
+	return ReloadMultiOriginDataWithHolderIndex(holderIndex, strErrMsg, bCheckError);
+}
+
+

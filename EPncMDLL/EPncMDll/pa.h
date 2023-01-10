@@ -99,6 +99,12 @@ enum EN_PNC_ERR
 
 	PNC_ERR_ABNORMAL_STOP						= 100,
 
+	PNC_ERR_SPINDLE_ERROR						= 102,
+	PNC_ERR_VACUUM_SELECT_SPINDLE				= 103,
+
+	PNC_ERR_NO_DISK_FOR_MULTIORIGIN				= 104,	// Autoloader에 Multiorigin 에 사용할 disk가 없음 
+	PNC_ERR_AUTOLOADER_SENSOR					= 105,	// Autoloader의 Sensor 감지 에러 
+
 	PNC_ERR_Tool09								= 119,
 	PNC_ERR_Tool10								= 120,
 	PNC_ERR_Tool11								= 121,

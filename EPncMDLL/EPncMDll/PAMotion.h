@@ -182,6 +182,8 @@ public:
 	void workSpaceUngrip_913( );
 	void workSpaceDoubleGrip_914();
 
+	void itemAirBlow_789();
+
 private:
 	void resetLastErrorInfo() {
 		hLast_Err		= ERR_NUM;

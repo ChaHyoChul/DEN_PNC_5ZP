@@ -44,6 +44,9 @@ void CSetupOptionDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_CHECK_USING_SPINDLE_AIR_PURGE, chkUsingSpindleAirPurge_);
 	DDX_Control(pDX, IDC_CHECK_USING_LOGGING, chkUsingLogging_);
 	DDX_Control(pDX, IDC_BUTTON_PURGE_AIR_HOLD_TIME, btnPurgeAirHoldTime_);
+	DDX_Control(pDX, IDC_CHECK_USING_AUTOLOADER_SENSOR, chkUsingAutoloaderSensor_);
+	DDX_Control(pDX, IDC_CHECK_USING_AIR_BLOW, chkUsingAutoloaderAirBlow_);
+	DDX_Control(pDX, IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT, btnFlowSensorStartTimeout_);
 }
 
 void CSetupOptionDlg::StartPageWork()
@@ -76,6 +79,9 @@ void CSetupOptionDlg::updateState()
 
 	chkUsingBlockAutoLoader_.SetCheck( pa::PAutoLoader->IsUsingAutoLoader() );
 
+	chkUsingAutoloaderSensor_.SetCheck(pa::PSWConfig->GetConfigData()->bUsingAutoloaderSensor);
+	chkUsingAutoloaderAirBlow_.SetCheck(pa::PSWConfig->GetConfigData()->bUsingAutoloaderAirBlow);
+
 	chkUsingOpPanel_.SetCheck( pa::PSWConfig->GetConfigData()->bUsingOpPanel );
 
 	chkUsingDetectBlockSensor_.SetCheck( pa::PSWConfig->GetConfigData()->bUsingDetectBlock );
@@ -101,6 +107,8 @@ void CSetupOptionDlg::updateState()
 
 	strTemp.Format( _T("%d"), pa::PSWConfig->GetConfigData()->nFlowSensorTimeout );
 	btnFlowSensorTimeout_.SetWindowText( strTemp );
+	strTemp.Format(_T("%d"), pa::PSWConfig->GetConfigData()->nFlowSensorStartTimeout);
+	btnFlowSensorStartTimeout_.SetWindowText(strTemp);
 
 	chkInvalidNcCode_.SetCheck( pa::PSWConfig->GetConfigData()->bCheckInvalidNcCode );
 
@@ -156,6 +164,7 @@ BEGIN_MESSAGE_MAP(CSetupOptionDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_FLOW_SENSOR_TIMEOUT, &CSetupOptionDlg::OnBnClickedButtonFlowSensorTimeout)
 	ON_BN_CLICKED(IDC_BUTTON_DOWNLOAD_TO_COLTROLLOR, &CSetupOptionDlg::OnBnClickedButtonDownloadToColtrollor)
 	ON_BN_CLICKED(IDC_BUTTON_LOAD_FROM_FILE, &CSetupOptionDlg::OnBnClickedButtonLoadFromFile)
+	ON_BN_CLICKED(IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT, &CSetupOptionDlg::OnBnClickedButtonFlowSensorStartTimeout)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -218,6 +227,7 @@ BOOL CSetupOptionDlg::OnInitDialog()
 	chkDemoMode_.SetFont( &fntCheckBox_, TRUE );
 	chkUsingFlowSensor_.SetFont( &fntCheckBox_, TRUE );
 	btnFlowSensorTimeout_.SetFont( &fntCheckBox_, TRUE );
+	btnFlowSensorStartTimeout_.SetFont( &fntCheckBox_, TRUE );
 	btnPurgeAirHoldTime_.SetFont( &fntCheckBox_, TRUE );
 	chkUsingSpindleAirPurge_.SetFont( &fntCheckBox_, TRUE );
 	chkUsingLogging_.SetFont( &fntCheckBox_, TRUE );
@@ -272,6 +282,11 @@ BOOL CSetupOptionDlg::OnInitDialog()
 	((CButton*)GetDlgItem(IDC_CHECK_NC_FILE_TAG))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->SetFont( &fntCheckBox_, TRUE );
 
+
+	((CButton*)GetDlgItem(IDC_CHECK_USING_AUTOLOADER_SENSOR))->SetFont( &fntCheckBox_, TRUE );
+	((CButton*)GetDlgItem(IDC_CHECK_USING_AIR_BLOW))->SetFont( &fntCheckBox_, TRUE );
+	((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT))->SetFont( &fntCheckBox_, TRUE );
+
 	//////////////////////////////////////////////////////////////////////////
 
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_STATIC_TOOL_ERROR_MSG), this, &recbutton, &CUIrectSO);
@@ -304,6 +319,10 @@ BOOL CSetupOptionDlg::OnInitDialog()
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USING_BLOCK_AUTOLOADER), this, &recbutton, &CUIrectSO);
 
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_DEMO_MODE), this, &recbutton, &CUIrectSO);
+
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USING_AUTOLOADER_SENSOR), this, &recbutton, &CUIrectSO);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USING_AIR_BLOW), this, &recbutton, &CUIrectSO);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT), this, &recbutton, &CUIrectSO);
 
 	((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->ShowWindow(SW_HIDE);
 
@@ -507,6 +526,11 @@ BOOL CSetupOptionDlg::save_sw_config_data( CString& strErrMsg )
 	hIniFile.SetValue( strKeyName, _T("FlowSensorTimeout"), (int)nTemp );
 	pa::PSWConfig->GetConfigData()->nFlowSensorTimeout = nTemp;
 
+	btnFlowSensorStartTimeout_.GetWindowText( strTemp );
+	nTemp = _ttoi( strTemp );
+	hIniFile.SetValue( strKeyName, _T("FlowSensorStartTimeout"), (int)nTemp );
+	pa::PSWConfig->GetConfigData()->nFlowSensorStartTimeout = nTemp;
+
 	btnPurgeAirHoldTime_.GetWindowText(strTemp);
 	nTemp = _ttoi(strTemp);
 	hIniFile.SetValue(strKeyName, _T("PurgeAirHoldTime"), (int)nTemp);
@@ -547,11 +571,20 @@ BOOL CSetupOptionDlg::save_sw_config_data( CString& strErrMsg )
 	strKeyName.Format( _T("AutoLoader") );
 	nTemp = chkUsingBlockAutoLoader_.GetCheck();
 	hIniFile.SetValue( strKeyName, _T("Using_AutoLoader"), (int)nTemp );
-	if( pa::PAutoLoader ) {
-		pa::PAutoLoader->pAutoLoaderConfig_->bUsingAutoLoader = nTemp==0 ? FALSE : TRUE;
+	if( pa::PAutoLoader ) 
+	{
+		pa::PAutoLoader->pAutoLoaderConfig_->bUsingAutoLoader = (nTemp == 0) ? FALSE : TRUE;
 	}
 
+	nTemp = chkUsingAutoloaderSensor_.GetCheck();
+	hIniFile.SetValue(strKeyName, _T("Using_AutoloaderSensor"), (int)nTemp);
+	pa::PSWConfig->GetConfigData()->bUsingAutoloaderSensor = (nTemp == 0) ? FALSE : TRUE;
+
+	nTemp = chkUsingAutoloaderAirBlow_.GetCheck();
+	hIniFile.SetValue(strKeyName, _T("Using_AutoloaderAirBlow"), (int)nTemp);
+	pa::PSWConfig->GetConfigData()->bUsingAutoloaderAirBlow = (nTemp == 0) ? FALSE : TRUE;
 	//
+
 	hIniFile.Close();
 
 	//////////////////////////////////////////////////////////////////////////
@@ -664,6 +697,11 @@ BOOL CSetupOptionDlg::load_sw_config_data( CString& strErrMsg )
 	btnFlowSensorTimeout_.SetWindowText( strTemp );
 	pa::PSWConfig->GetConfigData()->nFlowSensorTimeout = nTemp;
 
+	hIniFile.GetValue( strKeyName, _T("FlowSensorStartTimeout"), (int*)&nTemp );
+	strTemp.Format( _T("%d"), nTemp );
+	btnFlowSensorStartTimeout_.SetWindowText( strTemp );
+	pa::PSWConfig->GetConfigData()->nFlowSensorStartTimeout = nTemp;
+
 	hIniFile.GetValue( strKeyName, _T("PurgeAirHoldTime"), (int*)&nTemp);
 	strTemp.Format(_T("%d"), nTemp);
 	btnPurgeAirHoldTime_.SetWindowText(strTemp);
@@ -706,6 +744,14 @@ BOOL CSetupOptionDlg::load_sw_config_data( CString& strErrMsg )
 	strKeyName.Format( _T("AutoLoader") );
 	hIniFile.GetValue( strKeyName, _T("Using_AutoLoader"), (int*)&nTemp );
 	chkUsingBlockAutoLoader_.SetCheck( nTemp );
+
+	hIniFile.GetValue(strKeyName, _T("Using_AutoloaderSensor"), (int*)&nTemp);
+	chkUsingAutoloaderSensor_.SetCheck(nTemp);
+	pa::PSWConfig->GetConfigData()->bUsingAutoloaderSensor = (nTemp == 0) ? FALSE : TRUE;
+
+	hIniFile.GetValue(strKeyName, _T("Using_AutoloaderAirBlow"), (int*)&nTemp);
+	chkUsingAutoloaderAirBlow_.SetCheck(nTemp);
+	pa::PSWConfig->GetConfigData()->bUsingAutoloaderAirBlow = (nTemp == 0) ? FALSE : TRUE;
 
 	//
 	hIniFile.Close();
@@ -786,6 +832,8 @@ void CSetupOptionDlg::updateControlState()
 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_MGR )
 	{
 		// 모든 컨트롤 disable 
+		chkUsingAutoloaderSensor_.EnableWindow(FALSE);
+		chkUsingAutoloaderAirBlow_.EnableWindow(FALSE);
 		chkUsingBlockAutoLoader_.EnableWindow( FALSE );
 		chkUsingOpPanel_.EnableWindow( FALSE );
 		chkUsingDetectBlockSensor_.EnableWindow( FALSE );
@@ -830,11 +878,25 @@ void CSetupOptionDlg::updateControlState()
 		{
 			chkUsingBlockAutoLoader_.EnableWindow( bEnableAutoLaoder );
 			chkUsingDetectBlockSensor_.EnableWindow( bEnableAutoLaoder );
+			
+			chkUsingAutoloaderSensor_.EnableWindow(FALSE);
+			chkUsingAutoloaderAirBlow_.EnableWindow(FALSE);
 		}
 		else 
 		{
 			chkUsingBlockAutoLoader_.EnableWindow( curr_state );
 			chkUsingDetectBlockSensor_.EnableWindow( curr_state );
+
+			if (chkUsingBlockAutoLoader_.GetCheck() == 0)
+			{
+				chkUsingAutoloaderSensor_.EnableWindow(FALSE);
+				chkUsingAutoloaderAirBlow_.EnableWindow(FALSE);
+			}
+			else 
+			{
+				chkUsingAutoloaderSensor_.EnableWindow(curr_state);
+				chkUsingAutoloaderAirBlow_.EnableWindow(curr_state);
+			}
 		}
 
 		btnBlockGripInterval_.EnableWindow( curr_state );
@@ -939,12 +1001,24 @@ void CSetupOptionDlg::updateState_MenuButton()
 
 void CSetupOptionDlg::OnBnClickedRadioSelectOperM28()
 {
-
+	// Select WET 
+	if (chkUsingBlockAutoLoader_.GetCheck() == TRUE)
+	{
+		chkUsingAutoloaderAirBlow_.SetCheck(TRUE);
+	}
+	nSelectOperationM28_ = 0;
+	UpdateData(FALSE);
 }
 
 void CSetupOptionDlg::OnBnClickedRadioSelectOperM282()
 {
-
+	// Select DRY
+	if (chkUsingBlockAutoLoader_.GetCheck() == TRUE)
+	{
+		chkUsingAutoloaderAirBlow_.SetCheck(TRUE);
+	}
+	nSelectOperationM28_ = 1;
+	UpdateData(FALSE);
 }
 
 // AutoLoader의 사용 유무를 변경할 때 마다, 툴 에러 처리 방법을 Default로 변경한다 
@@ -954,9 +1028,22 @@ void CSetupOptionDlg::OnBnClickedCheckUsingBlockAutoloader()
 
 	if( b ) 
 	{
+		UpdateData(TRUE);
+
 		// AutoLoader 사용 
 		chkUsingDetectBlockSensor_.SetCheck( TRUE );
+		chkUsingAutoloaderSensor_.SetCheck(TRUE);
 		
+		// Air Blow는 WET Type일때만 선택, DRY일 경우 FALSE 
+		if (nSelectOperationM28_ == 0) 
+		{
+			chkUsingAutoloaderAirBlow_.SetCheck(TRUE);
+		} 
+		else 
+		{
+			chkUsingAutoloaderAirBlow_.SetCheck(FALSE);
+		}
+
 		// 2017.06.19 
 		//	- NC 파일 정렬 확인 
 		CMsgDlg::EN_RET hRet = CMsgDlg::RET_NUM;
@@ -985,8 +1072,9 @@ void CSetupOptionDlg::OnBnClickedCheckUsingBlockAutoloader()
 	}
 	else 
 	{
-		// AutoLoadre 미사용
-		chkUsingDetectBlockSensor_.SetCheck( FALSE );
+		// chkUsingDetectBlockSensor_.SetCheck( FALSE );
+		chkUsingAutoloaderSensor_.SetCheck(FALSE);
+		chkUsingAutoloaderAirBlow_.SetCheck(FALSE);
 	}
 
 	UpdateData( FALSE );
@@ -1246,3 +1334,23 @@ void CSetupOptionDlg::OnBnClickedButtonPurgeAirHoldTime()
 	}
 }
 
+
+void CSetupOptionDlg::OnBnClickedButtonFlowSensorStartTimeout()
+{
+	CNumericInputDlg dlg;
+	CString	strTemp;
+
+	btnFlowSensorStartTimeout_.GetWindowText( strTemp );
+
+	dlg.SetIsFloatType( FALSE );
+	dlg.SetPrevNumber( (int)_ttoi((LPCTSTR)strTemp) );
+	dlg.SetProperty( 0 );
+
+	if( dlg.DoModal() == IDOK ) 
+	{
+		int nVal = (int)_ttoi( (LPCTSTR)dlg.GetNumber() );
+		CString strTemp;
+		strTemp.Format( _T("%d"), nVal );
+		btnFlowSensorStartTimeout_.SetWindowText( strTemp );
+	}
+}

@@ -2305,6 +2305,20 @@ void pa::CPThread::doToRun2()
 
 		// DS200-5Z일 경우, 집진기를 Spindle 쪽으로 돌린다 
 	case 30:
+#ifdef _USE_AUTOLOADER_ 
+		if ((pa::MODEL_INFO.GetModelID() == pa::SModelInfo2::MODEL_5A) && 
+			(pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_DISK))
+		{
+			int newHolderNumber = PAutoLoader->GetToDoItemNumber();
+			int currentHolderNumber = pa::PPAStatus->GetMultiOriginHolderInfo()->GetSelectedHolderNumber();
+			if (newHolderNumber != currentHolderNumber)
+			{
+				CString strErrMsg(_T(""));
+				pa::PPAStatus->ReloadMultiOriginDataWithHolderNumber(newHolderNumber, strErrMsg, FALSE);
+			}
+		}
+		checkAutoloaderSensor();
+#endif 
 		step = 100;
 		break;
 
@@ -3201,7 +3215,7 @@ NEXT_LINE:
 			TRACE( strDbg );
 		}
 #endif
-		
+		          
 		// 2016.10.17. <=1 하면 M30 실행중 "?" 명령이 들아 왔을때, "?"에 대한 응답을 못 받는 현상이 있는것 같음 
 		// 일단 다시 <=10으로 수정 후 배포 
 		if( PPAStatus->GetPAStatus()->nRunStatus == 0 || N_BUFFERED_COUNT <= 10 ) //N_BUFFERED_COUNT <= 1)
@@ -3233,6 +3247,8 @@ NEXT_LINE:
 		break;
 	case 2210:
 		if( IS_M47_REPEAT ) {
+			IS_M30_PGM_END = FALSE;
+			IS_M47_REPEAT = FALSE;
 			PAMotion->StopStreamMode();
 			Sleep( 100 );
 			// 현재 NC 파일 재 실행.
@@ -3650,6 +3666,35 @@ BOOL pa::CPThread::doItemLoading( BOOL bResetStep )
 	case 101:
 		if ( GetItem( FALSE, toDoItemNumber ) ) {
 			PAMotion->RESUME_MCODE_THREAD();
+			step = 99999;
+		}
+		break;
+
+	case 99999:
+		step = 0;
+		break;
+	}
+
+	return (BOOL)( step == 0 );
+}
+
+// Multi multi-origin 기능을 위한 Loading 시퀀스
+BOOL pa::CPThread::doItemLoading(BOOL bResetStep, int nItemNumber)
+{
+	static int step = 0;
+	static int toDoItemNumber;
+
+	step = bResetStep ? 100 : step;
+	toDoItemNumber = nItemNumber;
+
+	switch( step ) 
+	{
+	case 100:
+		GetItem( TRUE, toDoItemNumber );
+		step = 101;
+		break;
+	case 101:
+		if ( GetItem( FALSE, toDoItemNumber ) ) {
 			step = 99999;
 		}
 		break;
@@ -5800,10 +5845,12 @@ void pa::CPThread::doAutoTeaching_MultiOrigin()
 	static int TOOL_NO = 0;
 	static int NUM_OBJECT = 0;
 	static int CUR_OBJECT = 0;
+	static int HOLDER_NO = 0;
 
 	int&	step = nStep_[RUNMODE_RUN];
 	int		ntemp=  0;
 	CString strLog;
+	CString strErrMsg;
 
 	//////////////////////////////////////////////////////////////////////////
 // 	static int PREV_STEP_NO = -1;
@@ -5827,6 +5874,16 @@ void pa::CPThread::doAutoTeaching_MultiOrigin()
 		CUR_OBJECT = 0;
 		TOOL_NO = 0;
 		pa::PPAStatus->GetThreadState()->nAutoCal_ConnectedCable = 0;
+
+		//////////////////////////////////////////////////////////////////////////
+		// 측정 결과의 차를 저장할 변수 초기화 
+		for (int i = 0; i<10; i++) 
+		{
+			pa::PPAStatus->GetThreadState()->fAutoTeach_MultiOrigin_Deviation[i][0] = 0.0;
+			pa::PPAStatus->GetThreadState()->fAutoTeach_MultiOrigin_Deviation[i][1] = 0.0;
+			pa::PPAStatus->GetThreadState()->fAutoTeach_MultiOrigin_Deviation[i][2] = 0.0;
+		}
+
 		//////////////////////////////////////////////////////////////////////////
 		// upload g54 coordinate offset
 // 		for( int i = 0; i<pa::COORD_NUM; i++ ) {
@@ -5834,7 +5891,46 @@ void pa::CPThread::doAutoTeaching_MultiOrigin()
 // 			Sleep( 10 );
 // 		}
 		//////////////////////////////////////////////////////////////////////////
+#ifdef _USE_AUTOLOADER_
+		step = ((PAutoLoader != NULL) && (PAutoLoader->IsUsingAutoLoader() == TRUE)) ? 56002 : 56010;
+#else 
 		step = 56010;
+#endif 
+		break;
+
+	case 56002:
+		checkAutoloaderSensor();
+		// Holder
+		HOLDER_NO = pa::PPAStatus->GetMultiOriginHolderInfo()->GetSelectedHolderNumber();
+		pa::PPAStatus->ReloadMultiOriginDataWithHolderNumber(HOLDER_NO, strErrMsg, FALSE);
+		step = 56004;
+		break;
+	case 56004:
+		doItemLoading(TRUE, HOLDER_NO);
+		step = 56006;
+		break;
+	case 56006:
+		if ((PConfig->pConfig_->bUsingOpPanel== TRUE) && 
+			(!pa::PPAStatus->GetPAStatus()->bInput[IN20007_FrontDoorCheck]))
+		{
+			pa::PAMotion->EMO(PNC_ERR_OPEN_DOOR);
+		}
+		if (doItemLoading(FALSE, HOLDER_NO)) 
+		{
+			step = 56008;
+		}
+		break; 
+	case 56008:
+		if (PAutoLoader->GetWorkIndex() == -1) 
+		{
+			pa::PAMotion->EMO(PNC_ERR_NO_DISK_FOR_MULTIORIGIN);
+			changeRunMode(RUNMODE_STOP, TRUE);
+			step = 0;
+		}
+		else 
+		{
+			step = 56010;
+		}
 		break;
 
 		//////////////////////////////////////////////////////////////////////////
@@ -6036,8 +6132,10 @@ void pa::CPThread::doAutoTeaching_MultiOrigin()
 	case 56950:
 		strLog.Format( _T("save. auto teaching for multi origin result") );
 		writeLog_AutoCal( strLog, FALSE );
-// 		pa::PPAStatus->GetMultiOriginData()->Save( MULTIORIGIN_FILE_PATH );
-		pa::PPAStatus->GetMultiOriginData()->Save( INI_MULTI_ORIGIN_CONFIG_PATH );
+		{
+			int holder_number = pa::PPAStatus->GetMultiOriginHolderInfo()->GetSelectedHolderNumber();
+			pa::PPAStatus->GetMultiOriginData()->Save(INI_MULTI_ORIGIN_CONFIG_PATH, holder_number);
+		}
 		step = 56960;
 		break;
 		//////////////////////////////////////////////////////////////////////////
@@ -8181,31 +8279,46 @@ BOOL pa::CPThread::MoveItemFromItemPasserToAutoLoaderHand( BOOL bResetStep )
 	MOVE_DNE_Mxxx( step, 103, 104, CPAAsyncComm::CMD_M778 )
 
 	case 104:
-		PAMotion->autoLoaderHandToExchangePosition_785( 1 );
-		PAutoLoader->SetAutoLoaderHandItemNumber( PAutoLoader->GetItemPasserItemNumber() );
-		step = 105;
+		if ((PAutoLoader->IsUsingAutoLoader() == TRUE) && 
+			(PConfig->pConfig_->bUsingAutoloaderAirBlow == TRUE))
+		{
+			PAMotion->itemAirBlow_789();
+			step = 105;
+		}
+		else 
+		{
+			step = 106;
+		}
 		break;
-	MOVE_DNE_Mxxx( step, 105, 106, CPAAsyncComm::CMD_M785 )
+	MOVE_DNE_Mxxx(step, 105, 106, CPAAsyncComm::CMD_M789)
+	
 
 	case 106:
-		PAMotion->itemPasserUngrip_782();
+		PAMotion->autoLoaderHandToExchangePosition_785( 1 );
+		PAutoLoader->SetAutoLoaderHandItemNumber( PAutoLoader->GetItemPasserItemNumber() );
 		step = 107;
 		break;
-	MOVE_DNE_Mxxx( step, 107, 108, CPAAsyncComm::CMD_M782 )
+	MOVE_DNE_Mxxx( step, 107, 108, CPAAsyncComm::CMD_M785 )
 
 	case 108:
-		PAMotion->autoLoaderHandGrip_777();
+		PAMotion->itemPasserUngrip_782();
 		step = 109;
 		break;
-	MOVE_DNE_Mxxx( step, 109, 110, CPAAsyncComm::CMD_M777 )
+	MOVE_DNE_Mxxx( step, 109, 110, CPAAsyncComm::CMD_M782 )
 
 	case 110:
-		PAMotion->autoLoaderHandToCasettePosition_786( 1 );
+		PAMotion->autoLoaderHandGrip_777();
 		step = 111;
 		break;
-	MOVE_DNE_Mxxx( step, 111, 112, CPAAsyncComm::CMD_M786 )
+	MOVE_DNE_Mxxx( step, 111, 112, CPAAsyncComm::CMD_M777 )
 
 	case 112:
+		PAMotion->autoLoaderHandToCasettePosition_786( 1 );
+		step = 113;
+		break;
+	MOVE_DNE_Mxxx( step, 113, 114, CPAAsyncComm::CMD_M786 )
+
+	case 114:
 		PAutoLoader->SetItemPasserItemNumber( -1 );
 		step = 99999;
 		break;
@@ -8537,4 +8650,14 @@ BOOL pa::CPThread::IsItemPasserWorkSpaceTogether()
 	return PAMotion->IsItemInItemPasser()
 		&& PAMotion->IsItemInWorkSpace()
 		&& PPAStatus->GetPAStatus()->bInput[pa::IN20021_AutoLoader_PNC_Gripper_Down];
+}
+
+void pa::CPThread::checkAutoloaderSensor()
+{ 
+	if ((PAutoLoader->IsUsingAutoLoader() == TRUE) && 
+		(PConfig->pConfig_->bUsingAutoloaderSensor == TRUE) && 
+		(pa::PPAStatus->GetPAStatus()->bInput[IN10009_CassetteTraySafetySensor] == 0))
+	{
+		throw CPException( ERR_PNC, PNC_ERR_AUTOLOADER_SENSOR, _T("") );
+	}
 }

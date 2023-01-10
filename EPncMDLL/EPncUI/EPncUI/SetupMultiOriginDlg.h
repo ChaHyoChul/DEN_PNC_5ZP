@@ -2,6 +2,7 @@
 
 #include "TitleBarWnd.h"
 #include "OptionDataListBox.h"
+#include "afxwin.h"
 
 // CSetupMultiOriginDlg 대화 상자입니다.
 
@@ -30,6 +31,7 @@ private:
 
 	CTitleBarWnd*		pTitleBarWnd_;
 	CFont				fntButton_;
+	CFont				fntHolderList_;
 	CBrush				brhBackground_;
 	CBrush				brhBackButton_;
 
@@ -60,6 +62,8 @@ private:
 
 	void initialize_DlgMap();
 	void destroy_DlgMap();
+
+	void display_select_holder_number();
 
 public:
 	CSetupMultiOriginDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.
@@ -98,4 +102,7 @@ public:
 	afx_msg void OnBnClickedButtonAutoTeach();
 	afx_msg void OnBnClickedButtonLoad();
 	afx_msg LRESULT OnWindowMove(WPARAM wparam, LPARAM lparam);
+	afx_msg void OnStnClickedStaticTable2();
+	CListBox lbHolderList_;
+	afx_msg void OnBnClickedButtonSelectHolder();
 };

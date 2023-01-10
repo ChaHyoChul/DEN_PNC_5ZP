@@ -1094,9 +1094,11 @@ void CSetupTeachingDlg::updateState_ManualButton()
 	if( PREV_SPINDLE_STATE != spindle_state ) {
 		PREV_SPINDLE_STATE = spindle_state;
 		if( spindle_state == 0 ) {
-			btnSpindleClamp_.SetWindowText( _T("Spindle\r\nUnclamp") );
+			//btnSpindleClamp_.SetWindowText( _T("Spindle\r\nUnclamp") );
+			btnSpindleClamp_.SetWindowText(_T("Collet\r\nOpen"));
 		} else {
-			btnSpindleClamp_.SetWindowText( _T("Spindle\r\nClamp") );
+			//btnSpindleClamp_.SetWindowText( _T("Spindle\r\nClamp") );
+			btnSpindleClamp_.SetWindowText(_T("Collet\r\nClose"));
 		}
 	}
 

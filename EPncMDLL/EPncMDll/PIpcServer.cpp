@@ -18,8 +18,6 @@ BOOL pa::CPIpcServer::Initialize( DWORD dwCycleTime, CString& strErrMsg )
 {
 	pIpcQueue_ = new hcipc::CIpcQueue();
 
-	pbarcode_comm_ = new barcode_comm();
-
 	ASSERT( pIpcQueue_ );
 
 	BOOL b = pIpcQueue_->Create( IPC_SERVER_NAME, IPC_SERVER_Q_SIZE, sizeof(SIpcCommCommand) );
@@ -42,11 +40,6 @@ void pa::CPIpcServer::Destroy()
 		pIpcQueue_->Destroy();
 		delete pIpcQueue_;
 		pIpcQueue_ = NULL;
-	}
-
-	if (pbarcode_comm_) {
-		delete pbarcode_comm_;
-		pbarcode_comm_ = NULL;
 	}
 }
 
@@ -327,16 +320,7 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		strLog.Format( _T("IPC_SUBCMD_AUTOLOADER_REFILL") );
 		writeLog_IPC( strLog );
 		// AutoLoader ReFill. 동작 시작
-		// 초기화 시, CreateCommInfo(), OpenComPort()에 실패하면 Error 처리
-		if (!pbarcode_comm_->InitFail())
-		{
-			pa::PThread->DoAutoLoaderReFill();
-		}
-
-		else
-		{
-			throw CPException( ERR_PNC,PNC_ERR_AutoLoaderInit_Fail, _T("") );
-		}
+		pa::PThread->DoAutoLoaderReFill();
 		break;
 
 	case IPC_SUBCMD_STOP_AUTOLOADER_REFILL:

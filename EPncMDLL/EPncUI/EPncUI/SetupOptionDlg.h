@@ -104,4 +104,8 @@ public:
 	afx_msg void OnBnClickedButtonFlowSensorTimeout();
 	afx_msg void OnBnClickedButtonDownloadToColtrollor();
 	afx_msg void OnBnClickedButtonLoadFromFile();
+	CButton chkUsingAutoloaderSensor_;
+	CButton chkUsingAutoloaderAirBlow_;
+	afx_msg void OnBnClickedButtonFlowSensorStartTimeout();
+	CButton btnFlowSensorStartTimeout_;
 };

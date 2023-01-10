@@ -157,6 +157,7 @@ private:
 	EN_CHECK_NC_CODE checkNCCode( char* pNCCode, int* pnErrorToolNo, int* pnToolNo );
 
 	BOOL doItemLoading( BOOL bResetStep );
+	BOOL doItemLoading(BOOL bResetStep, int nItemNumber);
 	BOOL doItemUnloading( BOOL bResetStep );
 
 	void errorProc(CPException& e);
@@ -172,6 +173,8 @@ private:
 	void writeLog_UploadData( LPCTSTR logMsg );
 
 	void change_external_button_led( pa::EN_RUNMODE hRunMode );
+
+	void checkAutoloaderSensor();
 
 public:
 	void checkSpindleAirPurge();

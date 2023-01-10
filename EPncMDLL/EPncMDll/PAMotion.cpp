@@ -2130,6 +2130,11 @@ void pa::CPAMotion::workSpaceClean_787( int isPostMill )
 	SendMotionCommand( CPAAsyncComm::CMD_M787, FALSE, isPostMill );
 }
 
+void pa::CPAMotion::itemAirBlow_789()
+{
+	SendMotionCommand(CPAAsyncComm::CMD_M789, FALSE, FALSE);
+}
+
 void pa::CPAMotion::workSpaceGrip_912()
 {
 	SendMotionCommand( CPAAsyncComm::CMD_M912, FALSE );

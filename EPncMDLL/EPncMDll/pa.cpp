@@ -232,6 +232,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		//	AfxMessageBox( _T("not 2") );
 			ShowConnectFailDialog( 2 );
 			return FALSE;
+
 		}
 		//////////////////////////////////////////////////////////////////////////
 

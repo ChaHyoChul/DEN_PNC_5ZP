@@ -26,6 +26,8 @@ public:
     bool                isTCP;
     char*		        recvData;
 
+	bool bInitFail;
+
     barcode_comm(void);
     ~barcode_comm(void);
 
@@ -53,5 +55,5 @@ private:
     bool DoCMD( CString strSend );      // 버퍼 내용 비우기 함수
 	bool loadConfig(int& portno, int& baudrate );
 
-	bool bInitFail;
+
 };

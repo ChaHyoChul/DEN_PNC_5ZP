@@ -19,6 +19,9 @@ namespace pa
 		hcipc::CSharedMem	*pShMemForThreadState_;			// 
 		SThreadState		*pThreadState_;					//
 
+		hcipc::CSharedMem		*pShMemForMultiOriginHolderInfo_;	//
+		SMultiOriginHolderInfo	*pMultiOriginHolderInfo_;			//
+
 		hcipc::CSharedMem	*pShMemForMultiOrigin_;			// Multi Origin 옵셋 데이터
 		SMultiOriginData	*pMultiOriginData_;				// 
 
@@ -66,6 +69,7 @@ namespace pa
 		//
 		SPAStatus* GetPAStatus() { return pPAStatus_; }
 		SThreadState* GetThreadState() { return pThreadState_; }				// 
+		SMultiOriginHolderInfo* GetMultiOriginHolderInfo() { return pMultiOriginHolderInfo_; }
 		SMultiOriginData* GetMultiOriginData() { return pMultiOriginData_; }	//
 		SAutoCalCoordinateOffsetParam* GetAutoCalCoordinateOffsetParam() { return pAutoCalCoordinateOffsetParam_; }
 		SAutoTeachMultiOrgParam* GetAutoTeachMultiOrgParam() { return pAutoTeachMultiOrgParam_; }
@@ -140,6 +144,12 @@ namespace pa
 		void SAVE_RUNNING_TIME(BOOL b, TCHAR* pFilePath);
 #endif
 		//////////////////////////////////////////////////////////////////////////
+
+		//////////////////////////////////////////////////////////////////////////
+		// MultiOrigin Holder 기능 
+		// 선택된 Index 번째 Holder의 데이터를 로딩한다 
+		BOOL ReloadMultiOriginDataWithHolderIndex(int holderIndex, CString& strErrMsg, BOOL bCheckError);
+		BOOL ReloadMultiOriginDataWithHolderNumber(int holderNumber, CString& strErrMsg, BOOL bCheckError);
 
 	public:
 		CPAStatus(void);

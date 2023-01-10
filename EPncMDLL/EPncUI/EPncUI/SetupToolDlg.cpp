@@ -604,12 +604,14 @@ void CSetupToolDlg::updateState_MenuButton()
 		if( curr_name_tool_clamp != 0 ) {
 			// clamp
 			isToolClamp_ = TRUE;
-			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nClamp") );
+			// ((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nClamp") );
+			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Collet\r\nClose") );
 		}
 		else {
 			// unclamp
 			isToolClamp_ = FALSE;
-			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nUnclamp") );
+			// ((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nUnclamp") );
+			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Collet\r\nOpen") );
 		}
 	}
 
@@ -646,10 +648,15 @@ void CSetupToolDlg::updateState_MenuButton()
 
 void CSetupToolDlg::updateSpindleRPM()
 {
-	TCHAR szTemp[64];
+// 	TCHAR szTemp[64];
+// 	int curr_spindle_rpm = pa::PPAStatus->GetPAStatus()->nSpindleSpeedWithOverride;
+// 	wprintf_s(szTemp, 64, _T("%d"), curr_spindle_rpm);
+// 	((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM))->SetWindowText(szTemp);
+
+	static CString strRPM;
 	int curr_spindle_rpm = pa::PPAStatus->GetPAStatus()->nSpindleSpeedWithOverride;
-	wprintf_s(szTemp, 64, _T("%d"), curr_spindle_rpm);
-	((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM))->SetWindowText(szTemp);
+	strRPM.Format(_T("%d"), curr_spindle_rpm);
+	((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM))->SetWindowText(strRPM);
 }
 
 void CSetupToolDlg::updateUsingTime()

@@ -2321,9 +2321,10 @@ void CEPncUIDlg2::doButtonNcFileDelete()
 			CString strFile, strErrMsg;
 			strFile.Format( _T("%s\\%s"), NCFILE_PATH, strSelectedFileNames[i] );
 			// 파일 삭제 
-			if( hcutil::DeleteFile( strFile, strErrMsg ) == FALSE ) {
+			if( hcutil::DeleteFile( strFile, strErrMsg ) == FALSE ) 
+			{
 				// 파일 삭제 중 에러 
-			//	AfxMessageBox( strErrMsg, MB_OK|MB_ICONERROR );
+				// AfxMessageBox( strErrMsg, MB_OK|MB_ICONERROR );
 			}
 		}
 	}

@@ -35,7 +35,7 @@ BOOL CEPncUIApp::InitInstance()
 {
 	// 2022.12.03 
 // 	_CrtDumpMemoryLeaks();
-// 	_CrtSetBreakAlloc(3706);
+// 	_CrtSetBreakAlloc(76);
 
 
 	// 표준 초기화

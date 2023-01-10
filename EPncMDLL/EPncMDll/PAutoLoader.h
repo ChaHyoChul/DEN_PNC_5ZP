@@ -37,7 +37,7 @@ public:
 		pAutoLoaderConfig_->bUsingAutoLoader = b;
 	}
 
-	int  GetNumBlock() { return pAutoLoaderConfig_->nNumBlock_; }					//{ return nNumBlock_; }
+	int  GetNumBlock() { return pAutoLoaderConfig_->nNumBlock_; }	// 2023.01.09 				//{ return nNumBlock_; }
 	double GetAxisScale() { return pAutoLoaderConfig_->fScale_; }					// { return fAxisScale_; }
 	double GetTeachingPoint( EN_AUTOLOADER_TEACHING_POINT teachingPoint ) {			// return fTeachingPoint_[teachingPoint]; }
 		return pAutoLoaderConfig_->fTeachingPoint_[teachingPoint];
