@@ -973,17 +973,21 @@ BOOL SMeasureParamEtc::CheckDiskThickness( double fThick, CString& strErrMsg )
 
 CString SAutoTeachMultiOrgParam::STR_PARAM_NAME[PARAM_NUM] = 
 {
-	CString( _T("H_MeasureOffset_X_Axis [Offset]") ),		// Offset (환봉 끝에서 떨어진 거리) 
+	CString( _T("H_MeasureOffset_X_Axis [Offset]") ),		// Offset (환봉 끝에서 떨어진 거리. 측정시작 위치) 
 	CString( _T("H_MeasureBase_Y_Axis [G54]") ),			// Y축 측정 기준 위치
 	CString( _T("H_MeasureOffset_Y_Axis [Offset]") ),		// Offset (지그 부터 떨어진 거리)
 	CString( _T("H_ZPos_For_XAxis [G54]") ),				// G54
 	CString( _T("H_ZPos_For_YAxis [G54]") ),				// G54
 	CString( _T("H_ZPos_For_ZAxis [G54]") ),				// G54
-	CString( _T("H_YPos_For_XZAxis_G57 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
-	CString( _T("H_YPos_For_XZAxis_G56 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
-	CString( _T("H_YPos_For_XZAxis_G55 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리. Single abutment 기능 추가 
+	CString( _T("H_YPos1_For_XZAxis_G57 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
+	CString( _T("H_YPos2_For_XZAxis_G57 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
+	CString( _T("H_YPos1_For_XZAxis_G56 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
+	CString( _T("H_YPos2_For_XZAxis_G56 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
+//	CString( _T("H_YPos_For_XZAxis_G55 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리. Single abutment 기능 추가 
+	CString( _T("H_XOffset_For_YAxis")),
+	CString( _T("H_XOffset_Sign_For_Reserve")),
 
-	CString( _T("V_MeasureOffset_Y_Axis [Offset]") ),		// Offset (환봉 끝에서 떨어진 거리) 
+	CString( _T("V_MeasureOffset_Y_Axis [Offset]") ),		// Offset (환봉 끝에서 떨어진 거리. 측정시작 위치) 
 	CString( _T("V_MeasureBase_X_Axis [G54]") ),			// X축 측정 기준 위치
 	CString( _T("V_MeasureOffset_X_Axis [Offset]") ),		// Offset (지그 부터 떨어진 거리)
 	CString( _T("V_ZPos_For_XAxis [G54]") ),				// G54
@@ -992,8 +996,12 @@ CString SAutoTeachMultiOrgParam::STR_PARAM_NAME[PARAM_NUM] =
 	CString( _T("V_ZPos_For_XAxis_Reserve [G54]") ),		// G54
 	CString( _T("V_ZPos_For_YAxis_Reserve [G54]") ),		// G54
 	CString( _T("V_ZPos_For_ZAxis_Reserve [G54]") ),		// G54
-	CString( _T("V_XPos_For_YZAxis_G59 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
-	CString( _T("V_XPos_For_YZAxis_G58 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
+	CString( _T("V_XPos1_For_YZAxis_G59 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
+	CString( _T("V_XPos2_For_YZAxis_G59 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
+	CString( _T("V_XPos1_For_YZAxis_G58 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
+	CString( _T("V_XPos2_For_YZAxis_G58 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
+	CString( _T("V_YOffset_For_XAxis")),					// X축 측정시 Y축 Offset 
+	CString( _T("V_YOffset_Sign_For_Reserve")),				// X축 측정시 Y축 Offset 부호(반대쪽). 1이면 동일 -1이면 반대 
 
 	CString( _T("Tool_No") ),
 	CString( _T("Tool_Diameter") ),

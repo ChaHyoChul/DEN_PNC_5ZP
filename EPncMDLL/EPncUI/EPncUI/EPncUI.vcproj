@@ -269,6 +269,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\MiniDump.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\MsgDlg.cpp"
 				>
 			</File>

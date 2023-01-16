@@ -304,8 +304,9 @@ BOOL CEPncUIApp::InitInstance()
 
 //
 //	P_VERSION = _T("DS-Upgrade-001");						// Single Abutment 기능 제거 
-	P_VERSION = _T("DS-Upgrade-002");						// Tool pocket auto teaching 기능 정리 
-
+// 	P_VERSION = _T("DS-Upgrade-002");						// Tool pocket auto teaching 기능 정리 
+// 	P_VERSION = _T("DS-Upgrade-003");						// MultiOrigin / Autoloader 기능 정리. MiniDump 기능 추가 
+	P_VERSION = _T("DS-Upgrade-004");						// Long run 중 다운현상 수정. M47 일 때, RESET_LAST_USED_TOOL_CHANGED_LINENO() 한수 실행 
 
 
 	if( isRunningProgram() ) {

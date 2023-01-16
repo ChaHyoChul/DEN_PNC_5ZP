@@ -3246,16 +3246,21 @@ NEXT_LINE:
 		}
 		break;
 	case 2210:
-		if( IS_M47_REPEAT ) {
+		if( IS_M47_REPEAT ) 
+		{
 			IS_M30_PGM_END = FALSE;
 			IS_M47_REPEAT = FALSE;
 			PAMotion->StopStreamMode();
 			Sleep( 100 );
 			// 현재 NC 파일 재 실행.
 			PNCFile->ResetWorkLine();
+			PPAStatus->GetThreadState()->RESET_LAST_USED_TOOL_CHANGED_LINENO();	
+			//
 			step = 900;
 			PAMotion->StartStreamMode();
-		} else {
+		}
+		else 
+		{
 			step = 2300;
 		}
 		break;
@@ -6118,6 +6123,39 @@ void pa::CPThread::doAutoTeaching_MultiOrigin()
 		SEND_CMD_MDA( step, 56920, 56930, "G00 G90 G53 X0 Y0" )
 		MOVE_DNE_MDA( step, 56930, 56940 )
 
+// 2020.11.04 
+// Multi-origin을 autoloader의 disk를 사용할 경우,
+// 측정 종료 후, disk를 autolaoder에 갔다 놓지 못해서, 아래 기능은 주석처리 한다 
+// #ifdef _USE_AUTOLOADER_
+// 	case 56940:
+// 		step = ((PAutoLoader != NULL) && (PAutoLoader->IsUsingAutoLoader() == TRUE)) ? 56942 : 56950;
+// #else 
+// 	case 56940:
+// 		step = 56950;
+// 
+// #endif 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// Autoloader를 사용할 경우, cassette를 갖다 놓는다 
+// 		//////////////////////////////////////////////////////////////////////////
+// 	case 56942:
+// 		if (pa::PPAStatus->GetPAStatus()->bInput[IN10009_CassetteTraySafetySensor] == 0 && 
+// 			PConfig->pConfig_->bUsingAutoloaderSensor == TRUE) 
+// 		{
+// 			throw CPException(ERR_PNC, PNC_ERR_OPEN_DOOR, _T(""));
+// 		}
+// 
+// 		doItemUnloading(TRUE);
+// 		step = 56944;
+// 		break;
+// 	case 56944:
+// 		if (doItemUnloading(FALSE)) {
+// 			step = 56946;
+// 		}
+// 		break;
+// 	case 56946:
+// 		step = 56950;
+// 		break;
+
 		//////////////////////////////////////////////////////////////////////////
 		// 종료. 데이터 저장은 사용자가...  
 	case 56940:
@@ -6153,11 +6191,1011 @@ void pa::CPThread::doAutoTeaching_MultiOrigin()
 //	- 57, 56, 55는 기존 방식대로 가로 방향 지그 
 //	- 59, 58은 새로 추가되는 세로 방향 지그 
 
+// BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord_no, int objectno )
+// {
+// 	static int step = 0;
+// 	static double fTemp[2];
+// 	static double fXOffset, fYOffset, fZOffset;
+// 	static double fObjectDiameter;
+// 	pa::SMultiOriginData*			pMultiOriginData = pa::PPAStatus->GetMultiOriginData();
+// 	pa::SAutoTeachMultiOrgParam*	p = pa::PPAStatus->GetAutoTeachMultiOrgParam();
+// 	CString strLog;
+// 
+// 	step = ( bResetStep == TRUE ) ? 1 : step;
+// 
+// 	//////////////////////////////////////////////////////////////////////////
+// // 	static int PREV_STEP_NO = -1;
+// // 	if( PREV_STEP_NO != step ) {
+// // 		PREV_STEP_NO = step;
+// // 		CString strLog;
+// // 		strLog.Format( _T("measure_RoundBar step = %d"), step );
+// // 		writeLog_ErrMsg( strLog );
+// // 	}
+// 	//////////////////////////////////////////////////////////////////////////
+// 
+// 	switch( step )
+// 	{
+// 	case 0: break;
+// 	case 1:
+// 		fTemp[0] = fTemp[1] = 0.0;
+// 		fXOffset = fYOffset = fZOffset = 0.0;
+// 		step = 10;
+// 		break;
+// 
+// 		// Z-Up
+// 		SEND_CMD_MDA( step, 10, 20, "G00 G90 G53 Z0" )
+// 		MOVE_DNE_MDA( step, 20, 50 )
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		//
+// 		//////////////////////////////////////////////////////////////////////////
+// 	case 50:
+// 		switch( coord_no )
+// 		{
+// 		case 57: // [H] D-Type
+// 		case 56: // [H] R-Type
+// 		case 55: // [H] Single 
+// 			step = 100;
+// 			break;
+// 		case 59: // [V] D-Type
+// 		case 58: // [V] R-Type 
+// 			step = 2000;
+// 			break;
+// 		default:
+// 			step = 0;
+// 			break;
+// 		}
+// 		break;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// X축 측정 
+// 		//////////////////////////////////////////////////////////////////////////
+// 	case 100:
+// 		{
+// 			strLog.Format( _T("x-axis") );
+// 			writeLog_AutoCal( strLog, TRUE );
+// 
+// 			double fXPos = 0.0;
+// 			double fYPos = 0.0;
+// 			fXPos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0] 
+// 					+ ( p->fParam[SAutoTeachMultiOrgParam::PARAM_ROUNDBAR_DIAMETER] / 2.0 )
+// 					+ ( p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_OFFSET_XAXIS] );
+// 			double fBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1];
+// 			double fTempOffset	= 0.0;
+// 		//	switch( coord_index )
+// 		//	{
+// 		//	default:
+// 		//	case 0: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G57]; break;
+// 		//	case 1: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G56]; break;
+// 		//	case 2: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;	// 2016.10.12 Single Abutment 기능 추가 
+// 		//	}
+// 			switch( coord_no )
+// 			{
+// 			default:
+// 			case 57: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G57]; break;
+// 			case 56: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G56]; break;
+// 			case 55: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;	// 2016.10.12 Single Abutment 기능 추가
+// 			}
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) 
+// 			{
+// 				fYPos = fBasePos + fTempOffset;
+// 			}
+// 			else
+// 			{
+// 				fYPos = fBasePos - fTempOffset; 
+// 			}
+// 
+// 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXPos, fYPos );
+// 		}
+// 		step = 110;
+// 		break;
+// 		
+// 		SEND_CMD_MDA( step, 110, 120, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 120, 130 )
+// 	
+// 	case 130:
+// 		sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f", 
+// 			p->fParam[SAutoTeachMultiOrgParam::PARAM_H_ZPOS_FOR_XAXIS] );
+// 		step = 140;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 140, 150, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 150, 160 )
+// 
+// 		// X- 방향으로 측정 
+// 	case 160:
+// 		{
+// 			int		measure_count = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MEASURE_COUNT];
+// 			double	f1st_max_distance	= p->fParam[SAutoTeachMultiOrgParam::PARAM_1ST_MAX_DISTANCE] * -1.0;
+// 			double	f2nd_measure_offset	= p->fParam[SAutoTeachMultiOrgParam::PARAM_2ST_MEASURE_OFFSET];
+// 			int		move_spd = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MOVESPEED_FOR_MEAS_POS];
+// 			
+// 			PAMotion->DO_MEASURE( FALSE,
+// 				pa::AXIS_X,
+// 				-0.01, 0.001, 
+// 				move_spd, 
+// 				measure_count,
+// 				f1st_max_distance,
+// 				f2nd_measure_offset );
+// 		}
+// 		Sleep( 300 );
+// 		step = 170;
+// 		break;
+// 	case 170:
+// 		if( PAMotion->MotionDone( CPAAsyncComm::CMD_RND_DO_MEASURE, TRUE ) == TRUE ) {
+// 			step = 180;
+// 		}
+// 		break;
+// 		// 측정 결과 저장
+// 	case 180:
+// 		PAMotion->GET_MEASURE_RESULT();
+// 		fTemp[0] = TO_G54( pa::AXIS_X, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+// 		fTemp[0] -= ( p->fParam[pa::SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+// 		strLog.Format( _T("x-axis result #1 : %.5f"), fTemp[0] );
+// 		writeLog_AutoCal( strLog, TRUE );
+// 		step = 190;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 190, 200, "G00 G90 G53 Z0" )
+// 		MOVE_DNE_MDA( step, 200, 210 )
+// 
+// 	case 210:
+// 		{
+// 			double fXPos = 0.0;
+// 			double fYPos = 0.0;
+// 			fXPos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0] 
+// 				- ( p->fParam[SAutoTeachMultiOrgParam::PARAM_ROUNDBAR_DIAMETER] / 2.0 )
+// 				- ( p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_OFFSET_XAXIS] );
+// 
+// 			double fBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1];
+// 			double fTempOffset	= 0.0;
+// // 			switch( coord_index )
+// // 			{
+// // 			default:
+// // 			case 0: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G57]; break;
+// // 			case 1: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G56]; break;
+// // 			case 2: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;	// 2016.10.12 Single Abutment 기능 추가 
+// // 			}
+// 			switch( coord_no )
+// 			{
+// 			default:
+// 			case 57: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G57]; break;
+// 			case 56: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G56]; break;
+// 			case 55: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;
+// 			}
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) 
+// 			{
+// 				fYPos = fBasePos + fTempOffset;
+// 			}
+// 			else
+// 			{
+// 				fYPos = fBasePos - fTempOffset; 
+// 			}
+// 
+// 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXPos, fYPos );
+// 		}
+// 		step = 220;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 220, 230, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 230, 240 )
+// 
+// 	case 240:
+// 		sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f",
+// 			p->fParam[SAutoTeachMultiOrgParam::PARAM_H_ZPOS_FOR_XAXIS] );
+// 		step = 250;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 250, 260, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 260, 270 )
+// 
+// 		// X+ 방향으로 측정 
+// 	case 270:
+// 		{
+// 			int		measure_count = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MEASURE_COUNT];
+// 			double	f1st_max_distance	= p->fParam[SAutoTeachMultiOrgParam::PARAM_1ST_MAX_DISTANCE];
+// 			double	f2nd_measure_offset	= p->fParam[SAutoTeachMultiOrgParam::PARAM_2ST_MEASURE_OFFSET] * -1.0;
+// 			int		move_spd = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MOVESPEED_FOR_MEAS_POS];
+// 
+// 			PAMotion->DO_MEASURE( FALSE,
+// 				pa::AXIS_X,
+// 				0.01, -0.001, 
+// 				move_spd, 
+// 				measure_count,
+// 				f1st_max_distance,
+// 				f2nd_measure_offset );
+// 		}
+// 		Sleep( 300 );
+// 		step = 280;
+// 		break;
+// 	case 280:
+// 		if( PAMotion->MotionDone( CPAAsyncComm::CMD_RND_DO_MEASURE, TRUE ) == TRUE ) {
+// 			step = 290;
+// 		}
+// 		break;
+// 		// 측정 결과 저장
+// 	case 290:
+// 		PAMotion->GET_MEASURE_RESULT();
+// 		fTemp[1] = TO_G54( pa::AXIS_X, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+// 		fTemp[1] += ( p->fParam[pa::SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+// 		strLog.Format( _T("x-axis result #2 : %.5f"), fTemp[1] );
+// 		writeLog_AutoCal( strLog, TRUE );
+// 		// 환봉의 직경 계산 
+// 		fObjectDiameter = fabs(fTemp[0] - fTemp[1]);
+// 		strLog.Format( _T("round bar's diameter is %.4f"), fObjectDiameter );
+// 		writeLog_AutoCal( strLog, TRUE );
+// 		step = 300;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 300, 310, "G00 G90 G53 Z0" )
+// 		MOVE_DNE_MDA( step, 310, 320 )
+// 
+// 	case 320:
+// 		fXOffset = ( fTemp[0] + fTemp[1] ) / 2.0;
+// 		strLog.Format( _T("x-axis result = %.4f"), fXOffset );
+// 		writeLog_AutoCal( strLog, TRUE );
+// 		step = 400;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// 2016.08.25. 두 값을 비교해서 같은 값이면 에러 
+// 		if( fabs(fTemp[0]-fTemp[1]) < 0.001 )
+// 		{
+// 			throw CPException( ERR_PNC, PNC_ERR_MEASURE_RETURN_SAME_DATA, _T("do_measure return same data") );
+// 		}
+// 		//////////////////////////////////////////////////////////////////////////
+// 		break;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// Y축 측정 
+// 		//	- X축 측정 위치와 Y축 원점 +Offset 위치, Z축 측정 위치에서 측정한다 
+// 		//////////////////////////////////////////////////////////////////////////
+// 	case 400:
+// 		{
+// 			strLog.Format( _T("y-axis") );
+// 			writeLog_AutoCal( strLog, TRUE );
+// 
+// 			double	fYPos = 0.0;
+// 
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+// 				fYPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_BASEPOS_YAXIS] + p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_OFFSET_YAXIS];
+// 			} else {
+// 				fYPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_BASEPOS_YAXIS]*-1.0 - p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_OFFSET_YAXIS];
+// 			}
+// 
+// 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXOffset, fYPos );
+// 		}
+// 		step = 410;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 410, 420, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 420, 430 )
+// 
+// 	case 430:
+// 		sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f", p->fParam[SAutoTeachMultiOrgParam::PARAM_H_ZPOS_FOR_YAXIS] );
+// 		step = 440;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 440, 450, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 450, 460 )
+// 		
+// 	case 460:
+// 		{
+// 			double	fApproach = 0.0;
+// 			double	fBack = 0.0;
+// 			int		measure_count = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MEASURE_COUNT];
+// 			double	f1st_max_distance	= p->fParam[SAutoTeachMultiOrgParam::PARAM_1ST_MAX_DISTANCE];
+// 			double	f2nd_measure_offset	= p->fParam[SAutoTeachMultiOrgParam::PARAM_2ST_MEASURE_OFFSET];
+// 			int		move_spd = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MOVESPEED_FOR_MEAS_POS];
+// 
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+// 				// - 방향 접근 
+// 				fApproach = -0.01;
+// 				fBack = 0.001;
+// 				f1st_max_distance *= -1.0;
+// 			} else {
+// 				// + 방향 접근 
+// 				fApproach = 0.01;
+// 				fBack = -0.001;
+// 				f2nd_measure_offset *= -1.0;	// 2017.06.17 버그 수정 "="이 빠져 있었음 
+// 			}
+// 
+// 			PAMotion->DO_MEASURE( FALSE,
+// 				pa::AXIS_Y, 
+// 				fApproach, 
+// 				fBack, 
+// 				move_spd, 
+// 				measure_count,
+// 				f1st_max_distance, 
+// 				f2nd_measure_offset );
+// 		}
+// 		Sleep( 300 );
+// 		step = 470;
+// 		break;
+// 	case 470:
+// 		if( PAMotion->MotionDone( CPAAsyncComm::CMD_RND_DO_MEASURE, TRUE ) == TRUE ) {
+// 			step = 480;
+// 		}
+// 		break;
+// 		// 측정 결과 저장 
+// 	case 480:
+// 		PAMotion->GET_MEASURE_RESULT();
+// 
+// 		fYOffset = TO_G54( pa::AXIS_Y, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+// 
+// 		if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+// 			fYOffset -= ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+// 		} else {
+// 			fYOffset += ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+// 		}
+// 
+// 		strLog.Format( _T("y-axis result = %.5f"), fYOffset );
+// 		writeLog_AutoCal( strLog, TRUE );
+// 		step = 490;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 490, 500, "G00 G90 G53 Z0" )
+// 		MOVE_DNE_MDA( step, 500, 600 )
+// 
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// Z축 측정 
+// 		//	- X축 측정 위치 사용 
+// 		//////////////////////////////////////////////////////////////////////////
+// 	case 600:
+// 		{
+// 			strLog.Format( _T("z-axis") );
+// 			writeLog_AutoCal( strLog, TRUE );
+// 
+// 			double fYPos = 0.0;
+// 			double fBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1];
+// 			double fTempOffset = 0.0;
+// // 			switch( coord_index )
+// // 			{
+// // 			default:
+// // 			case 0: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G57]; break;
+// // 			case 1: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G56]; break;
+// // 			case 2: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;	// 2016.10.12 Single Abutment 기능 추가 
+// // 			}
+// 			switch( coord_no )
+// 			{
+// 			default:
+// 			case 57: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G57]; break;
+// 			case 56: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G56]; break;
+// 			case 55: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;
+// 			}
+// 
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+// 				fYPos = fBasePos + fTempOffset;
+// 			} else {
+// 				fYPos = fBasePos - fTempOffset;
+// 			}
+// 
+// 			sprintf_s( szCommandBuffer_, 256, 
+// 				"G00 G90 G54 X%.3f Y%.3f", 
+// 				fXOffset, fYPos );
+// 		}
+// 		step = 610;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 610, 620, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 620, 640 )
+// 
+// 	case 640:
+// 		sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f", p->fParam[SAutoTeachMultiOrgParam::PARAM_H_ZPOS_FOR_ZAXIS] );
+// 		step = 650;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 650, 660, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 660, 670 )
+// 
+// 		// Z축 측정 
+// 	case 670:
+// 		{
+// 			double	fApproach = -0.01;
+// 			double	fBack = 0.001;
+// 			int		measure_count = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MEASURE_COUNT];
+// 			double	f1st_max_distance	= p->fParam[SAutoTeachMultiOrgParam::PARAM_1ST_MAX_DISTANCE] * -1.0;
+// 			double	f2nd_measure_offset	= p->fParam[SAutoTeachMultiOrgParam::PARAM_2ST_MEASURE_OFFSET];
+// 			int		move_spd = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MOVESPEED_FOR_MEAS_POS];
+// 
+// 			PAMotion->DO_MEASURE(
+// 				FALSE, pa::AXIS_Z, fApproach, fBack, 
+// 				move_spd, measure_count, f1st_max_distance, f2nd_measure_offset );
+// 		}
+// 		step = 680;
+// 		break;
+// 	case 680:
+// 		if( PAMotion->MotionDone( CPAAsyncComm::CMD_RND_DO_MEASURE, TRUE ) == TRUE ) {
+// 			step = 690;
+// 		}
+// 		break;
+// 		// 측정 결과 저장 
+// 	case 690:
+// 		PAMotion->GET_MEASURE_RESULT();
+// 
+// 		fZOffset = TO_G54(pa::AXIS_Z, CPAAsyncComm::F_TEMP_MEASURE_RESULT);
+// 
+// 		strLog.Format( _T("z-axis result = %.5f"), fZOffset );
+// 		writeLog_AutoCal( strLog, TRUE );
+// 		step = 700;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 700, 710, "G00 G90 G53 Z0" )
+// 		MOVE_DNE_MDA( step, 710, 1000 )
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// 측정 결과를 hMeasure... 에 저장 
+// 		//////////////////////////////////////////////////////////////////////////
+// 	case 1000:
+// 		{
+// 			double fdX = fXOffset - pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0];
+// 			double fdY = 0.0;
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+// 				fdY = fYOffset - ( p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_BASEPOS_YAXIS] );
+// 			} else {
+// 				fdY = fYOffset - ( p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_BASEPOS_YAXIS] * -1.0 );
+// 			}
+// 			double fdZ = fZOffset - ( fObjectDiameter / 2.0 );
+// 
+// 			strLog.Format( _T("x-offset = %.5f"), fdX ); writeLog_AutoCal( strLog, TRUE );
+// 			strLog.Format( _T("y-offset = %.5f"), fdY ); writeLog_AutoCal( strLog, TRUE );
+// 			strLog.Format( _T("z-offset = %.5f"), fdZ ); writeLog_AutoCal( strLog, TRUE );
+// 
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == TRUE ) {
+// 				fdX *= -1.0;
+// 				fdY *= -1.0;
+// 			}
+// 
+// 			//////////////////////////////////////////////////////////////////////////
+// 			// 2017.04.27 
+// 			// 각 좌표값의 범위를 확인 한다 
+// 			{
+// 				double	fMin = pMultiOriginData->fOffset_Min_;
+// 				double	fMax = pMultiOriginData->fOffset_Max_;
+// 				BOOL	bError = FALSE;
+// 				CString	strErrMsg;
+// 				CString strTemp;
+// 				strErrMsg.Format( _T("") );
+// 				if( fdX < fMin || fdX > fMax ) {
+// 					bError = TRUE;
+// 					strTemp.Format( _T("X-Axis (%.3f. %.3f~%.3f)\n"), fdX, fMin, fMax );
+// 					strErrMsg += strTemp;
+// 				}
+// 				if( fdY < fMin || fdY > fMax ) {
+// 					bError = TRUE;
+// 					strTemp.Format( _T("Y-Axis (%.3f. %.3f~%.3f)\n"), fdY, fMin, fMax );
+// 					strErrMsg += strTemp;
+// 				}
+// 				if( fdZ < fMin || fdZ > fMax ) {
+// 					bError = TRUE;
+// 					strTemp.Format( _T("Z-Axis (%.3f. %.3f~%.3f)\n"), fdZ, fMin, fMax );
+// 					strErrMsg += strTemp;
+// 				}
+// 				if( bError == TRUE ) {
+// 					strTemp.Format( _T("RB[%d]\n"), objectno+1 ); 
+// 					strErrMsg = strTemp + strErrMsg;
+// 				}
+// 				
+// 				if( bError == TRUE ) 
+// 				{
+// 					throw CPException( ERR_PNC, PNC_ERR_MULTIORG_RESULT_OUTOFRANGE, (LPCTSTR)strErrMsg );
+// 				}
+// 			}
+// 			//////////////////////////////////////////////////////////////////////////
+// 
+// 			pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][3] = fdX;
+// 			pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][4] = fdY;
+// 			pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][5] = fdZ;
+// 		}
+// 		// 종료 
+// 		step = 0;
+// 		break;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// 2018.08.21 
+// 		//	- 세로 타입 지그 측정 기능 추가 
+// 		//	- G59(D-Type), G58(R-Type) 사용 
+// 		//	- 1-5번 측정과 6-10번 측정시 Z축 위치도 ZAxis_Reverse_Offset 을 적용해야 한다 
+// 		//////////////////////////////////////////////////////////////////////////
+// 	case 2000:
+// 		step = 2100;
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// Y축 측정 
+// 		//////////////////////////////////////////////////////////////////////////
+// 	case 2100:
+// 		{
+// 			strLog.Format( _T("y-axis") );
+// 			writeLog_AutoCal( strLog, TRUE );
+// 
+// 			double fXPos = 0.0;
+// 			double fYPos = 0.0;
+// 			fYPos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1]
+// 				+ ( p->fParam[SAutoTeachMultiOrgParam::PARAM_ROUNDBAR_DIAMETER] / 2.0 )
+// 				+ ( p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_OFFSET_YAXIS] );
+// 			double fBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0];
+// 			double fTempOffset = 0.0;
+// // 			switch( coord_index )
+// // 			{
+// // 			default:
+// // 			case 3: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;	// 세로 D-Type
+// // 			case 4: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;	// 세로 R-Type 
+// // 			}
+// 			switch( coord_no )
+// 			{
+// 			default:
+// 			case 59: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;	// 세로 D-Type
+// 			case 58: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;	// 세로 D-Type
+// 			}
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) 
+// 			{
+// 				fXPos = fBasePos + fTempOffset;
+// 			}
+// 			else 
+// 			{
+// 				fXPos = fBasePos - fTempOffset;
+// 			}
+// 
+// 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXPos, fYPos );
+// 		}
+// 		step = 2110;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 2110, 2120, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 2120, 2130 )
+// 
+// 		// Z축 다운 
+// 	case 2130:
+// 		{
+// 			double	fZPos = 0.0;
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+// 				fZPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_ZPOS_FOR_YAXIS];
+// 			} else {
+// 				fZPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_ZPOS_FOR_YAXIS_REVERSE];
+// 			}
+// 	 		sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f", fZPos );
+// 		}
+// 		step = 2140;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 2140, 2150, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 2150, 2160 )
+// 
+// 		// Y축 - 방향으로 측정 
+// 	case 2160:
+// 		{
+// 			int		measure_count = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MEASURE_COUNT];
+// 			double	f1st_max_distabce	= p->fParam[SAutoTeachMultiOrgParam::PARAM_1ST_MAX_DISTANCE] * -1.0;
+// 			double	f2st_measure_offset	= p->fParam[SAutoTeachMultiOrgParam::PARAM_2ST_MEASURE_OFFSET];
+// 			int		move_spd = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MOVESPEED_FOR_MEAS_POS];
+// 
+// 			PAMotion->DO_MEASURE( FALSE, 
+// 				pa::AXIS_Y, 
+// 				-0.01, 0.001,	// 측정 방향 결정 
+// 				move_spd, 
+// 				measure_count, 
+// 				f1st_max_distabce, 
+// 				f2st_measure_offset );
+// 		}
+// 		Sleep( 300 );
+// 		step = 2170;
+// 		break;
+// 	case 2170:
+// 		if( PAMotion->MotionDone( CPAAsyncComm::CMD_RND_DO_MEASURE, TRUE ) == TRUE ) {
+// 			step = 2180;
+// 		}
+// 		break;
+// 		// 측정 결과 저장 
+// 	case 2180:
+// 		PAMotion->GET_MEASURE_RESULT();
+// 		fTemp[0] = TO_G54( pa::AXIS_Y, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+// 		fTemp[0] -= ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+// 		strLog.Format( _T("y-axis result #1 : %.5f"), fTemp[0] );
+// 		writeLog_AutoCal( strLog, TRUE );
+// 		step = 2190;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 2190, 2200, "G00 G90 G53 Z0" )
+// 		MOVE_DNE_MDA( step, 2200, 2210 )
+// 
+// 	case 2210:
+// 		{
+// 			double fXPos = 0.0;
+// 			double fYPos = 0.0;
+// 			fYPos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1]
+// 				- ( p->fParam[SAutoTeachMultiOrgParam::PARAM_ROUNDBAR_DIAMETER] / 2.0 )
+// 				- ( p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_OFFSET_YAXIS] );
+// 			double fBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0];
+// 			double fTempOffset = 0.0;
+// // 			switch( coord_index )
+// // 			{
+// // 			default:
+// // 			case 3: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;	// 세로 D-Type 
+// // 			case 4: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;	// 세로 R-Type 
+// // 			}
+// 			switch( coord_no )
+// 			{
+// 			default:
+// 			case 59: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;	// 세로 D-Type
+// 			case 58: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;	// 세로 D-Type
+// 			}
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE )
+// 			{
+// 				fXPos = fBasePos + fTempOffset;
+// 			}
+// 			else 
+// 			{
+// 				fXPos = fBasePos - fTempOffset;
+// 			}
+// 
+// 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXPos, fYPos );
+// 		}
+// 		step = 2220;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 2220, 2230, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 2230, 2240 )
+// 
+// 		// Z축 다운 
+// 	case 2240:
+// 		{
+// 			double	fZPos = 0.0;
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+// 				fZPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_ZPOS_FOR_YAXIS];
+// 			} else {
+// 				fZPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_ZPOS_FOR_YAXIS_REVERSE];
+// 			}
+// 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f", fZPos );
+// 		}
+// 		step = 2250;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 2250, 2260, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 2260, 2270 )
+// 
+// 		// Y축 + 방향으로 측정 
+// 	case 2270:
+// 		{
+// 			int		measure_count = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MEASURE_COUNT];
+// 			double	f1st_max_distance	= p->fParam[SAutoTeachMultiOrgParam::PARAM_1ST_MAX_DISTANCE];
+// 			double	f2st_measure_offset	= p->fParam[SAutoTeachMultiOrgParam::PARAM_2ST_MEASURE_OFFSET] * -1.0;
+// 			int		move_spd = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MOVESPEED_FOR_MEAS_POS];
+// 
+// 			PAMotion->DO_MEASURE( FALSE, 
+// 				pa::AXIS_Y,
+// 				0.01, -0.001,	// 측정 방향 결정 
+// 				move_spd,
+// 				measure_count,
+// 				f1st_max_distance,
+// 				f2st_measure_offset );
+// 		}
+// 		Sleep( 300 );
+// 		step = 2280;
+// 		break;
+// 	case 2280:
+// 		if( PAMotion->MotionDone( CPAAsyncComm::CMD_RND_DO_MEASURE, TRUE ) == TRUE ) {
+// 			step = 2290;
+// 		}
+// 		break;
+// 		// 축정 결과 저장 
+// 	case 2290:
+// 		PAMotion->GET_MEASURE_RESULT();
+// 		fTemp[1] = TO_G54( pa::AXIS_Y, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+// 		fTemp[1] += ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+// 		strLog.Format( _T("y-axis result #2 : %.5f"), fTemp[1] );
+// 		writeLog_AutoCal( strLog, TRUE );
+// 		// 환봉의 직경 계산 
+// 		fObjectDiameter = fabs( fTemp[0] - fTemp[1] );
+// 		strLog.Format( _T("roundbar's diameter is %.4f"), fObjectDiameter );
+// 		writeLog_AutoCal( strLog, TRUE );
+// 		step = 2300;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 2300, 2310, "G00 G90 G53 Z0" )
+// 		MOVE_DNE_MDA( step, 2310, 2320 )
+// 
+// 	case 2320:
+// 		fYOffset = ( fTemp[0] + fTemp[1] ) / 2.0;
+// 		strLog.Format( _T("y-axis result = %.4f"), fYOffset );
+// 		writeLog_AutoCal( strLog, TRUE );
+// 		step = 2400;
+// 
+// 		// 데이터 검증 
+// 		if( fabs(fTemp[0] - fTemp[1]) < 0.001 ) 
+// 		{
+// 			throw CPException( ERR_PNC, PNC_ERR_MEASURE_RETURN_SAME_DATA, _T("do_measure return same data") );
+// 		}
+// 		break;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// X축 측정 
+// 		//	- Y축 측정 결과 위치와, X축 원점 +Offset 위치, Z축 측정 위치에서 측정 한다 
+// 		//////////////////////////////////////////////////////////////////////////
+// 	case 2400:
+// 		{
+// 			strLog.Format( _T("x-axis") );
+// 			writeLog_AutoCal( strLog, TRUE );
+// 
+// 			double fXPos = 0.0;
+// 			double fYPos = 0.0;
+// 
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+// 				fXPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_BASEPOS_XAXIS] + p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_OFFSET_XAXIS];
+// 				fYPos = fYOffset - 5.0;
+// 			} else {
+// 				fXPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_BASEPOS_XAXIS]*-1.0 - p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_OFFSET_XAXIS];
+// 				fYPos = fYOffset + 5.0;
+// 			}
+// 
+// 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXPos, fYPos );
+// 		}
+// 		step = 2410;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 2410, 2420, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 2420, 2430 )
+// 
+// 	case 2430:
+// 		// X축은 6-10번 측정할때도 Z축을 ZAxis_Offset의 반피치만 내린다 (기구적으로...)
+// 		{
+// 			double	fZPos = 0.0;
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+// 				fZPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_ZPOS_FOR_XAXIS];
+// 			} else {
+// 				fZPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_ZPOS_FOR_XAXIS_REVERSE];
+// 			}
+// 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f", fZPos );
+// 		}
+// 		step = 2440;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 2440, 2450, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 2450, 2460 )
+// 
+// 	case 2460:
+// 		{
+// 			double	fApprocah = 0.0;
+// 			double	fBack = 0.0;
+// 			int		measure_count		= (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MEASURE_COUNT];
+// 			double	f1st_max_distance	= p->fParam[SAutoTeachMultiOrgParam::PARAM_1ST_MAX_DISTANCE];
+// 			double	f2nd_measure_offset	= p->fParam[SAutoTeachMultiOrgParam::PARAM_2ST_MEASURE_OFFSET];
+// 			int		move_spd = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MOVESPEED_FOR_MEAS_POS];
+// 
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+// 				// - 방향 접근 
+// 				fApprocah = -0.01;
+// 				fBack = 0.001;
+// 				f1st_max_distance *= -1.0;
+// 			} else {
+// 				// + 방향 접근 
+// 				fApprocah = 0.01;
+// 				fBack = -0.001;
+// 				f2nd_measure_offset *= -1.0;
+// 			}
+// 
+// 			PAMotion->DO_MEASURE( FALSE,
+// 				pa::AXIS_X,
+// 				fApprocah,
+// 				fBack,
+// 				move_spd,
+// 				measure_count,
+// 				f1st_max_distance,
+// 				f2nd_measure_offset );
+// 		}
+// 		Sleep(300);
+// 		step = 2470;
+// 		break;
+// 	
+// 	case 2470:
+// 		if( PAMotion->MotionDone( CPAAsyncComm::CMD_RND_DO_MEASURE, TRUE ) == TRUE ) {
+// 			step = 2480;
+// 		}
+// 		break;
+// 		
+// 		// 측정 결과 저장 
+// 	case 2480:
+// 		PAMotion->GET_MEASURE_RESULT();
+// 
+// 		fXOffset = TO_G54( pa::AXIS_X, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+// 
+// 		if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+// 			fXOffset -= ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+// 		} else {
+// 			fXOffset += ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+// 		}
+// 
+// 		strLog.Format( _T("x-axis result = %.5f"), fXOffset );
+// 		writeLog_AutoCal( strLog, TRUE );
+// 		step = 2490;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 2490, 2500, "G00 G90 G53 Z0" )
+// 		MOVE_DNE_MDA( step, 2500, 2600 )
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// Z축 측정 
+// 		//	- Y축 측정 위치 사용 
+// 		//////////////////////////////////////////////////////////////////////////
+// 	case 2600:
+// 		{
+// 			strLog.Format( _T("z-axis") );
+// 			writeLog_AutoCal( strLog, TRUE );
+// 
+// 			double fXPos = 0.0;
+// 			double fBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0];
+// 			double fTempOffset = 0.0;
+// // 			switch( coord_index )
+// // 			{
+// // 			default:
+// // 			case 3: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;
+// // 			case 4: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;
+// // 			}
+// 			switch( coord_no )
+// 			{
+// 			default:
+// 			case 59: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;	// 세로 D-Type
+// 			case 58: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;	// 세로 D-Type
+// 			}
+// 
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+// 				fXPos = fBasePos + fTempOffset;
+// 			} else {
+// 				fXPos = fBasePos - fTempOffset;
+// 			}
+// 
+// 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXPos, fYOffset );
+// 		}
+// 		step = 2610;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 2610, 2620, szCommandBuffer_ )
+// 		MOVE_DNE_MDA( step, 2620, 2640 )
+// 
+// 	case 2640:
+// 		{
+// 			double	fZPos = 0.0;
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+// 				fZPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_ZPOS_FOR_ZAXIS];
+// 			} else {
+// 				fZPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_ZPOS_FOR_ZAXIS_REVERSE];
+// 			}
+// 			
+// 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f", fZPos );
+// 		}
+// 		step = 2650;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 2650, 2660, szCommandBuffer_ ) 
+// 		MOVE_DNE_MDA( step, 2660, 2670 )
+// 
+// 		// Z축 측정 
+// 	case 2670:
+// 		{
+// 			double	fApproach = -0.01;
+// 			double	fBack = 0.001;
+// 			int		measure_count = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MEASURE_COUNT];
+// 			double	f1st_max_distance	= p->fParam[SAutoTeachMultiOrgParam::PARAM_1ST_MAX_DISTANCE] * -1.0;
+// 			double	f2nd_measure_offset	= p->fParam[SAutoTeachMultiOrgParam::PARAM_2ST_MEASURE_OFFSET];
+// 			int		move_spd = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MOVESPEED_FOR_MEAS_POS];
+// 
+// 			PAMotion->DO_MEASURE( FALSE,
+// 				pa::AXIS_Z, 
+// 				fApproach, 
+// 				fBack,
+// 				move_spd,
+// 				measure_count, 
+// 				f1st_max_distance, 
+// 				f2nd_measure_offset );
+// 		}
+// 		step = 2680;
+// 		break;
+// 	case 2680:
+// 		if( PAMotion->MotionDone( CPAAsyncComm::CMD_RND_DO_MEASURE, TRUE ) == TRUE ) {
+// 			step = 2690;
+// 		}
+// 		break;
+// 		// 측정 결과 저장 
+// 	case 2690:
+// 		PAMotion->GET_MEASURE_RESULT();
+// 
+// 		fZOffset = TO_G54(pa::AXIS_Z, CPAAsyncComm::F_TEMP_MEASURE_RESULT);
+// 
+// 		strLog.Format( _T("z-axis result : %.5f"), fXOffset );
+// 		writeLog_AutoCal( strLog, TRUE );
+// 		step = 2700;
+// 		break;
+// 
+// 		SEND_CMD_MDA( step, 2700, 2710, "G00 G90 G53 Z0" )
+// 		MOVE_DNE_MDA( step, 2710, 3000 )
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// 측정 결과를 hMeasure... 에 저장 
+// 		//////////////////////////////////////////////////////////////////////////
+// 	case 3000:
+// 		{
+// 			double fdX = 0.0;
+// 			double fdY = fYOffset - pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1];
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+// 				fdX = fXOffset - ( p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_BASEPOS_XAXIS] );
+// 			} else {
+// 				fdX = fXOffset - ( p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_BASEPOS_XAXIS] * -1.0 );
+// 			}
+// 			double fdZ = (fZOffset - ( fObjectDiameter / 2.0 )) - pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][2];
+// 
+// 			strLog.Format( _T("x-offset = %.5f"), fdX ); writeLog_AutoCal( strLog, TRUE );
+// 			strLog.Format( _T("y-offset = %.5f"), fdY ); writeLog_AutoCal( strLog, TRUE );
+// 			strLog.Format( _T("z-offset = %.5f"), fdZ ); writeLog_AutoCal( strLog, TRUE );
+// 
+// 			//////////////////////////////////////////////////////////////////////////
+// 			//
+// 			//////////////////////////////////////////////////////////////////////////
+// 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == TRUE ) {
+// 				fdX *= -1.0;
+// 				fdY *= -1.0;
+// 			}
+// 
+// 			//////////////////////////////////////////////////////////////////////////
+// 			// 2017.04.27 
+// 			// 각 좌표값의 범위를 확인 한다 
+// 			//////////////////////////////////////////////////////////////////////////
+// 			{
+// 				double	fMin = pMultiOriginData->fOffset_Min_;
+// 				double	fMax = pMultiOriginData->fOffset_Max_;
+// 				BOOL	bError = FALSE;
+// 				CString	strErrMsg;
+// 				CString strTemp;
+// 				strErrMsg.Format( _T("") );
+// 				if( fdX < fMin || fdX > fMax ) {
+// 					bError = TRUE;
+// 					strTemp.Format( _T("X-Axis (%.3f. %.3f~%.3f)\n"), fdX, fMin, fMax );
+// 					strErrMsg += strTemp;
+// 				}
+// 				if( fdY < fMin || fdY > fMax ) {
+// 					bError = TRUE;
+// 					strTemp.Format( _T("Y-Axis (%.3f. %.3f~%.3f)\n"), fdY, fMin, fMax );
+// 					strErrMsg += strTemp;
+// 				}
+// 				if( fdZ < fMin || fdZ > fMax ) {
+// 					bError = TRUE;
+// 					strTemp.Format( _T("Z-Axis (%.3f. %.3f~%.3f)\n"), fdZ, fMin, fMax );
+// 					strErrMsg += strTemp;
+// 				}
+// 				if( bError == TRUE ) {
+// 					strTemp.Format( _T("RB[%d]\n"), objectno+1 ); 
+// 					strErrMsg = strTemp + strErrMsg;
+// 				}
+// 
+// 				if( bError == TRUE ) 
+// 				{
+// 					throw CPException( ERR_PNC, PNC_ERR_MULTIORG_RESULT_OUTOFRANGE, (LPCTSTR)strErrMsg );
+// 				}
+// 			}
+// 			//////////////////////////////////////////////////////////////////////////
+// 
+// 			pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][3] = fdX;
+// 			pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][4] = fdY;
+// 			pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][5] = fdZ;
+// 		}
+// 
+// 		// 종료 
+// 		step = 0;
+// 		break;
+// 	}
+// 
+// 	return (BOOL)( step == 0 ? TRUE : FALSE );
+// }
+
+// 2018.08.21 
+//	- coordno 값으로 넘어오는 데이터에 대해서,
+//	- 처리 방법을 나누어 준다 
+//	- 57, 56, 55는 기존 방식대로 가로 방향 지그 
+//	- 59, 58은 새로 추가되는 세로 방향 지그 
+
 BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord_no, int objectno )
 {
 	static int step = 0;
-	static double fTemp[2];
-	static double fXOffset, fYOffset, fZOffset;
+	static int MeasureCount = 0;
+	static double fTemp[2][2];
+	static double fXOffset[2], fYOffset[2], fZOffset[2];
 	static double fObjectDiameter;
 	pa::SMultiOriginData*			pMultiOriginData = pa::PPAStatus->GetMultiOriginData();
 	pa::SAutoTeachMultiOrgParam*	p = pa::PPAStatus->GetAutoTeachMultiOrgParam();
@@ -6166,31 +7204,33 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 	step = ( bResetStep == TRUE ) ? 1 : step;
 
 	//////////////////////////////////////////////////////////////////////////
-// 	static int PREV_STEP_NO = -1;
-// 	if( PREV_STEP_NO != step ) {
-// 		PREV_STEP_NO = step;
-// 		CString strLog;
-// 		strLog.Format( _T("measure_RoundBar step = %d"), step );
-// 		writeLog_ErrMsg( strLog );
-// 	}
+	// 	static int PREV_STEP_NO = -1;
+	// 	if( PREV_STEP_NO != step ) {
+	// 		PREV_STEP_NO = step;
+	// 		CString strLog;
+	// 		strLog.Format( _T("measure_RoundBar step = %d"), step );
+	// 		writeLog_ErrMsg( strLog );
+	// 	}
 	//////////////////////////////////////////////////////////////////////////
 
 	switch( step )
 	{
 	case 0: break;
 	case 1:
-		fTemp[0] = fTemp[1] = 0.0;
-		fXOffset = fYOffset = fZOffset = 0.0;
+		fTemp[0][0] = fTemp[0][1] = 0.0;
+		fTemp[1][0] = fTemp[1][1] = 0.0;
+		fXOffset[0] = fYOffset[0] = fZOffset[0] = 0.0;
+		fXOffset[1] = fYOffset[1] = fZOffset[1] = 0.0;
 		step = 10;
 		break;
 
 		// Z-Up
 		SEND_CMD_MDA( step, 10, 20, "G00 G90 G53 Z0" )
-		MOVE_DNE_MDA( step, 20, 50 )
+			MOVE_DNE_MDA( step, 20, 50 )
 
-		//////////////////////////////////////////////////////////////////////////
-		//
-		//////////////////////////////////////////////////////////////////////////
+			//////////////////////////////////////////////////////////////////////////
+			//
+			//////////////////////////////////////////////////////////////////////////
 	case 50:
 		switch( coord_no )
 		{
@@ -6207,54 +7247,69 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 			step = 0;
 			break;
 		}
+		MeasureCount = 0;
 		break;
 
 		//////////////////////////////////////////////////////////////////////////
 		// X축 측정 
+		// - Y축 위치를 바꿔서 1번 2번 포인트 각각 측정 한다 
 		//////////////////////////////////////////////////////////////////////////
 	case 100:
+		if (MeasureCount < 2)
 		{
-			strLog.Format( _T("x-axis") );
+			strLog.Format( _T("x-axis. measure_count(%d)"), MeasureCount );
 			writeLog_AutoCal( strLog, TRUE );
 
 			double fXPos = 0.0;
 			double fYPos = 0.0;
 			fXPos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0] 
-					+ ( p->fParam[SAutoTeachMultiOrgParam::PARAM_ROUNDBAR_DIAMETER] / 2.0 )
-					+ ( p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_OFFSET_XAXIS] );
-			double fBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1];
-			double fTempOffset	= 0.0;
-		//	switch( coord_index )
-		//	{
-		//	default:
-		//	case 0: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G57]; break;
-		//	case 1: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G56]; break;
-		//	case 2: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;	// 2016.10.12 Single Abutment 기능 추가 
-		//	}
+			+ ( p->fParam[SAutoTeachMultiOrgParam::PARAM_ROUNDBAR_DIAMETER] / 2.0 )
+				+ ( p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_OFFSET_XAXIS] );
+			double fYBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1];
+			double fYOffset	= 0.0;
+
 			switch( coord_no )
 			{
 			default:
-			case 57: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G57]; break;
-			case 56: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G56]; break;
-			case 55: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;	// 2016.10.12 Single Abutment 기능 추가
+			case 57: 
+				switch (MeasureCount)
+				{
+				default: 
+				case 0: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_1_FOR_XZAXIS_G57]; break;
+				case 1: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_2_FOR_XZAXIS_G57]; break;
+				}
+				break;
+			case 56:
+				switch (MeasureCount)
+				{
+				default:
+				case 0: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_1_FOR_XZAXIS_G56]; break;
+				case 1: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_2_FOR_XZAXIS_G56]; break;
+				}
+				break;
+// 			case 55: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;	// 2016.10.12 Single Abutment 기능 추가
 			}
 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) 
 			{
-				fYPos = fBasePos + fTempOffset;
+				fYPos = fYBasePos + fYOffset;
 			}
 			else
 			{
-				fYPos = fBasePos - fTempOffset; 
+				fYPos = fYBasePos - fYOffset; 
 			}
 
 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXPos, fYPos );
+			step = 110;
 		}
-		step = 110;
+		else {
+			MeasureCount = 0;
+			step = 210;
+		}
 		break;
-		
+
 		SEND_CMD_MDA( step, 110, 120, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 120, 130 )
-	
+			MOVE_DNE_MDA( step, 120, 130 )
+
 	case 130:
 		sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f", 
 			p->fParam[SAutoTeachMultiOrgParam::PARAM_H_ZPOS_FOR_XAXIS] );
@@ -6262,16 +7317,16 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 		break;
 
 		SEND_CMD_MDA( step, 140, 150, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 150, 160 )
+			MOVE_DNE_MDA( step, 150, 160 )
 
-		// X- 방향으로 측정 
+			// X- 방향으로 측정 
 	case 160:
 		{
 			int		measure_count = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MEASURE_COUNT];
 			double	f1st_max_distance	= p->fParam[SAutoTeachMultiOrgParam::PARAM_1ST_MAX_DISTANCE] * -1.0;
 			double	f2nd_measure_offset	= p->fParam[SAutoTeachMultiOrgParam::PARAM_2ST_MEASURE_OFFSET];
 			int		move_spd = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MOVESPEED_FOR_MEAS_POS];
-			
+
 			PAMotion->DO_MEASURE( FALSE,
 				pa::AXIS_X,
 				-0.01, 0.001, 
@@ -6291,56 +7346,75 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 		// 측정 결과 저장
 	case 180:
 		PAMotion->GET_MEASURE_RESULT();
-		fTemp[0] = TO_G54( pa::AXIS_X, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
-		fTemp[0] -= ( p->fParam[pa::SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
-		strLog.Format( _T("x-axis result #1 : %.5f"), fTemp[0] );
+		fTemp[MeasureCount][0] = TO_G54( pa::AXIS_X, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+		fTemp[MeasureCount][0] -= ( p->fParam[pa::SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+		strLog.Format( _T("x-axis result(%d) #1 : %.5f"), MeasureCount, fTemp[MeasureCount][0] );
 		writeLog_AutoCal( strLog, TRUE );
 		step = 190;
 		break;
 
 		SEND_CMD_MDA( step, 190, 200, "G00 G90 G53 Z0" )
-		MOVE_DNE_MDA( step, 200, 210 )
+		MOVE_DNE_MDA( step, 200, 202 )
+
+	case 202:
+		MeasureCount += 1;
+		step = 100; 
+		break;
 
 	case 210:
+		if (MeasureCount < 2)
 		{
 			double fXPos = 0.0;
 			double fYPos = 0.0;
 			fXPos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0] 
-				- ( p->fParam[SAutoTeachMultiOrgParam::PARAM_ROUNDBAR_DIAMETER] / 2.0 )
+			- ( p->fParam[SAutoTeachMultiOrgParam::PARAM_ROUNDBAR_DIAMETER] / 2.0 )
 				- ( p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_OFFSET_XAXIS] );
 
-			double fBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1];
-			double fTempOffset	= 0.0;
-// 			switch( coord_index )
-// 			{
-// 			default:
-// 			case 0: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G57]; break;
-// 			case 1: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G56]; break;
-// 			case 2: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;	// 2016.10.12 Single Abutment 기능 추가 
-// 			}
+			double fYBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1];
+			double fYOffset	= 0.0;
+
 			switch( coord_no )
 			{
 			default:
-			case 57: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G57]; break;
-			case 56: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G56]; break;
-			case 55: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;
+			case 57:
+				switch (MeasureCount)
+				{
+				default:
+				case 0: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_1_FOR_XZAXIS_G57]; break;
+				case 1: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_2_FOR_XZAXIS_G57]; break;
+				}
+				break;
+			case 56:
+				switch (MeasureCount)
+				{
+				default:
+				case 0: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_1_FOR_XZAXIS_G56]; break;
+				case 1: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_2_FOR_XZAXIS_G56]; break;
+				}
+				break;
+// 			case 55: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;
 			}
 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) 
 			{
-				fYPos = fBasePos + fTempOffset;
+				fYPos = fYBasePos + fYOffset;
 			}
 			else
 			{
-				fYPos = fBasePos - fTempOffset; 
+				fYPos = fYBasePos - fYOffset; 
 			}
 
 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXPos, fYPos );
+			step = 220;
 		}
-		step = 220;
+		else 
+		{
+			step = 320;
+			MeasureCount = 0;
+		}
 		break;
 
 		SEND_CMD_MDA( step, 220, 230, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 230, 240 )
+			MOVE_DNE_MDA( step, 230, 240 )
 
 	case 240:
 		sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f",
@@ -6349,9 +7423,9 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 		break;
 
 		SEND_CMD_MDA( step, 250, 260, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 260, 270 )
+			MOVE_DNE_MDA( step, 260, 270 )
 
-		// X+ 방향으로 측정 
+			// X+ 방향으로 측정 
 	case 270:
 		{
 			int		measure_count = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MEASURE_COUNT];
@@ -6378,33 +7452,32 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 		// 측정 결과 저장
 	case 290:
 		PAMotion->GET_MEASURE_RESULT();
-		fTemp[1] = TO_G54( pa::AXIS_X, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
-		fTemp[1] += ( p->fParam[pa::SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
-		strLog.Format( _T("x-axis result #2 : %.5f"), fTemp[1] );
-		writeLog_AutoCal( strLog, TRUE );
-		// 환봉의 직경 계산 
-		fObjectDiameter = fabs(fTemp[0] - fTemp[1]);
-		strLog.Format( _T("round bar's diameter is %.4f"), fObjectDiameter );
+		fTemp[MeasureCount][1] = TO_G54( pa::AXIS_X, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+		fTemp[MeasureCount][1] += ( p->fParam[pa::SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+		strLog.Format( _T("x-axis result(%d) #2 : %.5f"), MeasureCount, fTemp[MeasureCount][1] );
 		writeLog_AutoCal( strLog, TRUE );
 		step = 300;
 		break;
 
 		SEND_CMD_MDA( step, 300, 310, "G00 G90 G53 Z0" )
-		MOVE_DNE_MDA( step, 310, 320 )
+			MOVE_DNE_MDA( step, 310, 312 )
+
+	case 312:
+		MeasureCount += 1;
+		step = 210;
+		break;
 
 	case 320:
-		fXOffset = ( fTemp[0] + fTemp[1] ) / 2.0;
-		strLog.Format( _T("x-axis result = %.4f"), fXOffset );
+		// 환봉 직경 계산. 2Point 측정 결과를 편균  
+		fObjectDiameter = ((fTemp[0][0] - fTemp[0][1]) + (fTemp[1][0] - fTemp[1][1])) / 2.0;
+		// X-Offset 
+		fXOffset[0] = (fTemp[0][0] + fTemp[0][1]) / 2.0;
+		fXOffset[1] = (fTemp[1][0] + fTemp[1][1]) / 2.0;
+		strLog.Format( _T("x-axis result = %.4f, %.4f"), fXOffset[0], fXOffset[1] );
 		writeLog_AutoCal( strLog, TRUE );
+		strLog.Format(_T("Diameter : %.4f"), fObjectDiameter);
+		writeLog_AutoCal(strLog, TRUE);
 		step = 400;
-
-		//////////////////////////////////////////////////////////////////////////
-		// 2016.08.25. 두 값을 비교해서 같은 값이면 에러 
-		if( fabs(fTemp[0]-fTemp[1]) < 0.001 )
-		{
-			throw CPException( ERR_PNC, PNC_ERR_MEASURE_RETURN_SAME_DATA, _T("do_measure return same data") );
-		}
-		//////////////////////////////////////////////////////////////////////////
 		break;
 
 		//////////////////////////////////////////////////////////////////////////
@@ -6417,20 +7490,23 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 			writeLog_AutoCal( strLog, TRUE );
 
 			double	fYPos = 0.0;
+			double	fXPos = 0.0;
 
 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
 				fYPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_BASEPOS_YAXIS] + p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_OFFSET_YAXIS];
+				fXPos = ((fXOffset[0] + fXOffset[1]) / 2.0) + (p->fParam[SAutoTeachMultiOrgParam::PARAM_H_XOFFSET_FOR_YAXIS]);
 			} else {
 				fYPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_BASEPOS_YAXIS]*-1.0 - p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_OFFSET_YAXIS];
+				fXPos = ((fXOffset[0] + fXOffset[1]) / 2.0) + (p->fParam[SAutoTeachMultiOrgParam::PARAM_H_XOFFSET_FOR_YAXIS] * p->fParam[SAutoTeachMultiOrgParam::PARAM_H_XOFFSET_SIGN_FOR_REVERSE]);
 			}
 
-			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXOffset, fYPos );
+			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXPos, fYPos );
 		}
 		step = 410;
 		break;
 
 		SEND_CMD_MDA( step, 410, 420, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 420, 430 )
+			MOVE_DNE_MDA( step, 420, 430 )
 
 	case 430:
 		sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f", p->fParam[SAutoTeachMultiOrgParam::PARAM_H_ZPOS_FOR_YAXIS] );
@@ -6438,8 +7514,8 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 		break;
 
 		SEND_CMD_MDA( step, 440, 450, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 450, 460 )
-		
+			MOVE_DNE_MDA( step, 450, 460 )
+
 	case 460:
 		{
 			double	fApproach = 0.0;
@@ -6480,67 +7556,88 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 		break;
 		// 측정 결과 저장 
 	case 480:
-		PAMotion->GET_MEASURE_RESULT();
+		{
+			double fY = 0.0;
+			PAMotion->GET_MEASURE_RESULT();
 
-		fYOffset = TO_G54( pa::AXIS_Y, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+			// fYOffset[0] = fYOffset[1] = TO_G54( pa::AXIS_Y, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+			fY = TO_G54( pa::AXIS_Y, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
 
-		if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
-			fYOffset -= ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
-		} else {
-			fYOffset += ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+				//fYOffset -= ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+				fY -= ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+			} else {
+				//fYOffset += ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+				fY += ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+			}
+			fYOffset[0] = fYOffset[1] = fY;
+
+			strLog.Format( _T("y-axis result = %.5f"), fYOffset[0] );
+			writeLog_AutoCal( strLog, TRUE );
 		}
-
-		strLog.Format( _T("y-axis result = %.5f"), fYOffset );
-		writeLog_AutoCal( strLog, TRUE );
+		MeasureCount = 0;
 		step = 490;
 		break;
 
 		SEND_CMD_MDA( step, 490, 500, "G00 G90 G53 Z0" )
-		MOVE_DNE_MDA( step, 500, 600 )
+			MOVE_DNE_MDA( step, 500, 600 )
 
-
-		//////////////////////////////////////////////////////////////////////////
-		// Z축 측정 
-		//	- X축 측정 위치 사용 
-		//////////////////////////////////////////////////////////////////////////
+			//////////////////////////////////////////////////////////////////////////
+			// Z축 측정 
+			//	- X축 측정 위치 사용 
+			//////////////////////////////////////////////////////////////////////////
 	case 600:
+		if (MeasureCount < 2)
 		{
 			strLog.Format( _T("z-axis") );
 			writeLog_AutoCal( strLog, TRUE );
 
 			double fYPos = 0.0;
-			double fBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1];
-			double fTempOffset = 0.0;
-// 			switch( coord_index )
-// 			{
-// 			default:
-// 			case 0: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G57]; break;
-// 			case 1: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G56]; break;
-// 			case 2: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;	// 2016.10.12 Single Abutment 기능 추가 
-// 			}
+			double fYBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1];
+			double fYOffset = 0.0;
+
 			switch( coord_no )
 			{
 			default:
-			case 57: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G57]; break;
-			case 56: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G56]; break;
-			case 55: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;
+			case 57: //fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G57]; break;
+				switch (MeasureCount)
+				{
+				default:
+				case 0: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_1_FOR_XZAXIS_G57]; break;
+				case 1: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_2_FOR_XZAXIS_G57]; break;
+				}
+				break;
+			case 56: //fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G56]; break;
+				switch (MeasureCount)
+				{
+				default:
+				case 0: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_1_FOR_XZAXIS_G56]; break;
+				case 1: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_2_FOR_XZAXIS_G56]; break;
+				}
+				break;
+// 			case 55: fYOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_H_YPOS_FOR_XZAXIS_G55]; break;
 			}
 
 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
-				fYPos = fBasePos + fTempOffset;
+				fYPos = fYBasePos + fYOffset;
 			} else {
-				fYPos = fBasePos - fTempOffset;
+				fYPos = fYBasePos - fYOffset;
 			}
 
 			sprintf_s( szCommandBuffer_, 256, 
 				"G00 G90 G54 X%.3f Y%.3f", 
-				fXOffset, fYPos );
+				fXOffset[MeasureCount], fYPos );
+			step = 610;
 		}
-		step = 610;
+		else 
+		{
+			MeasureCount = 0;
+			step = 1000;
+		}
 		break;
 
 		SEND_CMD_MDA( step, 610, 620, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 620, 640 )
+			MOVE_DNE_MDA( step, 620, 640 )
 
 	case 640:
 		sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f", p->fParam[SAutoTeachMultiOrgParam::PARAM_H_ZPOS_FOR_ZAXIS] );
@@ -6548,11 +7645,12 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 		break;
 
 		SEND_CMD_MDA( step, 650, 660, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 660, 670 )
+			MOVE_DNE_MDA( step, 660, 670 )
 
-		// Z축 측정 
+			// Z축 측정 
 	case 670:
 		{
+			// 2018.07.24 테스트로 값을 더 작게 해 본다 
 			double	fApproach = -0.01;
 			double	fBack = 0.001;
 			int		measure_count = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MEASURE_COUNT];
@@ -6575,29 +7673,34 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 	case 690:
 		PAMotion->GET_MEASURE_RESULT();
 
-		fZOffset = TO_G54(pa::AXIS_Z, CPAAsyncComm::F_TEMP_MEASURE_RESULT);
+		fZOffset[MeasureCount] = TO_G54(pa::AXIS_Z, CPAAsyncComm::F_TEMP_MEASURE_RESULT);
 
-		strLog.Format( _T("z-axis result = %.5f"), fZOffset );
+		strLog.Format( _T("z-axis result (%d) = %.5f"), MeasureCount, fZOffset[MeasureCount] );
 		writeLog_AutoCal( strLog, TRUE );
 		step = 700;
 		break;
 
 		SEND_CMD_MDA( step, 700, 710, "G00 G90 G53 Z0" )
-		MOVE_DNE_MDA( step, 710, 1000 )
+			MOVE_DNE_MDA( step, 710, 720 )
+
+	case 720:
+		MeasureCount += 1;
+		step = 600;
+		break;
 
 		//////////////////////////////////////////////////////////////////////////
 		// 측정 결과를 hMeasure... 에 저장 
 		//////////////////////////////////////////////////////////////////////////
 	case 1000:
 		{
-			double fdX = fXOffset - pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0];
+			double fdX = ((fXOffset[0] + fXOffset[1]) / 2.0) - pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0];
 			double fdY = 0.0;
 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
-				fdY = fYOffset - ( p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_BASEPOS_YAXIS] );
+				fdY = ((fYOffset[0] + fYOffset[1]) / 2.0) - ( p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_BASEPOS_YAXIS] );
 			} else {
-				fdY = fYOffset - ( p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_BASEPOS_YAXIS] * -1.0 );
+				fdY = ((fYOffset[0] + fYOffset[1]) / 2.0) - ( p->fParam[SAutoTeachMultiOrgParam::PARAM_H_MEASURE_BASEPOS_YAXIS] * -1.0 );
 			}
-			double fdZ = fZOffset - ( fObjectDiameter / 2.0 );
+			double fdZ = ((fZOffset[0] + fZOffset[1]) / 2.0) - ( fObjectDiameter / 2.0 );
 
 			strLog.Format( _T("x-offset = %.5f"), fdX ); writeLog_AutoCal( strLog, TRUE );
 			strLog.Format( _T("y-offset = %.5f"), fdY ); writeLog_AutoCal( strLog, TRUE );
@@ -6607,6 +7710,16 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 				fdX *= -1.0;
 				fdY *= -1.0;
 			}
+
+			//////////////////////////////////////////////////////////////////////////
+			// 측정 결과의 자를 저장한다 
+			pa::PPAStatus->GetThreadState()->fAutoTeach_MultiOrigin_Deviation[objectno][0] = fXOffset[0] - fXOffset[1];
+			pa::PPAStatus->GetThreadState()->fAutoTeach_MultiOrigin_Deviation[objectno][1] = fYOffset[0] - fYOffset[1];
+			pa::PPAStatus->GetThreadState()->fAutoTeach_MultiOrigin_Deviation[objectno][2] = fZOffset[0] - fZOffset[1];
+			strLog.Format(_T("xoffset1(%.3f) - xoffset2(%.3f) = %.3f"), fXOffset[0], fXOffset[1], fXOffset[0] - fXOffset[1]); writeLog_AutoCal(strLog, TRUE);
+			strLog.Format(_T("yoffset1(%.3f) - yoffset2(%.3f) = %.3f"), fYOffset[0], fYOffset[1], fYOffset[0] - fYOffset[1]); writeLog_AutoCal(strLog, TRUE);
+			strLog.Format(_T("zoffset1(%.3f) - zoffset2(%.3f) = %.3f"), fZOffset[0], fZOffset[1], fZOffset[0] - fZOffset[1]); writeLog_AutoCal(strLog, TRUE);
+			//////////////////////////////////////////////////////////////////////////
 
 			//////////////////////////////////////////////////////////////////////////
 			// 2017.04.27 
@@ -6637,7 +7750,7 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 					strTemp.Format( _T("RB[%d]\n"), objectno+1 ); 
 					strErrMsg = strTemp + strErrMsg;
 				}
-				
+
 				if( bError == TRUE ) 
 				{
 					throw CPException( ERR_PNC, PNC_ERR_MULTIORG_RESULT_OUTOFRANGE, (LPCTSTR)strErrMsg );
@@ -6660,11 +7773,14 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 		//	- 1-5번 측정과 6-10번 측정시 Z축 위치도 ZAxis_Reverse_Offset 을 적용해야 한다 
 		//////////////////////////////////////////////////////////////////////////
 	case 2000:
+		MeasureCount = 0;
 		step = 2100;
+		break;
 		//////////////////////////////////////////////////////////////////////////
 		// Y축 측정 
 		//////////////////////////////////////////////////////////////////////////
 	case 2100:
+		if (MeasureCount < 2)
 		{
 			strLog.Format( _T("y-axis") );
 			writeLog_AutoCal( strLog, TRUE );
@@ -6672,40 +7788,53 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 			double fXPos = 0.0;
 			double fYPos = 0.0;
 			fYPos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1]
-				+ ( p->fParam[SAutoTeachMultiOrgParam::PARAM_ROUNDBAR_DIAMETER] / 2.0 )
+			+ ( p->fParam[SAutoTeachMultiOrgParam::PARAM_ROUNDBAR_DIAMETER] / 2.0 )
 				+ ( p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_OFFSET_YAXIS] );
-			double fBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0];
-			double fTempOffset = 0.0;
-// 			switch( coord_index )
-// 			{
-// 			default:
-// 			case 3: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;	// 세로 D-Type
-// 			case 4: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;	// 세로 R-Type 
-// 			}
+			double fXBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0];
+			double fXOffset = 0.0;
+
 			switch( coord_no )
 			{
 			default:
-			case 59: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;	// 세로 D-Type
-			case 58: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;	// 세로 D-Type
+			case 59: //fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;	// 세로 D-Type
+				switch (MeasureCount)
+				{
+				default:
+				case 0: fXOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_1_FOR_YZAXIS_G59]; break;
+				case 1: fXOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_2_FOR_YZAXIS_G59]; break;
+				}
+				break;
+			case 58: //fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;	// 세로 D-Type
+				switch (MeasureCount)
+				{
+				default:
+				case 0: fXOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_1_FOR_YZAXIS_G58]; break;
+				case 1: fXOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_2_FOR_YZAXIS_G58]; break;
+				}
+				break;
 			}
 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) 
 			{
-				fXPos = fBasePos + fTempOffset;
+				fXPos = fXBasePos + fXOffset;
 			}
 			else 
 			{
-				fXPos = fBasePos - fTempOffset;
+				fXPos = fXBasePos - fXOffset;
 			}
 
 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXPos, fYPos );
+			step = 2110;
 		}
-		step = 2110;
+		else {
+			MeasureCount = 0;
+			step = 2210;
+		}
 		break;
 
 		SEND_CMD_MDA( step, 2110, 2120, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 2120, 2130 )
+			MOVE_DNE_MDA( step, 2120, 2130 )
 
-		// Z축 다운 
+			// Z축 다운 
 	case 2130:
 		{
 			double	fZPos = 0.0;
@@ -6714,15 +7843,15 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 			} else {
 				fZPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_ZPOS_FOR_YAXIS_REVERSE];
 			}
-	 		sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f", fZPos );
+			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f", fZPos );
 		}
 		step = 2140;
 		break;
 
 		SEND_CMD_MDA( step, 2140, 2150, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 2150, 2160 )
+			MOVE_DNE_MDA( step, 2150, 2160 )
 
-		// Y축 - 방향으로 측정 
+			// Y축 - 방향으로 측정 
 	case 2160:
 		{
 			int		measure_count = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MEASURE_COUNT];
@@ -6749,55 +7878,75 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 		// 측정 결과 저장 
 	case 2180:
 		PAMotion->GET_MEASURE_RESULT();
-		fTemp[0] = TO_G54( pa::AXIS_Y, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
-		fTemp[0] -= ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
-		strLog.Format( _T("y-axis result #1 : %.5f"), fTemp[0] );
+		fTemp[MeasureCount][0] = TO_G54( pa::AXIS_Y, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+		fTemp[MeasureCount][0] -= ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+		strLog.Format( _T("y-axis result(%d) #1 : %.5f"), MeasureCount, fTemp[MeasureCount][0] );
 		writeLog_AutoCal( strLog, TRUE );
 		step = 2190;
 		break;
 
 		SEND_CMD_MDA( step, 2190, 2200, "G00 G90 G53 Z0" )
-		MOVE_DNE_MDA( step, 2200, 2210 )
+			MOVE_DNE_MDA( step, 2200, 2202 )
+
+	case 2202:
+		MeasureCount += 1;
+		step = 2100;
+		break;
 
 	case 2210:
+		if (MeasureCount < 2)
 		{
 			double fXPos = 0.0;
 			double fYPos = 0.0;
 			fYPos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1]
-				- ( p->fParam[SAutoTeachMultiOrgParam::PARAM_ROUNDBAR_DIAMETER] / 2.0 )
+			- ( p->fParam[SAutoTeachMultiOrgParam::PARAM_ROUNDBAR_DIAMETER] / 2.0 )
 				- ( p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_OFFSET_YAXIS] );
-			double fBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0];
-			double fTempOffset = 0.0;
-// 			switch( coord_index )
-// 			{
-// 			default:
-// 			case 3: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;	// 세로 D-Type 
-// 			case 4: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;	// 세로 R-Type 
-// 			}
+			double fXBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0];
+			double fXOffset = 0.0;
+
 			switch( coord_no )
 			{
 			default:
-			case 59: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;	// 세로 D-Type
-			case 58: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;	// 세로 D-Type
+			case 59: //fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;	// 세로 D-Type
+				switch (MeasureCount)
+				{
+				default:
+				case 0: fXOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_1_FOR_YZAXIS_G59]; break;
+				case 1: fXOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_2_FOR_YZAXIS_G59]; break;
+				}
+				break;
+			case 58: //fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;	// 세로 D-Type
+				switch (MeasureCount)
+				{
+				default:
+				case 0: fXOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_1_FOR_YZAXIS_G58]; break;
+				case 1: fXOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_2_FOR_YZAXIS_G58]; break;
+				}
+				break;
 			}
 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE )
 			{
-				fXPos = fBasePos + fTempOffset;
+				fXPos = fXBasePos + fXOffset;
 			}
 			else 
 			{
-				fXPos = fBasePos - fTempOffset;
+				fXPos = fXBasePos - fXOffset;
 			}
 
 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXPos, fYPos );
+			step = 2220;
 		}
-		step = 2220;
+		else 
+		{
+			MeasureCount = 0;
+			step = 2320;
+		}
 		break;
 
 		SEND_CMD_MDA( step, 2220, 2230, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 2230, 2240 )
+			MOVE_DNE_MDA( step, 2230, 2240 )
 
-		// Z축 다운 
+			// Z축 다운 
 	case 2240:
 		{
 			double	fZPos = 0.0;
@@ -6812,9 +7961,9 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 		break;
 
 		SEND_CMD_MDA( step, 2250, 2260, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 2260, 2270 )
+			MOVE_DNE_MDA( step, 2260, 2270 )
 
-		// Y축 + 방향으로 측정 
+			// Y축 + 방향으로 측정 
 	case 2270:
 		{
 			int		measure_count = (int)p->fParam[SAutoTeachMultiOrgParam::PARAM_MEASURE_COUNT];
@@ -6838,34 +7987,40 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 			step = 2290;
 		}
 		break;
+
 		// 축정 결과 저장 
 	case 2290:
 		PAMotion->GET_MEASURE_RESULT();
-		fTemp[1] = TO_G54( pa::AXIS_Y, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
-		fTemp[1] += ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
-		strLog.Format( _T("y-axis result #2 : %.5f"), fTemp[1] );
+		fTemp[MeasureCount][1] = TO_G54( pa::AXIS_Y, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+		fTemp[MeasureCount][1] += ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+		strLog.Format( _T("y-axis result(%d) #2 : %.5f"), MeasureCount, fTemp[MeasureCount][1] );
 		writeLog_AutoCal( strLog, TRUE );
 		// 환봉의 직경 계산 
-		fObjectDiameter = fabs( fTemp[0] - fTemp[1] );
-		strLog.Format( _T("roundbar's diameter is %.4f"), fObjectDiameter );
-		writeLog_AutoCal( strLog, TRUE );
+		// 		fObjectDiameter = fabs( fTemp[0] - fTemp[1] );
+		// 		strLog.Format( _T("roundbar's diameter is %.4f"), fObjectDiameter );
+		// 		writeLog_AutoCal( strLog, TRUE );
 		step = 2300;
 		break;
 
 		SEND_CMD_MDA( step, 2300, 2310, "G00 G90 G53 Z0" )
-		MOVE_DNE_MDA( step, 2310, 2320 )
+			MOVE_DNE_MDA( step, 2310, 2312 )
+
+	case 2312:
+		MeasureCount += 1;
+		step = 2210;
+		break;
 
 	case 2320:
-		fYOffset = ( fTemp[0] + fTemp[1] ) / 2.0;
-		strLog.Format( _T("y-axis result = %.4f"), fYOffset );
+		// 환봉 직경 계산 
+		fObjectDiameter = ((fTemp[0][0] - fTemp[0][1]) + (fTemp[1][0] - fTemp[1][1])) / 2.0;
+		// Y-Offset
+		fYOffset[0] = (fTemp[0][0] + fTemp[0][1]) / 2.0;
+		fYOffset[1] = (fTemp[1][0] + fTemp[1][1]) / 2.0;
+		strLog.Format( _T("y-axis result = %.4f, %.4f"), fYOffset[0], fYOffset[1] );
 		writeLog_AutoCal( strLog, TRUE );
+		strLog.Format(_T("Diameter : %.4f"), fObjectDiameter);
+		writeLog_AutoCal(strLog, TRUE);
 		step = 2400;
-
-		// 데이터 검증 
-		if( fabs(fTemp[0] - fTemp[1]) < 0.001 ) 
-		{
-			throw CPException( ERR_PNC, PNC_ERR_MEASURE_RETURN_SAME_DATA, _T("do_measure return same data") );
-		}
 		break;
 
 		//////////////////////////////////////////////////////////////////////////
@@ -6882,10 +8037,10 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 
 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
 				fXPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_BASEPOS_XAXIS] + p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_OFFSET_XAXIS];
-				fYPos = fYOffset - 5.0;
+				fYPos = ((fYOffset[0] + fYOffset[1]) / 2.0) + (p->fParam[SAutoTeachMultiOrgParam::PARAM_V_YOFFSET_FOR_XAXIS]);
 			} else {
 				fXPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_BASEPOS_XAXIS]*-1.0 - p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_OFFSET_XAXIS];
-				fYPos = fYOffset + 5.0;
+				fYPos = ((fYOffset[0] + fYOffset[1]) / 2.0) + (p->fParam[SAutoTeachMultiOrgParam::PARAM_V_YOFFSET_FOR_XAXIS] * p->fParam[SAutoTeachMultiOrgParam::PARAM_V_YOFFSET_SIGN_FOR_REVERSE]);
 			}
 
 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXPos, fYPos );
@@ -6894,7 +8049,7 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 		break;
 
 		SEND_CMD_MDA( step, 2410, 2420, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 2420, 2430 )
+			MOVE_DNE_MDA( step, 2420, 2430 )
 
 	case 2430:
 		// X축은 6-10번 측정할때도 Z축을 ZAxis_Offset의 반피치만 내린다 (기구적으로...)
@@ -6911,7 +8066,7 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 		break;
 
 		SEND_CMD_MDA( step, 2440, 2450, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 2450, 2460 )
+			MOVE_DNE_MDA( step, 2450, 2460 )
 
 	case 2460:
 		{
@@ -6946,71 +8101,94 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 		Sleep(300);
 		step = 2470;
 		break;
-	
+
 	case 2470:
 		if( PAMotion->MotionDone( CPAAsyncComm::CMD_RND_DO_MEASURE, TRUE ) == TRUE ) {
 			step = 2480;
 		}
 		break;
-		
+
 		// 측정 결과 저장 
 	case 2480:
-		PAMotion->GET_MEASURE_RESULT();
+		{
+			double fX = 0;
+			PAMotion->GET_MEASURE_RESULT();
 
-		fXOffset = TO_G54( pa::AXIS_X, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+			//fXOffset = TO_G54( pa::AXIS_X, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
+			fX = TO_G54( pa::AXIS_X, CPAAsyncComm::F_TEMP_MEASURE_RESULT );
 
-		if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
-			fXOffset -= ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
-		} else {
-			fXOffset += ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
+				// fXOffset -= ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+				fX -= ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+			} else {
+				//fXOffset += ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+				fX += ( p->fParam[SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER] / 2.0 );
+			}
+			fXOffset[0] = fXOffset[1] = fX;
+
+			strLog.Format( _T("x-axis result = %.5f"), fXOffset[0] );
+			writeLog_AutoCal( strLog, TRUE );
 		}
-
-		strLog.Format( _T("x-axis result = %.5f"), fXOffset );
-		writeLog_AutoCal( strLog, TRUE );
+		MeasureCount = 0;
 		step = 2490;
 		break;
 
 		SEND_CMD_MDA( step, 2490, 2500, "G00 G90 G53 Z0" )
-		MOVE_DNE_MDA( step, 2500, 2600 )
+			MOVE_DNE_MDA( step, 2500, 2600 )
 
-		//////////////////////////////////////////////////////////////////////////
-		// Z축 측정 
-		//	- Y축 측정 위치 사용 
-		//////////////////////////////////////////////////////////////////////////
+			//////////////////////////////////////////////////////////////////////////
+			// Z축 측정 
+			//	- Y축 측정 위치 사용 
+			//////////////////////////////////////////////////////////////////////////
 	case 2600:
+		if (MeasureCount < 2)
 		{
 			strLog.Format( _T("z-axis") );
 			writeLog_AutoCal( strLog, TRUE );
 
 			double fXPos = 0.0;
-			double fBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0];
-			double fTempOffset = 0.0;
-// 			switch( coord_index )
-// 			{
-// 			default:
-// 			case 3: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;
-// 			case 4: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;
-// 			}
+			double fXBasePos = pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][0];
+			double fXOffset = 0.0;
+
 			switch( coord_no )
 			{
 			default:
-			case 59: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;	// 세로 D-Type
-			case 58: fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;	// 세로 D-Type
+			case 59: //fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G59]; break;	// 세로 D-Type
+				switch (MeasureCount)
+				{
+				default:
+				case 0: fXOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_1_FOR_YZAXIS_G59]; break;
+				case 1: fXOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_2_FOR_YZAXIS_G59]; break;
+				}
+				break;
+			case 58: //fTempOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_FOR_YZAXIS_G58]; break;	// 세로 D-Type
+				switch (MeasureCount)
+				{
+				default:
+				case 0: fXOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_1_FOR_YZAXIS_G58]; break;
+				case 1: fXOffset = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_XPOS_2_FOR_YZAXIS_G58]; break;
+				}
+				break;
 			}
 
 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
-				fXPos = fBasePos + fTempOffset;
+				fXPos = fXBasePos + fXOffset;
 			} else {
-				fXPos = fBasePos - fTempOffset;
+				fXPos = fXBasePos - fXOffset;
 			}
 
-			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXPos, fYOffset );
+			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 X%.3f Y%.3f", fXPos, fYOffset[MeasureCount] );
+			step = 2610;
 		}
-		step = 2610;
+		else 
+		{
+			MeasureCount = 0;
+			step = 3000;
+		}
 		break;
 
 		SEND_CMD_MDA( step, 2610, 2620, szCommandBuffer_ )
-		MOVE_DNE_MDA( step, 2620, 2640 )
+			MOVE_DNE_MDA( step, 2620, 2640 )
 
 	case 2640:
 		{
@@ -7020,16 +8198,16 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 			} else {
 				fZPos = p->fParam[SAutoTeachMultiOrgParam::PARAM_V_ZPOS_FOR_ZAXIS_REVERSE];
 			}
-			
+
 			sprintf_s( szCommandBuffer_, 256, "G00 G90 G54 Z%.3f", fZPos );
 		}
 		step = 2650;
 		break;
 
 		SEND_CMD_MDA( step, 2650, 2660, szCommandBuffer_ ) 
-		MOVE_DNE_MDA( step, 2660, 2670 )
+			MOVE_DNE_MDA( step, 2660, 2670 )
 
-		// Z축 측정 
+			// Z축 측정 
 	case 2670:
 		{
 			double	fApproach = -0.01;
@@ -7059,15 +8237,20 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 	case 2690:
 		PAMotion->GET_MEASURE_RESULT();
 
-		fZOffset = TO_G54(pa::AXIS_Z, CPAAsyncComm::F_TEMP_MEASURE_RESULT);
+		fZOffset[MeasureCount] = TO_G54(pa::AXIS_Z, CPAAsyncComm::F_TEMP_MEASURE_RESULT);
 
-		strLog.Format( _T("z-axis result : %.5f"), fXOffset );
+		strLog.Format( _T("z-axis result (%d) : %.5f"), MeasureCount, fXOffset[MeasureCount] );
 		writeLog_AutoCal( strLog, TRUE );
 		step = 2700;
 		break;
 
 		SEND_CMD_MDA( step, 2700, 2710, "G00 G90 G53 Z0" )
-		MOVE_DNE_MDA( step, 2710, 3000 )
+			MOVE_DNE_MDA( step, 2710, 2720 )
+
+	case 2720:
+		MeasureCount += 1;
+		step = 2600;
+		break;
 
 		//////////////////////////////////////////////////////////////////////////
 		// 측정 결과를 hMeasure... 에 저장 
@@ -7075,17 +8258,24 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 	case 3000:
 		{
 			double fdX = 0.0;
-			double fdY = fYOffset - pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1];
+			double fdY = ((fYOffset[0] + fYOffset[1]) / 2.0) - pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][1];
 			if( pMultiOriginData->hMultiOrigin[coord_index].bReverseXY[objectno] == FALSE ) {
-				fdX = fXOffset - ( p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_BASEPOS_XAXIS] );
+				fdX = ((fXOffset[0] + fXOffset[1]) / 2.0) - ( p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_BASEPOS_XAXIS] );
 			} else {
-				fdX = fXOffset - ( p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_BASEPOS_XAXIS] * -1.0 );
+				fdX = ((fXOffset[0] + fXOffset[1]) / 2.0) - ( p->fParam[SAutoTeachMultiOrgParam::PARAM_V_MEASURE_BASEPOS_XAXIS] * -1.0 );
 			}
-			double fdZ = (fZOffset - ( fObjectDiameter / 2.0 )) - pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][2];
+			double fdZ = (((fZOffset[0] + fZOffset[1]) / 2.0) - ( fObjectDiameter / 2.0 )) - pMultiOriginData->hMultiOrigin[coord_index].fOffset[objectno][2];
 
 			strLog.Format( _T("x-offset = %.5f"), fdX ); writeLog_AutoCal( strLog, TRUE );
 			strLog.Format( _T("y-offset = %.5f"), fdY ); writeLog_AutoCal( strLog, TRUE );
 			strLog.Format( _T("z-offset = %.5f"), fdZ ); writeLog_AutoCal( strLog, TRUE );
+
+			//////////////////////////////////////////////////////////////////////////
+			// 측정 결과의 차를 저장한다 
+			pa::PPAStatus->GetThreadState()->fAutoTeach_MultiOrigin_Deviation[objectno][0] = fXOffset[0] - fXOffset[1];
+			pa::PPAStatus->GetThreadState()->fAutoTeach_MultiOrigin_Deviation[objectno][1] = fYOffset[0] - fYOffset[1];
+			pa::PPAStatus->GetThreadState()->fAutoTeach_MultiOrigin_Deviation[objectno][2] = fZOffset[0] - fZOffset[1];
+			//////////////////////////////////////////////////////////////////////////
 
 			//////////////////////////////////////////////////////////////////////////
 			//
@@ -7145,6 +8335,8 @@ BOOL pa::CPThread::measure_RoundBar( BOOL bResetStep, int coord_index, int coord
 
 	return (BOOL)( step == 0 ? TRUE : FALSE );
 }
+
+
 
 //////////////////////////////////////////////////////////////////////////
 //

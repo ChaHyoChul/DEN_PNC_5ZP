@@ -166,7 +166,8 @@ BOOL CSetupMultiOriginDlg::OnInitDialog()
 	//////////////////////////////////////////////////////////////////////////
 
 	fntButton_.CreateFont( 
-		17, 0,
+		//17, 0,
+		18, 0,
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -176,7 +177,8 @@ BOOL CSetupMultiOriginDlg::OnInitDialog()
 		DEFAULT_PITCH, _T("Arial") );
 
 	fntHolderList_.CreateFont( 
-		19, 0,
+		//19, 0,
+		24, 0,
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -231,7 +233,7 @@ BOOL CSetupMultiOriginDlg::OnInitDialog()
 	pDataListBox_ = new COptionDataListBox();
 	ASSERT( pDataListBox_ );
 	pDataListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pDataListBox_->SetFontSize( 0, 15 );
+	pDataListBox_->SetFontSize( 0, 16 );
 	pDataListBox_->SetItemHeight( 30 );
 	pDataListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pDataListBox_->SetID( IDC_STATIC_TABLE2 );
@@ -250,9 +252,10 @@ BOOL CSetupMultiOriginDlg::OnInitDialog()
 	((CStatic*)GetDlgItem(IDC_STATIC_HOLDER_SELECT_VAL))->SetFont(&fntHolderList_, FALSE);
 
 
-	lbHolderList_.AddString(_T("Holder 1"));
-	lbHolderList_.AddString(_T("Holder 2"));
-	lbHolderList_.AddString(_T("Holder 3"));
+// 	lbHolderList_.AddString(_T("Holder 1"));
+// 	lbHolderList_.AddString(_T("Holder 2"));
+// 	lbHolderList_.AddString(_T("Holder 3"));
+	lbHolderList_.SetFont(&fntHolderList_, FALSE);
 
 	//////////////////////////////////////////////////////////////////////////
 	// 데이터 업로드 
