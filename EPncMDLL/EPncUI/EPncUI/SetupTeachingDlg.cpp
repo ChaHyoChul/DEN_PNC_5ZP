@@ -1103,25 +1103,49 @@ void CSetupTeachingDlg::updateState_ManualButton()
 	}
 
 	// M28/M29 
+// 	static int PREV_M28_M29_STATE = -1;
+// 	int m28_m29_state = 0; 
+// 	int nType = 0;	// DRY:0, WET:1 
+// 	switch( pa::MODEL_INFO.GetM28Type() )
+// 	{
+// 	case pa::SModelInfo2::M28_TYPE_DRY: nType = 0; break;
+// 	case pa::SModelInfo2::M28_TYPE_WET: nType = 1; break;
+// 	case pa::SModelInfo2::M28_TYPE_SELECT: 
+// 		if( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 0 ) {
+// 			nType = 0;
+// 		} else {
+// 			nType = 1;
+// 		}
+// 		break;
+// 	}
+// 
+// 	if( nType == 0 ) {
+// 		m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal];
+// 	} else {
+// 		m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal];
+// 	}
+
 	static int PREV_M28_M29_STATE = -1;
-	int m28_m29_state = 0; 
+	int m28_m29_state = 0; //pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20042_VacuumPumpOnSignal];
 	int nType = 0;	// DRY:0, WET:1 
+
 	switch( pa::MODEL_INFO.GetM28Type() )
 	{
-	case pa::SModelInfo2::M28_TYPE_DRY: nType = 0; break;
-	case pa::SModelInfo2::M28_TYPE_WET: nType = 1; break;
+	case pa::SModelInfo2::M28_TYPE_WET: nType = 0; break;
+	case pa::SModelInfo2::M28_TYPE_DRY: nType = 1; break;
 	case pa::SModelInfo2::M28_TYPE_SELECT: 
 		if( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 0 ) {
-			nType = 0;
+			nType = 0;	// WET
 		} else {
-			nType = 1;
+			nType = 1;	// DRY
 		}
 		break;
 	}
+
 	if( nType == 0 ) {
-		m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal];
-	} else {
 		m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal];
+	} else {
+		m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal];
 	}
 
 	if( PREV_M28_M29_STATE != m28_m29_state ) {

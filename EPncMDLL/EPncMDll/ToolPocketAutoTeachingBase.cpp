@@ -183,11 +183,30 @@ BOOL pa::CToolPocketAutoTeachingBase::Run(BOOL bResetStep)
 		break;
 
 		// Z-Up
-		SEND_CMD_MDA(step, 100, 101, "G00 G90 G53, Z0")
+		SEND_CMD_MDA(step, 100, 101, "G00 G90 G53 Z0")
 		MOVE_DNE_MDA(step, 101, 102)
 
-		// Calc.
 	case 102:
+		sprintf_s( szCommand_, 256, "G00 G90 G53 X%.3f Y%.3f Z%.3f",
+			PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][pa::AXIS_X],
+			PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][pa::AXIS_Y],
+			0.0);
+		step = 103;
+		break;
+		SEND_CMD_MDA(step, 103, 104, szCommand_) 
+		MOVE_DNE_MDA(step, 104, 105)
+
+	case 105:
+		sprintf_s( szCommand_, 256, "G00 G90 G53 A%.3f B%.3f",
+			PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][pa::AXIS_A],
+			PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][pa::AXIS_B] );
+		step = 106;
+		break; 
+		SEND_CMD_MDA(step, 106, 107, szCommand_)
+		MOVE_DNE_MDA(step, 107, 108)
+
+		// Calc.
+	case 108:
 		calc_pocket_position();
 		step = 200;
 		break;
