@@ -12,13 +12,21 @@ pa::CToolPocketAutoTeaching5ZC2::~CToolPocketAutoTeaching5ZC2(void)
 void pa::CToolPocketAutoTeaching5ZC2::calc_pocket_position()
 {
 	SToolPocketAutoTeachingParam* p = pToolPocketAutoTeachingParam_;
-
+#ifdef _STANDARD_COORD_
+	double x1 = fMeasureResult_[0][0] * -1.0;
+	double y1 = fMeasureResult_[0][1] * -1.0;
+	double x2 = fMeasureResult_[1][0] * -1.0;
+	double y2 = fMeasureResult_[1][1] * -1.0;
+	double x3 = fMeasureResult_[2][0] * -1.0;
+	double y3 = fMeasureResult_[2][1] * -1.0;
+#else 
 	double x1 = fMeasureResult_[0][0];
 	double y1 = fMeasureResult_[0][1];
 	double x2 = fMeasureResult_[1][0];
 	double y2 = fMeasureResult_[1][1];
 	double x3 = fMeasureResult_[2][0];
 	double y3 = fMeasureResult_[2][1];
+#endif 
 
 	double p1, q1, p2, q2, p3, q3, p4, q4;
 	double ToolPoint[12][2];
@@ -81,6 +89,15 @@ void pa::CToolPocketAutoTeaching5ZC2::calc_pocket_position()
 
 	SensorPoint[0] = p4 + (c) * fcos + (-d) * fsin;
 	SensorPoint[1] = q4 - (c) * fsin + (-d) * fcos;
+
+#ifdef _STANDARD_COORD_ 
+	for (int i = 0; i<12; i++) {
+		ToolPoint[i][0] *= -1.0;
+		ToolPoint[i][1] *= -1.0;
+	}
+	SensorPoint[0] *= -1.0;
+	SensorPoint[1] *= -1.0;
+#endif
 
 	//////////////////////////////////////////////////////////////////////////
 	// 데이터 저장 및 다운로드 

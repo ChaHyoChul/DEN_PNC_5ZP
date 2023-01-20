@@ -559,13 +559,21 @@ void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedButtonStartStop()
 			pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[5] = ((CButton*)GetDlgItem(IDC_CHECK_ZAXIS_ORG_OFFSET))->GetCheck();
 			pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[6] = ((CButton*)GetDlgItem(IDC_CHECK_AB_DISTANCE))->GetCheck();
 
+#ifdef _STANDARD_COORD_
+			if (pa::MODEL_INFO.GetNumAxis() == 4 ) {
+				pa::PPAStatus->GetThreadState()->hAutoCal_RotateAxis = pa::AXIS_B;
+			} 
+			else {
+				pa::PPAStatus->GetThreadState()->hAutoCal_RotateAxis = pa::AXIS_A;
+			}
+#else 
 			if (pa::MODEL_INFO.GetNumAxis() == 4 ) {
 				pa::PPAStatus->GetThreadState()->hAutoCal_RotateAxis = pa::AXIS_A;
 			} 
 			else {
 				pa::PPAStatus->GetThreadState()->hAutoCal_RotateAxis = pa::AXIS_B;
 			}
-
+#endif 
 			PPNC_IPC_CLIENT->Start_AutoCal_CoordinateOffset();
 		}
 	}

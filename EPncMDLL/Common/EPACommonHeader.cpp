@@ -668,14 +668,42 @@ CString SAutoCalCoordinateOffsetParam::STR_PARAM_NAME[PARAM_NUM] =
 // 	PARAM_MOVESPEED_MEAS_BACKWORD,	// P603 : 측정 이동 속도 (후진)
 // 	PARAM_NUM
 // };
+#ifdef _STANDARD_COORD_
 CString SAutoCalCoordinateOffsetParam::STR_PARAM_NAME[PARAM_NUM] =
 {
 	CString( _T("DummyPosX") ),
 	CString( _T("DummyPosY") ),
-// 	CString( _T("MeasurePosX") ),
-// 	CString( _T("MeasurePosY") ),
-// 	CString( _T("MeasurePosA") ),
-// 	CString( _T("MeasurePosB") ),
+
+	CString( _T("XPosForBAxisMeasure") ),
+	CString( _T("YPosForAAxisMeasure") ),
+	CString( _T("XPosForXAxisMeasure") ),
+	CString( _T("YPosForYAxisMeasure") ),
+
+	CString( _T("APosForYAxisMeasure") ),
+	CString( _T("BPosForXAxisMeasure") ),
+
+	CString( _T("MeasurePosZ_AB0") ),
+	CString( _T("MeasurePosZ_An") ),
+	CString( _T("MeasurePosZ_Bn") ),
+	CString( _T("Tool_Number") ),
+	CString( _T("Tool_Diameter") ),
+	CString( _T("Measure_Count") ),
+	CString( _T("Disc_Thickness") ),
+	CString( _T("Z_Axis_1st_MaxDistance") ),
+	CString( _T("Z_Axis_2nd_MeasureOffset") ),
+	CString( _T("XY_MeasureOffset") ),
+	CString( _T("MoveSpeed_For_MeasurePosition") ),
+	CString( _T("MoveSpeed_For_MeasureForword") ),
+	CString( _T("MoveSpeed_For_MeasureBackword") )
+};
+
+#else 
+
+CString SAutoCalCoordinateOffsetParam::STR_PARAM_NAME[PARAM_NUM] =
+{
+	CString( _T("DummyPosX") ),
+	CString( _T("DummyPosY") ),
+
 	CString( _T("XPosForAAxisMeasure") ),
 	CString( _T("YPosForBAxisMeasure") ),
 	CString( _T("XPosForXAxisMeasure") ),
@@ -698,6 +726,7 @@ CString SAutoCalCoordinateOffsetParam::STR_PARAM_NAME[PARAM_NUM] =
 	CString( _T("MoveSpeed_For_MeasureForword") ),
 	CString( _T("MoveSpeed_For_MeasureBackword") )
 };
+#endif 
 
 BOOL SAutoCalCoordinateOffsetParam::Load( TCHAR* pFilePath, CString& strErrMsg )
 {

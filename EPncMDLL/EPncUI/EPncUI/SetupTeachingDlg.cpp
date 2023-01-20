@@ -403,6 +403,7 @@ BOOL CSetupTeachingDlg::OnInitDialog()
 	CDialogListPage::OnInitDialog();
 
 	((CButton*)GetDlgItem(IDC_BUTTON_SERVO_ONOFF))->ShowWindow(SW_HIDE);
+	initialize_JogButton();
 
 	brhBkgnd_.CreateSolidBrush( pa::CLR_SETUP_TEACHING );
 	brhEmoResetButton_.CreateSolidBrush( pa::CLR_BUTTON_EMO_RESET );
@@ -540,7 +541,6 @@ BOOL CSetupTeachingDlg::OnInitDialog()
 
 	initialize_PositionWnd();
 
-// 	initialize_JogButton();
 	bSaveToFileButtonState_[0] = bSaveToFileButtonState_[1] = bSaveToFileButtonState_[2] = TRUE;
 
 	isJogXP_ = FALSE;
@@ -800,6 +800,34 @@ void CSetupTeachingDlg::initialize_JogButton()
 // 		((CButton*)GetDlgItem(IDC_BUTTON_JOG_BM))->ShowWindow( SW_HIDE );
 // 		((CButton*)GetDlgItem(IDC_BUTTON_AB_JOG))->ShowWindow( SW_HIDE );
 // 	}
+
+#ifdef _STANDARD_COORD_
+	CRect rc[2];
+
+	// X축 Jog 버튼 위치 변경 
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_XP))->GetWindowRect(&rc[0]); ScreenToClient(&rc[0]);
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_XM))->GetWindowRect(&rc[1]); ScreenToClient(&rc[1]);
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_XP))->MoveWindow(&rc[1], FALSE);
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_XM))->MoveWindow(&rc[0], FALSE);
+
+	// Y축 Jog 버튼 위치 변경 
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_YP))->GetWindowRect(&rc[0]); ScreenToClient(&rc[0]);
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_YM))->GetWindowRect(&rc[1]); ScreenToClient(&rc[1]);
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_YP))->MoveWindow(&rc[1], FALSE);
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_YM))->MoveWindow(&rc[0], FALSE);
+
+	// A+/B+ Jog 버튼 위치 변경 
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_AP))->GetWindowRect(&rc[0]); ScreenToClient(&rc[0]);
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_BP))->GetWindowRect(&rc[1]); ScreenToClient(&rc[1]);
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_AP))->MoveWindow(&rc[1], FALSE);
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_BP))->MoveWindow(&rc[0], FALSE);
+
+	// A-/B- Jog 버튼 위치 변경 
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_AM))->GetWindowRect(&rc[0]); ScreenToClient(&rc[0]);
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_BM))->GetWindowRect(&rc[1]); ScreenToClient(&rc[1]);
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_AM))->MoveWindow(&rc[1], FALSE);
+	((CButton*)GetDlgItem(IDC_BUTTON_JOG_BM))->MoveWindow(&rc[0], FALSE);
+#endif 
 }
 
 void CSetupTeachingDlg::destroy_JogButton()

@@ -13,6 +13,15 @@ void pa::CToolPocketAutoTeaching5Z::calc_pocket_position()
 {
 	SToolPocketAutoTeachingParam* p = pToolPocketAutoTeachingParam_;
 
+#ifdef _STANDARD_COORD_
+	fMeasureResult_[0][0] *= -1.0;
+	fMeasureResult_[0][1] *= -1.0;
+	fMeasureResult_[1][0] *= -1.0;
+	fMeasureResult_[1][1] *= -1.0;
+	fMeasureResult_[2][0] *= -1.0;
+	fMeasureResult_[2][1] *= -1.0;
+#endif 
+
 	// 기준 위치 
 	hc3dutil::CVector	vtrToolPos[8];
 	hc3dutil::CVector	vtrSensor;
@@ -64,6 +73,15 @@ void pa::CToolPocketAutoTeaching5Z::calc_pocket_position()
 	vtrSensor = vtrOut;
 	vtrSensor.f_[0] = fToolPocketLT[0] - vtrSensor.f_[0];
 	vtrSensor.f_[1] = fToolPocketLT[1] - vtrSensor.f_[1];
+
+#ifdef _STANDARD_COORD_ 
+	for (int i = 0; i<8; i++) {
+		vtrToolPos[i].f_[0] *= -1.0;
+		vtrToolPos[i].f_[1] *= -1.0;
+	}
+	vtrSensor.f_[0] *= -1.0;
+	vtrSensor.f_[1] *= -1.0;
+#endif 
 
 	//////////////////////////////////////////////////////////////////////////
 	// 데이터 저장 및 다운로드. 디버깅 후 주석문 푼다  

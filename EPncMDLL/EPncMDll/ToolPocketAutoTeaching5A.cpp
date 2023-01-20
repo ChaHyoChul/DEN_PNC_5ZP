@@ -13,12 +13,21 @@ void pa::CToolPocketAutoTeaching5A::calc_pocket_position()
 {
 	SToolPocketAutoTeachingParam* p = pToolPocketAutoTeachingParam_;
 
+#ifdef _STANDARD_COORD_
+	double x1 = fMeasureResult_[0][0] * -1.0;
+	double y1 = fMeasureResult_[0][1] * -1.0;
+	double x2 = fMeasureResult_[1][0] * -1.0;
+	double y2 = fMeasureResult_[1][1] * -1.0;
+	double x3 = fMeasureResult_[2][0] * -1.0;
+	double y3 = fMeasureResult_[2][1] * -1.0;
+#else 
 	double x1 = fMeasureResult_[0][0];
 	double y1 = fMeasureResult_[0][1];
 	double x2 = fMeasureResult_[1][0];
 	double y2 = fMeasureResult_[1][1];
 	double x3 = fMeasureResult_[2][0];
 	double y3 = fMeasureResult_[2][1];
+#endif 
 
 	double p1, q1, p2, q2, p3, q3, p4, q4;
 	double ToolPoint[16][2];
@@ -67,6 +76,7 @@ void pa::CToolPocketAutoTeaching5A::calc_pocket_position()
 	ToolPoint[4][1] = q4 - (-a) * fsin + (-b+4*n) * fcos;
 	ToolPoint[5][0] = p4 + (-a) * fcos + (-b+5*n) * fsin;
 	ToolPoint[5][1] = q4 - (-a) * fsin + (-b+5*n) * fcos;
+
 	ToolPoint[6][0] = p4 + (-a-m) * fcos + (-b+n+10) * fsin;
 	ToolPoint[6][1] = q4 - (-a-m) * fsin + (-b+n+10) * fcos;
 	ToolPoint[7][0] = p4 + (-a-m) * fcos + (-b+2*n+10) * fsin;
@@ -75,6 +85,7 @@ void pa::CToolPocketAutoTeaching5A::calc_pocket_position()
 	ToolPoint[8][1] = q4 - (-a-m) * fsin + (-b+3*n+10) * fcos;
 	ToolPoint[9][0] = p4 + (-a-m) * fcos + (-b+4*n+10) * fsin;
 	ToolPoint[9][1] = q4 - (-a-m) * fsin + (-b+4*n+10) * fcos;
+
 	ToolPoint[10][0] = p4 + (-a-2*m) * fcos + (-b) * fsin;
 	ToolPoint[10][1] = q4 - (-a-2*m) * fsin + (-b) * fcos;
 	ToolPoint[11][0] = p4 + (-a-2*m) * fcos + (-b+n) * fsin;
@@ -89,6 +100,15 @@ void pa::CToolPocketAutoTeaching5A::calc_pocket_position()
 	ToolPoint[15][1] = q4 - (-a-2*m) * fsin + (-b+5*n) * fcos;
 	SensorPoint[0] = p4 + (-c) * fcos + (-d) * fsin;
 	SensorPoint[1] = q4 - (-c) * fsin + (-d) * fcos; 
+
+#ifdef _STANDARD_COORD_ 
+	for (int i = 0; i<16; i++) {
+		ToolPoint[i][0] *= -1.0;
+		ToolPoint[i][1] *= -1.0;
+	}
+	SensorPoint[0] *= -1.0;
+	SensorPoint[1] *= -1.0;
+#endif 
 
 	//////////////////////////////////////////////////////////////////////////
 	// 데이터 저장 및 다운로드 
