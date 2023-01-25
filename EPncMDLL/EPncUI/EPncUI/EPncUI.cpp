@@ -310,7 +310,9 @@ BOOL CEPncUIApp::InitInstance()
 															// Auto tool pocket teaching 종료 후 ready 위치로 이동 
 
 
-	P_VERSION = _T("DS-Upgrade-IR-005");					// Integration - Reverse - 005 버전 
+//	VERSION = _T("DS-Upgrade-IR-005");						// Integration - Reverse (Standard) - 005 버전 
+	P_VERSION = _T("DS-Upgrade-IN-005");					// Integration - Normal (RND) - 005 버전 
+
 
 	if( isRunningProgram() ) {
 		// TODO: is this fine to do?
