@@ -47,6 +47,8 @@ void CSetupOptionDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_CHECK_USING_AUTOLOADER_SENSOR, chkUsingAutoloaderSensor_);
 	DDX_Control(pDX, IDC_CHECK_USING_AIR_BLOW, chkUsingAutoloaderAirBlow_);
 	DDX_Control(pDX, IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT, btnFlowSensorStartTimeout_);
+	DDX_Control(pDX, IDC_CHECK_USE_MULTIPLE_READY_POS, chkUseMoreReadyPos_);
+	DDX_Control(pDX, IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING, chkConfirmBeforeMoving_);
 }
 
 void CSetupOptionDlg::StartPageWork()
@@ -111,10 +113,11 @@ void CSetupOptionDlg::updateState()
 	btnFlowSensorStartTimeout_.SetWindowText(strTemp);
 
 	chkInvalidNcCode_.SetCheck( pa::PSWConfig->GetConfigData()->bCheckInvalidNcCode );
-
 	chkNcFileTag_.SetCheck( pa::PSWConfig->GetConfigData()->bCheckNcFileTag );
-	
 	chkTransformCoord_.SetCheck( pa::PSWConfig->GetConfigData()->bTransformNcFile );
+
+	chkUseMoreReadyPos_.SetCheck( pa::PSWConfig->GetConfigData()->bUseMultipleReadyPos );	
+	chkConfirmBeforeMoving_.SetCheck( pa::PSWConfig->GetConfigData()->bConfirmBeforeMoving );	
 
 	chkUsingSpindleAirPurge_.SetCheck( pa::PSWConfig->GetConfigData()->bUsingSpindleAirPurge );
 	strTemp.Format(_T("%d"), pa::PSWConfig->GetConfigData()->nPurgeAirHoldTime);
@@ -165,6 +168,8 @@ BEGIN_MESSAGE_MAP(CSetupOptionDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_DOWNLOAD_TO_COLTROLLOR, &CSetupOptionDlg::OnBnClickedButtonDownloadToColtrollor)
 	ON_BN_CLICKED(IDC_BUTTON_LOAD_FROM_FILE, &CSetupOptionDlg::OnBnClickedButtonLoadFromFile)
 	ON_BN_CLICKED(IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT, &CSetupOptionDlg::OnBnClickedButtonFlowSensorStartTimeout)
+	ON_BN_CLICKED(IDC_CHECK_USE_MULTIPLE_READY_POS, &CSetupOptionDlg::OnBnClickedCheckUseMultipleReadyPos)
+	ON_BN_CLICKED(IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING, &CSetupOptionDlg::OnBnClickedCheckUseConfirmationBeforeMoving)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -326,6 +331,14 @@ BOOL CSetupOptionDlg::OnInitDialog()
 
 	((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->ShowWindow(SW_HIDE);
 
+
+	((CButton*)GetDlgItem(IDC_STATIC_READY_POSITIONS))->SetFont( &fntCheckBox_, TRUE );
+	((CButton*)GetDlgItem(IDC_CHECK_USE_MULTIPLE_READY_POS))->SetFont( &fntCheckBox_, TRUE );
+	((CButton*)GetDlgItem(IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING))->SetFont( &fntCheckBox_, TRUE );
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_STATIC_READY_POSITIONS), this, &recbutton, &CUIrectSO);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USE_MULTIPLE_READY_POS), this, &recbutton, &CUIrectSO);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING), this, &recbutton, &CUIrectSO);
+
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
 }
@@ -391,6 +404,9 @@ HBRUSH CSetupOptionDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 		case IDC_CHECK_TRANSFORM_COORDINATE:
 		case IDC_CHECK_USING_SPINDLE_AIR_PURGE:
 		case IDC_CHECK_USING_LOGGING:
+		case IDC_STATIC_READY_POSITIONS:
+		case IDC_CHECK_USE_MULTIPLE_READY_POS:
+		case IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING:
 			hbr = (HBRUSH)brhBkgnd_;
 			break;
 		case IDC_BUTTON_CLOSE:
@@ -556,6 +572,14 @@ BOOL CSetupOptionDlg::save_sw_config_data( CString& strErrMsg )
 	nTemp = chkTransformCoord_.GetCheck();
 	hIniFile.SetValue( strKeyName, _T("Check_TransformCoord"), (int)nTemp );
 	pa::PSWConfig->GetConfigData()->bTransformNcFile = nTemp == 0 ? FALSE : TRUE;
+
+	nTemp = chkUseMoreReadyPos_.GetCheck();
+	hIniFile.SetValue( strKeyName, _T("UseMultipleReadyPos"), (int)nTemp );
+	pa::PSWConfig->GetConfigData()->bUseMultipleReadyPos = nTemp == 0 ? FALSE : TRUE;
+
+	nTemp = chkConfirmBeforeMoving_.GetCheck();
+	hIniFile.SetValue( strKeyName, _T("ConfirmBeforeMoving"), (int)nTemp );
+	pa::PSWConfig->GetConfigData()->bConfirmBeforeMoving = nTemp == 0 ? FALSE : TRUE;
 
 	nTemp = chkUsingLogging_.GetCheck();
 	hIniFile.SetValue( strKeyName, _T("Using_Logging"), (int)nTemp );
@@ -730,6 +754,14 @@ BOOL CSetupOptionDlg::load_sw_config_data( CString& strErrMsg )
 	chkTransformCoord_.SetCheck( nTemp );
 	pa::PSWConfig->GetConfigData()->bTransformNcFile = nTemp==0 ? FALSE : TRUE;
 
+	hIniFile.GetValue( strKeyName, _T("UseMultipleReadyPos"), (int*)&nTemp );
+	chkUseMoreReadyPos_.SetCheck( nTemp );
+	pa::PSWConfig->GetConfigData()->bUseMultipleReadyPos = nTemp==0 ? FALSE : TRUE;
+
+	hIniFile.GetValue( strKeyName, _T("ConfirmBeforeMoving"), (int*)&nTemp );
+	chkConfirmBeforeMoving_.SetCheck( nTemp );
+	pa::PSWConfig->GetConfigData()->bConfirmBeforeMoving = nTemp==0 ? FALSE : TRUE;
+
 	// 
 	hIniFile.GetValue( strKeyName, _T("Using_Logging"), (int*)&nTemp );
 	chkUsingLogging_.SetCheck( nTemp );
@@ -857,6 +889,8 @@ void CSetupOptionDlg::updateControlState()
 		((CButton*)GetDlgItem(IDC_CHECK_INVALID_NC_CODE))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_NC_FILE_TAG))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->EnableWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_CHECK_USE_MULTIPLE_READY_POS))->EnableWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING))->EnableWindow( FALSE );
 		chkDemoMode_.EnableWindow( FALSE );
 		chkUsingFlowSensor_.EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_TIMEOUT))->EnableWindow( FALSE );
@@ -946,6 +980,8 @@ void CSetupOptionDlg::updateControlState()
 		((CButton*)GetDlgItem(IDC_CHECK_INVALID_NC_CODE))->EnableWindow( curr_state );
 		((CButton*)GetDlgItem(IDC_CHECK_NC_FILE_TAG))->EnableWindow( curr_state );
 		((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->EnableWindow( curr_state );
+		((CButton*)GetDlgItem(IDC_CHECK_USE_MULTIPLE_READY_POS))->EnableWindow( curr_state );
+		((CButton*)GetDlgItem(IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING))->EnableWindow( curr_state );
 
 		((CButton*)GetDlgItem(IDC_CHECK_USING_LOGGING))->EnableWindow( curr_state );
 
@@ -1353,4 +1389,30 @@ void CSetupOptionDlg::OnBnClickedButtonFlowSensorStartTimeout()
 		strTemp.Format( _T("%d"), nVal );
 		btnFlowSensorStartTimeout_.SetWindowText( strTemp );
 	}
+}
+
+void CSetupOptionDlg::OnBnClickedCheckUseMultipleReadyPos()
+{
+	BOOL b = chkUseMoreReadyPos_.GetCheck();
+
+	if( b ) {
+		chkUseMoreReadyPos_.SetCheck( TRUE );
+	} else {
+		chkUseMoreReadyPos_.SetCheck( FALSE );
+	}
+
+	UpdateData( FALSE );
+}
+
+void CSetupOptionDlg::OnBnClickedCheckUseConfirmationBeforeMoving()
+{
+	BOOL b = chkConfirmBeforeMoving_.GetCheck();
+
+	if( b ) {
+		chkConfirmBeforeMoving_.SetCheck( TRUE );
+	} else {
+		chkConfirmBeforeMoving_.SetCheck( FALSE );
+	}
+
+	UpdateData( FALSE );
 }

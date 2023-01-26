@@ -31,13 +31,14 @@ CImgButtonEx2::~CImgButtonEx2()
 {
 }
 
-BOOL CImgButtonEx2::Create( int nID, CWnd* pParentWnd, CRect& rect, CString strImageFilePath[IMAGE_NUM] )
+BOOL CImgButtonEx2::Create( int nID, CWnd* pParentWnd, CRect& rect, CString strImageFilePath[IMAGE_NUM], CString strDisplayName )
 {
 	nID_	= nID;
 
 	for( int i = 0; i<IMAGE_NUM; i++ ) {
 		strImageFilePath_[i] = strImageFilePath[i];
 	}
+	strDisplayName_ = strDisplayName;
 
 	return CWnd::Create( NULL, NULL, WS_VISIBLE|WS_CHILD, rect, pParentWnd, 0, NULL );
 }
@@ -72,7 +73,8 @@ int CImgButtonEx2::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 	for( int i = 0; i<IMAGE_NUM; i++ ) {
 		pCanvas_->GetCanvasCELayerMgr()->Add( FALSE, RGB(1, 1, 0) );
-		if( !strImageFilePath_[i].IsEmpty() ) {
+		if( !strImageFilePath_[i].IsEmpty() ) 
+		{
 			pCanvas_->GetCanvasCELayerMgr()->Get(i)->LoadImageFormFile( strImageFilePath_[i], CPoint(0, 0), CSize(rcWnd.Width(), rcWnd.Height()) );
 		}
 		pCanvas_->GetCanvasCELayerMgr()->Get(i)->SetIsDrawing( FALSE );

@@ -478,6 +478,15 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		pa::PAMotion->MoveReadyPos();
 		break;
 
+	case IPC_SUNCMD_MOVE_MANUAL:
+		{
+			int id = (int)cmd.param.sp.param[0]; 
+			strLog.Format(_T("IPC_SUNCMD_MOVE_MANUAL [%d]"), id);
+			writeLog_IPC(strLog);
+			pa::PAMotion->MoveManualButton(id);
+		}
+		break; 
+
 	case IPC_SUBCMD_SET_HOME_OFFSET:
 		strLog.Format( _T("IPC_SUBCMD_SET_HOME_OFFSET") );
 		writeLog_IPC( strLog );

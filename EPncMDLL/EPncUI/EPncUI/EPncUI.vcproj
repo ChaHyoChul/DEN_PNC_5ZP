@@ -249,6 +249,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\ImgButtonEx2Manual.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\ImgButtonEx2Run.cpp"
 				>
 			</File>
@@ -624,6 +628,10 @@
 			</File>
 			<File
 				RelativePath=".\ImgButtonEx2BlockGrip.h"
+				>
+			</File>
+			<File
+				RelativePath=".\ImgButtonEx2Manual.h"
 				>
 			</File>
 			<File

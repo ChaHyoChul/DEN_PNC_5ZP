@@ -47,6 +47,8 @@ CEPncUIDlg2::CEPncUIDlg2(CWnd* pParent /*=NULL*/)
 	}
 
 	NewPos = NULL;
+
+	bReadyPosButtonPressed_ = FALSE;
 }
 
 CEPncUIDlg2::~CEPncUIDlg2()
@@ -294,6 +296,37 @@ void CEPncUIDlg2::draw_MaxxLink_info()
 	CString strMaxxLink;
 	
 	((CStatic*)GetDlgItem(IDC_STATIC_MAXXLINK))->SetFont(&hFntMaxxLink_, TRUE);
+}
+
+// ManualButton.ini 파일에서 button의 이름을 읽어 리턴한다 
+void CEPncUIDlg2::getManualButtonInfo(int* pNumManualButton, CString* strButtonName)
+{
+	CCEIniFile iniFile;
+	CString strKeyName;
+	CString strDisplayName;
+
+	*pNumManualButton = 0;
+
+	if (iniFile.Open(MANUAL_BUTTON_INFO_FILEPATH))
+	{
+		// 버튼 개수를 읽는다 
+		iniFile.GetValue(_T("Common"), _T("Num"), (int*)pNumManualButton);
+
+		if (*pNumManualButton > 6) 
+		{
+			*pNumManualButton = 6;
+		}
+
+		// 버튼의 이름을 읽는다 
+		for (int i = 0; i<*pNumManualButton; i++)
+		{
+			strKeyName.Format(_T("Button-%02d"), i+1);
+			iniFile.GetValue(strKeyName, _T("DisplayName"), (CString*)&strDisplayName);
+			strButtonName[i]= strDisplayName;
+		}
+
+		iniFile.Close();
+	}
 }
 
 BOOL CEPncUIDlg2::OnInitDialog()
@@ -653,10 +686,13 @@ void CEPncUIDlg2::initialize_OperButtons()
 		IDC_BUTTON_V2_OPEN, IDC_BUTTON_V2_READY_POS, IDC_BUTTON_V2_TOOL, IDC_BUTTON_V2_TOOL_ERROR, IDC_BUTTON_V2_BLOCK,
 		IDC_BUTTON_V2_NCFILE_ADD, IDC_BUTTON_V2_NCFILE_DELETE, 
 		IDC_BUTTON_V2_NCFILE_UP, IDC_BUTTON_V2_NCFILE_DOWN,
-		IDC_BUTTON_V2_TOOL_COLLET, IDC_BUTTON_V2_TOOL_ATCDOOR, IDC_BUTTON_V2_TOOL_RETURN, IDC_BUTTON_V2_TOOL_SETUP,
-		IDC_BUTTON_V2_EXPAND, IDC_BUTTON_V2_COLLAPSE, IDC_BUTTON_V2_FLV_COPY_TO_USB,
-		IDC_BUTTON_V2_FLV_SELECT_ALL, IDC_BUTTON_V2_FLV_DESELECT_ALL,
-		IDC_BUTTON_V2_RESCAN_CASSETTE, IDC_BUTTON_V2_RETURN_ITEMS, IDC_BUTTON_MINIMIZE, IDC_BUTTON_CLOSE
+		IDC_BUTTON_V2_TOOL_COLLET, 
+		IDC_BUTTON_V2_TOOL_ATCDOOR, IDC_BUTTON_V2_TOOL_RETURN, IDC_BUTTON_V2_TOOL_SETUP,
+		IDC_BUTTON_V2_EXPAND, IDC_BUTTON_V2_COLLAPSE, 
+		IDC_BUTTON_V2_FLV_COPY_TO_USB, IDC_BUTTON_V2_FLV_SELECT_ALL, IDC_BUTTON_V2_FLV_DESELECT_ALL,
+		IDC_BUTTON_V2_RESCAN_CASSETTE, IDC_BUTTON_V2_RETURN_ITEMS, 
+		IDC_BUTTON_MINIMIZE, IDC_BUTTON_CLOSE, 
+		IDC_BUTTON_V2_READY_POS1, IDC_BUTTON_V2_READY_POS2, IDC_BUTTON_V2_READY_POS3, IDC_BUTTON_V2_READY_POS4, IDC_BUTTON_V2_READY_POS5, IDC_BUTTON_V2_READY_POS6
 	};
 
 	TCHAR	*pBtnImageFile[OPER_BTN_NUM][CImgButtonEx2::IMAGE_NUM] = 
@@ -731,9 +767,9 @@ void CEPncUIDlg2::initialize_OperButtons()
 			_T("btn_readyposition"),
 			_T("btn_readyposition_d"),
 			_T("btn_readyposition_p"),
-			_T(""),
-			_T(""),
-			_T(""),
+			_T("btn_readyposition_p"),
+			_T("btn_readyposition_d"),
+			_T("btn_readyposition"),
 			_T(""),
 			_T(""),
 		},
@@ -749,7 +785,7 @@ void CEPncUIDlg2::initialize_OperButtons()
 			_T(""),
 		},
 		{
-			// TOOL Error 
+			// TOOL Error				// PC 버전에 추가 
 			_T("btn_tool_error"),
 			_T("btn_tool_d"),
 			_T("btn_tool_error_p"),
@@ -956,6 +992,53 @@ void CEPncUIDlg2::initialize_OperButtons()
 			_T(""),
 			_T(""),
 		},
+
+		//////////////////////////////////////////////////////////////////////////
+		// Mamual Button 
+		//////////////////////////////////////////////////////////////////////////
+
+		{	// OPER_BTN_READY_POS1
+			// READY POSITION #1
+			_T("btn_manual_button"),
+			_T("btn_manual_button_d"),
+			_T("btn_manual_button_p"),
+			_T(""),_T(""),_T(""),_T(""),_T(""),
+		},
+		{	// OPER_BTN_READY_POS2
+			// READY POSITION #2
+			_T("btn_manual_button"),
+			_T("btn_manual_button_d"),
+			_T("btn_manual_button_p"),
+			_T(""),_T(""),_T(""),_T(""),_T(""),
+		},
+		{	// OPER_BTN_READY_POS3
+			// READY POSITION #3
+			_T("btn_manual_button"),
+			_T("btn_manual_button_d"),
+			_T("btn_manual_button_p"),
+			_T(""),_T(""),_T(""),_T(""),_T(""),
+		},
+		{	// OPER_BTN_READY_POS4
+			// READY POSITION #4
+			_T("btn_manual_button"),
+			_T("btn_manual_button_d"),
+			_T("btn_manual_button_p"),
+			_T(""),_T(""),_T(""),_T(""),_T(""),
+		},
+		{	// OPER_BTN_READY_POS5
+			// READY POSITION #5
+			_T("btn_manual_button"),
+			_T("btn_manual_button_d"),
+			_T("btn_manual_button_p"),
+			_T(""),_T(""),_T(""),_T(""),_T(""),
+		},
+		{	// OPER_BTN_READY_POS6
+			// READY POSITION #6
+			_T("btn_manual_button"),
+			_T("btn_manual_button_d"),
+			_T("btn_manual_button_p"),
+			_T(""),_T(""),_T(""),_T(""),_T(""),
+		}
 	};
 
 	if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_BLOCK ||
@@ -973,12 +1056,12 @@ void CEPncUIDlg2::initialize_OperButtons()
 
 	CRect	rcButtons[OPER_BTN_NUM];
 
-	for( int i = 0; i<OPER_BTN_NUM; i++ ) {
+	for( int i = 0; i<OPER_BTN_NUM; i++ ) 
+	{
 		CButton* pBtn = (CButton*)GetDlgItem(nID[i]);
 		pBtn->GetWindowRect( &rcButtons[i] );
 		ScreenToClient( &rcButtons[i] );
 		
-
 		int top=rcButtons[i].top;
 		int bottom=rcButtons[i].bottom;
 		int left=rcButtons[i].left;
@@ -993,7 +1076,8 @@ void CEPncUIDlg2::initialize_OperButtons()
 		pBtn->DestroyWindow();	
 	}
 	
-	for( int i = 0; i<OPER_BTN_NUM; i++ ) 
+	//for( int i = 0; i<OPER_BTN_NUM; i++ ) 
+	for (int i = 0; i<OPER_BTN_MANUAL_1; i++)
 	{
 		pOperButtonsEx_[i] = new CImgButtonEx2();
 
@@ -1002,11 +1086,34 @@ void CEPncUIDlg2::initialize_OperButtons()
 			strFilePath[j].Format( _T("%s\\%s.bmp"), pResourcePath_, pBtnImageFile[i][j] );
 		}
 
-		pOperButtonsEx_[i]->Create( i, this, rcButtons[i], strFilePath );
+		pOperButtonsEx_[i]->Create( i, this, rcButtons[i], strFilePath, _T("") );
 	}	
 
 	pOperButtonsEx_[OPER_BTN_COLLAPSE]->SetWindowPos( &wndTop, 224, 154, 0, 0, SWP_NOSIZE );
 	pOperButtonsEx_[OPER_BTN_COLLAPSE]->ShowWindow( SW_HIDE );
+
+	//////////////////////////////////////////////////////////////////////////
+	// Create Manual Buttons
+	CString strManualButtonName[10] = {_T(""), _T(""), _T(""), _T(""), _T(""), _T(""), _T(""), _T(""), _T(""), _T("") };
+	int nNumManualButton = 0;
+	int nIndexManualButton = 0;
+	getManualButtonInfo(&nNumManualButton, strManualButtonName);
+	nNumManualButton_ = nNumManualButton;
+
+	//for (int i = OPER_BTN_MANUAL_1; i <= OPER_BTN_MANUAL_6; i++)
+	for (int i = OPER_BTN_MANUAL_1; i < OPER_BTN_MANUAL_1 + nNumManualButton_; i++)
+	{
+		pOperButtonsEx_[i] = new CImgButtonEx2Manual(); 
+
+		CString strFilePath[CImgButtonEx2::IMAGE_NUM];
+		for (int j = 0; j<CImgButtonEx2::IMAGE_NUM; j++) 
+		{
+			strFilePath[j].Format( _T("%s\\%s.bmp"), pResourcePath_, pBtnImageFile[i][j] );
+		}
+
+		pOperButtonsEx_[i]->Create(i, this, rcButtons[i], strFilePath, strManualButtonName[nIndexManualButton++]);
+	} 
+	//////////////////////////////////////////////////////////////////////////
 
 	//////////////////////////////////////////////////////////////////////////
 	// VS로는 pixel 정확도가 안나온다.
@@ -1594,6 +1701,14 @@ LRESULT CEPncUIDlg2::OnImgButtonExClicked(WPARAM wparam, LPARAM lparam)
 		case OPER_BTN_READY_POS:
 			doButtonReadyPos();
 			break;
+		case OPER_BTN_MANUAL_1:
+		case OPER_BTN_MANUAL_2:
+		case OPER_BTN_MANUAL_3:
+		case OPER_BTN_MANUAL_4:
+		case OPER_BTN_MANUAL_5:
+		case OPER_BTN_MANUAL_6:
+			doButtonManual(nID-OPER_BTN_MANUAL_1);
+			break;
 		case OPER_BTN_TOOL:
 		case OPER_BTN_TOOL_ERROR:
 			doButtonTool();
@@ -2127,23 +2242,79 @@ bool CEPncUIDlg2::WaitForFileToOpen(DWORD dwTimeout)
 }
 
 
+// void CEPncUIDlg2::doButtonReadyPos()
+// {
+// 	//////////////////////////////////////////////////////////////////////////
+// 	// log 
+// 	writeLog( _T("move to ready position button click") );
+// 	//////////////////////////////////////////////////////////////////////////
+// 
+// 	CString strMsg;
+// 
+// 	strMsg.Format( _T("Do you want to move to ready position ?") );
+// 
+// 	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
+// 
+// 	CMsgDlg::EN_RET hRet = CMsgDlgThread::GetInstance()->Wait();
+// 
+// 	if( hRet == CMsgDlg::RET_CANCEL ) {
+// 		return ;
+// 	}
+// 
+// 	// AutoLoader 가 있는 장비의 경우, PNC ARM을 up 한다 
+// 	if( pa::PAutoLoader && pa::PAutoLoader->IsUsingAutoLoader() )
+// 	{
+// 		PPNC_IPC_CLIENT->XYS_Gripper_Up();
+// 		Sleep( 500 );
+// 		while( !theApp.MotionDone( TRUE ) ) {
+// 			Sleep( 500 );
+// 			if( pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR ) {
+// 				break;
+// 			}
+// 		}
+// 	}
+// 
+// 	//
+// 	PPNC_IPC_CLIENT->MoveReadyPosition();
+// }
+
 void CEPncUIDlg2::doButtonReadyPos()
 {
 	//////////////////////////////////////////////////////////////////////////
 	// log 
-	writeLog( _T("move to ready position button click") );
+	writeLog( _T("Ready Position button click") );
 	//////////////////////////////////////////////////////////////////////////
 
-	CString strMsg;
+	if( pa::PSWConfig->GetConfigData()->bUseMultipleReadyPos )
+	{
+		bReadyPosButtonPressed_ = !bReadyPosButtonPressed_;	// let the user choose the position
+	}
+	else
+	{
+		doButtonMoveReadyPos();
+		bReadyPosButtonPressed_ = FALSE;	//make sure the buttons dont appear
+	}
+}
 
-	strMsg.Format( _T("Do you want to move to ready position ?") );
+void CEPncUIDlg2::doButtonMoveReadyPos()
+{
+	//////////////////////////////////////////////////////////////////////////
+	// log 
+	writeLog( _T("move to ready position #1 button click") );
+	//////////////////////////////////////////////////////////////////////////
 
-	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
+	bReadyPosButtonPressed_ = FALSE;
 
-	CMsgDlg::EN_RET hRet = CMsgDlgThread::GetInstance()->Wait();
+	if(pa::PSWConfig->GetConfigData()->bConfirmBeforeMoving) {
+		CString strMsg;
+		strMsg.Format( _T("Do you want to move to ready position?") );
+		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
 
-	if( hRet == CMsgDlg::RET_CANCEL ) {
-		return ;
+		CMsgDlg::EN_RET hRet = CMsgDlgThread::GetInstance()->Wait();
+
+		if( hRet == CMsgDlg::RET_CANCEL ) {
+			return;
+		}
 	}
 
 	// AutoLoader 가 있는 장비의 경우, PNC ARM을 up 한다 
@@ -2159,8 +2330,44 @@ void CEPncUIDlg2::doButtonReadyPos()
 		}
 	}
 
-	//
 	PPNC_IPC_CLIENT->MoveReadyPosition();
+}
+
+void CEPncUIDlg2::doButtonManual(int id)
+{
+	//////////////////////////////////////////////////////////////////////////
+	// log 
+	writeLog( _T("move to ready position #1 button click") );
+	//////////////////////////////////////////////////////////////////////////
+
+	bReadyPosButtonPressed_ = FALSE;
+
+	if(pa::PSWConfig->GetConfigData()->bConfirmBeforeMoving) {
+		CString strMsg;
+		strMsg.Format( _T("Do you want to move to selected position ?") );
+		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
+
+		CMsgDlg::EN_RET hRet = CMsgDlgThread::GetInstance()->Wait();
+
+		if( hRet == CMsgDlg::RET_CANCEL ) {
+			return;
+		}
+	}
+
+	// AutoLoader 가 있는 장비의 경우, PNC ARM을 up 한다 
+	if( pa::PAutoLoader && pa::PAutoLoader->IsUsingAutoLoader() )
+	{
+		PPNC_IPC_CLIENT->XYS_Gripper_Up();
+		Sleep( 500 );
+		while( !theApp.MotionDone( TRUE ) ) {
+			Sleep( 500 );
+			if( pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR ) {
+				break;
+			}
+		}
+	}
+
+	PPNC_IPC_CLIENT->ProcManualButton(id);
 }
 
 void CEPncUIDlg2::doButtonTool()
@@ -2689,14 +2896,365 @@ LRESULT CEPncUIDlg2::OnAutoLoaderRefill(WPARAM wparam, LPARAM lparam)
 
 //////////////////////////////////////////////////////////////////////////
 
+// void CEPncUIDlg2::updateButtonState()
+// {
+// 	static int PREV_BTN_ENA[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1 };	// enable
+// 	static int PREV_BTN_BLK[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1 };	// blink
+// 	static int PREV_BTN_SEL[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1 };	// select
+// 	int btn_ena[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0 };
+// 	int btn_blk[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0 };
+// 	int btn_sel[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0 };
+// 
+// 	pa::EN_RUNMODE	hRunMode = pa::PPAStatus->GetThreadState()->hRunMode;
+// 	BOOL	bOriginComplete = pa::PPAStatus->GetThreadState()->bIsOriginComplete_;
+// 	BOOL	bIsReady = (pa::PPAStatus->GetPAStatus()->nRunStatus == pa::PA_RUN_STATUS_IDLE );
+// 	BOOL	bIsSpindleRun = (pa::PPAStatus->GetPAStatus()->nSpindleRun != 0);
+// 	int		nIndex = 0;
+// 
+// #ifdef _HAS_MACHINE_
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// EMO 버튼 
+// 		btn_ena[nIndex]	= 1;
+// 		btn_blk[nIndex] = ( hRunMode == pa::RUNMODE_ERROR ) ? 1 : 0; 
+// 		btn_sel[nIndex] = 0;
+// 		nIndex++;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// setup 버튼 
+// 		btn_ena[nIndex] = ( hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_ERROR ) ? 1 : 0;
+// 		btn_blk[nIndex] = 0;
+// 		btn_sel[nIndex] = 0;
+// 		nIndex++;
+// 
+// 		// File List View is open.
+// 		if ( pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) {
+// 			pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_HIDE );
+// 			pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_HIDE );
+// 			pOperButtonsEx_[OPER_BTN_STOP]->ShowWindow( SW_HIDE );
+// 
+// 			pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_HIDE );
+// 
+// 			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_HIDE );
+// 			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_HIDE );
+// 			pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->ShowWindow( SW_HIDE );
+// 			pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->ShowWindow( SW_HIDE );
+// 			pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->ShowWindow( SW_HIDE );
+// 			pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->ShowWindow( SW_HIDE );
+// 
+// 			pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_HIDE );
+// 			pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_HIDE );
+// 
+// 			((CStatic*)GetDlgItem(IDC_STATIC_PROGRESS_PERCENT))->ShowWindow( SW_HIDE );
+// 		} else {
+// 			pOperButtonsEx_[OPER_BTN_STOP]->ShowWindow( SW_SHOW );
+// 			pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_SHOW );
+// 			if (isToolError_ == TRUE)
+// 			{
+// 				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_HIDE );
+// 				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_SHOW );
+// 			}
+// 
+// 			else
+// 			{
+// 				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_SHOW );
+// 				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_HIDE );
+// 			}
+// 
+// 			((CStatic*)GetDlgItem(IDC_STATIC_PROGRESS_PERCENT))->ShowWindow( SW_SHOW );
+// 		}
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// 
+// 		if ( !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) {
+// 			if( hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_PAUSE || hRunMode == pa::RUNMODE_ERROR ) {
+// 				pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_SHOW );
+// 				pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_HIDE );
+// 			} else {
+// 				pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_SHOW );
+// 				pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_HIDE );
+// 			}
+// 		}
+// 		//////////////////////////////////////////////////////////////////////////
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// start 버튼:  
+// 		btn_ena[nIndex] = ( bOriginComplete && ( hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_PAUSE ) ) ? 1 : 0;
+// 		btn_blk[nIndex] = ( hRunMode == pa::RUNMODE_PAUSE ) ? 1 : 0;
+// 		btn_sel[nIndex] = 0;
+// 		nIndex++; 
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// pause 버튼 
+// 		btn_ena[nIndex] = ( bOriginComplete && ( /*hRunMode == pa::RUNMODE_TORUN ||*/ hRunMode == pa::RUNMODE_RUN ) ) ? 1 : 0;		
+// 		btn_blk[nIndex] = ( /*hRunMode == pa::RUNMODE_TORUN ||*/ hRunMode == pa::RUNMODE_RUN ) ? 1 : 0; 
+// 		btn_sel[nIndex] = 0;
+// 		nIndex++; 
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// stop 버튼 
+// 		btn_ena[nIndex] = ( bOriginComplete && ( hRunMode == pa::RUNMODE_TORUN || hRunMode == pa::RUNMODE_RUN || hRunMode == pa::RUNMODE_PAUSE ) ) ? 1 : 0;
+// 	//	btn_blk[nIndex] = 0;
+// 		btn_blk[nIndex] = ( hRunMode == pa::RUNMODE_TORUN ) ? 1 : 0;
+// 		btn_sel[nIndex] = 0;
+// 		nIndex++;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// open 버튼 
+// 		btn_ena[nIndex] = ( bOriginComplete && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+// 		btn_blk[nIndex] = 0;
+// 		btn_sel[nIndex] = ( pa::PNCFileMgr->GetCurrentWorkNCFileIndex() != -1 ) ? 1 : 0;
+// 		nIndex++; 
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// ready-pos 버튼 
+// 		if( bToolButtonPressed_ ) {
+// 			if( pOperButtonsEx_[OPER_BTN_READY_POS]->IsWindowVisible() == TRUE ) { pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_HIDE ); }
+// 		} else {
+// 			if( pOperButtonsEx_[OPER_BTN_READY_POS]->IsWindowVisible() == FALSE && !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_SHOW ); }
+// 		}
+// 		btn_ena[nIndex] = ( bOriginComplete && bIsReady && ( hRunMode == pa::RUNMODE_STOP ) );
+// 		btn_blk[nIndex] = 0;
+// 		btn_sel[nIndex] = 0;
+// 		nIndex++;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// tool 버튼 
+// 		btn_ena[nIndex] = ( bOriginComplete && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+// 		btn_blk[nIndex] = 0;
+// 		btn_sel[nIndex] = ( bToolButtonPressed_ == TRUE ) ? 1 : 0;
+// 		nIndex++;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// tool Error 버튼
+// 		btn_ena[nIndex] = ( bOriginComplete && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+// 		btn_blk[nIndex] = 0;
+// 		btn_sel[nIndex] = ( bToolButtonPressed_ == TRUE ) ? 1 : 0;
+// 		nIndex++;
+// 
+// 		// tool 버튼 전환
+// 		static BOOL PrevToolError = TRUE;
+// 		isToolError_ = FALSE;
+// 
+// 		for (int i = 0; i<pa::PUIToolPocketAutoTeaching->GetToolNum(); i++)
+// 		{
+// 			DWORD dwErrCode = pa::PTool->GetToolData(i+1)->dwErrCode;
+// 			if (dwErrCode != 0)
+// 			{
+// 				isToolError_ = TRUE;
+// 				break;
+// 			}
+// 		}
+// 
+// 		if (PrevToolError != isToolError_)
+// 		{
+// 			if (isToolError_)
+// 			{
+// 				PrevToolError = TRUE;
+// 				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow(SW_HIDE);
+// 				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_SHOW);
+// 			}
+// 			else
+// 			{
+// 				PrevToolError = FALSE;
+// 				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow(SW_SHOW);
+// 				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_HIDE);
+// 			}
+// 		}
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// block 버튼 
+// 		if( bToolButtonPressed_ ) {
+// 			if( pOperButtonsEx_[OPER_BTN_BLOCK]->IsWindowVisible() == TRUE ) { pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_HIDE ); }
+// 		} else {
+// 			if( pOperButtonsEx_[OPER_BTN_BLOCK]->IsWindowVisible() == FALSE && !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_SHOW ); }
+// 		}
+// 		//btn_ena[nIndex] = ( bOriginComplete && bIsReady && pa::PAutoLoader->IsUsingAutoLoader() && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+// 		btn_blk[nIndex] = 0;
+// 		btn_sel[nIndex] = 0;
+// 
+// 		if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE)
+// 		{
+// 			int nType = 0;	// 0:DRY, 1:WET
+// 			switch( pa::MODEL_INFO.GetM28Type() )
+// 			{
+// 			case pa::SModelInfo2::M28_TYPE_DRY: nType = 0; break;
+// 			case pa::SModelInfo2::M28_TYPE_WET: nType = 1; break;
+// 			case pa::SModelInfo2::M28_TYPE_SELECT: 
+// 				if( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 0 ) nType = 1;
+// 				else nType = 0;
+// 				break;
+// 			}
+// 
+// 			if( nType == 0 ) {
+// 				// DRY 
+// 				btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+// 				btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal] != FALSE ) ? 1 : 0;
+// 			} else {
+// 				// WET
+// 				btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+// 				btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal] != FALSE ) ? 1 : 0;
+// 			}
+// 		}
+// 		else
+// 		{
+// 			// BLOCK or DISK
+// 			btn_ena[nIndex] = (bOriginComplete && bIsReady && hRunMode==pa::RUNMODE_STOP) ? 1 : 0;
+// 			btn_sel[nIndex] = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip]==FALSE) ? 0 : 1;
+// 		}
+// 		nIndex++;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// file add 버튼 
+// 		btn_ena[nIndex] = ( bOriginComplete ) ? 1 : 0;
+// 		btn_blk[nIndex] = 0;
+// 		btn_sel[nIndex] = 0;
+// 		nIndex++;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// file delete 버튼 
+// 		btn_ena[nIndex] = ( bOriginComplete ) ? 1 : 0;
+// 		btn_blk[nIndex] = 0;
+// 		btn_sel[nIndex] = 0; 
+// 		nIndex++;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// file up 버튼 
+// 		btn_ena[nIndex] = ( bOriginComplete ) ? 1 : 0;
+// 		btn_blk[nIndex] = 0;
+// 		btn_sel[nIndex] = 0;
+// 		nIndex++;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// file down 버튼 
+// 		btn_ena[nIndex] = ( bOriginComplete ) ? 1 : 0;
+// 		btn_blk[nIndex] = 0;
+// 		btn_sel[nIndex] = 0;
+// 		nIndex++;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// Tool - Collet 
+// 		if( bToolButtonPressed_ ) 
+// 		{
+// 			if (!pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) {
+// 				if( !pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->ShowWindow( SW_SHOW ); }
+// 				if( !pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->ShowWindow( SW_SHOW ); }
+// 				if( !pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->ShowWindow( SW_SHOW ); }
+// 				if( !pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->ShowWindow( SW_SHOW ); }
+// 			}
+// 			//////////////////////////////////////////////////////////////////////////
+// 			// Tool -> Collet 
+// 			btn_ena[nIndex] = ( bOriginComplete && bIsReady && !bIsSpindleRun && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+// 			btn_sel[nIndex] = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp] != FALSE ) ? 0 : 1;
+// 			nIndex++;
+// 
+// 			//////////////////////////////////////////////////////////////////////////
+// 			// Tool -> ATC-Door
+// 			if (pa::MODEL_INFO.IsUsingATCDoor())
+// 			{
+// 				btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+// 				btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_] == TRUE ) ? 1 : 0;
+// 			}
+// 			else
+// 			{
+// 				btn_ena[nIndex] = 0;
+// 				btn_sel[nIndex] = 0; 
+// 			}
+// 			nIndex++;
+// 
+// 			//////////////////////////////////////////////////////////////////////////
+// 			// Tool -> Return 
+// 			int tool_no = pa::PPAStatus->GetPAStatus()->nCurrentToolNo; 
+// 			btn_ena[nIndex] = ( bOriginComplete && bIsReady && !bIsSpindleRun && hRunMode == pa::RUNMODE_STOP && tool_no != 0 ) ? 1 : 0;
+// 			nIndex++;
+// 
+// 			//////////////////////////////////////////////////////////////////////////
+// 			// Tool -> Setup
+// 			btn_ena[nIndex] = ( bOriginComplete && (hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_ERROR) ) ? 1 : 0;
+// 			nIndex++;
+// 		}
+// 		else 
+// 		{
+// 			if( pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->ShowWindow( SW_HIDE ); }
+// 			if( pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->ShowWindow( SW_HIDE ); }
+// 			if( pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->ShowWindow( SW_HIDE ); }
+// 			if( pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->ShowWindow( SW_HIDE ); }
+// 		}
+// 		//////////////////////////////////////////////////////////////////////////
+// 
+// #else // HAS_MACHINE 
+// 
+// 	for( int i = 0; i<OPER_BTN_NUM; i++ )
+// 	{
+// 		btn_ena[i] = 1;
+// 		btn_blk[i] = 0;
+// 		btn_sel[i] = 0;
+// 
+// 		//////////////////////////////////////////////////////////////////////////
+// 		// open 버튼 
+// 		btn_sel[OPER_BTN_OPEN] = ( pa::PNCFileMgr->GetCurrentWorkNCFileIndex() != -1 ) ? 1 : 0;
+// 	}
+// 
+// #endif // HAS_MACHINE
+// 
+// 	//////////////////////////////////////////////////////////////////////////
+// 	// 2017.06.19
+// 	// - DM200-5A 모델이고, 
+// 	// - Autoloader를 사용할 경우, NCFile Up/Down 버튼을 Disable 시킨다 
+// 	if ((pa::PAutoLoader && pa::PAutoLoader->IsUsingAutoLoader() == TRUE ) &&
+// 		(pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_DISK))
+// 	{
+// 		btn_ena[OPER_BTN_NCFILE_UP]		= 0;
+// 		btn_ena[OPER_BTN_NCIFLE_DOWN]	= 0;
+// 
+// 		pOperButtonsEx_[OPER_BTN_NCFILE_UP]->ShowWindow( SW_HIDE );
+// 		pOperButtonsEx_[OPER_BTN_NCIFLE_DOWN]->ShowWindow( SW_HIDE );
+// 
+// 		pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->ShowWindow( SW_SHOW );
+// 		pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->ShowWindow( SW_SHOW );
+// 
+// 		btn_ena[OPER_BTN_RESCAN_CASSETTE] = ( bOriginComplete && ( hRunMode == pa::RUNMODE_STOP ) ) ? 1 : 0;
+// 		btn_ena[OPER_BTN_RETURN_ITEMS] = ( bOriginComplete && ( hRunMode == pa::RUNMODE_STOP ) ) ? 1 : 0;
+// 	} 
+// 	else
+// 	{
+// 		btn_ena[OPER_BTN_RESCAN_CASSETTE] = 0;
+// 		btn_ena[OPER_BTN_RETURN_ITEMS] = 0;
+// 
+// 		pOperButtonsEx_[OPER_BTN_NCFILE_UP]->ShowWindow( SW_SHOW );
+// 		pOperButtonsEx_[OPER_BTN_NCIFLE_DOWN]->ShowWindow( SW_SHOW );
+// 		
+// 		pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->ShowWindow( SW_HIDE );
+// 		pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->ShowWindow( SW_HIDE );
+// 	}
+// 	//////////////////////////////////////////////////////////////////////////
+// 
+// 	//////////////////////////////////////////////////////////////////////////
+// 	for( int i = 0; i<OPER_BTN_NUM; i++ )
+// 	{
+// 		if( PREV_BTN_ENA[i] != btn_ena[i] ) {
+// 			PREV_BTN_ENA[i] = btn_ena[i];
+// 			pOperButtonsEx_[i]->SetEnable( btn_ena[i] );
+// 		}
+// 		if( PREV_BTN_BLK[i] != btn_blk[i] ) {
+// 			PREV_BTN_BLK[i] = btn_blk[i];
+// 			pOperButtonsEx_[i]->SetBlink( btn_blk[i] );
+// 		}
+// 		if( PREV_BTN_SEL[i] != btn_sel[i] ) {
+// 			PREV_BTN_SEL[i] = btn_sel[i];
+// 			pOperButtonsEx_[i]->SetSelect( btn_sel[i] );
+// 		}
+// 	}
+// }
+
 void CEPncUIDlg2::updateButtonState()
 {
-	static int PREV_BTN_ENA[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1 };	// enable
-	static int PREV_BTN_BLK[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1 };	// blink
-	static int PREV_BTN_SEL[OPER_BTN_NUM] = { -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1,  -1, -1, -1 };	// select
-	int btn_ena[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0 };
-	int btn_blk[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0 };
-	int btn_sel[OPER_BTN_NUM] = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0 };
+	static int PREV_BTN_ENA[OPER_BTN_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1 };	// enable
+	static int PREV_BTN_BLK[OPER_BTN_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1 };	// blink
+	static int PREV_BTN_SEL[OPER_BTN_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1 };	// select
+	int btn_ena[OPER_BTN_NUM] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0 };
+	int btn_blk[OPER_BTN_NUM] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0 };
+	int btn_sel[OPER_BTN_NUM] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0 };
 
 	pa::EN_RUNMODE	hRunMode = pa::PPAStatus->GetThreadState()->hRunMode;
 	BOOL	bOriginComplete = pa::PPAStatus->GetThreadState()->bIsOriginComplete_;
@@ -2706,274 +3264,360 @@ void CEPncUIDlg2::updateButtonState()
 
 #ifdef _HAS_MACHINE_
 
-		//////////////////////////////////////////////////////////////////////////
-		// EMO 버튼 
-		btn_ena[nIndex]	= 1;
-		btn_blk[nIndex] = ( hRunMode == pa::RUNMODE_ERROR ) ? 1 : 0; 
-		btn_sel[nIndex] = 0;
-		nIndex++;
+	//////////////////////////////////////////////////////////////////////////
+	// EMO 버튼 
+	btn_ena[OPER_BTN_EMO]	= 1;
+	btn_blk[OPER_BTN_EMO] = ( hRunMode == pa::RUNMODE_ERROR ) ? 1 : 0; 
+	btn_sel[OPER_BTN_EMO] = 0;
+	nIndex++;
 
-		//////////////////////////////////////////////////////////////////////////
-		// setup 버튼 
-		btn_ena[nIndex] = ( hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_ERROR ) ? 1 : 0;
-		btn_blk[nIndex] = 0;
-		btn_sel[nIndex] = 0;
-		nIndex++;
+	//////////////////////////////////////////////////////////////////////////
+	// setup 버튼 
+	btn_ena[OPER_BTN_SETUP] = ( hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_ERROR ) ? 1 : 0;
+	btn_blk[OPER_BTN_SETUP] = 0;
+	btn_sel[OPER_BTN_SETUP] = 0;
+	nIndex++;
 
-		// File List View is open.
-		if ( pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) {
-			pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_HIDE );
-			pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_HIDE );
-			pOperButtonsEx_[OPER_BTN_STOP]->ShowWindow( SW_HIDE );
+	// File List View is open.
+	if ( pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) {
+		pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_HIDE );
+		pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_HIDE );
+		pOperButtonsEx_[OPER_BTN_STOP]->ShowWindow( SW_HIDE );
 
-			pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_HIDE );
+		pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_HIDE );
 
+		pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_HIDE );
+		pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_HIDE );
+		pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->ShowWindow( SW_HIDE );
+		pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->ShowWindow( SW_HIDE );
+		pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->ShowWindow( SW_HIDE );
+		pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->ShowWindow( SW_HIDE );
+
+		pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_HIDE );
+		pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_HIDE );
+
+		((CStatic*)GetDlgItem(IDC_STATIC_PROGRESS_PERCENT))->ShowWindow( SW_HIDE );
+	} else {
+		pOperButtonsEx_[OPER_BTN_STOP]->ShowWindow( SW_SHOW );
+		pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_SHOW );
+		if (isToolError_ == TRUE)
+		{
 			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_HIDE );
+			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_SHOW );
+		}
+
+		else
+		{
+			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_SHOW );
 			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_HIDE );
-			pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->ShowWindow( SW_HIDE );
-			pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->ShowWindow( SW_HIDE );
-			pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->ShowWindow( SW_HIDE );
-			pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->ShowWindow( SW_HIDE );
+		}
 
-			pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_HIDE );
-			pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_HIDE );
+		((CStatic*)GetDlgItem(IDC_STATIC_PROGRESS_PERCENT))->ShowWindow( SW_SHOW );
+	}
 
-			((CStatic*)GetDlgItem(IDC_STATIC_PROGRESS_PERCENT))->ShowWindow( SW_HIDE );
+	//////////////////////////////////////////////////////////////////////////
+	// 
+	if ( !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) {
+		if( hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_PAUSE || hRunMode == pa::RUNMODE_ERROR ) {
+			pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_SHOW );
+			pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_HIDE );
 		} else {
-			pOperButtonsEx_[OPER_BTN_STOP]->ShowWindow( SW_SHOW );
-			pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_SHOW );
-			if (isToolError_ == TRUE)
-			{
-				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_HIDE );
-				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_SHOW );
-			}
-
-			else
-			{
-				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_SHOW );
-				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_HIDE );
-			}
-
-			((CStatic*)GetDlgItem(IDC_STATIC_PROGRESS_PERCENT))->ShowWindow( SW_SHOW );
+			pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_SHOW );
+			pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_HIDE );
 		}
+	}
+	//////////////////////////////////////////////////////////////////////////
 
-		//////////////////////////////////////////////////////////////////////////
-		// 
-		if ( !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) {
-			if( hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_PAUSE || hRunMode == pa::RUNMODE_ERROR ) {
-				pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_SHOW );
-				pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_HIDE );
-			} else {
-				pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_SHOW );
-				pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_HIDE );
-			}
-		}
-		//////////////////////////////////////////////////////////////////////////
+	//////////////////////////////////////////////////////////////////////////
+	// start 버튼:  
+	btn_ena[OPER_BTN_START] = ( bOriginComplete && ( hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_PAUSE ) ) ? 1 : 0;
+	btn_blk[OPER_BTN_START] = ( hRunMode == pa::RUNMODE_PAUSE ) ? 1 : 0;
+	btn_sel[OPER_BTN_START] = 0;
+	nIndex++; 
 
-		//////////////////////////////////////////////////////////////////////////
-		// start 버튼:  
-		btn_ena[nIndex] = ( bOriginComplete && ( hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_PAUSE ) ) ? 1 : 0;
-		btn_blk[nIndex] = ( hRunMode == pa::RUNMODE_PAUSE ) ? 1 : 0;
-		btn_sel[nIndex] = 0;
-		nIndex++; 
+	//////////////////////////////////////////////////////////////////////////
+	// pause 버튼 
+	btn_ena[OPER_BTN_PAUSE] = ( bOriginComplete && ( /*hRunMode == pa::RUNMODE_TORUN ||*/ hRunMode == pa::RUNMODE_RUN ) ) ? 1 : 0;		
+	btn_blk[OPER_BTN_PAUSE] = ( /*hRunMode == pa::RUNMODE_TORUN ||*/ hRunMode == pa::RUNMODE_RUN ) ? 1 : 0; 
+	btn_sel[OPER_BTN_PAUSE] = 0;
+	nIndex++; 
 
-		//////////////////////////////////////////////////////////////////////////
-		// pause 버튼 
-		btn_ena[nIndex] = ( bOriginComplete && ( /*hRunMode == pa::RUNMODE_TORUN ||*/ hRunMode == pa::RUNMODE_RUN ) ) ? 1 : 0;		
-		btn_blk[nIndex] = ( /*hRunMode == pa::RUNMODE_TORUN ||*/ hRunMode == pa::RUNMODE_RUN ) ? 1 : 0; 
-		btn_sel[nIndex] = 0;
-		nIndex++; 
-
-		//////////////////////////////////////////////////////////////////////////
-		// stop 버튼 
-		btn_ena[nIndex] = ( bOriginComplete && ( hRunMode == pa::RUNMODE_TORUN || hRunMode == pa::RUNMODE_RUN || hRunMode == pa::RUNMODE_PAUSE ) ) ? 1 : 0;
+	//////////////////////////////////////////////////////////////////////////
+	// stop 버튼 
+	btn_ena[OPER_BTN_STOP] = ( bOriginComplete && ( hRunMode == pa::RUNMODE_TORUN || hRunMode == pa::RUNMODE_RUN || hRunMode == pa::RUNMODE_PAUSE ) ) ? 1 : 0;
 	//	btn_blk[nIndex] = 0;
-		btn_blk[nIndex] = ( hRunMode == pa::RUNMODE_TORUN ) ? 1 : 0;
-		btn_sel[nIndex] = 0;
-		nIndex++;
+	btn_blk[OPER_BTN_STOP] = ( hRunMode == pa::RUNMODE_TORUN ) ? 1 : 0;
+	btn_sel[OPER_BTN_STOP] = 0;
+	nIndex++;
 
-		//////////////////////////////////////////////////////////////////////////
-		// open 버튼 
-		btn_ena[nIndex] = ( bOriginComplete && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-		btn_blk[nIndex] = 0;
-		btn_sel[nIndex] = ( pa::PNCFileMgr->GetCurrentWorkNCFileIndex() != -1 ) ? 1 : 0;
-		nIndex++; 
+	//////////////////////////////////////////////////////////////////////////
+	// open 버튼 
+	btn_ena[OPER_BTN_OPEN] = ( bOriginComplete && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+	btn_blk[OPER_BTN_OPEN] = 0;
+	btn_sel[OPER_BTN_OPEN] = ( pa::PNCFileMgr->GetCurrentWorkNCFileIndex() != -1 ) ? 1 : 0;
+	nIndex++; 
 
-		//////////////////////////////////////////////////////////////////////////
-		// ready-pos 버튼 
-		if( bToolButtonPressed_ ) {
-			if( pOperButtonsEx_[OPER_BTN_READY_POS]->IsWindowVisible() == TRUE ) { pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_HIDE ); }
-		} else {
-			if( pOperButtonsEx_[OPER_BTN_READY_POS]->IsWindowVisible() == FALSE && !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_SHOW ); }
-		}
-		btn_ena[nIndex] = ( bOriginComplete && bIsReady && ( hRunMode == pa::RUNMODE_STOP ) );
-		btn_blk[nIndex] = 0;
-		btn_sel[nIndex] = 0;
-		nIndex++;
+	//////////////////////////////////////////////////////////////////////////
+	// ready-pos 버튼 
+// 	if( bToolButtonPressed_ ) {
+// 		if( pOperButtonsEx_[OPER_BTN_READY_POS]->IsWindowVisible() == TRUE ) { pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_HIDE ); }
+// 	} else {
+// 		if( pOperButtonsEx_[OPER_BTN_READY_POS]->IsWindowVisible() == FALSE && !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_SHOW ); }
+// 	}
+// 	btn_ena[nIndex] = ( bOriginComplete && bIsReady && ( hRunMode == pa::RUNMODE_STOP ) );
+// 	btn_blk[nIndex] = 0;
+// 	btn_sel[nIndex] = 0;
+// 	nIndex++;
+	//////////////////////////////////////////////////////////////////////////
+	// ready-pos 버튼 OPER_BTN_READY_POS
+	if( bToolButtonPressed_ ) 
+	{
+		bReadyPosButtonPressed_ = FALSE;
+		if( pOperButtonsEx_[OPER_BTN_READY_POS]->IsWindowVisible() == TRUE ) { pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_HIDE ); }
 
-		//////////////////////////////////////////////////////////////////////////
-		// tool 버튼 
-		btn_ena[nIndex] = ( bOriginComplete && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-		btn_blk[nIndex] = 0;
-		btn_sel[nIndex] = ( bToolButtonPressed_ == TRUE ) ? 1 : 0;
-		nIndex++;
-
-		//////////////////////////////////////////////////////////////////////////
-		// tool Error 버튼
-		btn_ena[nIndex] = ( bOriginComplete && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-		btn_blk[nIndex] = 0;
-		btn_sel[nIndex] = ( bToolButtonPressed_ == TRUE ) ? 1 : 0;
-		nIndex++;
-
-		// tool 버튼 전환
-		static BOOL PrevToolError = TRUE;
-		isToolError_ = FALSE;
-
-		for (int i = 0; i<pa::PUIToolPocketAutoTeaching->GetToolNum(); i++)
+		for (int i = OPER_BTN_MANUAL_1; i < OPER_BTN_MANUAL_1 + nNumManualButton_; i++)
 		{
-			DWORD dwErrCode = pa::PTool->GetToolData(i+1)->dwErrCode;
-			if (dwErrCode != 0)
-			{
-				isToolError_ = TRUE;
-				break;
-			}
+			if (pOperButtonsEx_[i]->IsWindowVisible()) { pOperButtonsEx_[i]->ShowWindow(SW_SHOW); }
 		}
 
-		if (PrevToolError != isToolError_)
+		// show Open button
+		if( !pOperButtonsEx_[OPER_BTN_OPEN]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_SHOW ); }
+	} 
+	else 
+	{
+		if( pOperButtonsEx_[OPER_BTN_READY_POS]->IsWindowVisible() == FALSE ) { pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_SHOW ); }
+	}
+
+// #ifdef _DEBUG
+// 	btn_ena[OPER_BTN_READY_POS] = 1;
+// #else
+	btn_ena[OPER_BTN_READY_POS] = ( bOriginComplete && bIsReady && ( hRunMode == pa::RUNMODE_STOP ) );
+/*#endif*/
+	btn_blk[OPER_BTN_READY_POS] = 0;
+	btn_sel[OPER_BTN_READY_POS] = ( bReadyPosButtonPressed_ == TRUE ) ? 1 : 0;
+	nIndex++;
+
+	bReadyPosButtonPressed_ = TRUE;
+	//////////////////////////////////////////////////////////////////////////
+	// Ready position #1,2 buttons 
+	if( bReadyPosButtonPressed_ ) 
+	{
+		if( pOperButtonsEx_[OPER_BTN_OPEN]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_HIDE ); }
+		if( pOperButtonsEx_[OPER_BTN_TOOL]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_HIDE ); }
+		if( pOperButtonsEx_[OPER_BTN_BLOCK]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_HIDE ); }
+		for (int i = OPER_BTN_MANUAL_1; i < OPER_BTN_MANUAL_1 + nNumManualButton_; i++)
 		{
-			if (isToolError_)
-			{
-				PrevToolError = TRUE;
-				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow(SW_HIDE);
-				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_SHOW);
-			}
-			else
-			{
-				PrevToolError = FALSE;
-				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow(SW_SHOW);
-				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_HIDE);
-			}
+			if (!pOperButtonsEx_[i]->IsWindowVisible()) { pOperButtonsEx_[i]->ShowWindow(SW_SHOW); }
+		}
+
+// #ifdef _DEBUG
+// 		for (int i = OPER_BTN_MANUAL_1; i < OPER_BTN_MANUAL_1 + nNumManualButton_; i++) { btn_ena[i] = 1; }
+// #else
+		for (int i = OPER_BTN_MANUAL_1; i < OPER_BTN_MANUAL_1 + nNumManualButton_; i++) 
+		{ 
+			btn_ena[i] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+		}
+// #endif
+		for (int i = OPER_BTN_MANUAL_1; i < OPER_BTN_MANUAL_1 + nNumManualButton_; i++)
+		{
+			btn_blk[i] = 0;
+			btn_sel[i] = 0;
 		}
 
 		//////////////////////////////////////////////////////////////////////////
-		// block 버튼 
-		if( bToolButtonPressed_ ) {
-			if( pOperButtonsEx_[OPER_BTN_BLOCK]->IsWindowVisible() == TRUE ) { pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_HIDE ); }
-		} else {
-			if( pOperButtonsEx_[OPER_BTN_BLOCK]->IsWindowVisible() == FALSE && !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_SHOW ); }
-		}
-		//btn_ena[nIndex] = ( bOriginComplete && bIsReady && pa::PAutoLoader->IsUsingAutoLoader() && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-		btn_blk[nIndex] = 0;
-		btn_sel[nIndex] = 0;
-
-		if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE)
+		// Position #1 OPER_BTN_READY_POS1
+		nIndex++;
+		//////////////////////////////////////////////////////////////////////////
+		// Position #2 OPER_BTN_READY_POS2
+		nIndex++;
+		//////////////////////////////////////////////////////////////////////////
+		// Position #3 OPER_BTN_READY_POS3
+		nIndex++;
+		//////////////////////////////////////////////////////////////////////////
+		// Position #4 OPER_BTN_READY_POS4
+		nIndex++;
+	}
+	else 
+	{
+		for (int i = OPER_BTN_MANUAL_1; i < OPER_BTN_MANUAL_1 + nNumManualButton_; i++) 
 		{
-			int nType = 0;	// 0:DRY, 1:WET
-			switch( pa::MODEL_INFO.GetM28Type() )
-			{
-			case pa::SModelInfo2::M28_TYPE_DRY: nType = 0; break;
-			case pa::SModelInfo2::M28_TYPE_WET: nType = 1; break;
-			case pa::SModelInfo2::M28_TYPE_SELECT: 
-				if( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 0 ) nType = 1;
-				else nType = 0;
-				break;
-			}
+			if( pOperButtonsEx_[i]->IsWindowVisible() ) { pOperButtonsEx_[i]->ShowWindow( SW_HIDE ); }
+		}
 
-			if( nType == 0 ) {
-				// DRY 
-				btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-				btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal] != FALSE ) ? 1 : 0;
-			} else {
-				// WET
-				btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-				btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal] != FALSE ) ? 1 : 0;
-			}
+		if( !pOperButtonsEx_[OPER_BTN_OPEN]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_SHOW ); }
+		if( !pOperButtonsEx_[OPER_BTN_TOOL]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_SHOW ); }
+		if( !pOperButtonsEx_[OPER_BTN_BLOCK]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_SHOW ); }
+	}
+	//////////////////////////////////////////////////////////////////////////
+
+	//////////////////////////////////////////////////////////////////////////
+	// tool 버튼 
+	btn_ena[OPER_BTN_TOOL] = ( bOriginComplete && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+	btn_blk[OPER_BTN_TOOL] = 0;
+	btn_sel[OPER_BTN_TOOL] = ( bToolButtonPressed_ == TRUE ) ? 1 : 0;
+	nIndex++;
+
+	//////////////////////////////////////////////////////////////////////////
+	// tool Error 버튼
+	btn_ena[OPER_BTN_TOOL_ERROR] = ( bOriginComplete && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+	btn_blk[OPER_BTN_TOOL_ERROR] = 0;
+	btn_sel[OPER_BTN_TOOL_ERROR] = ( bToolButtonPressed_ == TRUE ) ? 1 : 0;
+	nIndex++;
+
+	// tool 버튼 전환
+	static BOOL PrevToolError = TRUE;
+	isToolError_ = FALSE;
+
+	for (int i = 0; i<pa::PUIToolPocketAutoTeaching->GetToolNum(); i++)
+	{
+		DWORD dwErrCode = pa::PTool->GetToolData(i+1)->dwErrCode;
+		if (dwErrCode != 0)
+		{
+			isToolError_ = TRUE;
+			break;
+		}
+	}
+
+	if (PrevToolError != isToolError_)
+	{
+		PrevToolError = isToolError_;
+		if (isToolError_)
+		{
+			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow(SW_HIDE);
+			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_SHOW);
 		}
 		else
 		{
-			// BLOCK or DISK
-			btn_ena[nIndex] = (bOriginComplete && bIsReady && hRunMode==pa::RUNMODE_STOP) ? 1 : 0;
-			btn_sel[nIndex] = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip]==FALSE) ? 0 : 1;
+			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow(SW_SHOW);
+			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_HIDE);
 		}
-		nIndex++;
+	}
 
-		//////////////////////////////////////////////////////////////////////////
-		// file add 버튼 
-		btn_ena[nIndex] = ( bOriginComplete ) ? 1 : 0;
-		btn_blk[nIndex] = 0;
-		btn_sel[nIndex] = 0;
-		nIndex++;
+	//////////////////////////////////////////////////////////////////////////
+	// block 버튼 
+	if( bToolButtonPressed_ || bReadyPosButtonPressed_ ) {
+		if( pOperButtonsEx_[OPER_BTN_BLOCK]->IsWindowVisible() == TRUE ) { pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_HIDE ); }
+	} else {
+		if( pOperButtonsEx_[OPER_BTN_BLOCK]->IsWindowVisible() == FALSE && !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_SHOW ); }
+	}
+	//btn_ena[nIndex] = ( bOriginComplete && bIsReady && pa::PAutoLoader->IsUsingAutoLoader() && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+	btn_blk[OPER_BTN_BLOCK] = 0;
+	btn_sel[OPER_BTN_BLOCK] = 0;
 
-		//////////////////////////////////////////////////////////////////////////
-		// file delete 버튼 
-		btn_ena[nIndex] = ( bOriginComplete ) ? 1 : 0;
-		btn_blk[nIndex] = 0;
-		btn_sel[nIndex] = 0; 
-		nIndex++;
-
-		//////////////////////////////////////////////////////////////////////////
-		// file up 버튼 
-		btn_ena[nIndex] = ( bOriginComplete ) ? 1 : 0;
-		btn_blk[nIndex] = 0;
-		btn_sel[nIndex] = 0;
-		nIndex++;
-
-		//////////////////////////////////////////////////////////////////////////
-		// file down 버튼 
-		btn_ena[nIndex] = ( bOriginComplete ) ? 1 : 0;
-		btn_blk[nIndex] = 0;
-		btn_sel[nIndex] = 0;
-		nIndex++;
-
-		//////////////////////////////////////////////////////////////////////////
-		// Tool - Collet 
-		if( bToolButtonPressed_ ) 
+	if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE)
+	{
+		int nType = 0;	// 0:DRY, 1:WET
+		switch( pa::MODEL_INFO.GetM28Type() )
 		{
-			if (!pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) {
-				if( !pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->ShowWindow( SW_SHOW ); }
-				if( !pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->ShowWindow( SW_SHOW ); }
-				if( !pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->ShowWindow( SW_SHOW ); }
-				if( !pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->ShowWindow( SW_SHOW ); }
-			}
-			//////////////////////////////////////////////////////////////////////////
-			// Tool -> Collet 
-			btn_ena[nIndex] = ( bOriginComplete && bIsReady && !bIsSpindleRun && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-			btn_sel[nIndex] = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp] != FALSE ) ? 0 : 1;
-			nIndex++;
-
-			//////////////////////////////////////////////////////////////////////////
-			// Tool -> ATC-Door
-			if (pa::MODEL_INFO.IsUsingATCDoor())
-			{
-				btn_ena[nIndex] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-				btn_sel[nIndex] = ( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_] == TRUE ) ? 1 : 0;
-			}
-			else
-			{
-				btn_ena[nIndex] = 0;
-				btn_sel[nIndex] = 0; 
-			}
-			nIndex++;
-
-			//////////////////////////////////////////////////////////////////////////
-			// Tool -> Return 
-			int tool_no = pa::PPAStatus->GetPAStatus()->nCurrentToolNo; 
-			btn_ena[nIndex] = ( bOriginComplete && bIsReady && !bIsSpindleRun && hRunMode == pa::RUNMODE_STOP && tool_no != 0 ) ? 1 : 0;
-			nIndex++;
-
-			//////////////////////////////////////////////////////////////////////////
-			// Tool -> Setup
-			btn_ena[nIndex] = ( bOriginComplete && (hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_ERROR) ) ? 1 : 0;
-			nIndex++;
+		case pa::SModelInfo2::M28_TYPE_DRY: nType = 0; break;
+		case pa::SModelInfo2::M28_TYPE_WET: nType = 1; break;
+		case pa::SModelInfo2::M28_TYPE_SELECT: 
+			if( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 0 ) nType = 1;
+			else nType = 0;
+			break;
 		}
-		else 
-		{
-			if( pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->ShowWindow( SW_HIDE ); }
-			if( pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->ShowWindow( SW_HIDE ); }
-			if( pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->ShowWindow( SW_HIDE ); }
-			if( pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->ShowWindow( SW_HIDE ); }
+
+		if( nType == 0 ) {
+			// DRY 
+			btn_ena[OPER_BTN_BLOCK] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+			btn_sel[OPER_BTN_BLOCK] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal] != FALSE ) ? 1 : 0;
+		} else {
+			// WET
+			btn_ena[OPER_BTN_BLOCK] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+			btn_sel[OPER_BTN_BLOCK] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal] != FALSE ) ? 1 : 0;
 		}
+	}
+	else
+	{
+		// BLOCK or DISK
+		btn_ena[OPER_BTN_BLOCK] = (bOriginComplete && bIsReady && hRunMode==pa::RUNMODE_STOP) ? 1 : 0;
+		btn_sel[OPER_BTN_BLOCK] = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip]==FALSE) ? 0 : 1;
+	}
+	nIndex++;
+
+	//////////////////////////////////////////////////////////////////////////
+	// file add 버튼 
+	btn_ena[OPER_BTN_NCFILE_ADD] = ( bOriginComplete ) ? 1 : 0;
+	btn_blk[OPER_BTN_NCFILE_ADD] = 0;
+	btn_sel[OPER_BTN_NCFILE_ADD] = 0;
+	nIndex++;
+
+	//////////////////////////////////////////////////////////////////////////
+	// file delete 버튼 
+	btn_ena[OPER_BTN_NCFILE_DELETE] = ( bOriginComplete ) ? 1 : 0;
+	btn_blk[OPER_BTN_NCFILE_DELETE] = 0;
+	btn_sel[OPER_BTN_NCFILE_DELETE] = 0; 
+	nIndex++;
+
+	//////////////////////////////////////////////////////////////////////////
+	// file up 버튼 
+	btn_ena[OPER_BTN_NCFILE_UP] = ( bOriginComplete ) ? 1 : 0;
+	btn_blk[OPER_BTN_NCFILE_UP] = 0;
+	btn_sel[OPER_BTN_NCFILE_UP] = 0;
+	nIndex++;
+
+	//////////////////////////////////////////////////////////////////////////
+	// file down 버튼 
+	btn_ena[OPER_BTN_NCIFLE_DOWN] = ( bOriginComplete ) ? 1 : 0;
+	btn_blk[OPER_BTN_NCIFLE_DOWN] = 0;
+	btn_sel[OPER_BTN_NCIFLE_DOWN] = 0;
+	nIndex++;
+
+	// 
+	for( int i = OPER_BTN_TOOL_COLLET; i<OPER_BTN_NUM; i++ )
+	{
+		btn_ena[i] = 1;
+		btn_blk[i] = 0;
+		btn_sel[i] = 0;
+	}
+
+	//////////////////////////////////////////////////////////////////////////
+	// Tool - Collet 
+	if( bToolButtonPressed_ ) 
+	{
+		if( !pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->ShowWindow( SW_SHOW ); }
+		if( !pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->ShowWindow( SW_SHOW ); }
+		if( !pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->ShowWindow( SW_SHOW ); }
+		if( !pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->ShowWindow( SW_SHOW ); }
 		//////////////////////////////////////////////////////////////////////////
+		// Tool -> Collet 
+		btn_ena[OPER_BTN_TOOL_COLLET] = ( bOriginComplete && bIsReady && !bIsSpindleRun && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+		btn_sel[OPER_BTN_TOOL_COLLET] = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp] != FALSE ) ? 0 : 1;
+		nIndex++;
+
+		//////////////////////////////////////////////////////////////////////////
+		// Tool -> ATC-Door
+		if (pa::MODEL_INFO.IsUsingATCDoor())
+		{
+			btn_ena[OPER_BTN_TOOL_ATCDOOR] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+			btn_sel[OPER_BTN_TOOL_ATCDOOR] = ( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_] == TRUE ) ? 1 : 0;
+		}
+		else
+		{
+			btn_ena[OPER_BTN_TOOL_ATCDOOR] = 0;
+			btn_sel[OPER_BTN_TOOL_ATCDOOR] = 0; 
+		}
+		nIndex++;
+
+		//////////////////////////////////////////////////////////////////////////
+		// Tool -> Return 
+		int tool_no = pa::PPAStatus->GetPAStatus()->nCurrentToolNo; 
+		btn_ena[OPER_BTN_TOOL_RETURN] = ( bOriginComplete && bIsReady && !bIsSpindleRun && hRunMode == pa::RUNMODE_STOP && tool_no != 0 ) ? 1 : 0;
+		nIndex++;
+
+		//////////////////////////////////////////////////////////////////////////
+		// Tool -> Setup
+		btn_ena[OPER_BTN_TOOL_SETUP] = ( bOriginComplete && (hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_ERROR) ) ? 1 : 0;
+		nIndex++;
+	}
+	else 
+	{
+		if( pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->ShowWindow( SW_HIDE ); }
+		if( pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->ShowWindow( SW_HIDE ); }
+		if( pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->ShowWindow( SW_HIDE ); }
+		if( pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->ShowWindow( SW_HIDE ); }
+	}
+	//////////////////////////////////////////////////////////////////////////
 
 #else // HAS_MACHINE 
 
@@ -3016,7 +3660,7 @@ void CEPncUIDlg2::updateButtonState()
 
 		pOperButtonsEx_[OPER_BTN_NCFILE_UP]->ShowWindow( SW_SHOW );
 		pOperButtonsEx_[OPER_BTN_NCIFLE_DOWN]->ShowWindow( SW_SHOW );
-		
+
 		pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->ShowWindow( SW_HIDE );
 		pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->ShowWindow( SW_HIDE );
 	}
@@ -3913,3 +4557,4 @@ void CEPncUIDlg2::OnWindowPosChanging(WINDOWPOS FAR* lpwndpos)
 	lpwndpos->flags |= SWP_NOMOVE; 
 	CDialog::OnWindowPosChanging(lpwndpos); 
 } 
+

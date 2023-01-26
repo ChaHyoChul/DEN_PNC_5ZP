@@ -475,7 +475,7 @@ void CEPncUIDlg::initialize_OperButtons()
 			strFilePath[j].Format( _T("%s\\%s.bmp"), pResourcePath_, pBtnImageFile[i][j] );
 		}
 
-		pOperButtonsEx_[i]->Create( i, this, rcButtons[i], strFilePath );
+		pOperButtonsEx_[i]->Create( i, this, rcButtons[i], strFilePath, _T("") );
 	}	
 }
 

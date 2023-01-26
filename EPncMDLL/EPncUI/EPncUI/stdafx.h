@@ -96,6 +96,7 @@
 #include "ImgButtonEx2Run.h"
 #include "ImgButtonEx2BlockGrip.h"
 #include "ImgButtonEx2ToolClamp.h"
+#include "ImgButtonEx2Manual.h"
 
 #include "JogButton.h"
 #include "NotifyButton.h"

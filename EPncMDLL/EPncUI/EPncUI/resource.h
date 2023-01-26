@@ -344,7 +344,9 @@
 #define IDC_BUTTON_FLOW_SENSOR_TIMEOUT2 1225
 #define IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT 1225
 #define IDC_STATIC_TE_1                 1226
+#define IDC_CHECK_MACHINE_ID            1226
 #define IDC_STATIC_TE_2                 1227
+#define IDC_STATIC_READY_POSITIONS      1227
 #define IDC_STATIC_TE_3                 1228
 #define IDC_BUTTON_M28                  1228
 #define IDC_STATIC_TE_4                 1229
@@ -716,7 +718,15 @@
 #define IDC_STATIC_HOLDER_LIST          1482
 #define IDC_BUTTON_SELECT_HOLDER        1483
 #define IDC_STATIC_HOLDER_SELECT_TITLE  1484
+#define IDC_CHECK_USE_MULTIPLE_READY_POS 1484
 #define IDC_STATIC_HOLDER_SELECT_VAL    1485
+#define IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING 1485
+#define IDC_BUTTON_V2_READY_POS1        1485
+#define IDC_BUTTON_V2_READY_POS2        1486
+#define IDC_BUTTON_V2_READY_POS3        1487
+#define IDC_BUTTON_V2_READY_POS4        1488
+#define IDC_BUTTON_V2_READY_POS5        1489
+#define IDC_BUTTON_V2_READY_POS6        1490
 
 // Next default values for new objects
 // 
@@ -724,7 +734,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        183
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1484
+#define _APS_NEXT_CONTROL_VALUE         1486
 #define _APS_NEXT_SYMED_VALUE           109
 #endif
 #endif

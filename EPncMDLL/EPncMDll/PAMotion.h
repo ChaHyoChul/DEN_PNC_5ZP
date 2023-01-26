@@ -11,6 +11,27 @@ namespace pa
 //	> blocking 변수가 없으면, 무조건 대기 
 //	> isBlock이 TRUE일 경우, 함수 내부에서 Wait 하고, 0을 리턴 한다 
 
+class CManualButtonOperationInfo 
+{
+public:
+	struct SOperInfo 
+	{
+		int type;				// 0: point dtaa 1: macro, 2: position 
+		int pointdata_no;		//
+		int macro_no;			// 
+		double position[5];		//
+	};
+
+	int nNum_;
+	SOperInfo oper_info_[10];
+
+	void Load();
+
+	CManualButtonOperationInfo();
+	~CManualButtonOperationInfo();
+};
+
+
 class CPAMotion
 {
 	CRITICAL_SECTION hCS_;
@@ -24,6 +45,8 @@ public:
 		CLAMP = 3		// 잡다 
 	};
 	
+	CManualButtonOperationInfo hManualButtonOperInfo_;
+
 public:
 	void HALT();												// RND_HALT
 	void RST();													// RND_RST
@@ -132,6 +155,9 @@ public:
 	void DownloadSoftLimit();
 
 	void MoveReadyPos();
+	void MoveManualButton(int id);
+	void doMoveMacro(int macro_no);
+	void doMovePosition(double x, double y, double z, double a, double b);
 
 	//////////////////////////////////////////////////////////////////////////
 	// 2017.01.11

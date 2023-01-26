@@ -745,6 +745,18 @@ void CPncIpcClient::MoveReadyPosition()
 	pIpcClient_->Write( &cmd );
 }
 
+void CPncIpcClient::ProcManualButton(int id)
+{
+	pa::SIpcCommCommand cmd;
+	ASSERT(pIpcClient_);
+
+	cmd.m_cmd = pa::IPC_COMMAND_MANUAL;
+	cmd.param.sp.s_cmd = pa::IPC_SUNCMD_MOVE_MANUAL; 
+	cmd.param.sp.param[0] = id; 
+
+	pIpcClient_->Write(&cmd);
+}
+
 void CPncIpcClient::MoveAutoLoaderReadyPosition()
 {
 // 	MacroCommand( "M802" );

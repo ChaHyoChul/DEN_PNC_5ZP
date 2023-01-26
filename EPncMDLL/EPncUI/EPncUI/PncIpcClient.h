@@ -82,6 +82,7 @@ public:
 // 	void SaveParam();
 
 	void MoveReadyPosition();
+	void ProcManualButton(int id);
 	void MoveAutoLoaderReadyPosition();
 
 	void SetHomeOffset();

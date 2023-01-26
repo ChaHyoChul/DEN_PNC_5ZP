@@ -619,6 +619,12 @@ BOOL pa::CPConfig::load_from_file_sw_config_data( int& using_autoloader, CString
 	hIniFile.GetValue( strKeyName, _T("Check_TransformCoord"), (int*)&nTemp );
 	pConfig_->bTransformNcFile = nTemp == 0 ? FALSE : TRUE;
 
+	hIniFile.GetValue( strKeyName, _T("UseMultipleReadyPos"), (int*)&nTemp );
+	pConfig_->bUseMultipleReadyPos = nTemp == 0 ? FALSE : TRUE;
+
+	hIniFile.GetValue( strKeyName, _T("ConfirmBeforeMoving"), (int*)&nTemp );
+	pConfig_->bConfirmBeforeMoving = nTemp == 0 ? FALSE : TRUE;
+
 	// 
 	hIniFile.GetValue( strKeyName, _T("Using_Logging"), (int*)&nTemp );
 	pConfig_->nEnableOperationLog	= nTemp;			// Log option

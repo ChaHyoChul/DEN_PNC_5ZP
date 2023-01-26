@@ -44,8 +44,15 @@ public:
 		OPER_BTN_RESCAN_CASSETTE,
 		OPER_BTN_RETURN_ITEMS,
 
-		OPER_BTN_PROGRAM_COLLAPSE,
-		OPER_BTN_PROGRAM_CLOSE,
+		OPER_BTN_PROGRAM_COLLAPSE,	// PC 버전 추가 
+		OPER_BTN_PROGRAM_CLOSE,		// PC 버전 추가 
+
+		OPER_BTN_MANUAL_1,
+		OPER_BTN_MANUAL_2,
+		OPER_BTN_MANUAL_3,
+		OPER_BTN_MANUAL_4,
+		OPER_BTN_MANUAL_5,
+		OPER_BTN_MANUAL_6,
 
 		OPER_BTN_NUM
 	};
@@ -107,6 +114,7 @@ private:
 	BOOL	bConnectedUsbMemory_;
 
 	BOOL	bToolButtonPressed_;						// 툴 버튼이 눌렸을 경우, TRUE
+	BOOL	bReadyPosButtonPressed_;						// Ready Poisition button pressed -> TRUE
 
 	CIconWnd*	pIconWnd_[STATUS_ICON_NUM];
 	CRect		rcStatusArea_[STATUS_NUM];				// 상태 출력 영역 
@@ -116,6 +124,8 @@ private:
 	int			nBEFORE_TOOLCHANGE_RUNNINGTIME_;		// 툴 교체전 까지 가공시간
 
 	int			millingStartLine;
+	int			nNumManualButton_;						// 매뉴얼 버튼의 개수 
+
 	BOOL		isUSBConnected_;
 	CString		strDriverName_;
 	BOOL		isToolError_;
@@ -182,6 +192,8 @@ private:
 	void doButtonStop();
 	void doButtonOpen();
 	void doButtonReadyPos();
+	void doButtonMoveReadyPos();
+	void doButtonManual(int id);
 	void doButtonTool();
 	void doButtonBlock();
 	void doButtonNcFileAdd();
@@ -211,6 +223,7 @@ private:
 	int findRemainingTime( int nTotalLine, int nCurrLine );
 
 	bool WaitForFileToOpen(DWORD dwTimeout) ;
+	void getManualButtonInfo(int* pNumManualButton, CString* strButtonName);
 
 	void DeleteLeftOverNCFiles();
 	BOOL OnDeviceChange(UINT nEventType, DWORD dwData);

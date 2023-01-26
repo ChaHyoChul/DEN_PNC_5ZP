@@ -36,6 +36,7 @@ public:
 
 protected:
 	hcutil::CCanvasCE	*pCanvas_;
+	CString strDisplayName_;
 
 public:
 	virtual void after_create() {}	// Create 함수에서 마지막에 호출 
@@ -45,7 +46,7 @@ public:
 	CImgButtonEx2();
 	virtual ~CImgButtonEx2();
 
-	BOOL Create( int nID, CWnd* pParentWnd, CRect& rect, CString strImageFilePath[IMAGE_NUM] );
+	BOOL Create( int nID, CWnd* pParentWnd, CRect& rect, CString strImageFilePath[IMAGE_NUM], CString strDisplayName );
 
 	void UpdateBlink( BOOL bBlinkFlag );
 

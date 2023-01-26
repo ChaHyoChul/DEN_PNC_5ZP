@@ -108,4 +108,8 @@ public:
 	CButton chkUsingAutoloaderAirBlow_;
 	afx_msg void OnBnClickedButtonFlowSensorStartTimeout();
 	CButton btnFlowSensorStartTimeout_;
+	CButton chkUseMoreReadyPos_;
+	CButton chkConfirmBeforeMoving_;
+	afx_msg void OnBnClickedCheckUseMultipleReadyPos();
+	afx_msg void OnBnClickedCheckUseConfirmationBeforeMoving();
 };
