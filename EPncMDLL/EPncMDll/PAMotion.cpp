@@ -1363,6 +1363,8 @@ void pa::CPAMotion::MoveReadyPos()
 // 메인 화면의 매뉴얼 버튼 기능 구현 
 void pa::CPAMotion::MoveManualButton(int id)
 {
+//	PSWConfig->GetConfigData()->fTeachingPoint[]
+
 	switch (hManualButtonOperInfo_.oper_info_[id].type)
 	{
 	case 0: 
@@ -1374,6 +1376,12 @@ void pa::CPAMotion::MoveManualButton(int id)
 			double z = 0.0;
 			double a = PConfig->pConfig_->fTeachingPoint[pd_no][pa::AXIS_A];
 			double b = PConfig->pConfig_->fTeachingPoint[pd_no][pa::AXIS_B];
+			
+// 			double x = PSWConfig->GetConfigData()->fTeachingPoint[pd_no][pa::AXIS_X];
+// 			double y = PSWConfig->GetConfigData()->fTeachingPoint[pd_no][pa::AXIS_Y];
+// 			double z = 0.0;
+// 			double a = PSWConfig->GetConfigData()->fTeachingPoint[pd_no][pa::AXIS_A];
+// 			double b = PSWConfig->GetConfigData()->fTeachingPoint[pd_no][pa::AXIS_B];
 			doMovePosition(x, y, z, a, b);
 		}
 		break; 

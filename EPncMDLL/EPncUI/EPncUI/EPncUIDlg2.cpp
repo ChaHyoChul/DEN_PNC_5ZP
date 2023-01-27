@@ -2431,6 +2431,23 @@ void CEPncUIDlg2::doButtonBlock()
 	}
 	else
 	{
+		// Grip/Ungrip 전에 A/B축을 이동한다 
+#ifdef _STANDARD_COORD_
+		// A축 이동 
+		PPNC_IPC_CLIENT->SendMDACommand("G00 G90 G54 A0");
+#else 
+		// B축 이동 
+		PPNC_IPC_CLIENT->SendMDACommand("G00 G90 G54 B0");
+#endif 
+		Sleep(500);
+		while (TRUE) { 
+			if (theApp.MotionDone(TRUE)) { break; }
+			if (pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR) {
+				return; 
+			}
+			Sleep(100);
+		}
+
 		// DS200-5P or 5A 
 		if (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip] == 0) 
 		{
@@ -3279,7 +3296,8 @@ void CEPncUIDlg2::updateButtonState()
 	nIndex++;
 
 	// File List View is open.
-	if ( pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) {
+	if ( pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) 
+	{
 		pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_HIDE );
 		pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_HIDE );
 		pOperButtonsEx_[OPER_BTN_STOP]->ShowWindow( SW_HIDE );
@@ -3296,19 +3314,38 @@ void CEPncUIDlg2::updateButtonState()
 		pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_HIDE );
 		pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_HIDE );
 
-		((CStatic*)GetDlgItem(IDC_STATIC_PROGRESS_PERCENT))->ShowWindow( SW_HIDE );
-	} else {
-		pOperButtonsEx_[OPER_BTN_STOP]->ShowWindow( SW_SHOW );
-		pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_SHOW );
-		if (isToolError_ == TRUE)
+		for (int i = OPER_BTN_MANUAL_1; i < OPER_BTN_MANUAL_1 + nNumManualButton_; i++) 
 		{
-			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_HIDE );
-			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_SHOW );
+			if( pOperButtonsEx_[i]->IsWindowVisible() ) { pOperButtonsEx_[i]->ShowWindow( SW_HIDE ); }
 		}
 
-		else
+		((CStatic*)GetDlgItem(IDC_STATIC_PROGRESS_PERCENT))->ShowWindow( SW_HIDE );
+		return;
+	} 
+	else 
+	{
+		if (bReadyPosButtonPressed_ == FALSE)
 		{
-			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_SHOW );
+		//	pOperButtonsEx_[OPER_BTN_STOP]->ShowWindow( SW_SHOW );
+			pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_SHOW );
+			pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow(SW_SHOW);
+			if (isToolError_ == TRUE)
+			{
+				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_HIDE );
+				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_SHOW );
+			}
+
+			else
+			{
+				pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_SHOW );
+				pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_HIDE );
+			}
+		}
+		else 
+		{
+			pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_HIDE );
+			pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_HIDE );
+			pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_HIDE );
 			pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow( SW_HIDE );
 		}
 
@@ -3317,11 +3354,16 @@ void CEPncUIDlg2::updateButtonState()
 
 	//////////////////////////////////////////////////////////////////////////
 	// 
-	if ( !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) {
-		if( hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_PAUSE || hRunMode == pa::RUNMODE_ERROR ) {
+	if ( !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) 
+	{
+		pOperButtonsEx_[OPER_BTN_STOP]->ShowWindow(SW_SHOW);
+		if( hRunMode == pa::RUNMODE_STOP || hRunMode == pa::RUNMODE_PAUSE || hRunMode == pa::RUNMODE_ERROR ) 
+		{
 			pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_SHOW );
 			pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_HIDE );
-		} else {
+		} 
+		else 
+		{
 			pOperButtonsEx_[OPER_BTN_PAUSE]->ShowWindow( SW_SHOW );
 			pOperButtonsEx_[OPER_BTN_START]->ShowWindow( SW_HIDE );
 		}
@@ -3397,7 +3439,7 @@ void CEPncUIDlg2::updateButtonState()
 	btn_sel[OPER_BTN_READY_POS] = ( bReadyPosButtonPressed_ == TRUE ) ? 1 : 0;
 	nIndex++;
 
-	bReadyPosButtonPressed_ = TRUE;
+//	bReadyPosButtonPressed_ = TRUE;
 	//////////////////////////////////////////////////////////////////////////
 	// Ready position #1,2 buttons 
 	if( bReadyPosButtonPressed_ ) 

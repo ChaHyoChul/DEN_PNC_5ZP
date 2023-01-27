@@ -1194,7 +1194,6 @@ void CSetupAutoLoaderManualOperDlg::OnBnClickedButtonStep06()
 	// 가공 룸 ungrip
 	PPNC_IPC_CLIENT->BlockClamp( FALSE );
 	Sleep( 500 );
-
 	MOTION_DONE_OR_ERR_CHECK()
 
 	//////////////////////////////////////////////////////////////////////////
@@ -1212,28 +1211,30 @@ void CSetupAutoLoaderManualOperDlg::OnBnClickedButtonStep06()
 	// 블록 이송 
 	PPNC_IPC_CLIENT->XYS_Geipper_Ungrip();
 	Sleep( 500 );
-
 	MOTION_DONE_OR_ERR_CHECK()
 
 	PPNC_IPC_CLIENT->XYS_MoveBlockWorkPos();
 	Sleep( 500 );
-
 	MOTION_DONE_OR_ERR_CHECK()
 
 	PPNC_IPC_CLIENT->XYS_Gripper_Donw();
 	Sleep( 500 );
-
 	MOTION_DONE_OR_ERR_CHECK()
 
 	PPNC_IPC_CLIENT->XYS_Gripper_Grip();
 	Sleep( 500 );
-
 	MOTION_DONE_OR_ERR_CHECK()
 
 	PPNC_IPC_CLIENT->XYS_Gripper_Up();
 	Sleep( 500 );
-
 	MOTION_DONE_OR_ERR_CHECK()
+
+	//////////////////////////////////////////////////////////////////////////
+	// 가공룸 Grip 
+	PPNC_IPC_CLIENT->BlockClamp(TRUE); 
+	Sleep(500);
+	MOTION_DONE_OR_ERR_CHECK() 
+	//////////////////////////////////////////////////////////////////////////
 
 	HIDE_CONFIRM_DIALOG()
 }
