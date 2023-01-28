@@ -338,6 +338,7 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		break;
 
 	case IPC_SUBCMD_UPLOAD_PARAM:
+		pa::PPAStatus->GetThreadState()->bCheckStatus = FALSE;
 		pa::PPAStatus->GetThreadState()->bIpcUpDownLoadComplete_ = FALSE;
 		// Pmac 제어기 파라메타를 PC로 업로드 한다 (param. 0:coord/teaching, 1:option, 2:autoloader)
 		switch( (int)cmd.param.sp.param[0] )
@@ -369,9 +370,11 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 			break;
 		}
 		pa::PPAStatus->GetThreadState()->bIpcUpDownLoadComplete_ = TRUE;
+		pa::PPAStatus->GetThreadState()->bCheckStatus = TRUE;
 		break;
 
 	case IPC_SUBCMD_DOWNLOAD_PARAM:
+		pa::PPAStatus->GetThreadState()->bCheckStatus = FALSE;
 		pa::PPAStatus->GetThreadState()->bIpcUpDownLoadComplete_ = FALSE;
 		// PC에 저장된 제어기 파라메타를 제어기로 다운로드 한다 (param. 0:coord/teaching, 1:option, 2:autoloader)
 		switch( (int)cmd.param.sp.param[0] )
@@ -403,6 +406,7 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 			break;
 		}
 		pa::PPAStatus->GetThreadState()->bIpcUpDownLoadComplete_ = TRUE;
+		pa::PPAStatus->GetThreadState()->bCheckStatus = TRUE;
 		break;
 
 	case IPC_SUBCMD_SAVE_PARAM:
@@ -654,7 +658,7 @@ void pa::CPIpcServer::uploadCoordinateOffset()
 	for( int i = 0; i<pa::COORD_NUM; i++ ) 
 	{
 		pa::PAMotion->RCFG( (pa::EN_COORDINATE)i );
-		Sleep(10);
+		Sleep(1);
 	}
 }
 
@@ -664,23 +668,23 @@ void pa::CPIpcServer::uploadTeachingPoint()
 	for( int i = 0; i<pa::TEACHING_POINT_NUM; i++ ) 
 	{
 		pa::PAMotion->RTCP( (pa::EN_TEACHING_POINT)i );
-		//Sleep(10);
+		Sleep(1);
 	}
 }
 
 void pa::CPIpcServer::uploadOption()
 {
 	pa::PAMotion->RZOO();	// 	OPTION_ZAXIS_ORIGIN_OFFSET = 0,	// double
-	Sleep(10);
+	Sleep(1);
 	pa::PAMotion->RTHS();	// 	OPTION_TOOL_SENSING_HIGHSPEED,	// double
-	Sleep(10);
+	Sleep(1);
 	pa::PAMotion->RTLS();	// 	OPTION_TOOL_SENSING_LOWSPEED,	// double
-	Sleep(10);
+	Sleep(1);
 	pa::PAMotion->RTMG();	//	OPTION_TOOL_SENSING_MARGIN		// double
-	Sleep(10);
+	Sleep(1);
 	// 2017.01.11
 	pa::PAMotion->RTPPO();	//	OPTION_TOOL_POCKET_PUT_OFFSET	// double 
-	Sleep(10);
+	Sleep(1);
 }
 
 void pa::CPIpcServer::uploadFlowSensorData()

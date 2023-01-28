@@ -331,13 +331,14 @@ BOOL CSetupOptionDlg::OnInitDialog()
 
 	((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->ShowWindow(SW_HIDE);
 
-
 	((CButton*)GetDlgItem(IDC_STATIC_READY_POSITIONS))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_CHECK_USE_MULTIPLE_READY_POS))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING))->SetFont( &fntCheckBox_, TRUE );
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_STATIC_READY_POSITIONS), this, &recbutton, &CUIrectSO);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USE_MULTIPLE_READY_POS), this, &recbutton, &CUIrectSO);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING), this, &recbutton, &CUIrectSO);
+
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_MACHINE_ID), this, &recbutton, &CUIrectSO);
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
@@ -407,6 +408,7 @@ HBRUSH CSetupOptionDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 		case IDC_STATIC_READY_POSITIONS:
 		case IDC_CHECK_USE_MULTIPLE_READY_POS:
 		case IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING:
+		case IDC_CHECK_MACHINE_ID:
 			hbr = (HBRUSH)brhBkgnd_;
 			break;
 		case IDC_BUTTON_CLOSE:

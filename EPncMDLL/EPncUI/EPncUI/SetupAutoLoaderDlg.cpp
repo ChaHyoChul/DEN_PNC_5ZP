@@ -139,13 +139,13 @@ void CSetupAutoLoaderDlg::JOG_START_STOP( int button_id, int axis_no, BOOL dir, 
 		}
 	} else {
 		if( GetDlgItem(button_id)->GetSafeHwnd() == pMsg->hwnd) {
-			if( pMsg->message == WM_POINTERENTER) {
+			if (pMsg->message == WM_LBUTTONDOWN) {
 				if (nJogMode_ == 1 && !isJogging) {
 					isJogging = TRUE;
 					startJog( axis_no, dir );
 				}
 			}
-			else if( pMsg->message == WM_POINTERUP || pMsg->message == WM_LBUTTONUP ) {
+			else if (pMsg->message == WM_LBUTTONUP) {
 				if( nJogMode_ == 1 ) {
 					isJogging = FALSE;
 					stopJog( axis_no, dir );
@@ -598,6 +598,10 @@ void CSetupAutoLoaderDlg::updateState_MenuButton()
 
 	if( PREV_MENU_BUTTON_ENABLE_ != nEnable )
 	{
+		CString str;
+		str.Format(_T("Enable[%d] PAStatus[%d] ThreadStatus[%d]\n"), nEnable, pa::PPAStatus->GetPAStatus()->nRunStatus, pa::PPAStatus->GetThreadState()->bIpcCmdComplete_);
+		TRACE(str);
+
 		PREV_MENU_BUTTON_ENABLE_ = nEnable;
 		((CButton*)GetDlgItem(IDC_BUTTON_DOWNLOAD_TO_CTRL))->EnableWindow( nEnable );
 		((CButton*)GetDlgItem(IDC_BUTTON_SAV))->EnableWindow( nEnable );

@@ -527,7 +527,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		strErrMsg.Format( _T("memory alloc error for pmac::PThread object") );
 		return FALSE;
 	}
-	bRet = PThread->Initialize( 50, strErrMsg );		 // 10 -> 100 으로 -> PC로 바꾸면서 50으로 테스트 
+	bRet = PThread->Initialize( 100, strErrMsg );		 // 10 -> 100 으로 -> PC로 바꾸면서 50으로 테스트 
 	if( bRet == FALSE ) {
 		return FALSE;
 	}

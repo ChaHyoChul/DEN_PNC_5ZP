@@ -237,7 +237,8 @@ void pa::CPAStatus::UpdatePAState()
 	//////////////////////////////////////////////////////////////////////////
 	// upload pa status
 	// upload rnd status
-	PAMotion->RND_CDT();
+	PAMotion->RND_CDT2();
+// 	PAMotion->RND_CDT();
 // 	PAMotion->RND_STATE();
 // 	PAMotion->STATUS();
 // 	// upload rnd status

@@ -2515,6 +2515,38 @@ void pa::CPAMotion::RND_CDT()
 	// - log 수정 후 10초로 변경 
 }
 
+void pa::CPAMotion::RND_CDT2()
+{
+	int retry_count = 3;
+
+	while (TRUE)
+	{
+		try 
+		{
+			PPAAsyncComm[1]->SendCommand( CPAAsyncComm::CMD_RND_CDT );
+			PPAAsyncComm[1]->Wait( CPAAsyncComm::CMD_RND_CDT, 2000 );
+			break;
+		}
+		catch (CPException& e)
+		{
+			if (e.hErr == pa::ERR_TIMEOUT)
+			{
+				if (retry_count-- > 0) 
+				{
+					P_LOG->WriteLog(CLog::TYPE_OPER, 0, _T("Retry >>> RND_CDT2"));
+					continue;
+				}
+				else 
+					throw e;
+			}
+			else
+			{
+				throw e;
+			}
+		}
+	}
+}
+
 void pa::CPAMotion::RND_SFSF( BOOL blocking, int using_waterflow_senor, int startTimeout, int sensingTimeout )
 {
 	char szParam[64];

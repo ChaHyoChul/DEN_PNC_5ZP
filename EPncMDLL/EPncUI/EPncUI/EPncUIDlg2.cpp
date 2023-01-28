@@ -665,7 +665,7 @@ BOOL CEPncUIDlg2::PreTranslateMessage(MSG* pMsg)
 
 	else if (pMsg->message == WM_POINTERUP)
 	{
-		for (int j = 0; j < OPER_BTN_NUM; j++)
+		for (int j = 0; j < OPER_BTN_NUM - (6-nNumManualButton_); j++)
 		{
 			pOperButtonsEx_[j]->bIsPress_ = FALSE;
 			pOperButtonsEx_[j]->update();
@@ -1076,7 +1076,6 @@ void CEPncUIDlg2::initialize_OperButtons()
 		pBtn->DestroyWindow();	
 	}
 	
-	//for( int i = 0; i<OPER_BTN_NUM; i++ ) 
 	for (int i = 0; i<OPER_BTN_MANUAL_1; i++)
 	{
 		pOperButtonsEx_[i] = new CImgButtonEx2();
@@ -1089,6 +1088,11 @@ void CEPncUIDlg2::initialize_OperButtons()
 		pOperButtonsEx_[i]->Create( i, this, rcButtons[i], strFilePath, _T("") );
 	}	
 
+	pOperButtonsEx_[OPER_BTN_TOOL_ERROR]->ShowWindow(SW_HIDE);
+	pOperButtonsEx_[OPER_BTN_TOOL_COLLET]->ShowWindow(SW_HIDE);
+	pOperButtonsEx_[OPER_BTN_TOOL_ATCDOOR]->ShowWindow(SW_HIDE);
+	pOperButtonsEx_[OPER_BTN_TOOL_RETURN]->ShowWindow(SW_HIDE);
+	pOperButtonsEx_[OPER_BTN_TOOL_SETUP]->ShowWindow(SW_HIDE);
 	pOperButtonsEx_[OPER_BTN_COLLAPSE]->SetWindowPos( &wndTop, 224, 154, 0, 0, SWP_NOSIZE );
 	pOperButtonsEx_[OPER_BTN_COLLAPSE]->ShowWindow( SW_HIDE );
 
@@ -1100,7 +1104,6 @@ void CEPncUIDlg2::initialize_OperButtons()
 	getManualButtonInfo(&nNumManualButton, strManualButtonName);
 	nNumManualButton_ = nNumManualButton;
 
-	//for (int i = OPER_BTN_MANUAL_1; i <= OPER_BTN_MANUAL_6; i++)
 	for (int i = OPER_BTN_MANUAL_1; i < OPER_BTN_MANUAL_1 + nNumManualButton_; i++)
 	{
 		pOperButtonsEx_[i] = new CImgButtonEx2Manual(); 
@@ -1112,6 +1115,7 @@ void CEPncUIDlg2::initialize_OperButtons()
 		}
 
 		pOperButtonsEx_[i]->Create(i, this, rcButtons[i], strFilePath, strManualButtonName[nIndexManualButton++]);
+		pOperButtonsEx_[i]->ShowWindow(SW_HIDE);
 	} 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -1258,6 +1262,7 @@ BOOL CEPncUIDlg2::initialize_AutoLoaderStateWnd( CString& strErrMsg )
 	pAutoLoaderStateWnd_ = new CAutoLoaderStateWnd();
 	pAutoLoaderStateWnd_->Create( this, rcWnd, nNumBlock );
 	pAutoLoaderStateWnd_->SetNumBlock( nNumBlock );			// 초기화 할 때, 화면에 status windows가 안나와서, 함수 추가 함  
+	pAutoLoaderStateWnd_->ShowWindow(SW_HIDE);
 
 	return TRUE;
 }
@@ -1442,7 +1447,7 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 		// Stop Timer 
 		KillTimer( 1 );
 		// Blink State 
-		for( int i = 0; i<OPER_BTN_NUM; i++ ) {
+		for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ ) {
 			pOperButtonsEx_[i]->UpdateBlink( bBLINK_STATE );
 		}
 		bBLINK_STATE = !bBLINK_STATE;
@@ -1854,7 +1859,7 @@ void CEPncUIDlg2::doButtonEMO()
 				strMsg += strTemp;
 				*/
 				strMsg.Format( _T("Disconnected with controller...") );
-				for( int i = 0; i<OPER_BTN_NUM; i++ )
+				for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
 				{
 					pOperButtonsEx_[i]->SetEnable( FALSE );
 				}
@@ -2303,10 +2308,10 @@ void CEPncUIDlg2::doButtonMoveReadyPos()
 	writeLog( _T("move to ready position #1 button click") );
 	//////////////////////////////////////////////////////////////////////////
 
+	CString strMsg;
 	bReadyPosButtonPressed_ = FALSE;
 
 	if(pa::PSWConfig->GetConfigData()->bConfirmBeforeMoving) {
-		CString strMsg;
 		strMsg.Format( _T("Do you want to move to ready position?") );
 		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
 
@@ -2316,6 +2321,9 @@ void CEPncUIDlg2::doButtonMoveReadyPos()
 			return;
 		}
 	}
+
+	strMsg.Format(_T("Moving to ready position. please wait."));
+	CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg);
 
 	// AutoLoader 가 있는 장비의 경우, PNC ARM을 up 한다 
 	if( pa::PAutoLoader && pa::PAutoLoader->IsUsingAutoLoader() )
@@ -2331,6 +2339,16 @@ void CEPncUIDlg2::doButtonMoveReadyPos()
 	}
 
 	PPNC_IPC_CLIENT->MoveReadyPosition();
+	Sleep(500);
+	while(!theApp.MotionDone(TRUE))
+	{
+		Sleep(500);
+		if (pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR) {
+			break;
+		}
+	}
+
+	CMsgDlgThread::GetInstance()->Hide();
 }
 
 void CEPncUIDlg2::doButtonManual(int id)
@@ -2340,10 +2358,10 @@ void CEPncUIDlg2::doButtonManual(int id)
 	writeLog( _T("move to ready position #1 button click") );
 	//////////////////////////////////////////////////////////////////////////
 
+	CString strMsg;
 	bReadyPosButtonPressed_ = FALSE;
 
 	if(pa::PSWConfig->GetConfigData()->bConfirmBeforeMoving) {
-		CString strMsg;
 		strMsg.Format( _T("Do you want to move to selected position ?") );
 		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
 
@@ -2353,6 +2371,9 @@ void CEPncUIDlg2::doButtonManual(int id)
 			return;
 		}
 	}
+
+	strMsg.Format(_T("Moving to ready position. please wait."));
+	CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg);
 
 	// AutoLoader 가 있는 장비의 경우, PNC ARM을 up 한다 
 	if( pa::PAutoLoader && pa::PAutoLoader->IsUsingAutoLoader() )
@@ -2368,6 +2389,17 @@ void CEPncUIDlg2::doButtonManual(int id)
 	}
 
 	PPNC_IPC_CLIENT->ProcManualButton(id);
+	Sleep(500);
+
+	while(!theApp.MotionDone(TRUE))
+	{
+		Sleep(500);
+		if (pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR) {
+			break;
+		}
+	}
+
+	CMsgDlgThread::GetInstance()->Hide();
 }
 
 void CEPncUIDlg2::doButtonTool()
@@ -2431,26 +2463,26 @@ void CEPncUIDlg2::doButtonBlock()
 	}
 	else
 	{
-		// Grip/Ungrip 전에 A/B축을 이동한다 
-#ifdef _STANDARD_COORD_
-		// A축 이동 
-		PPNC_IPC_CLIENT->SendMDACommand("G00 G90 G54 A0");
-#else 
-		// B축 이동 
-		PPNC_IPC_CLIENT->SendMDACommand("G00 G90 G54 B0");
-#endif 
-		Sleep(500);
-		while (TRUE) { 
-			if (theApp.MotionDone(TRUE)) { break; }
-			if (pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR) {
-				return; 
-			}
-			Sleep(100);
-		}
-
 		// DS200-5P or 5A 
 		if (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip] == 0) 
 		{
+			// Grip/Ungrip 전에 A/B축을 이동한다 
+#ifdef _STANDARD_COORD_
+			// A축 이동 
+			PPNC_IPC_CLIENT->SendMDACommand("G00 G90 G54 A0");
+#else 
+			// B축 이동 
+			PPNC_IPC_CLIENT->SendMDACommand("G00 G90 G54 B0");
+#endif 
+			Sleep(500);
+			while (TRUE) { 
+				if (theApp.MotionDone(TRUE)) { break; }
+				if (pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR) {
+					return; 
+				}
+				Sleep(100);
+			}
+			Sleep(100);
 			// 0 이면 Grip 상태. 언그립 한다 
 			PPNC_IPC_CLIENT->BlockClamp(FALSE);
 		}
@@ -3606,7 +3638,7 @@ void CEPncUIDlg2::updateButtonState()
 	nIndex++;
 
 	// 
-	for( int i = OPER_BTN_TOOL_COLLET; i<OPER_BTN_NUM; i++ )
+	for( int i = OPER_BTN_TOOL_COLLET; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
 	{
 		btn_ena[i] = 1;
 		btn_blk[i] = 0;
@@ -3709,7 +3741,7 @@ void CEPncUIDlg2::updateButtonState()
 	//////////////////////////////////////////////////////////////////////////
 
 	//////////////////////////////////////////////////////////////////////////
-	for( int i = 0; i<OPER_BTN_NUM; i++ )
+	for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
 	{
 		if( PREV_BTN_ENA[i] != btn_ena[i] ) {
 			PREV_BTN_ENA[i] = btn_ena[i];
