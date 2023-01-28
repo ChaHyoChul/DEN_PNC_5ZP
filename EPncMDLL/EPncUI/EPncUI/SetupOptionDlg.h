@@ -112,4 +112,6 @@ public:
 	CButton chkConfirmBeforeMoving_;
 	afx_msg void OnBnClickedCheckUseMultipleReadyPos();
 	afx_msg void OnBnClickedCheckUseConfirmationBeforeMoving();
+	CButton chkMachineID_;
+	afx_msg void OnBnClickedCheckMachineId();
 };

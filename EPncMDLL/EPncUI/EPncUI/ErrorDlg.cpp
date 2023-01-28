@@ -68,6 +68,9 @@ BOOL CErrorDlg::OnInitDialog()
 	brhBkgnd_.CreateSolidBrush( RGB(255, 50, 50) );
 	textBkgnd_.CreateSolidBrush( RGB(255, 244, 219) );
 
+	brhBkgnd_Alarm_.CreateSolidBrush( RGB(190, 190, 190) );
+	textBkgnd_Alram_.CreateSolidBrush( RGB(230, 230, 230) );
+
 	fntTitle_.CreateFont(
 		16, 0, 
 		0, 0, FW_BOLD, 
@@ -107,11 +110,7 @@ BOOL CErrorDlg::OnInitDialog()
 	((CStatic*)GetDlgItem(IDC_STATIC_MESSAGE))->SetFont( &fntMessage_, TRUE );
 
 	((CStatic*)GetDlgItem(IDC_CHECK_MELODY_OFF))->SetFont( &fntMessage_, TRUE );
-
-// 	((CButton*)GetDlgItem(IDC_BUTTON_OK))->SetFont( &fntButton_, TRUE );
 	((CButton*)GetDlgItem(IDC_BUTTON_CLOSE))->SetFont( &fntButton_, TRUE );
-
-// 	((CButton*)GetDlgItem(IDC_CHECK_MELODY_OFF))->SetCheck( TRUE );
 
  	CenterWindow( NULL );
 
@@ -122,7 +121,10 @@ BOOL CErrorDlg::OnInitDialog()
 void CErrorDlg::OnDestroy()
 {
 	brhBkgnd_.DeleteObject();
-	textBkgnd_.DeleteObject();
+	textBkgnd_.DeleteObject();	
+	brhBkgnd_Alarm_.DeleteObject();
+	textBkgnd_Alram_.DeleteObject();
+
 	fntTitle_.DeleteObject();
 	fntMessage_.DeleteObject();
 	fntButton_.DeleteObject();
@@ -137,30 +139,18 @@ void CErrorDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 	if( bShow )
 	{
 		bIsShow_	= TRUE;		// 에러가 났을 때, 에러 메시지 다이얼로그가 한번 출력 됨 
-// 		bMelodyOff_ = TRUE;
-// 		UpdateData( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_MELODY_OFF))->SetCheck( TRUE );
 	}
 }
 
 void CErrorDlg::OnBnClickedButtonOk()
 {
-// 	BOOL bCheck = ((CButton*)GetDlgItem( IDC_CHECK_MELODY_OFF ))->GetCheck();
-// 	
-// 	if( bCheck == TRUE ) {
-// 		// Melody Off 
-// 		PPNC_IPC_CLIENT->Melody( pmac::MELODY_OFF );
-// 	}
-// 
-// 	ShowWindow( SW_HIDE );
 	ShowWindow( SW_HIDE );
-
 }
 
 void CErrorDlg::OnBnClickedButtonClose()
 {
 	ShowWindow( SW_HIDE );
-
 }
 
 void CErrorDlg::RESET_SHOW_ERROR_DLG()
@@ -176,13 +166,13 @@ void CErrorDlg::SHOW_ERROR_DLG()
 {
 	bIsShow_ = TRUE;
 
-	strErrorType_.Format( _T("%s"), pa::PPAStatus->GetThreadState()->szErrorType );			//pmac::PState->GetThreadState()->szErrorType );
-	strErrorCode_.Format( _T("%s"), pa::PPAStatus->GetThreadState()->szErrorCode );	//pmac::PState->GetThreadState()->szErrorMessage );
-	strErrorMessage_.Format( _T("%s"),	pa::PPAStatus->GetThreadState()->szErrorMessage );	//pmac::PState->GetThreadState()->szErrorSolution );
-
+	// 아래 ThreadState->szErrorType/Code/Message 는 Error___.ini 파일에서 읽어 저장한 것 이다 
+	strErrorType_.Format( _T("%s"), pa::PPAStatus->GetThreadState()->szErrorType );	
+	strErrorCode_.Format( _T("%s"), pa::PPAStatus->GetThreadState()->szErrorCode );	
+	strErrorMessage_.Format( _T("%s"),	pa::PPAStatus->GetThreadState()->szErrorMessage ); 
 
 	int n;
-	n = strErrorType_.Replace( _T("\\n"), _T("\r\n") );			// \n에서 \이 하나의 문자로 인식됨. 그래서 |\|n| 으로 2바이트로 저장됨 
+	n = strErrorType_.Replace( _T("\\n"), _T("\r\n") );		// \n에서 \이 하나의 문자로 인식됨. 그래서 |\|n| 으로 2바이트로 저장됨 
 	n = strErrorCode_.Replace( _T("\\n"), _T("\r\n") );		// 그래서 replace에서 찾으려면 "\\n"으로 찾아야 한다. 
 	n = strErrorMessage_.Replace( _T("\\n"), _T("\r\n") );
 
@@ -200,12 +190,53 @@ BOOL CErrorDlg::OnEraseBkgnd(CDC* pDC)
 HBRUSH CErrorDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 {
 	HBRUSH	hbr = CDialog::OnCtlColor(pDC, pWnd, nCtlColor);
+	HBRUSH	hbrTemp; 
+	HBRUSH	hbrTemp_Text;
 	UINT	nCtrlID;
+
+	switch( pa::PPAStatus->GetThreadState()->nErrorTypeIsAlarm )
+	{
+	case 0:
+	default:
+		hbrTemp = (HBRUSH)brhBkgnd_;
+		hbrTemp_Text = (HBRUSH)textBkgnd_;
+		break;
+	case 1:
+		hbrTemp = (HBRUSH)brhBkgnd_Alarm_;
+		hbrTemp_Text = (HBRUSH)textBkgnd_Alram_;
+		break;
+	}
 
 	pDC->SetBkMode( TRANSPARENT );
 
+// 	if( nCtlColor == 4 ) {
+// 		hbr = (HBRUSH)brhBkgnd_;
+// 	}
+// 	else {
+// 		nCtrlID = pWnd->GetDlgCtrlID();
+// 		if( nCtrlID == IDC_STATIC_T_TYPE ||
+// 			nCtrlID == IDC_STATIC_T_CODE ||
+// 			nCtrlID == IDC_STATIC_T_MESSAGE ) 
+// 		{
+// 			hbr = (HBRUSH)textBkgnd_;
+// 		}
+// 		else if( nCtrlID == IDC_STATIC_TYPE ||
+// 				 nCtrlID == IDC_STATIC_CODE ||
+// 				 nCtrlID == IDC_STATIC_MESSAGE ||
+// 				 nCtrlID == IDC_STATIC_MESSAGE_BKG )
+// 		{
+// 			hbr = (HBRUSH)textBkgnd_;
+// 		}
+// 		else if( nCtrlID == IDC_CHECK_MELODY_OFF )
+// 		{
+// 			hbr = (HBRUSH)brhBkgnd_;
+// 		}
+// 		else if( nCtrlID == IDC_BUTTON_OPEN ) {
+// 			hbr = (HBRUSH)brhBkgnd_;
+// 		}
+// 	}
 	if( nCtlColor == 4 ) {
-		hbr = (HBRUSH)brhBkgnd_;
+		hbr = hbrTemp;
 	}
 	else {
 		nCtrlID = pWnd->GetDlgCtrlID();
@@ -213,24 +244,23 @@ HBRUSH CErrorDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 			nCtrlID == IDC_STATIC_T_CODE ||
 			nCtrlID == IDC_STATIC_T_MESSAGE ) 
 		{
-			hbr = (HBRUSH)textBkgnd_;
+			hbr = (HBRUSH)hbrTemp_Text;
 		}
 		else if( nCtrlID == IDC_STATIC_TYPE ||
-				 nCtrlID == IDC_STATIC_CODE ||
-				 nCtrlID == IDC_STATIC_MESSAGE ||
-				 nCtrlID == IDC_STATIC_MESSAGE_BKG )
+			nCtrlID == IDC_STATIC_CODE ||
+			nCtrlID == IDC_STATIC_MESSAGE ||
+			nCtrlID == IDC_STATIC_MESSAGE_BKG )
 		{
-			hbr = (HBRUSH)textBkgnd_;
+			hbr = (HBRUSH)hbrTemp_Text;
 		}
 		else if( nCtrlID == IDC_CHECK_MELODY_OFF )
 		{
-			hbr = (HBRUSH)brhBkgnd_;
+			hbr = (HBRUSH)hbrTemp;
 		}
 		else if( nCtrlID == IDC_BUTTON_OPEN ) {
-			hbr = (HBRUSH)brhBkgnd_;
+			hbr = (HBRUSH)hbrTemp;
 		}
 	}
-
 	return hbr;
 }
 

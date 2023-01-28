@@ -49,6 +49,7 @@ void CSetupOptionDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT, btnFlowSensorStartTimeout_);
 	DDX_Control(pDX, IDC_CHECK_USE_MULTIPLE_READY_POS, chkUseMoreReadyPos_);
 	DDX_Control(pDX, IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING, chkConfirmBeforeMoving_);
+	DDX_Control(pDX, IDC_CHECK_MACHINE_ID, chkMachineID_);
 }
 
 void CSetupOptionDlg::StartPageWork()
@@ -114,6 +115,7 @@ void CSetupOptionDlg::updateState()
 
 	chkInvalidNcCode_.SetCheck( pa::PSWConfig->GetConfigData()->bCheckInvalidNcCode );
 	chkNcFileTag_.SetCheck( pa::PSWConfig->GetConfigData()->bCheckNcFileTag );
+	chkMachineID_.SetCheck( pa::PSWConfig->GetConfigData()->bCheckMachineID );	
 	chkTransformCoord_.SetCheck( pa::PSWConfig->GetConfigData()->bTransformNcFile );
 
 	chkUseMoreReadyPos_.SetCheck( pa::PSWConfig->GetConfigData()->bUseMultipleReadyPos );	
@@ -170,6 +172,7 @@ BEGIN_MESSAGE_MAP(CSetupOptionDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT, &CSetupOptionDlg::OnBnClickedButtonFlowSensorStartTimeout)
 	ON_BN_CLICKED(IDC_CHECK_USE_MULTIPLE_READY_POS, &CSetupOptionDlg::OnBnClickedCheckUseMultipleReadyPos)
 	ON_BN_CLICKED(IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING, &CSetupOptionDlg::OnBnClickedCheckUseConfirmationBeforeMoving)
+	ON_BN_CLICKED(IDC_CHECK_MACHINE_ID, &CSetupOptionDlg::OnBnClickedCheckMachineId)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -339,6 +342,7 @@ BOOL CSetupOptionDlg::OnInitDialog()
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING), this, &recbutton, &CUIrectSO);
 
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_MACHINE_ID), this, &recbutton, &CUIrectSO);
+	chkMachineID_.SetFont(&fntCheckBox_, TRUE);
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
@@ -565,23 +569,27 @@ BOOL CSetupOptionDlg::save_sw_config_data( CString& strErrMsg )
 	// 13. When NC-File Loading...
 	nTemp = chkInvalidNcCode_.GetCheck();
 	hIniFile.SetValue( strKeyName, _T("Check_InvalidNcCode"), (int)nTemp );
-	pa::PSWConfig->GetConfigData()->bCheckInvalidNcCode = nTemp == 0 ? FALSE : TRUE;
+	pa::PSWConfig->GetConfigData()->bCheckInvalidNcCode = (nTemp == 0) ? FALSE : TRUE;
 
 	nTemp = chkNcFileTag_.GetCheck();
 	hIniFile.SetValue( strKeyName, _T("Check_NcFileTag"), (int)nTemp );
-	pa::PSWConfig->GetConfigData()->bCheckNcFileTag = nTemp == 0 ? FALSE : TRUE;
+	pa::PSWConfig->GetConfigData()->bCheckNcFileTag = (nTemp == 0) ? FALSE : TRUE;
+
+	nTemp = chkMachineID_.GetCheck();
+	hIniFile.SetValue( strKeyName, _T("Check_MachineID"), (int)nTemp );
+	pa::PSWConfig->GetConfigData()->bCheckMachineID = (nTemp == 0) ? FALSE : TRUE;
 
 	nTemp = chkTransformCoord_.GetCheck();
 	hIniFile.SetValue( strKeyName, _T("Check_TransformCoord"), (int)nTemp );
-	pa::PSWConfig->GetConfigData()->bTransformNcFile = nTemp == 0 ? FALSE : TRUE;
+	pa::PSWConfig->GetConfigData()->bTransformNcFile = (nTemp == 0) ? FALSE : TRUE;
 
 	nTemp = chkUseMoreReadyPos_.GetCheck();
 	hIniFile.SetValue( strKeyName, _T("UseMultipleReadyPos"), (int)nTemp );
-	pa::PSWConfig->GetConfigData()->bUseMultipleReadyPos = nTemp == 0 ? FALSE : TRUE;
+	pa::PSWConfig->GetConfigData()->bUseMultipleReadyPos = (nTemp == 0) ? FALSE : TRUE;
 
 	nTemp = chkConfirmBeforeMoving_.GetCheck();
 	hIniFile.SetValue( strKeyName, _T("ConfirmBeforeMoving"), (int)nTemp );
-	pa::PSWConfig->GetConfigData()->bConfirmBeforeMoving = nTemp == 0 ? FALSE : TRUE;
+	pa::PSWConfig->GetConfigData()->bConfirmBeforeMoving = (nTemp == 0 )? FALSE : TRUE;
 
 	nTemp = chkUsingLogging_.GetCheck();
 	hIniFile.SetValue( strKeyName, _T("Using_Logging"), (int)nTemp );
@@ -751,6 +759,10 @@ BOOL CSetupOptionDlg::load_sw_config_data( CString& strErrMsg )
 	hIniFile.GetValue( strKeyName, _T("Check_NcFileTag"), (int*)&nTemp );
 	chkNcFileTag_.SetCheck( nTemp );
 	pa::PSWConfig->GetConfigData()->bCheckNcFileTag = nTemp==0 ? FALSE : TRUE;
+
+	hIniFile.GetValue( strKeyName, _T("Check_MachineID"), (int*)&nTemp );
+	chkMachineID_.SetCheck( nTemp );
+	pa::PSWConfig->GetConfigData()->bCheckMachineID = nTemp==0 ? FALSE : TRUE;
 
 	hIniFile.GetValue( strKeyName, _T("Check_TransformCoord"), (int*)&nTemp );
 	chkTransformCoord_.SetCheck( nTemp );
@@ -1417,4 +1429,12 @@ void CSetupOptionDlg::OnBnClickedCheckUseConfirmationBeforeMoving()
 	}
 
 	UpdateData( FALSE );
+}
+
+void CSetupOptionDlg::OnBnClickedCheckMachineId()
+{
+	BOOL b = chkMachineID_.GetCheck();
+	if (b) { chkMachineID_.SetCheck(TRUE); }
+	else { chkMachineID_.SetCheck(FALSE); }
+	UpdateData(FALSE);
 }

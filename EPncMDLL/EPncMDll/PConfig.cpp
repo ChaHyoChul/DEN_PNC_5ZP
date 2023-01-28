@@ -616,6 +616,9 @@ BOOL pa::CPConfig::load_from_file_sw_config_data( int& using_autoloader, CString
 	hIniFile.GetValue( strKeyName, _T("Check_NcFileTag"), (int*)&nTemp );
 	pConfig_->bCheckNcFileTag = nTemp == 0 ? FALSE : TRUE;
 
+	hIniFile.GetValue( strKeyName, _T("Check_MachineID"), (int*)&nTemp );
+	pConfig_->bCheckMachineID = nTemp == 0 ? FALSE : TRUE;
+
 	hIniFile.GetValue( strKeyName, _T("Check_TransformCoord"), (int*)&nTemp );
 	pConfig_->bTransformNcFile = nTemp == 0 ? FALSE : TRUE;
 

@@ -85,9 +85,12 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 	char	szTemp[256];
 	char*	szCharForCommand[] = { ";" };
 	BOOL	bFindFirstToolChangeCode = FALSE;
-//	int		nM14X_LineNo = 0;	
+	//	int		nM14X_LineNo = 0;	
 	int		nM14X_FirstLineNo = 0;
 	int		nM14X_SecondLineNo= 0;
+	BOOL	bModelOK;
+
+	bModelOK = !(pa::PConfig->pConfig_->bCheckMachineID);
 
 	CTransformVPst hTransform;
 	hTransform.RESET();
@@ -100,6 +103,11 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 	// 파일의 크기를 알아 낸다 
 	if( hcutil::GetFileSize( strNcFilePath, &dwFileSize, strErrMsg ) == FALSE ) {
 		strErrMsg.Format( _T("get file size error. [open2()]") );
+#ifdef _DEBUG
+		CString strDbg;
+		strDbg.Format( _T("%s\n"), strErrMsg );
+		TRACE( strDbg );
+#endif
 		return FALSE;
 	}
 
@@ -110,8 +118,6 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 		return FALSE;
 	}
 
-//	pFile_ = (char*)pShMem_->CreateEx( NULL, _T("NC_FILE_OBJ"), (int)(dwFileSize*2), FALSE, 0 );
-// 	pFile_ = (char*)pShMem_->CreateEx( NULL, _T("NC_FILE_OBJ"), (int)(dwFileSize*2), TRUE, 0 );
 	pFile_ = (char*)pShMem_->CreateEx( NULL, _T("NC_FILE_OBJ"), (int)(dwFileSize + 512), TRUE, 0 );	// 512 byte 만큼만 여유를 둔다 
 	if( pFile_ == NULL ) {
 		strErrMsg.Format( _T("create shared memory error") );
@@ -130,7 +136,7 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 	pLines_[nNumTotalLines_] = pFile_;
 	nNumTotalLines_++;
 
-	while( !feof( pf ) ) 
+	while( !feof( pf ) )
 	{
 		memset( (void *)szTemp, 0, sizeof(char)*256 );
 
@@ -141,7 +147,52 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 		int ln = strlen( szTemp );
 		dwOpening += ln;
 
-	//	if( bFindFirstToolChangeCode == FALSE || nM14X_LineNo == 0 ) {
+		// Check MACHINE ID in the NC file - has to match ModelName from ModelInfo.ini
+		if( !bModelOK && nNumTotalLines_ <= 30 && strstr(szTemp, "MACHINE ID") != NULL )
+		{
+			CString	strCurrLine;
+			CString strModelName;
+			CString	strModelCode;
+			CString strNCModelName;
+
+			strCurrLine = (LPSTR) szTemp;
+
+			int pStart = strCurrLine.Find( '=' );
+
+			if( strCurrLine[pStart + 1] != ')' )	// if not empty MACHINE ID
+			{
+				strModelName.Format( _T("%s"), pa::MODEL_INFO.GetModelName());
+				int nDash = strModelName.Find( '-' );
+
+				if( nDash >= 0 )
+				{
+					strModelCode = strModelName.Mid(nDash+1, 2);	// comparing just 2 letters (5Z, 4W, 5A, ...)
+				}
+				else
+				{
+					strModelCode = strModelName;
+				}
+
+				if( strCurrLine.Find( strModelCode ) >= 0 )
+				{
+					bModelOK = TRUE;
+				}
+				else	// did not find the proper name = wrong model name in the NC file
+				{
+					// message + return
+					Close();
+					fclose( pf );
+					strErrMsg.Format( _T("The MACHINE ID in the selected NC-file '%s' does not match MACHINE ID of this machine '%s'."), strCurrLine, strModelCode );
+#ifdef _DEBUG
+					CString strDbg;
+					strDbg.Format( _T("%s\n"), strErrMsg );
+					TRACE( strDbg );
+#endif
+					return FALSE;
+				}
+			}
+		}
+
 		if( bFindFirstToolChangeCode == FALSE || nM14X_SecondLineNo == 0 ) {
 			if( strstr(szTemp, "M14") != NULL ) {
 				if( bFindFirstToolChangeCode == FALSE ) {
@@ -149,11 +200,10 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 					nM14X_FirstLineNo = nNumTotalLines_;
 				}
 				else {
-				//	nM14X_LineNo = nNumTotalLines_;
+					//	nM14X_LineNo = nNumTotalLines_;
 					nM14X_SecondLineNo = nNumTotalLines_;
 #ifdef _DEBUG
 					CString strDbg;
-				//	strDbg.Format( _T("\nM14x line is %d\n\n"), nM14X_LineNo );
 					strDbg.Format( _T("\nM14x line is %d\n\n"), nM14X_SecondLineNo );
 					TRACE( strDbg );
 #endif
@@ -182,26 +232,6 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 			}
 		}
 
-		// 2018.01.31. 조건을 사용하지 않기 때문에 주석처리 한다 
-// 		// 2. NC-FILE transform 
-// 		if( pa::PConfig->pConfig_->bTransformNcFile == TRUE )
-// 		{
-// 			if( hTransform.TRANSFORM2( szTemp, 255 ) == FALSE ) 
-// 			{
-// 				strErrMsg.Format( _T("nc code tranform error : line number is %d"), nNumTotalLines_ );
-// 				Close();
-// 				fclose( pf );
-// 				return FALSE;
-// 			}
-// 		}
-
-		// 3. NC-FILE Tag ===> 아래서 구현 
-// 		if( pmac::PConfig->pConfig_->bCheckNcFileTag == TRUE )
-// 		{
-// 		}
-
-		//////////////////////////////////////////////////////////////////////////
-
 		ln = strlen( szTemp );
 
 		memcpy( (void *)pLines_[nNumTotalLines_-1], (const void *)szTemp, ln );
@@ -209,13 +239,27 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 		pLines_[nNumTotalLines_] = pLines_[nNumTotalLines_-1] + ln;
 
 		nNumTotalLines_++;
-		
+
 		if( nNumTotalLines_ >= MAX_NCFILE_LINES  ) {
 			strErrMsg.Format( _T("nc-file is too large") );
 			Close();
 			fclose( pf );
 			return FALSE;
 		}
+	}
+
+
+	if( !bModelOK )
+	{
+		Close();
+		fclose( pf );
+		strErrMsg.Format( _T("The MACHINE ID could not be verified because the (MACHINE ID=<ID>) line was not found in the NC file!") );
+#ifdef _DEBUG
+		CString strDbg;
+		strDbg.Format( _T("%s\n"), strErrMsg );
+		TRACE( strDbg );
+#endif
+		return FALSE;  
 	}
 
 	memcpy( (void*)pLines_[nNumTotalLines_-1], (const void*)szTemp, 0 );
@@ -287,7 +331,6 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 
 	//////////////////////////////////////////////////////////////////////////
 	// tool change 라인번호를 저장 
-//	pa::PPAStatus->GetThreadState()->nNCFileInfo_SecondToolChageLine = nM14X_LineNo;
 	pa::PPAStatus->GetThreadState()->nNCFileInfo_FirstToolChageLine = nM14X_FirstLineNo;
 	pa::PPAStatus->GetThreadState()->nNCFileInfo_SecondToolChageLine= nM14X_SecondLineNo;
 	//////////////////////////////////////////////////////////////////////////
@@ -353,4 +396,5 @@ BOOL pa::CPNCFile::GetNextLine( char* pNCCode )
 
 	return TRUE;
 }
+
 

@@ -66,6 +66,7 @@ enum EN_PNC_ERR
 	PNC_ERR_NO_BLOCK_FOR_CONTINU_RUN			= 43,	// 이어서 실행할 블록이 없음 
 	PNC_ERR_INVALID_NCCODE						= 44,	// 잘못된 NC Code 가 입력되었음 
 	PNC_ERR_NOT_OPENED_NCFIEL_FOR_CONTINUE		= 45,	// 
+	PNC_ERR_INVALID_FILENAME_FORMAT				= 46,	// NC-File 이름 포멧 에러 (Autoloader를 사용할 경우, NC File 이름 포멧을 지켜야 함) 
 
 	PNC_ERR_PRESS_SW_EMO_BUTTON					= 51,	// 프로그램의 EMO 버튼 클릭 
 	PNC_ERR_REMOTE_CLIENT_EMO					= 52,	// 리모트 프로그램에서 비상정지 

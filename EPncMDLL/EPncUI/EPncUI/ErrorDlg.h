@@ -9,7 +9,10 @@ class CErrorDlg : public CDialog
 	BOOL bIsShow_;
 
 	CBrush	brhBkgnd_;
+	CBrush	brhBkgnd_Alarm_;
 	CBrush	textBkgnd_;
+	CBrush	textBkgnd_Alram_;
+
 	CFont	fntTitle_;
 	CFont	fntMessage_;
 	CFont	fntButton_;
