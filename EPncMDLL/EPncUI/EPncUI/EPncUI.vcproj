@@ -493,6 +493,14 @@
 				>
 			</File>
 			<File
+				RelativePath=".\SplashDlg.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\SplashDlgThread.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\stdafx.cpp"
 				>
 				<FileConfiguration
@@ -876,6 +884,14 @@
 			</File>
 			<File
 				RelativePath=".\SetupToolResetDlg.h"
+				>
+			</File>
+			<File
+				RelativePath=".\SplashDlg.h"
+				>
+			</File>
+			<File
+				RelativePath=".\SplashDlgThread.h"
 				>
 			</File>
 			<File

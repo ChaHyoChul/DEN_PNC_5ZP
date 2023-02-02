@@ -27,6 +27,7 @@ public:
     BOOL    bNoNeedEnterPassword_;
 
     BOOL MotionDone( BOOL checkingMotorStop );
+	BOOL IsManualMoving();
 
     BOOL IsMotorStop();
 

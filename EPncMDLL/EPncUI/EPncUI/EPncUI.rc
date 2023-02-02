@@ -522,9 +522,9 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_DISABLED | WS_TABSTOP,336,251,161,12
     LTEXT           "Ready positions ",IDC_STATIC_READY_POSITIONS,317,268,206,12
     CONTROL         " Use multiple ready position",IDC_CHECK_USE_MULTIPLE_READY_POS,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,336,283,102,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,336,283,155,10
     CONTROL         " Confirmation before moving to ready position",IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,336,298,159,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,336,298,201,10
     PUSHBUTTON      "Download\r\nto Controller",IDC_BUTTON_DOWNLOAD_TO_COLTROLLOR,10,350,71,52,BS_MULTILINE
     PUSHBUTTON      "Save\r\nto File",IDC_BUTTON_SAVE,92,350,71,52,BS_MULTILINE
     PUSHBUTTON      "Load\r\nfrom File",IDC_BUTTON_LOAD_FROM_FILE,175,350,71,52,BS_MULTILINE
@@ -1123,6 +1123,12 @@ BEGIN
     GROUPBOX        "Embedded PC",IDC_STATIC,7,167,220,67
 END
 
+IDD_DIALOG_SPLASH DIALOGEX 0, 0, 441, 292
+STYLE DS_SETFONT | WS_POPUP | WS_SYSMENU
+FONT 9, "Microsoft Sans Serif", 400, 0, 0x0
+BEGIN
+END
+
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -1429,6 +1435,14 @@ BEGIN
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 304
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 285
+    END
+
+    IDD_DIALOG_SPLASH, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 434
         TOPMARGIN, 7
         BOTTOMMARGIN, 285
     END

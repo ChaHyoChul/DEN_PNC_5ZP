@@ -59,6 +59,8 @@
 #define IDD_DIALOG_SETUP_SYSTEM_ATCTEST 179
 #define IDD_DIALOG_RESET_ORIGIN         180
 #define IDD_DIALOG_SETUP_SYSTEM_CHAGE_IP_MANUAL 181
+#define IDD_DIALOG1                     183
+#define IDD_DIALOG_SPLASH               183
 #define IDC_BUTTON_EMG_RESET            1000
 #define IDC_BUTTON_HOME                 1001
 #define IDC_BUTTON_SINGLE_BATCH         1002
@@ -732,7 +734,7 @@
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        183
+#define _APS_NEXT_RESOURCE_VALUE        184
 #define _APS_NEXT_COMMAND_VALUE         32771
 #define _APS_NEXT_CONTROL_VALUE         1486
 #define _APS_NEXT_SYMED_VALUE           109

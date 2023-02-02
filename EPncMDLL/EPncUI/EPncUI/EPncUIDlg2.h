@@ -229,6 +229,10 @@ private:
 	BOOL OnDeviceChange(UINT nEventType, DWORD dwData);
 
 public:
+	BOOL Splash_Call_Init(int stepNo);	// Splash 다이얼로그에서, 프로그램을 초기화 하기 위해 호출 (step => 0 ~ 20)
+	void Quit();
+
+public:
 	CEPncUIDlg2(CWnd* pParent = NULL);   // 표준 생성자입니다.
 	virtual ~CEPncUIDlg2();
 
@@ -255,6 +259,9 @@ public:
 
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
 	afx_msg void OnWindowPosChanging(WINDOWPOS FAR* lpwndpos); 
+
+	afx_msg LRESULT OnEPncUIDlgQuit(WPARAM wparam, LPARAM lparam);
+	afx_msg LRESULT OnSplashStep(WPARAM wparam, LPARAM lparam);
 
 	static double F_CURRENT_RUN_RATE;
 

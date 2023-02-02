@@ -71,10 +71,13 @@
 
 //////////////////////////////////////////////////////////////////////////
 #define WM_USB_MEMORY		    (WM_USER+160)       // wparam : 0(not connect), 1(connect)
-#define WM_NOTIFY_WINDOW_MOVE   (WM_USER + 180) 
+#define WM_NOTIFY_WINDOW_MOVE   (WM_USER+180) 
 //////////////////////////////////////////////////////////////////////////
 
 #define WM_SETUP            (WM_USER+120)
+#define WM_EPNCUI_QUIT		(WM_USER+121)
+#define WM_SPLASH_STEP		(WM_USER+122)
+
 #define SETUP_EXIT          (0)
 #define SETUP_BACK          (1)
 #define SETUP_TEACHING      (2)
@@ -129,6 +132,9 @@
 // #include "NCFileListBoxEx.h"
 #include "AutoLoaderStateWnd.h"
 #include "NCStatusBarWnd.h"
+
+#include "SplashDlg.h"
+#include "SplashDlgThread.h"
 
 namespace pa
 {

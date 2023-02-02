@@ -32,6 +32,16 @@ public:
 		return &(pToolData_->hTool[nToolNo]);
 	}
 
+	BOOL IsToolError(int num) {
+		for (int i = 0; i<num; i++) {
+			DWORD dwErrCode = GetToolData(i+1)->dwErrCode;
+			if (dwErrCode != 0) {
+				return TRUE;
+			}
+		}
+		return FALSE;
+	}
+
 	// 연관툴 관련 함수 
 	int  GetNumRelatedToolData();
 	BOOL AddRelatedToolData( const char* p );						// M140+M141+ 처럼. 맨 아래 추가  

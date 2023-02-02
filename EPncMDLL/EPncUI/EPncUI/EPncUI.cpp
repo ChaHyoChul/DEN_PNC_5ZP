@@ -311,8 +311,19 @@ BOOL CEPncUIApp::InitInstance()
 
 
 //	VERSION = _T("DS-Upgrade-IR-005");						// Integration - Reverse (Standard) - 005 버전 
-	P_VERSION = _T("DS-Upgrade-IN-005");					// Integration - Normal (RND) - 005 버전 
+// 	P_VERSION = _T("DS-Upgrade-IN-005");					// Integration - Normal (RND) - 005 버전 
 
+// #ifdef _STANDARD_COORD_
+// 	P_VERSION = _T("DS-Upgrade-STD-C-006");					// Error Dialog Box 수정 
+// #else														// Main 화면의 Manual Oper 버튼 수정 
+// 	P_VERSION = _T("DS-Upgrade-RND-C-006");					// Splash 화면 추가 
+// #endif 
+
+#ifdef _STANDARD_COORD_
+	P_VERSION = _T("DS-Upgrade-STD-Coord-007");					// Error Dialog Box 수정 
+#else															// Main 화면의 Manual Oper 버튼 수정 
+	P_VERSION = _T("DS-Upgrade-RND-Coord-007");					// Splash 화면 추가 
+#endif 
 
 	if( isRunningProgram() ) {
 		// TODO: is this fine to do?
@@ -329,6 +340,9 @@ BOOL CEPncUIApp::InitInstance()
 
 		return FALSE;
 	}
+
+	//CSplashDlg::INITIALIZE_DLG();
+	CSplashDlgThread::GetInstance();
 
 	bNoNeedEnterPassword_ = FALSE;
 
@@ -363,6 +377,11 @@ BOOL CEPncUIApp::MotionDone( BOOL checkingMotorStop )
 	}
 
 	return b;
+}
+
+BOOL CEPncUIApp::IsManualMoving()
+{
+	return pa::PPAStatus->GetThreadState()->IsManualMoving();
 }
 
 BOOL CEPncUIApp::IsMotorStop()

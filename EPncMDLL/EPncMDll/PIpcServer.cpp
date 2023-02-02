@@ -479,15 +479,19 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		strLog.Format( _T("IPC_SUNCMD_MOVE_READYPOS") );
 		writeLog_IPC( strLog );
 		//
+		PPAStatus->GetThreadState()->SetManualMoving();
 		pa::PAMotion->MoveReadyPos();
+		PPAStatus->GetThreadState()->ResetManualMoving();
 		break;
 
 	case IPC_SUNCMD_MOVE_MANUAL:
 		{
+			PPAStatus->GetThreadState()->SetManualMoving();
 			int id = (int)cmd.param.sp.param[0]; 
 			strLog.Format(_T("IPC_SUNCMD_MOVE_MANUAL [%d]"), id);
 			writeLog_IPC(strLog);
 			pa::PAMotion->MoveManualButton(id);
+			PPAStatus->GetThreadState()->ResetManualMoving();
 		}
 		break; 
 

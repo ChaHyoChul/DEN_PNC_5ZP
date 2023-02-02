@@ -1243,114 +1243,6 @@ void pa::CPAMotion::DownloadSoftLimit()
 // AB 이동 
 void pa::CPAMotion::MoveReadyPos()
 {
-// 	char szCommand[256];
-// 	double fAPos;
-// 	double fBPos;
-// 	BOOL bMoveAB  = pa::MODEL_INFO.IsUsingABMoveWhenReadyPosMove() == 0 ? FALSE : TRUE;	// 4WAS만 FALSE
-// 
-// 	int fTempPosA = (int)(PPAStatus->GetPAStatus()->fPosition[pa::AXIS_A] + 0.5) % 360;
-// 	int fTempPosB = (int)(PPAStatus->GetPAStatus()->fPosition[pa::AXIS_B] + 0.5) % 360;
-// 
-// 	if( fTempPosA < 90 && fTempPosA > -90 ) {
-// 		fAPos = 0.0;
-// 	}
-// 	else if( fTempPosA >= 90 ) {
-// 		fAPos = 180.0;
-// 	}
-// 	else {
-// 		// a <= -90 
-// 		fAPos = -180.0;
-// 	}
-// 
-// 	if( fTempPosB < 90 && fTempPosB > -90 ) {
-// 		fBPos = 0.0;
-// 	}
-// 	else if( fTempPosB >= 90 ) {
-// 		fBPos = 180.0;
-// 	}
-// 	else {
-// 		fBPos = -180.0;
-// 	}
-// 		
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// ZUp & AB 수평 
-// 	sprintf_s( szCommand, 256, "G00 G90 G53 X%.3f Y%.3f Z%.3f",
-// 		PPAStatus->GetPAStatus()->fPosition[pa::AXIS_X],
-// 		PPAStatus->GetPAStatus()->fPosition[pa::AXIS_Y],
-// 		0.0 );
-// 
-// 	MDA( FALSE, szCommand );
-// 	PPAAsyncComm[0]->Wait( pa::CPAAsyncComm::CMD_RND_MDA, 10000 ); //0 );
-// 	Sleep( 100 );
-// 
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// Block Clamp
-// 	PPAAsyncComm[0]->SendCommand( (CPAAsyncComm::EN_COMMAND)CPAAsyncComm::CMD_M912 );
-// 	PPAAsyncComm[0]->Wait((CPAAsyncComm::EN_COMMAND)CPAAsyncComm::CMD_M912);
-// 	Sleep( 100 );
-// 
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// AB 수평 
-// 	sprintf_s( szCommand, 256, "G00 G90 G53 A%.3f B %.3f",
-// 		PPAStatus->GetPAStatus()->fPosition[pa::AXIS_A],
-// 		PPAStatus->GetPAStatus()->fPosition[pa::AXIS_B] );
-// 
-// 	MDA( FALSE, szCommand );
-// 	PPAAsyncComm[0]->Wait( pa::CPAAsyncComm::CMD_RND_MDA, 10000 ); //0 );
-// 	Sleep( 100 );
-// 
-// 	if( bMoveAB == TRUE )
-// 	{
-// 		//////////////////////////////////////////////////////////////////////////
-// 		// A축 수평 
-// 		sprintf_s( szCommand, 256, "G00 G90 G53 X%.3f Y%.3f Z%.3f A%.3f B %.3f",
-// 			PPAStatus->GetPAStatus()->fPosition[pa::AXIS_X],
-// 			PPAStatus->GetPAStatus()->fPosition[pa::AXIS_Y],
-// 			0.0,
-// 			fAPos,
-// 			PPAStatus->GetPAStatus()->fPosition[pa::AXIS_B] );
-// 
-// 		MDA( FALSE, szCommand );
-// 		PPAAsyncComm[0]->Wait( pa::CPAAsyncComm::CMD_RND_MDA, 10000 ); //0 );
-// 		Sleep( 100 );
-// 
-// 		//////////////////////////////////////////////////////////////////////////
-// 		// B축 수평 
-// 		sprintf_s( szCommand, 256, "G00 G90 G53 X%.3f Y%.3f Z%.3f A%.3f B %.3f",
-// 			PPAStatus->GetPAStatus()->fPosition[pa::AXIS_X],
-// 			PPAStatus->GetPAStatus()->fPosition[pa::AXIS_Y],
-// 			0.0,
-// 			fAPos,
-// 			fBPos );
-// 
-// 		MDA( FALSE, szCommand );
-// 		PPAAsyncComm[0]->Wait( pa::CPAAsyncComm::CMD_RND_MDA, 10000 ); //0 );
-// 		Sleep( 100 );
-// 	}
-// 
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// XY 이동 
-// 	sprintf_s( szCommand, 256, "G00 G90 G53 X%.3f Y%.3f Z%.3f",
-// 		PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][pa::AXIS_X],
-// 		PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][pa::AXIS_Y],
-// 		0.0);
-// 
-// 	MDA( FALSE, szCommand );
-// 	PPAAsyncComm[0]->Wait( pa::CPAAsyncComm::CMD_RND_MDA, 10000 ); //0 );
-// 	Sleep( 100 );
-// 
-// 	if( bMoveAB == TRUE )
-// 	{
-// 		//////////////////////////////////////////////////////////////////////////
-// 		// AB 이동 
-// 		sprintf_s( szCommand, 256, "G00 G90 G53 A%.3f B%.3f",
-// 			PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][pa::AXIS_A],
-// 			PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][pa::AXIS_B] );
-// 
-// 		MDA( FALSE, szCommand );
-// 		PPAAsyncComm[0]->Wait( pa::CPAAsyncComm::CMD_RND_MDA, 10000 ); //0 );
-// 	}
-
 	double x = PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][pa::AXIS_X];
 	double y = PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][pa::AXIS_Y];
 	double z = 0.0;
@@ -1363,8 +1255,6 @@ void pa::CPAMotion::MoveReadyPos()
 // 메인 화면의 매뉴얼 버튼 기능 구현 
 void pa::CPAMotion::MoveManualButton(int id)
 {
-//	PSWConfig->GetConfigData()->fTeachingPoint[]
-
 	switch (hManualButtonOperInfo_.oper_info_[id].type)
 	{
 	case 0: 

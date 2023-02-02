@@ -175,6 +175,7 @@ void CImgButtonEx2::OnLButtonDown(UINT nFlags, CPoint point)
 	if( bIsEnable_ && ( bIsPress_ == FALSE ) ) {
 		bIsPress_ = TRUE;
 		update();
+		SetCapture();
 	}
 
 	CWnd::OnLButtonDown(nFlags, point);
@@ -183,7 +184,7 @@ void CImgButtonEx2::OnLButtonDown(UINT nFlags, CPoint point)
 void CImgButtonEx2::OnLButtonUp(UINT nFlags, CPoint point)
 {
 	if( ( bIsPress_ == TRUE ) && ( bIsEnable_ == TRUE ) ) {
-	//	::SendMessage( GetParent()->GetSafeHwnd(), WM_IMGBUTTONEX2_CLICKED, (WPARAM)nID_, (LPARAM)0 );
+		ReleaseCapture();
 		::PostMessage( GetParent()->GetSafeHwnd(), WM_IMGBUTTONEX2_CLICKED, (WPARAM)nID_, (LPARAM)0 );
 		bIsPress_ = FALSE;
 		update();
@@ -194,12 +195,16 @@ void CImgButtonEx2::OnLButtonUp(UINT nFlags, CPoint point)
 
 void CImgButtonEx2::SetSelect( BOOL bSelect )
 {
+//	if (bIsSelect_ == bSelect) return ;
+
 	bIsSelect_ = bSelect;
 	update();
 }
 
 void CImgButtonEx2::SetEnable( BOOL bEnable )
 {
+//	if (bIsEnable_ == bEnable) return ;
+
 	bIsEnable_ = bEnable;
 	update();
 }

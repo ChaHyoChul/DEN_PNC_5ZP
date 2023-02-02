@@ -146,10 +146,10 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	char	sztemp[128];
 
 #ifdef _DEBUG
-	Sleep( 1*1000 );	// 제어기 부팅까지 1초간 대기 
+	Sleep( 5*1000 );	// 제어기 부팅까지 1초간 대기 
 #else 
 // 	Sleep( 30*1000 );	// 제어기 부팅까지 30초간 대기 
-	Sleep( 1*1000 );	// 제어기 부팅까지 30초간 대기 
+	Sleep( 10*1000 );	// 제어기 부팅까지 10초간 대기 
 #endif 
 
 	strConfigFilePath = CString( INI_PA_CONFIG_PATH );
@@ -176,6 +176,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 
 	DWORD	dwErrCode = 0;
 	int		retry_count = 0;
+
 #ifdef _USE_PA_
 
 	DWORD dwTime = GetTickCount();
@@ -189,7 +190,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 
 		//////////////////////////////////////////////////////////////////////////
 		// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
-		if( (GetTickCount() - dwTime) > 30*1000 )
+		if( (GetTickCount() - dwTime) > 3*60*1000 )
 		{
 		//	AfxMessageBox( _T("not 1") );
 			ShowConnectFailDialog( 1 );
@@ -205,12 +206,19 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		else if( conn_status == hcsock::ISocket::PENDING_CONNECT ) 
 		{
 			// 다시 연결 시도 
-			PPAAsyncComm[0]->Connect( pIpAddr, nPortNo1 );
+		//	PPAAsyncComm[0]->Connect( pIpAddr, nPortNo1 );
 			// 5초 대기 
 			Sleep( 1000 );;	
 		}
 		else if( conn_status == hcsock::ISocket::NOT_CONNECT ) 
 		{
+			PPAAsyncComm[0]->Close();
+			// 5초 대기 
+			Sleep( 5000 );	
+
+			delete PPAAsyncComm[0];
+			PPAAsyncComm[0] = new CPAAsyncComm( 2048 );
+			
 			// 다시 연결 시도 
 			PPAAsyncComm[0]->Connect( pIpAddr, nPortNo1 );
 			// 5초 대기 
@@ -220,14 +228,14 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 
 	dwTime = GetTickCount();
 	PPAAsyncComm[1]->Connect( pIpAddr, nPortNo2 );
-	Sleep( 5000 );
+	Sleep( 1000 );
 	while( TRUE ) 
 	{
 		hcsock::ISocket::EN_CONNECT_STATE conn_status = PPAAsyncComm[1]->GetConnectState();
 
 		//////////////////////////////////////////////////////////////////////////
 		// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
-		if( (GetTickCount() - dwTime) > 30*1000 )
+		if( (GetTickCount() - dwTime) > 60*1000 )
 		{
 		//	AfxMessageBox( _T("not 2") );
 			ShowConnectFailDialog( 2 );
