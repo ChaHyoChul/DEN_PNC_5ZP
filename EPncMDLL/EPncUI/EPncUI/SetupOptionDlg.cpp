@@ -484,6 +484,40 @@ void CSetupOptionDlg::OnBnClickedButtonSave()
 		Sleep( 100 );
 	}
 
+	//////////////////////////////////////////////////////////////////////////
+	// 2023.02.02 
+	// Air Limit Data 를 제어기에 저장 
+	pa::PPAStatus->SetIpcCommandComplete( FALSE );
+	PPNC_IPC_CLIENT->SendSALF();
+	Sleep( 100 );
+	dwTime = GetTickCount();
+	while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
+		if( ( GetTickCount() - dwTime ) > 5*1000 ) {
+			// 에러 
+			strMsg.Format( _T("Timeout error: send air limit parameter data") );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
+		Sleep( 100 );
+	}
+	// Water 센서 데이터를 제어기에 저장 
+	pa::PPAStatus->SetIpcCommandComplete( FALSE );
+	PPNC_IPC_CLIENT->SendSFSF();
+	Sleep( 100 );
+	dwTime = GetTickCount();
+	//	while( pa::PPAStatus->GetThreadState()->bIsClientConnected_ == FALSE ) {
+	while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
+		if( ( GetTickCount() - dwTime ) > 5*1000 ) {
+			// 에러 
+			strMsg.Format( _T("Timeout error: send flow sensor parameter data") );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
+		Sleep( 100 );
+	}
+
 	CMsgDlgThread::GetInstance()->Hide();
 }
 

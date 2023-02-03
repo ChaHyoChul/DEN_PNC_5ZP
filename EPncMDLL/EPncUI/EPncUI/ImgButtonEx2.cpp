@@ -195,7 +195,7 @@ void CImgButtonEx2::OnLButtonUp(UINT nFlags, CPoint point)
 
 void CImgButtonEx2::SetSelect( BOOL bSelect )
 {
-//	if (bIsSelect_ == bSelect) return ;
+	if (bIsSelect_ == bSelect) return ;
 
 	bIsSelect_ = bSelect;
 	update();
@@ -203,7 +203,7 @@ void CImgButtonEx2::SetSelect( BOOL bSelect )
 
 void CImgButtonEx2::SetEnable( BOOL bEnable )
 {
-//	if (bIsEnable_ == bEnable) return ;
+	if (bIsEnable_ == bEnable) return ;
 
 	bIsEnable_ = bEnable;
 	update();

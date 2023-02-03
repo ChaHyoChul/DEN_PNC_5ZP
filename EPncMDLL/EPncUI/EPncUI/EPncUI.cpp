@@ -319,11 +319,17 @@ BOOL CEPncUIApp::InitInstance()
 // 	P_VERSION = _T("DS-Upgrade-RND-C-006");					// Splash 화면 추가 
 // #endif 
 
+// #ifdef _STANDARD_COORD_
+// 	P_VERSION = _T("DS-Upgrade-STD-Coord-007");					// Error Dialog Box 수정 
+// #else															// Main 화면의 Manual Oper 버튼 수정 
+// 	P_VERSION = _T("DS-Upgrade-RND-Coord-007");					// Splash 화면 추가 
+// #endif 
+
 #ifdef _STANDARD_COORD_
-	P_VERSION = _T("DS-Upgrade-STD-Coord-007");					// Error Dialog Box 수정 
-#else															// Main 화면의 Manual Oper 버튼 수정 
-	P_VERSION = _T("DS-Upgrade-RND-Coord-007");					// Splash 화면 추가 
-#endif 
+	P_VERSION = _T("DS-Upgrade-STD-Coord-008");					// Setup->Option->M28 파라메타 저장 
+#else															// 
+	P_VERSION = _T("DS-Upgrade-RND-Coord-008");					// 
+#endif
 
 	if( isRunningProgram() ) {
 		// TODO: is this fine to do?

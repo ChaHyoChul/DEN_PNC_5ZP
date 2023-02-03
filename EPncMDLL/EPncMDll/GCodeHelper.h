@@ -71,6 +71,13 @@ public:
 	 */
 	static BOOL CheckNcFile( char* pNCCode );
 
+	/** 
+	 *
+	 */
+	static BOOL CheckM140_M147_ToolChange2( int toolNo, char* pNCCode, int* pErrorToolNo, int *pnToolNo ); 
+	
+	static int ConvertToolChangeCommand( char* pNCCode ); 
+
 };
 
 //////////////////////////////////////////////////////////////////////////

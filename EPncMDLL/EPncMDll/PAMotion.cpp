@@ -2418,6 +2418,7 @@ void pa::CPAMotion::RND_CDT2()
 				if (retry_count-- > 0) 
 				{
 					P_LOG->WriteLog(CLog::TYPE_OPER, 0, _T("Retry >>> RND_CDT2"));
+					TRACE(_T("CDT2 : RETRY\n"));
 					continue;
 				}
 				else 

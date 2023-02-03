@@ -360,13 +360,13 @@ BOOL pa::CGCodeHelper::Check_ToolChange( char* pNCCode, int* pErrorToolNo, int *
 	};
 
 	static char* STR_T_CODE[] = {
-		"T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8",
-		"t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"
+		"T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", "T13", "T14", "T15", "T16",   
+		"t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11", "t12", "t13", "t14", "t15", "t16"
 	};
 
 	static char* STR_NC_COMMAND[] = {
-		"T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", 
-		"t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11", "t12" 
+		"T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", "T13", "T14", "T15", "T16",  
+		"t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11", "t12", "t13", "t14", "t15", "t16"
 	};
 
 	//////////////////////////////////////////////////////////////////////////
@@ -686,4 +686,105 @@ BOOL pa::CGCodeHelper::CheckNcFile( char* pNCCode )
 	return TRUE;
 }
 
+//////////////////////////////////////////////////////////////////////////
+
+/** 
+ * M140-M148을 T명령으로 변환 
+ * T명령에 0이 붙었을 경우 제거 (T001 -> T1) 해서 pNCCode를 변경
+ * 툴 번호를 리턴 (1-18)
+ * 툴 명령이 아니면 툴 번호를 0으로 리턴 한다 
+ */
+int pa::CGCodeHelper::ConvertToolChangeCommand( char* pNCCode )
+{
+	int tool_no = 0;
+
+	// M140~M147 을 T1~T8로 변경 
+	if ((pNCCode[0] == 'M' || pNCCode[0] == 'm') &&
+		(pNCCode[1] == '1' && pNCCode[2] == '4' &&
+		 pNCCode[3] >= '0' && pNCCode[3] <= '7'))
+	{
+		pNCCode[0] = 'T';
+		pNCCode[1] = pNCCode[3] + 1;
+		pNCCode[2] = pNCCode[3] = NULL;
+		tool_no = pNCCode[1] - '0';
+	}
+
+	// T01, T001등 을 T1로 변경 
+	if ((pNCCode[0] == 'T' || pNCCode[0] == 't') && 
+		(pNCCode[1] == '0'))
+	{
+		char sztemp[32];
+		//int toolno = 0;
+		memset((void*)sztemp, 0, 32);
+		for (int i = 0; i<32; i++)
+		{
+			sztemp[i] = pNCCode[i+1];
+		}
+		tool_no = (int)atoi(sztemp);
+		sprintf(pNCCode, "T%d", tool_no);
+	}
+	// 2023.02.02 bychul2 추가 
+	else if ((pNCCode[0]=='T' || pNCCode[0]=='t'))
+	{
+		tool_no = (int)atoi(pNCCode+1);
+		sprintf(pNCCode, "T%d", tool_no);
+	}
+
+	return tool_no;
+}
+
+BOOL pa::CGCodeHelper::CheckM140_M147_ToolChange2( int toolNo, char* pNCCode, int* pErrorToolNo, int *pnToolNo )
+{
+	//////////////////////////////////////////////////////////////////////////
+	// Tool 번호를 저장 
+	if( pnToolNo ) {
+		*pnToolNo = toolNo;
+	}
+
+	//////////////////////////////////////////////////////////////////////////
+	// 툴 사용시간 기능이나 연관툴 기능을 사용하지 않으면 리턴 
+	if( !( PTool->GetEnableToolUsageTime() || PTool->GetEnableRelatedTool() ) ) {
+		return TRUE;
+	}
+
+	//////////////////////////////////////////////////////////////////////////
+	// 사용시간 에러 확인 
+	BOOL fOverUsingRate = FALSE;
+	if( PTool->GetEnableToolUsageTime() ) {
+		double fToolUsingRate = PTool->GetToolData(toolNo)->fUsingRate;
+		double fMaxUsingRate = 99.0;
+		if( fToolUsingRate > fMaxUsingRate ) {
+			fOverUsingRate = TRUE;
+		}
+	}
+	//////////////////////////////////////////////////////////////////////////
+
+	//////////////////////////////////////////////////////////////////////////
+	// 툴 에러일 경우, 연관툴 확인 
+	DWORD	dwToolErrorCode = PTool->GetToolData(toolNo)->dwErrCode;
+	int		nReplaceToolNo = 0;
+	if( fOverUsingRate == TRUE || dwToolErrorCode != 0 ) {
+		if( PTool->GetEnableRelatedTool() == TRUE ) {
+			// 연관툴 사용. 다음 사용할 툴을 찾는다 
+			nReplaceToolNo = PTool->GetNextRelatedToolNo( toolNo );
+			if( nReplaceToolNo != 0 ) {
+				// 명령을 변경 한다 
+				// memcpy( (void*)pToolChangeCmd, (const void*)STR_NC_COMMAND[nReplaceToolNo-1], strlen(STR_NC_COMMAND[nReplaceToolNo-1]) );
+				sprintf(pNCCode, "T%d", nReplaceToolNo);
+			} else {
+				// 연관 툴에서도 사용할 툴이 없다 
+				*pErrorToolNo = toolNo;
+				return FALSE;
+			}
+		}
+		else {
+			// 연관툴을 사용하지 않음. 
+			*pErrorToolNo = toolNo;
+			return FALSE;
+		}
+	}
+	//////////////////////////////////////////////////////////////////////////
+
+	return TRUE;
+}
 

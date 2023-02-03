@@ -384,7 +384,7 @@ void CSetupToolResetDlg::OnTimer(UINT_PTR nIDEvent)
 
 void CSetupToolResetDlg::RegisterBackupTool()
 {
-	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
+	int tool_num = pa::MAX_TOOL_NUM; //pa::PUIToolPocketAutoTeaching->GetToolNum();
 
 	for (int i = 0; i < tool_num; i++)
 	{
@@ -433,7 +433,7 @@ void CSetupToolResetDlg::RegisterBackupTool()
 
 void CSetupToolResetDlg::ReadBackupTool()
 {
-	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
+	int tool_num = pa::MAX_TOOL_NUM; //pa::PUIToolPocketAutoTeaching->GetToolNum();
 	CString strBackupTool;
 
 	for (int i = 0; i < tool_num; i++)
@@ -472,7 +472,7 @@ void CSetupToolResetDlg::OnBnClickedButtonBDelete()
 
 void CSetupToolResetDlg::ResetListString()
 {
-	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
+	int tool_num = pa::MAX_TOOL_NUM;// pa::PUIToolPocketAutoTeaching->GetToolNum();
 	nListCount = m_BackupTool.GetCount();
 
 	for (int i = 0; i < tool_num; i++)

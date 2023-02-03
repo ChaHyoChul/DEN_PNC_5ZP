@@ -174,6 +174,13 @@ public:
 
 	void SendWPAR();
 
+	void SendSALF();
+
+	void SendSFSF();
+
+// 	void SpindleRunError();
+// 
+// 	void DoorOpBeforeRun();
 public:
 	CPncIpcClient(void);
 	~CPncIpcClient(void);

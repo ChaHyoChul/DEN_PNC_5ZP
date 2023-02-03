@@ -360,6 +360,9 @@ BOOL CEPncUIDlg2::OnInitDialog()
 
 	CenterWindow();
 
+//////////////////////////////////////////////////////////////////////////
+// Splash 사용항 경우 삭제  
+//////////////////////////////////////////////////////////////////////////
 // 	preinitialize_pmac_object( strErrMsg );	//?
 // 
 // 	initialize_ErrorDlg();					//?
@@ -408,9 +411,12 @@ BOOL CEPncUIDlg2::OnInitDialog()
 // 	SetTimer( 2, 1000, NULL );		// Screen State Timer		//?
 // 	SetTimer( 3, 1000, NULL );		// NcFile Update for Remote Control	//?
 // 	SetTimer( 4, 2000, NULL );		// USB 메모리 연결 여부 확인	//?
-// 	//////////////////////////////////////////////////////////////////////////
+// 	//////////////////////////////////////////////////////////////////////////		
+// 	// Splash 사용할 경우 삭제 
 
 	CSplashDlgThread::GetInstance()->Hide();
+// 	CSplashDlgThread::GetInstance()->SuspendThread();
+// 	CSplashDlgThread::DeleteInstance();
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.

@@ -24,6 +24,8 @@ void CSplashDlgThread::DeleteInstance()
 {
 	if (PSPLASH_DLG_THREAD)
 	{
+		// PSPLASH_DLG_THREAD->PostThreadMessage(WM_QUIT, 0, 0);
+		PSPLASH_DLG_THREAD->ExitInstance();
 		delete PSPLASH_DLG_THREAD;
 		PSPLASH_DLG_THREAD = NULL;
 	}

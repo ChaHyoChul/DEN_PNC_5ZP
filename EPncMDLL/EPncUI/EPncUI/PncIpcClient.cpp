@@ -1031,3 +1031,52 @@ void CPncIpcClient::SendWPAR()
 	pIpcClient_->Write( &cmd );
 }
 
+void CPncIpcClient::SendSALF()
+{
+	pa::SIpcCommCommand cmd;
+
+	ASSERT( pIpcClient_ );
+
+	cmd.m_cmd				= pa::IPC_COMMAND_MANUAL;
+	cmd.param.sp.s_cmd		= pa::IPC_SUBCMD_SEND_SALF;
+
+	pIpcClient_->Write( &cmd );
+}
+
+void CPncIpcClient::SendSFSF()
+{
+	pa::SIpcCommCommand cmd;
+
+	ASSERT( pIpcClient_ );
+
+	cmd.m_cmd				= pa::IPC_COMMAND_MANUAL;
+	cmd.param.sp.s_cmd		= pa::IPC_SUBCMD_SEND_SFSF;
+
+	pIpcClient_->Write( &cmd );
+}
+
+// void CPncIpcClient::SpindleRunError()
+// {
+// 	pa::SIpcCommCommand cmd;
+// 
+// 	ASSERT( pIpcClient_ );
+// 
+// 	cmd.m_cmd				= pa::IPC_COMMAND_MANUAL;
+// 	cmd.param.sp.s_cmd		 = pa::IPC_SUBCMD_SPD_ERR;
+// 
+// 	pIpcClient_->Write( &cmd );
+// }
+// 
+// void CPncIpcClient::DoorOpBeforeRun()
+// {
+// 	pa::SIpcCommCommand cmd;
+// 
+// 	ASSERT( pIpcClient_ );
+// 
+// 	cmd.m_cmd				 = pa::IPC_COMMAND_MANUAL;
+// 	cmd.param.sp.s_cmd		=  pa::IPC_SUBCMD_SEND_DOOROPERROR;
+// 
+// 	pIpcClient_->Write( &cmd );
+// }
+
+

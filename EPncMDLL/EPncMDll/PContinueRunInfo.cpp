@@ -150,6 +150,8 @@ BOOL pa::CPContinueRunInfo::update( char* gcode, int line_no )
 	
 	BOOL	isExist_G04 = FALSE;	// 현재 라인에 G04가 있으면 TRUE
 
+	int		num_tools = 16;
+
 	if( line_no == 0 ) {
 		S_COMMAND_LINE = 0;
 		G04_COMMAND_LINE = 0;
@@ -276,6 +278,7 @@ BOOL pa::CPContinueRunInfo::update( char* gcode, int line_no )
 			case 't':
 			case 'T':
 				nTCode = (int)atoi( szTemp+1 );
+				num_tools = pa::MODEL_INFO.GetNumTool();
 				switch( nTCode )
 				{
 				case 1:
@@ -289,10 +292,25 @@ BOOL pa::CPContinueRunInfo::update( char* gcode, int line_no )
 				case 9:
 				case 10:
 				case 11:
-				case 12: nToolNo_ = nTCode; break;
+				case 13: 
+				case 14: 
+				case 15: 
+				case 16: 					
+					nToolNo_ = nTCode; break;
 				}
 				break;
-				
+				if (num_tools != -1)
+// 				{
+// 					if (nTCode <= num_tools)
+// 					{
+// 						nToolNo_ = nTCode;
+// 					}
+// 				}
+// 				else 
+// 				{
+// 					// ERROR !
+// 				}
+				break;
 				// S명령. S0000(Spindle 속도) 
 			case 's':
 			case 'S':
