@@ -85,7 +85,8 @@ BOOL CComm232::OpenComPort( )
 #else
     //sprintf( szPort, "\\\\.\\COM%d", bPort );
     /*_stprintf_s( szPort, 32, _T("\\\\.\\COM%d"), bPort );*/
-    _stprintf_s( szPort, 32, _T("COM%d:"), bPort );
+//    _stprintf_s( szPort, 32, _T("COM%d:"), bPort );
+	_stprintf_s( szPort, 32, _T("\\\\.\\COM%d"), bPort );
 #endif
 
     // COMM device를 화일형식으로 연결한다.

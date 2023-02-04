@@ -180,7 +180,7 @@ void CImgButtonEx2Run::update()
 // 		pLayer->DrawText( strBuffering, &rcBufArea_, DT_LEFT|DT_VCENTER );
 #endif
 
-#ifdef _DEBUG 
+// #ifdef _DEBUG 
 		CString strBufferingCount;
 		CString strBufferingLine;		// 0
 		CString strBufferingLine2;		// +1 ´õ Å­ 
@@ -196,7 +196,7 @@ void CImgButtonEx2Run::update()
 		pLayer->DrawText( strBufferingLine2, &rcDbgMsgArea_[2], DT_LEFT|DT_VCENTER );
 		pLayer->DrawText( strStartingLine, &rcDbgMsgArea_[3], DT_LEFT|DT_VCENTER );
 		pLayer->DrawText( strWokringLine, &rcDbgMsgArea_[4], DT_LEFT|DT_VCENTER );
-#endif
+// #endif
 
 		pLayer->SelectObject( pOldFont_ );
 		pOldFont_ = NULL;

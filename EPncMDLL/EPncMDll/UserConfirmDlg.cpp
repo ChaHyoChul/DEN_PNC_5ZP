@@ -272,6 +272,7 @@ void CUserConfirmDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 
 	if (bShow)
 	{
+		CenterWindow();
 		display_toolerror_info();
 	}
 }

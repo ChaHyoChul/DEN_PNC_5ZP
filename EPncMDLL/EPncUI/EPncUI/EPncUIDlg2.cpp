@@ -1573,27 +1573,13 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 	if( nIDEvent == 1 ) 
 	{
 		//////////////////////////////////////////////////////////////////////////
-		// Button 상태 변경 
+		// Button 깜박임 구현 
 		//////////////////////////////////////////////////////////////////////////
-		// Stop Timer 
 		KillTimer( 1 );
-		// Blink State 
 		for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ ) {
 			pOperButtonsEx_[i]->UpdateBlink( bBLINK_STATE );
 		}
 		bBLINK_STATE = !bBLINK_STATE;
-
-		// PA Controller와 연결 끊기면 모든 버튼 disable
-#ifdef _USE_PA_
-// 		if( pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0 ) {
-//  			for( int i = 0; i<OPER_BTN_PROGRAM_COLLAPSE; i++ )
-//  			{
-//  				pOperButtonsEx_[i]->SetEnable( FALSE );
-//  			}
-// 			return;
-// 		}
-#endif
-
 		SetTimer( 1, 500, NULL );
 	}
 	else if( nIDEvent == 2 ) 

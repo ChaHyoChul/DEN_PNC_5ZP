@@ -54,6 +54,9 @@ private:
 
 	void calc_single_abutment( double fRetPosition[pa::AXIS_NUM] );	// 2016.10.12 Single Abutment 계산식 추가 
 
+	// 2023 Standard Coordinate 
+	void calc_standard_coordinate(double fRetPosition[pa::AXIS_NUM]);
+
 public:
 // 	void TRANSFORM( char *gcode, int buf_size );		// 
 	
