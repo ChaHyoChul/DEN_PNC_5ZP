@@ -141,7 +141,7 @@ BOOL CEPncMDlg::OnInitDialog()
 
 void CEPncMDlg::OnDestroy()
 {
-	CDialog::OnDestroy();
+// 	CDialog::OnDestroy();
 
 	CUserConfirmDlg::DELETE_DLG();
 	CHomeDlg::DELETE_DLG();
@@ -159,6 +159,8 @@ void CEPncMDlg::OnDestroy()
 	KillTimer( 3 );
 
 	pa::PA_DESTROY();
+
+	CDialog::OnDestroy();
 }
 
 void CEPncMDlg::OnTimer(UINT_PTR nIDEvent)

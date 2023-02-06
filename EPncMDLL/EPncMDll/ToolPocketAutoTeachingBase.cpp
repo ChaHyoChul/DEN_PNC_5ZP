@@ -187,7 +187,7 @@ BOOL pa::CToolPocketAutoTeachingBase::Run(BOOL bResetStep)
 		MOVE_DNE_MDA(step, 101, 102)
 
 	case 102:
-		sprintf_s( szCommand_, 256, "G00 G90 G53 X%.3f Y%.3f Z%.3f",
+		sprintf_s( szCommand_, 127, "G00 G90 G53 X%.3f Y%.3f Z%.3f",
 			PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][pa::AXIS_X],
 			PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][pa::AXIS_Y],
 			0.0);
@@ -197,7 +197,7 @@ BOOL pa::CToolPocketAutoTeachingBase::Run(BOOL bResetStep)
 		MOVE_DNE_MDA(step, 104, 105)
 
 	case 105:
-		sprintf_s( szCommand_, 256, "G00 G90 G53 A%.3f B%.3f",
+		sprintf_s( szCommand_, 127, "G00 G90 G53 A%.3f B%.3f",
 			PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][pa::AXIS_A],
 			PConfig->pConfig_->fTeachingPoint[pa::TEACHING_POINT_READYPOS][pa::AXIS_B] );
 		step = 106;
@@ -260,7 +260,7 @@ BOOL pa::CToolPocketAutoTeachingBase::move_pN_position(BOOL resetStep, int point
 			fMeasurePoint_[0] = pToolPocketAutoTeachingParam_->fParam[x];
 			fMeasurePoint_[1] = pToolPocketAutoTeachingParam_->fParam[y];
 
-			sprintf_s(szCommand_, "G00 G90 G53 X%.3f Y%.3f Z0 A%.3f B%.3f", 
+			sprintf_s(szCommand_, 127, "G00 G90 G53 X%.3f Y%.3f Z0 A%.3f B%.3f", 
 				fMeasurePoint_[0], 
 				fMeasurePoint_[1], 
 				F_A_ESCAPE_POS, 
@@ -280,7 +280,7 @@ BOOL pa::CToolPocketAutoTeachingBase::move_pN_position(BOOL resetStep, int point
 			case 1: z = SToolPocketAutoTeachingParam::P2_ZPOS; break;
 			case 2: z = SToolPocketAutoTeachingParam::P3_ZPOS; break;
 			}
-			sprintf_s(szCommand_, "G00 G90 G53 Z%.3f", 
+			sprintf_s(szCommand_, 127, "G00 G90 G53 Z%.3f", 
 				pToolPocketAutoTeachingParam_->fParam[z]);
 		}
 		step = 7;

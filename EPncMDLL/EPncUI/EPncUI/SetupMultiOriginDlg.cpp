@@ -109,6 +109,7 @@ BEGIN_MESSAGE_MAP(CSetupMultiOriginDlg, CDialog)
 	ON_MESSAGE(WM_NOTIFY_WINDOW_MOVE,&CSetupMultiOriginDlg::OnWindowMove )
 	ON_STN_CLICKED(IDC_STATIC_TABLE2, &CSetupMultiOriginDlg::OnStnClickedStaticTable2)
 	ON_BN_CLICKED(IDC_BUTTON_SELECT_HOLDER, &CSetupMultiOriginDlg::OnBnClickedButtonSelectHolder)
+	ON_BN_CLICKED(IDC_CHECK_ATC_DOOR, &CSetupMultiOriginDlg::OnBnClickedCheckAtcDoor)
 END_MESSAGE_MAP()
 
 
@@ -192,6 +193,7 @@ BOOL CSetupMultiOriginDlg::OnInitDialog()
 	((CButton*)GetDlgItem(IDC_BUTTON_LOAD))->SetFont( &fntButton_, FALSE );
 	((CButton*)GetDlgItem(IDC_BUTTON_AUTO_TEACH))->SetFont( &fntButton_, FALSE );
 	((CButton*)GetDlgItem(IDC_BUTTON_CLOSE))->SetFont( &fntButton_, FALSE );
+	((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetFont( &fntButton_, TRUE );
 
 	CRect recbutton;
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_DOWNLOAD_TO_CTRL), this, &recbutton, &CUIrectSMO);
@@ -205,6 +207,7 @@ BOOL CSetupMultiOriginDlg::OnInitDialog()
 
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_MSG1), this, &recbutton, &CUIrectSMO);
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_MSG2), this, &recbutton, &CUIrectSMO);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR), this, &recbutton, &CUIrectSMO);
 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -595,6 +598,7 @@ void CSetupMultiOriginDlg::update_button_state()
 		((CButton*)GetDlgItem(IDC_BUTTON_SAV))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_BUTTON_LOAD))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_BUTTON_AUTO_TEACH))->EnableWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->EnableWindow( FALSE );
 		PREV_SAVE_BTN_STATE = -1;
 		PREV_BACK = -1;
 		return ;
@@ -651,6 +655,59 @@ void CSetupMultiOriginDlg::update_button_state()
 		((CListBox*)GetDlgItem(IDC_LIST_HOLDER_LIST))->EnableWindow(select_btn);
 	}
 
+	// atc door state 
+	update_atc_door_state();
+}
+
+void CSetupMultiOriginDlg::update_atc_door_state()
+{
+	// atc door 
+	static int PREV_ATCDOOR_OPEN= -1;
+	static int PREV_NAME_ATC_DOOR = -1;
+	if( PREV_ATCDOOR_OPEN != 0 )
+	{
+		int curr_name_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_];
+		if( PREV_NAME_ATC_DOOR != curr_name_atc_door )
+		{
+			PREV_NAME_ATC_DOOR = curr_name_atc_door;
+			if( curr_name_atc_door != 0 )
+			{
+				// open 
+				isATCOpened_ = FALSE;
+				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
+			}
+			else 
+			{
+				// close 
+				isATCOpened_ = TRUE;
+				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
+			}
+		}
+	}
+	else 
+	{
+		isATCOpened_ = FALSE;
+		if( pa::MODEL_INFO.IsUsingATCDoor() == 0 ) {
+			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("") );
+		}
+	}
+
+	static int PREV_STATE = -1;
+	pa::EN_RUNMODE hRunMode = pa::PPAStatus->GetRunMode();
+	int curr_back = ( hRunMode == pa::RUNMODE_RUN ) ? 1 : 0;
+	if( PREV_STATE != curr_back ) 
+	{
+		PREV_STATE = curr_back;
+
+		if( curr_back != 0 ) 
+		{
+			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->EnableWindow(FALSE);
+		}
+		else 
+		{
+			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->EnableWindow(TRUE);
+		}
+	}
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -994,3 +1051,30 @@ void CSetupMultiOriginDlg::display_select_holder_number()
 	Invalidate(TRUE);
 }
 
+
+void CSetupMultiOriginDlg::OnBnClickedCheckAtcDoor()
+{
+	if( pa::MODEL_INFO.IsUsingATCDoor() )
+	{
+		if (isATCOpened_ == FALSE)
+		{
+			isATCOpened_ = TRUE;
+		}
+
+		else
+		{
+			isATCOpened_ = FALSE;
+		}
+
+		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_] == FALSE ) 
+		{
+			// open 되어 있으므로, close 한다 
+			PPNC_IPC_CLIENT->ATCDoor( FALSE );
+		} 
+		else 
+		{
+			// close 되어 있으므로 open 한다 
+			PPNC_IPC_CLIENT->ATCDoor( TRUE );
+		}
+	}
+}

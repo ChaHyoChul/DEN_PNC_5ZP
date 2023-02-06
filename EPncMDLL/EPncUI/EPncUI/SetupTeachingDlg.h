@@ -59,6 +59,7 @@ private:
 	BOOL	bSaveToFileButtonState_[SUB_PAGE_NUM];	// SaveToFile 버튼의 상태, 값을 수정하면 FALSE, 다운로드 및 저장하면 TRUE 
 
 	BOOL isJogging;
+	BOOL isATCOpened_;
 
 	void initialize_DlgMap();
 	void destroy_DlgMap();
@@ -76,6 +77,8 @@ private:
 	void updateState_MenuButton();
 
 	void updateJogStepVal( int nJogStep );
+
+	void update_atc_door_state();
 
 	void writeLog( LPCTSTR log_msg );
 
@@ -211,4 +214,6 @@ public:
 	afx_msg void OnBnClickedButtonServoOnoff();
 	afx_msg void OnBnClickedButtonSav();
 	afx_msg void OnBnClickedButtonUpoadToPc();
+//	afx_msg void OnBnClickedButtonAtcDoor();
+	afx_msg void OnBnClickedCheckAtcDoor();
 };

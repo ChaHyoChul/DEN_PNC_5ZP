@@ -12,6 +12,7 @@ IMPLEMENT_DYNAMIC(CPasswordDlg, CDialog)
 CPasswordDlg::CPasswordDlg(CWnd* pParent /*=NULL*/)
 	: CDialog(CPasswordDlg::IDD, pParent)
 	, strPassword_(_T(""))
+	, nSelectUser_(0)
 {
 
 }
@@ -25,6 +26,7 @@ void CPasswordDlg::DoDataExchange(CDataExchange* pDX)
 	CDialog::DoDataExchange(pDX);
 	DDX_Text(pDX, IDC_EDIT_PASSWORD, strPassword_);
 	DDX_Control(pDX, IDC_COMBO_SEL_USER, cboUsrMode_);
+	DDX_Radio(pDX, IDC_RADIO_USER, nSelectUser_);
 }
 
 
@@ -47,6 +49,8 @@ BEGIN_MESSAGE_MAP(CPasswordDlg, CDialog)
 	ON_BN_CLICKED(IDC_BUTTON_0, &CPasswordDlg::OnBnClickedButton0)
 	ON_BN_CLICKED(IDC_BUTTON_CLR, &CPasswordDlg::OnBnClickedButtonClr)
 	ON_BN_CLICKED(IDC_BUTTON_ENT, &CPasswordDlg::OnBnClickedButtonEnt)
+	ON_BN_CLICKED(IDC_RADIO_USER, &CPasswordDlg::OnBnClickedRadioUser)
+	ON_BN_CLICKED(IDC_RADIO_USER2, &CPasswordDlg::OnBnClickedRadioUser2)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -96,6 +100,10 @@ BOOL CPasswordDlg::OnInitDialog()
 		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") );
 
 	cboUsrMode_.SetFont( &hFntCbo_, TRUE );
+
+	((CButton*)GetDlgItem(IDC_RADIO_USER))->SetFont(&hFntCbo_, TRUE);
+	((CButton*)GetDlgItem(IDC_RADIO_USER2))->SetFont(&hFntCbo_, TRUE);
+
 	((CEdit*)GetDlgItem(IDC_EDIT_PASSWORD))->SetFont( &hFntEdit_, TRUE );
 	((CButton*)GetDlgItem(IDC_BUTTON_0))->SetFont( &hFntButton_, TRUE );
 	((CButton*)GetDlgItem(IDC_BUTTON_1))->SetFont( &hFntButton_, TRUE );
@@ -167,7 +175,8 @@ void CPasswordDlg::OnBnClickedButtonEnt()
 {
 	UpdateData( TRUE );
 
-	int nCurSel = ((CComboBox*)GetDlgItem(IDC_COMBO_SEL_USER))->GetCurSel();
+//	int nCurSel = ((CComboBox*)GetDlgItem(IDC_COMBO_SEL_USER))->GetCurSel();
+	int nCurSel = nSelectUser_;
 
 	if( pa::STR_USER_MODE_PW[pa::USER_MODE_USR] == strPassword_ && nCurSel == pa::USER_MODE_USR) 
 	{
@@ -211,4 +220,18 @@ void CPasswordDlg::OnKillFocus(CWnd* pNewWnd)
 {
 	CDialog::OnKillFocus(pNewWnd);
 
+}
+
+void CPasswordDlg::OnBnClickedRadioUser()
+{
+	nSelectUser_ = 0;
+	strPassword_.Format( _T("") );
+	UpdateData( FALSE );
+}
+
+void CPasswordDlg::OnBnClickedRadioUser2()
+{
+	nSelectUser_ = 1;
+	strPassword_.Format( _T("") );
+	UpdateData( FALSE );
 }

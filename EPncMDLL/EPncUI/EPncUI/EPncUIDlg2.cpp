@@ -552,7 +552,13 @@ BOOL CEPncUIDlg2::Splash_Call_Init(int stepNo)
 void CEPncUIDlg2::OnDestroy()
 {
 // 	CloseHandle( hEvent_ );
+// #ifdef __USE_EPNCM_DLL__
+// 	TRACE(_T("<3>\n"));
+// 	DESTORY_EPNCM_DLL();
+// 	TRACE(_T("<4>\n"));
+// #endif
 
+	__try {
 	KillTimer( 1 );
 	Sleep(600);
 
@@ -610,6 +616,11 @@ void CEPncUIDlg2::OnDestroy()
 	TRACE(_T("<4>\n"));
 #endif
 	//////////////////////////////////////////////////////////////////////////
+	}
+	__except(EXCEPTION_EXECUTE_HANDLER)
+	{
+		TRACE("-----------------------------\n");
+	}
 }
 
 void CEPncUIDlg2::OnPaint()

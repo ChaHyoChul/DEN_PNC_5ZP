@@ -49,4 +49,7 @@ public:
 	afx_msg void OnBnClickedButton0();
 	afx_msg void OnBnClickedButtonClr();
 	afx_msg void OnBnClickedButtonEnt();
+	int nSelectUser_;
+	afx_msg void OnBnClickedRadioUser();
+	afx_msg void OnBnClickedRadioUser2();
 };

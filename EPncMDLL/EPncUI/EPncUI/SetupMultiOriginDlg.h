@@ -28,6 +28,7 @@ private:
 
 	BOOL	bIsModify_;
 	BOOL	bIsModifyAutoTeach_;
+	BOOL	isATCOpened_;
 
 	CTitleBarWnd*		pTitleBarWnd_;
 	CFont				fntButton_;
@@ -64,6 +65,8 @@ private:
 	void destroy_DlgMap();
 
 	void display_select_holder_number();
+
+	void update_atc_door_state();
 
 public:
 	CSetupMultiOriginDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.
@@ -105,4 +108,5 @@ public:
 	afx_msg void OnStnClickedStaticTable2();
 	CListBox lbHolderList_;
 	afx_msg void OnBnClickedButtonSelectHolder();
+	afx_msg void OnBnClickedCheckAtcDoor();
 };

@@ -197,6 +197,8 @@ BEGIN_MESSAGE_MAP(CSetupTeachingDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_SERVO_ONOFF, &CSetupTeachingDlg::OnBnClickedButtonServoOnoff)
 	ON_BN_CLICKED(IDC_BUTTON_SAV, &CSetupTeachingDlg::OnBnClickedButtonSav)
 	ON_BN_CLICKED(IDC_BUTTON_UPOAD_TO_PC, &CSetupTeachingDlg::OnBnClickedButtonUpoadToPc)
+//	ON_BN_CLICKED(IDC_BUTTON_ATC_DOOR, &CSetupTeachingDlg::OnBnClickedButtonAtcDoor)
+ON_BN_CLICKED(IDC_CHECK_ATC_DOOR, &CSetupTeachingDlg::OnBnClickedCheckAtcDoor)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -432,6 +434,9 @@ BOOL CSetupTeachingDlg::OnInitDialog()
 	((CButton*)GetDlgItem(IDC_RADIO_TEACHING_POINT))->SetFont( &fntMenuButton_ );
 	((CButton*)GetDlgItem(IDC_RADIO_OPTION))->SetFont( &fntMenuButton_ );
 
+	((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetFont( &fntMenuButton_, TRUE );
+	reposbutton((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR));
+
 	fntJogButton_.CreateFont(
 //		15, 0, 
 		22, 0, 
@@ -472,7 +477,7 @@ BOOL CSetupTeachingDlg::OnInitDialog()
 	reposbutton ((CButton*)GetDlgItem(IDC_BUTTON_UPOAD_TO_PC));
 	reposbutton ((CButton*)GetDlgItem(IDC_BUTTON_MOVE_XY));
 	reposbutton ((CButton*)GetDlgItem(IDC_BUTTON_AUTO_CALC_TOOLPOS));
-	reposbutton ((CButton*)GetDlgItem(IDC_BUTTON_AUTO_CALC_TOOLPOS2));
+// 	reposbutton ((CButton*)GetDlgItem(IDC_BUTTON_AUTO_CALC_TOOLPOS2));
 	reposbutton ((CButton*)GetDlgItem(IDC_BUTTON_CLOSE));
 
 	reposbutton ((CButton*)GetDlgItem(IDC_BUTTON_JOG_XP));
@@ -1221,6 +1226,7 @@ void CSetupTeachingDlg::updateState_MenuButton()
 		btnMoveXY_.EnableWindow( FALSE );
 		btnToolPosAutoCalc_.EnableWindow( FALSE );
 		PREV_ENABLE = -1;
+		((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->EnableWindow(FALSE);
 		return ;
 	}
 
@@ -1327,6 +1333,9 @@ void CSetupTeachingDlg::updateState_MenuButton()
 		}
 	}
 
+	// atc door state 
+	update_atc_door_state();
+
 	//////////////////////////////////////////////////////////////////////////
 	// back 버튼 상태 
 	//	auto cal.	50000 ~ 52000
@@ -1342,11 +1351,47 @@ void CSetupTeachingDlg::updateState_MenuButton()
 		{
 			btnToolPosAutoCalc_.EnableWindow( FALSE );
 			btnBack_.EnableWindow( FALSE );
+			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->EnableWindow(FALSE);
 		}
 		else
 		{
 			btnToolPosAutoCalc_.EnableWindow( TRUE );
 			btnBack_.EnableWindow( TRUE );
+			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->EnableWindow(TRUE);
+		}
+	}
+}
+
+void CSetupTeachingDlg::update_atc_door_state()
+{
+	// atc door 
+	static int PREV_ATCDOOR_OPEN= -1;
+	static int PREV_NAME_ATC_DOOR = -1;
+	if( PREV_ATCDOOR_OPEN != 0 )
+	{
+		int curr_name_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_];
+		if( PREV_NAME_ATC_DOOR != curr_name_atc_door )
+		{
+			PREV_NAME_ATC_DOOR = curr_name_atc_door;
+			if( curr_name_atc_door != 0 )
+			{
+				// open 
+				isATCOpened_ = FALSE;
+				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
+			}
+			else 
+			{
+				// close 
+				isATCOpened_ = TRUE;
+				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
+			}
+		}
+	}
+	else 
+	{
+		isATCOpened_ = FALSE;
+		if( pa::MODEL_INFO.IsUsingATCDoor() == 0 ) {
+			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("") );
 		}
 	}
 }
@@ -3056,6 +3101,29 @@ void CSetupTeachingDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct
 	dc.Detach();  // Detach the Button DC
 }
 
+void CSetupTeachingDlg::OnBnClickedCheckAtcDoor()
+{
+	if( pa::MODEL_INFO.IsUsingATCDoor() )
+	{
+		if (isATCOpened_ == FALSE)
+		{
+			isATCOpened_ = TRUE;
+		}
 
+		else
+		{
+			isATCOpened_ = FALSE;
+		}
 
-
+		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_] == FALSE ) 
+		{
+			// open 되어 있으므로, close 한다 
+			PPNC_IPC_CLIENT->ATCDoor( FALSE );
+		} 
+		else 
+		{
+			// close 되어 있으므로 open 한다 
+			PPNC_IPC_CLIENT->ATCDoor( TRUE );
+		}
+	}
+}
