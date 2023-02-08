@@ -485,7 +485,8 @@ void CSetupToolDlg::updateToolErrMsg()
 		// 툴 사용 시간 초과하면 Tool Error처리
 		if ( dwMaximumTime!=0 && dwMaximumTime < dwUsingTime )
 		{
-			strErrMsg[i].Format( _T("Time") );
+			strErrMsg[i].Format( _T("Timeout") );
+			//strErrMsg[i] += _T("\r\nTimeout");
 			is_tool_error[i] = TRUE;
 		}
 	}

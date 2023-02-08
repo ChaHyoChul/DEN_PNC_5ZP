@@ -1230,7 +1230,7 @@ void CEPncUIDlg::doButtonRun()
 			nStartLine = pmac::PState->GetThreadState()->hNCFileInfo.machining_lines;
 
 // 			strMsg.Format( _T("가공작업을 이어서 하시겠습니까 ?\r\nLine No : %d \r\n - YES : 이어서 실행\r\n - NO : 처음부터 실행\r\n - CANCAL : 작업 취소"), nStartLine );
-			strMsg.Format( _T("Please select the start option ?\r\nLine No : %d \r\n - YES : From the selected line\r\n - NO : From begining of current nc-file\r\n - CANCAL : Job cancel"), nStartLine );
+			strMsg.Format( _T("Please select the start option ?\r\nLine No : %d \r\n - YES : From the selected line\r\n - NO : From beginning of current nc-file\r\n - CANCAL : Job cancel"), nStartLine );
 
 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_YESNOCANCEL, strMsg );
 			CMsgDlg::EN_RET ret = CMsgDlgThread::GetInstance()->Wait();

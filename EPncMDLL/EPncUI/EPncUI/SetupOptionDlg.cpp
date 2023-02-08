@@ -934,6 +934,7 @@ void CSetupOptionDlg::updateControlState()
 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_START_NEXT_NC_FILE))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_USER_CONFIRM))->EnableWindow( FALSE );
 		chkUsingSpindleAirPurge_.EnableWindow( FALSE );
+		((CStatic*)GetDlgItem(IDC_STATIC_PURGE_AIR_HOLD_TIME))->EnableWindow(FALSE);
 		((CButton*)GetDlgItem(IDC_CHECK_INVALID_NC_CODE))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_NC_FILE_TAG))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->EnableWindow( FALSE );
@@ -944,6 +945,18 @@ void CSetupOptionDlg::updateControlState()
 		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_TIMEOUT))->EnableWindow( FALSE );
 		((CStatic*)GetDlgItem(IDC_STATIC_FLOW_SENSOR_TIMEOUT))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_USING_LOGGING))->EnableWindow( FALSE );
+
+		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT))->EnableWindow(FALSE);
+		((CButton*)GetDlgItem(IDC_CHECK_MACHINE_ID))->EnableWindow(FALSE);
+
+		// 나머지 Static Control 
+		((CStatic*)GetDlgItem(IDC_STATIC_AIR_PRESSURE_INTERVAL))->EnableWindow(FALSE);
+		((CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL))->EnableWindow(FALSE);
+		((CStatic*)GetDlgItem(IDC_STATIC_SELECT_M28_OPERATION))->EnableWindow(FALSE);
+		((CStatic*)GetDlgItem(IDC_STATIC_TOOL_ERROR_MSG))->EnableWindow(FALSE);
+		((CStatic*)GetDlgItem(IDC_STATIC_NCFILE_LOADING))->EnableWindow(FALSE);
+		((CStatic*)GetDlgItem(IDC_STATIC_READY_POSITIONS))->EnableWindow(FALSE);
+
 		PREV_STATE = -1;
 		return ;
 	}
@@ -1035,6 +1048,9 @@ void CSetupOptionDlg::updateControlState()
 
 		chkDemoMode_.EnableWindow( curr_state );
 
+		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT))->EnableWindow(curr_state);
+		((CButton*)GetDlgItem(IDC_CHECK_MACHINE_ID))->EnableWindow(curr_state);
+
 		//////////////////////////////////////////////////////////////////////////
 		// Flow Sensor 옵션
 		BOOL bEnableFlowSensor = (pa::MODEL_INFO.IsUsingFlowSensor() == 0) ? FALSE : TRUE;
@@ -1042,6 +1058,7 @@ void CSetupOptionDlg::updateControlState()
 		chkUsingFlowSensor_.EnableWindow( bEnableFlowSensor );
 		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_TIMEOUT))->EnableWindow( bEnableFlowSensor );
 		((CStatic*)GetDlgItem(IDC_STATIC_FLOW_SENSOR_TIMEOUT))->EnableWindow( bEnableFlowSensor );
+
 		//////////////////////////////////////////////////////////////////////////
 		// PurgeAir 속성을 RND 모드에서만 변경할 수 있다 
 		BOOL bPurgeEnable = FALSE;
@@ -1051,6 +1068,15 @@ void CSetupOptionDlg::updateControlState()
 		}
 		chkUsingSpindleAirPurge_.EnableWindow( bPurgeEnable );
 		btnPurgeAirHoldTime_.EnableWindow( bPurgeEnable );
+		((CStatic*)GetDlgItem(IDC_STATIC_PURGE_AIR_HOLD_TIME))->EnableWindow(bPurgeEnable);
+
+		// 나머지 Static Control 
+		((CStatic*)GetDlgItem(IDC_STATIC_AIR_PRESSURE_INTERVAL))->EnableWindow(TRUE);
+		((CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL))->EnableWindow(TRUE);
+		((CStatic*)GetDlgItem(IDC_STATIC_SELECT_M28_OPERATION))->EnableWindow(TRUE);
+		((CStatic*)GetDlgItem(IDC_STATIC_TOOL_ERROR_MSG))->EnableWindow(TRUE);
+		((CStatic*)GetDlgItem(IDC_STATIC_NCFILE_LOADING))->EnableWindow(TRUE);
+		((CStatic*)GetDlgItem(IDC_STATIC_READY_POSITIONS))->EnableWindow(TRUE);
 	}
 }
 

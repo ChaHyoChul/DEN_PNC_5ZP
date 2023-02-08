@@ -51,6 +51,8 @@ void CSetupAutoLoaderManualOperDlg::DoDataExchange(CDataExchange* pDX)
 
 void CSetupAutoLoaderManualOperDlg::StartPageWork()
 {
+	reset_block_select_combobox();
+
 	SetTimer( 1, 100, NULL );
 	SetTimer( 2, 100, NULL );
 
@@ -68,6 +70,21 @@ void CSetupAutoLoaderManualOperDlg::StopPageWork()
 void CSetupAutoLoaderManualOperDlg::UpdatePage()
 {
 
+}
+
+// 블록의 개수에 맞게 Combobox의 항목 개수를 업데이트 한다 
+void CSetupAutoLoaderManualOperDlg::reset_block_select_combobox()
+{
+	int nNumBlock = pa::PAutoLoader->GetNumBlock();
+	CString strTemp;
+
+	cboSelBlockNo_.ResetContent();
+
+	for (int i = 0; i<nNumBlock; i++)
+	{
+		strTemp.Format(_T("%d"), i+1);
+		cboSelBlockNo_.AddString(strTemp);
+	}
 }
 
 //////////////////////////////////////////////////////////////////////////

@@ -76,6 +76,7 @@ BEGIN_MESSAGE_MAP(CEPncUIDlg2, CDialog)
 	ON_WM_WINDOWPOSCHANGING()
 	ON_MESSAGE(WM_EPNCUI_QUIT, &CEPncUIDlg2::OnEPncUIDlgQuit)
 	ON_MESSAGE(WM_SPLASH_STEP, &CEPncUIDlg2::OnSplashStep)
+	ON_WM_CLOSE()
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -2691,14 +2692,24 @@ void CEPncUIDlg2::doButtonNcFileDelete()
 	CString strSelectedFileNames[100];
 	CString strTemp;
 	int		nNum = 0;
+	int		nOpendFileIndex = -1;
 
 	nNum = pNCFileListBoxEx_->GetSelectedFileName( strSelectedFileNames );
+
+	if (nNum == 0) 
+	{
+		strTemp.Format(_T("No file selected."));
+		CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strTemp);
+		CMsgDlgThread::GetInstance()->Wait();
+		return ;
+	}
 	
 	for( int i = 0; i<nNum; i++ )
 	{
 		if( pa::PNCFileMgr->RemoveWorkNCFileInfo( strSelectedFileNames[i] ) == FALSE ) 
 		{
 			// 파일이 열려 있으면, 삭제할 수 없다 
+			nOpendFileIndex = i;
 		}
 		else
 		{
@@ -2711,6 +2722,13 @@ void CEPncUIDlg2::doButtonNcFileDelete()
 				// AfxMessageBox( strErrMsg, MB_OK|MB_ICONERROR );
 			}
 		}
+	}
+
+	if (nOpendFileIndex != -1)
+	{
+		strTemp.Format(_T("Opend file cannot be deleted \r\\n\r\n\"%s\""), strSelectedFileNames[nOpendFileIndex]);
+		CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strTemp);
+		CMsgDlgThread::GetInstance()->Wait();
 	}
 
 	//////////////////////////////////////////////////////////////////////////
@@ -3050,6 +3068,7 @@ void CEPncUIDlg2::doButtonProgramCollapse()
 {
 	this->ShowWindow(SW_MINIMIZE);
 }
+
 void CEPncUIDlg2::doButtonProgramClose()
 {
 	CDialog::OnOK();
@@ -4768,3 +4787,8 @@ void CEPncUIDlg2::Quit()
 	CDialog::OnOK();
 }
 
+
+void CEPncUIDlg2::OnClose()
+{
+	CDialog::OnClose();
+}

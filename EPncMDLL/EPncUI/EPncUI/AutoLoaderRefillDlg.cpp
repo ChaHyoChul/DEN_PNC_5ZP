@@ -146,6 +146,12 @@ void CAutoLoaderRefillDlg::OnTimer(UINT_PTR nIDEvent)
 			}
 		}
 
+		if (pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR)
+		{
+			//에러일 경우, 종료 
+			CDialog::OnOK();
+		}
+
 		if( IsWindowVisible() )
 		{
 			SetTimer( 1, 250, NULL );

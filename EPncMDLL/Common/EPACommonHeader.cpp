@@ -112,37 +112,37 @@ CString STR_TEACHING_POINT[TEACHING_POINT_NUM] =
 
 int N_TEACHING_POINT_NO[TEACHING_POINT_NUM] =
 {
-	1,
-	2,
-	3,
-	4,
-	5,
-	6,
-	7,
-	8,
-	29,
-	30,
-	31,
-	32,
-	33,
-	34,
-	35,
-	36,
-	37,
-	38,
-	39,
+	1,	// Tool 1
+	2,	// Tool 2
+	3,	// Tool 3
+	4,	// Tool 4
+	5,	// Tool 5
+	6,	// Tool 6
+	7,	// Tool 7
+	8,	// Tool 8
+	29,	// Tool 9
+	30,	// Tool 10
+	31,	// Tool 11
+	32,	// Tool 12
+	33,	// Tool 13
+	34,	// Tool 14
+	35,	// Tool 15
+	36,	// Tool 16
+	37,	// Tool 17
+	38,	// Tool 18
+	39,	// Tool 19
 
-	9,
-	18,
-	21,	// Ready pos #3 (? TBD)
-	22,	// Ready pos #4 (? TBD)
+	9,	// Ready 1
+	18,	// Ready 2
+	21,	// Ready 3 (? TBD)
+	22,	// Ready 4 (? TBD)
 
-	10, 
-	11,
-	12, 
+	10, // Block Load
+	11,	// Block Unload
+	12,	// Block Work 
 
-	19,
-	20
+	19,	// Sensing Up 
+	20	// Sensing Down 
 };
 
 CString STR_OPTION[OPTION_NUM] =

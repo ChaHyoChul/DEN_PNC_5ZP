@@ -183,6 +183,7 @@ void CToolDrawWnd::draw_object()
 		pLayer->DrawText(strErrMsg[i], 
 			&pa::PUIToolPocketAutoTeaching->GetToolErrorMegPos(i), 
 			DT_CENTER|DT_VCENTER|DT_SINGLELINE);
+			//DT_LEFT|DT_VCENTER);
 		pLayer->Update(pa::PUIToolPocketAutoTeaching->GetToolErrorMegPos(i), FALSE);
 	}
 

@@ -65,7 +65,7 @@ BOOL CSetupTeachingOffsetDlg::OnInitDialog()
 	GetClientRect( &rcTemp );
 	
 	int		nNumRow = 2;
-	CString strRowName[] = { _T("Name"), _T("Value") };
+	CString strRowName[] = { _T("NAME"), _T("VALUE") };
 	int		nRowWidth[] = { 300, 150, 90, 90, 90, 90, 90 };
 
 	hcutil::GetControlPos2( IDC_STATIC_TEACHING_OTION_TITLE_AREA, this, &rcTemp, &CUIrectSTOff, TRUE );

@@ -275,4 +275,5 @@ public:
 #endif
 	//////////////////////////////////////////////////////////////////////////
 	afx_msg void OnBnClickedButtonV2Emo2();
+	afx_msg void OnClose();
 };

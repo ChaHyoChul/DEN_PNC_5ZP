@@ -152,7 +152,7 @@ BOOL CSetupTeachingAutoCalCoordOffsetDlg::OnInitDialog()
 
 
 	int		nNumRow = 2;
-	CString strRowName[] = { _T("Name"), _T("Value") };
+	CString strRowName[] = { _T("NAME"), _T("VALUE") };
 	int		nRowWidth[] = { 350, 140, 90, 90, 90, 90, 90 };		// 420 = 280 + 140
 
 	hcutil::GetControlPos2( IDC_STATIC_TITLE, this, &rcTemp, &CUIrectSTAO, TRUE );

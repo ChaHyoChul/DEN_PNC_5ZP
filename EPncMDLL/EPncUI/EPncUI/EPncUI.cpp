@@ -325,10 +325,27 @@ BOOL CEPncUIApp::InitInstance()
 // 	P_VERSION = _T("DS-Upgrade-RND-Coord-007");					// Splash 화면 추가 
 // #endif 
 
+// #ifdef _STANDARD_COORD_
+// 	P_VERSION = _T("DS-Upgrade-STD-Coord-008");					// Setup->Option->M28 파라메타 저장 
+// #else														// 
+// 	P_VERSION = _T("DS-Upgrade-RND-Coord-008");					// 
+// #endif
+// #ifdef _STANDARD_COORD_
+// 	P_VERSION = _T("DS-Upgrade-STD-Coord-009");					// 0100-21 수정요청 일부 반영 
+// #else															// 
+// 	P_VERSION = _T("DS-Upgrade-RND-Coord-009");					// 
+// #endif
+
+	// Setup -> Atc door open/close 버튼 추가 
+	// Login 에서 사용자 선택 방법 -> Combobox에서 Radio 로 변경 
+	// Setup -> autloader -> holder 개수를 config 에서 읽도록 변경 
+	// Manager mode에서 teaching -> download 버튼 활성 
+	// Autoloader rescan 중 에러 발생시, rescan dialog 종료 
+	// 멀티 오리진 계산식을 부사장님 정리한 것 사용 
 #ifdef _STANDARD_COORD_
-	P_VERSION = _T("DS-Upgrade-STD-Coord-008");					// Setup->Option->M28 파라메타 저장 
+	P_VERSION = _T("DS-Upgrade-STD-Coord-010");					// 
 #else															// 
-	P_VERSION = _T("DS-Upgrade-RND-Coord-008");					// 
+	P_VERSION = _T("DS-Upgrade-RND-Coord-010");					// 
 #endif
 
 	if( isRunningProgram() ) {

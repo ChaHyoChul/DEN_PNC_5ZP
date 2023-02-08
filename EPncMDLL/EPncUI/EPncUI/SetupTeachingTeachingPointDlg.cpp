@@ -64,7 +64,7 @@ BOOL CSetupTeachingTeachingPointDlg::OnInitDialog()
 	GetClientRect( &rcTemp );
 
 	int		nNumRow = pa::MODEL_INFO.GetNumAxis() + 1;
-	CString strRowName[] = { _T("Name"), _T("X"), _T("Y"), _T("Z"), _T("A"), _T("B") };
+	CString strRowName[] = { _T("NAME"), _T("X"), _T("Y"), _T("Z"), _T("A"), _T("B") };
 // 	int		nRowWidth[] = {170, 90, 90, 90, 90, 90, 90 };
 //	int		nRowWidth[] = {190, 85, 85, 85, 85, 85, 85 };
 	int		nRowWidth[] = {190, 120, 120, 120, 120, 120, 120};

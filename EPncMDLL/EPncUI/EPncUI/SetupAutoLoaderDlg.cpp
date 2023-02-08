@@ -582,6 +582,9 @@ void CSetupAutoLoaderDlg::updateState_MenuButton()
 		((CButton*)GetDlgItem(IDC_BUTTON_DOWNLOAD_TO_CTRL))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_BUTTON_SAV))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_BUTTON_LOAD_FROM_FILE))->EnableWindow( FALSE );
+
+		((CButton*)GetDlgItem(IDC_RADIO_TEACHING_POINT2))->EnableWindow(FALSE);
+		((CButton*)GetDlgItem(IDC_RADIO_MANUAL_OPERATION))->EnableWindow(FALSE);
 		return ;
 	}
 
@@ -608,6 +611,8 @@ void CSetupAutoLoaderDlg::updateState_MenuButton()
 		((CButton*)GetDlgItem(IDC_BUTTON_LOAD_FROM_FILE))->EnableWindow( nEnable );	// IDC_BUTTON_UPOAD_TO_PC
 	}
 
+	((CButton*)GetDlgItem(IDC_RADIO_TEACHING_POINT2))->EnableWindow(TRUE);
+	((CButton*)GetDlgItem(IDC_RADIO_MANUAL_OPERATION))->EnableWindow(TRUE);
 }
 
 void CSetupAutoLoaderDlg::updateState_JobButton()

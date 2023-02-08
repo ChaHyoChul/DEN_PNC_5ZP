@@ -88,7 +88,7 @@ BEGIN
     LTEXT           "Tool error occured. Select the following...",IDC_STATIC_TLT,26,19,134,8
     CONTROL         " Stop",IDC_RADIO1,"Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,37,38,203,10
     CONTROL         " Restart from tool changed line",IDC_RADIO2,"Button",BS_AUTORADIOBUTTON,37,55,203,10
-    CONTROL         " Restart from begining",IDC_RADIO3,"Button",BS_AUTORADIOBUTTON,37,72,203,10
+    CONTROL         " Restart from beginning",IDC_RADIO3,"Button",BS_AUTORADIOBUTTON,37,72,203,10
     CONTROL         " Start next nc-file",IDC_RADIO4,"Button",BS_AUTORADIOBUTTON,37,90,203,10
     LTEXT           "error info",IDC_STATIC_ERROR_INFO,37,110,31,8
     PUSHBUTTON      "OK",IDC_BUTTON_OK,10,140,265,36

@@ -84,6 +84,7 @@ class CSetupAutoLoaderManualOperDlg : public CDialogListPage
 	BOOL checkIfValidState(MANUAL_STEP manualStep);
 	CString getManualErrorMessage(MANUAL_STEP_ERR manualStepErr);
 
+	void reset_block_select_combobox();	// 블록의 개수에 맞게 Combobox의 항목 개수를 업데이트 한다 
 
 public:
 	CSetupAutoLoaderManualOperDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.

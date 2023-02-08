@@ -72,10 +72,10 @@ BOOL CSetupAutoLoaderTeachingDlg::OnInitDialog()
 	GetClientRect( &rcTemp );
 
 	int		nNumRow = 2;
-	CString strRowName[] = { _T("Name"), _T("Value") };
+	CString strRowName[] = { _T("NAME"), _T("VALUE") };
 	int		nRowWidth[] = { 360, 150, 90, 90, 90, 90, 90 };
 
-	//////////////////////////////////////////////////////////////////////////
+	////////////////////////////////////Nam//////////////////////////////////////
 
 	hcutil::GetControlPos2( IDC_STATIC_AL_TEACHING_AREA, this, &rcTemp, &CUIrectSAT, TRUE );
 

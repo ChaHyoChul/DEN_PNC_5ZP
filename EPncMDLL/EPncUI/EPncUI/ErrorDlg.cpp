@@ -45,7 +45,7 @@ BEGIN_MESSAGE_MAP(CErrorDlg, CDialog)
 	ON_WM_CTLCOLOR()
 	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CErrorDlg::OnBnClickedButtonClose)
 	ON_MESSAGE(WM_NOTIFY_WINDOW_MOVE,&CErrorDlg::OnWindowMove )
-END_MESSAGE_MAP()
+END_MESSAGE_MAP()                              
 
 //////////////////////////////////////////////////////////////////////////
 // CErrorDlg 메시지 처리기입니다.
@@ -178,7 +178,7 @@ void CErrorDlg::SHOW_ERROR_DLG()
 
 	UpdateData( FALSE );
 
-	SetWindowPos( &wndTop, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE|SWP_SHOWWINDOW );
+	SetWindowPos( &wndTopMost, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE|SWP_SHOWWINDOW );
 
 }
 

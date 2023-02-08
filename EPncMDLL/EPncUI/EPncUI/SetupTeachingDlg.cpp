@@ -991,7 +991,7 @@ void CSetupTeachingDlg::update_PositionWnd()
  */
 void CSetupTeachingDlg::updateState_JogButton()
 {
-	static int PREV_ENABLE = -1;
+// 	static int PREV_ENABLE = -1;
 	int	btnID[] = 
 		{
 			IDC_BUTTON_JOG_XP, IDC_BUTTON_JOG_XM, IDC_BUTTON_JOG_YP, IDC_BUTTON_JOG_YM,
@@ -1010,7 +1010,7 @@ void CSetupTeachingDlg::updateState_JogButton()
 		for( int i = 0; i<15; i++ ) {
 			((CButton*)GetDlgItem(btnID[i]))->EnableWindow( FALSE );
 		}
-		PREV_ENABLE = -1;
+// 		PREV_ENABLE = -1;
 		return ;
 	}
 
@@ -1031,7 +1031,7 @@ void CSetupTeachingDlg::updateState_JogButton()
 	}
 
 	{
-		PREV_ENABLE = nEnable;
+// 		PREV_ENABLE = nEnable;
 		for( int i = 0; i<15; i++ ) {
 			if ((btnID[i] == IDC_BUTTON_JOG_SPEED_UP) || (btnID[i] == IDC_BUTTON_JOG_SPEED_DOWN)) {
 				if ((theApp.IsMotorStop() == TRUE) && (theApp.MotionDone(FALSE) == TRUE)) {
@@ -1267,9 +1267,9 @@ void CSetupTeachingDlg::updateState_MenuButton()
 	{
 		if( hCurrSelectedSubPage_ == SUB_PAGE_COORDINATE )
 		{
-			nDownload		= 0;
-			nSave			= 0;
-			nLoadFromFile	= 0;
+			nDownload		= 1;
+			nSave			= 1;
+			nLoadFromFile	= 1;
 			nMoveXY			= 0;
 		}
 		else if( hCurrSelectedSubPage_ == SUB_PAGE_AT_COORDINATE_OFFSET || 
@@ -3070,7 +3070,7 @@ void CSetupTeachingDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct
 		}
 
 	case IDC_BUTTON_JOG_BM:
-		if (isJogBP_)
+		if (isJogBM_)
 		{
 			dc.FillSolidRect(&rctBtn, RGB( 150, 150, 255 ));   //Setting the Text Background color
 			dc.SetBkColor(RGB( 150, 150, 255 ));   //Setting the Text Background color
