@@ -342,11 +342,19 @@ BOOL CEPncUIApp::InitInstance()
 	// Manager mode에서 teaching -> download 버튼 활성 
 	// Autoloader rescan 중 에러 발생시, rescan dialog 종료 
 	// 멀티 오리진 계산식을 부사장님 정리한 것 사용 
+// #ifdef _STANDARD_COORD_
+// 	P_VERSION = _T("DS-Upgrade-STD-Coord-010.2");					// 
+// #else															// 
+// 	P_VERSION = _T("DS-Upgrade-RND-Coord-010.2");					// 
+// #endif
+
+
 #ifdef _STANDARD_COORD_
-	P_VERSION = _T("DS-Upgrade-STD-Coord-010");					// 
+	P_VERSION = _T("PNCS-230208-001");							// 
 #else															// 
-	P_VERSION = _T("DS-Upgrade-RND-Coord-010");					// 
+	P_VERSION = _T("PNCR-230208-001");							// 
 #endif
+
 
 	if( isRunningProgram() ) {
 		// TODO: is this fine to do?

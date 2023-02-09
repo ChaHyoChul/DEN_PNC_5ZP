@@ -161,6 +161,17 @@ LRESULT CSetupTeachingTeachingPointDlg::OnNotifyPointDataListBox(WPARAM wparam, 
 		return 0;
 	}
 
+	//////////////////////////////////////////////////////////////////////////
+	// ReadyPos #1번의 A,B축 위치는 RND 모드에서만 바꿀수 있게 한다 
+	if ((nCurSel == pa::TEACHING_POINT_READYPOS) && (nCurSelItem >= pa::AXIS_A)) 
+	{
+		if (pa::GET_CURRENT_USERMODE() != pa::USER_MODE_RND)
+		{
+			return 0;
+		}
+	}
+	//////////////////////////////////////////////////////////////////////////
+
 	dlg.SetIsFloatType( TRUE );
 	dlg.SetPrevNumber( pa::PSWConfig->GetConfigData()->fTeachingPoint[nCurSel][nCurSelItem] );
 

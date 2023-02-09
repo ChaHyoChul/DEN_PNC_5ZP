@@ -1032,15 +1032,33 @@ void CSetupTeachingDlg::updateState_JogButton()
 
 	{
 // 		PREV_ENABLE = nEnable;
-		for( int i = 0; i<15; i++ ) {
-			if ((btnID[i] == IDC_BUTTON_JOG_SPEED_UP) || (btnID[i] == IDC_BUTTON_JOG_SPEED_DOWN)) {
-				if ((theApp.IsMotorStop() == TRUE) && (theApp.MotionDone(FALSE) == TRUE)) {
+		for( int i = 0; i<15; i++ )
+		{
+			if ((btnID[i] == IDC_BUTTON_JOG_SPEED_UP) || (btnID[i] == IDC_BUTTON_JOG_SPEED_DOWN)) 
+			{
+				if ((theApp.IsMotorStop() == TRUE) && (theApp.MotionDone(FALSE) == TRUE)) 
+				{
 					((CButton*)GetDlgItem(btnID[i]))->EnableWindow( nEnable );
-				} else {
+				}
+				else 
+				{
 					((CButton*)GetDlgItem(btnID[i]))->EnableWindow( FALSE );
 				}
 			}
-			else {
+			else if ((btnID[i] == IDC_BUTTON_JOG_AP) || (btnID[i] == IDC_BUTTON_JOG_AM))
+			{
+				// AÃà JOG ¹öÆ°
+				if (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip] == FALSE)
+				{
+					((CButton*)GetDlgItem(btnID[i]))->EnableWindow(nEnable);
+				}
+				else
+				{
+					((CButton*)GetDlgItem(btnID[i]))->EnableWindow(FALSE);
+				}
+			}
+			else 
+			{
 				((CButton*)GetDlgItem(btnID[i]))->EnableWindow( nEnable );
 			}
 		}

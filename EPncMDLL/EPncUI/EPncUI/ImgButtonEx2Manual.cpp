@@ -35,7 +35,7 @@ void CImgButtonEx2Manual::after_create()
 	hcutil::CCanvasCELayer* pLayer = NULL;
 	
 	hfnt_.CreateFont( 
-		20, 0, 
+		24, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
