@@ -358,7 +358,9 @@ BOOL CEPncUIApp::InitInstance()
 
 	P_VERSION = new TCHAR [128];
 
-	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-002-d001"));	// min/close 버튼 삭제, file dialog 수정, 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-002-d001"));	// min/close 버튼 삭제, file dialog 수정, 
+	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-003"));			// tool 에러 발생시, setup -> tool 화면으로 자동 전환 
+
 
 	
 #ifdef _STANDARD_COORD_ 

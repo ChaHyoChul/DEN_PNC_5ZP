@@ -76,6 +76,7 @@ BEGIN_MESSAGE_MAP(CEPncUIDlg2, CDialog)
 	ON_WM_WINDOWPOSCHANGING()
 	ON_MESSAGE(WM_EPNCUI_QUIT, &CEPncUIDlg2::OnEPncUIDlgQuit)
 	ON_MESSAGE(WM_SPLASH_STEP, &CEPncUIDlg2::OnSplashStep)
+	ON_MESSAGE(WM_SETUP, &CEPncUIDlg2::OnSetup)
 	ON_WM_CLOSE()
 END_MESSAGE_MAP()
 
@@ -1739,13 +1740,18 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 			pa::PPAStatus->GetThreadState()->bUpdateNcFileListForSD_ = FALSE;
 		}
 		// hide error message box
-		if( pa::PPAStatus->GetThreadState()->bRemoteReset_ == TRUE )
+		if (pa::PPAStatus->GetThreadState()->bHideErrorMsgDialog_ == TRUE)
 		{
 			if( PERROR_DLG ) {
-			//	PERROR_DLG->ShowWindow( SW_HIDE );
 				PERROR_DLG->RESET_SHOW_ERROR_DLG();
 			}
-			pa::PPAStatus->GetThreadState()->bRemoteReset_ = FALSE;
+			pa::PPAStatus->GetThreadState()->bHideErrorMsgDialog_ == FALSE;
+		}
+		// show setup-tool dialog
+		if (pa::PPAStatus->GetThreadState()->bShowSetupToolDlg_ == TRUE)
+		{
+			PostMessage(WM_SETUP, (WPARAM)SETUP_TOOL, (LPARAM)0);
+			pa::PPAStatus->GetThreadState()->bShowSetupToolDlg_ = FALSE;
 		}
 		//
 		SetTimer( 3, 1000, NULL );
@@ -1914,27 +1920,6 @@ void CEPncUIDlg2::doButtonEMO()
 		return;
 	}
 
-// 	if( pa::PPAStatus->GetThreadState()->hRunMode == pa::RUNMODE_ERROR )
-// 	{
-// 		TRACE( _T("CEPncUIDlg2::doButtonEmoReset(RESET)\n") );
-// 		//////////////////////////////////////////////////////////////////////////
-// 		// log 
-// 		writeLog(_T("reset button click"));
-// 		//////////////////////////////////////////////////////////////////////////
-// 		PPNC_IPC_CLIENT->ErrorReset();
-// 		PERROR_DLG->RESET_SHOW_ERROR_DLG();						// Dialog의 Show 속성을 리셋한다 
-// 		pa::PPAStatus->GetThreadState()->bRemoteReset_ = TRUE;	// Hide ErrorMsg Dialog for GUI 
-// 	} 
-// 	else 
-// 	{
-// 		TRACE( _T("CEPncUIDlg2::doButtonEmoReset(EMG)\n") );
-// 		//////////////////////////////////////////////////////////////////////////
-// 		// log 
-// 		writeLog(_T("emg button click"));
-// 		//////////////////////////////////////////////////////////////////////////
-// 		PPNC_IPC_CLIENT->Emergency();
-// 	}
-
 	if( pa::PPAStatus->GetThreadState()->hRunMode == pa::RUNMODE_ERROR ) 
 	{
 		TRACE( _T("CEPncUIDlg::doButtonEmoReset(RESET)\n") );
@@ -2065,10 +2050,10 @@ void CEPncUIDlg2::doButtonSetup()
 		// log 
 		writeLog( _T("password ok. change setup mode") );
 		//////////////////////////////////////////////////////////////////////////
-
 		PSETUP_DLG->ShowWindow( SW_SHOW );
 		PSETUP_DLG->ShowMain();
-	} else {
+	} 
+	else {
 		//////////////////////////////////////////////////////////////////////////
 		// log 
 		writeLog( _T("password fail.") );
@@ -4809,3 +4794,12 @@ void CEPncUIDlg2::OnClose()
 {
 	CDialog::OnClose();
 }
+
+LRESULT CEPncUIDlg2::OnSetup(WPARAM wparam, LPARAM lparam)
+{
+	PSETUP_DLG->ShowWindow(SW_SHOW);
+	PSETUP_DLG->PostMessage(WM_SETUP, wparam, lparam);
+
+	return 0; 
+}
+

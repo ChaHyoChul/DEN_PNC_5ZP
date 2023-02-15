@@ -801,13 +801,12 @@ void CEPncUIDlg::OnTimer(UINT_PTR nIDEvent)
 			pa::PPAStatus->GetThreadState()->bUpdateNcFileListForSD_ = FALSE;
 		}
 		// hide error message box
-		if( pa::PPAStatus->GetThreadState()->bRemoteReset_ == TRUE )
+		if (pa::PPAStatus->GetThreadState()->bHideErrorMsgDialog_ == TRUE)
 		{
 			if( PERROR_DLG ) {
-			//	PERROR_DLG->ShowWindow( SW_HIDE );
 				PERROR_DLG->RESET_SHOW_ERROR_DLG();
 			}			
-			pa::PPAStatus->GetThreadState()->bRemoteReset_ = FALSE;
+			pa::PPAStatus->GetThreadState()->bHideErrorMsgDialog_ = FALSE;
 		}
 		//
 		SetTimer( 3, 1000, NULL );
