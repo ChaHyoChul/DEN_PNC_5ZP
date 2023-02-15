@@ -103,13 +103,16 @@ BOOL CSetupDlg::OnInitDialog()
 	brhBackground_.CreateSolidBrush( RGB(100, 100, 100) );
 
 	CPoint ptOffset = loadDialogOffset();
-
-	CenterWindow();
 	CRect rcTemp;
+
+//	CenterWindow();
 	GetWindowRect( &rcTemp );
 // 	MoveWindow(rcTemp.left, rcTemp.top + 97, 1280, 648);
 //	MoveWindow(rcTemp.left, rcTemp.top + 97-17, 1280, 648);
-	MoveWindow(rcTemp.left+ptOffset.x, rcTemp.top+97+ptOffset.y , 1280, 648);
+//	MoveWindow(rcTemp.left+ptOffset.x, rcTemp.top+97+ptOffset.y , 1280, 648);
+
+// 	GetWindowRect(&rcTempr
+ 	MoveWindow(0+ptOffset.x, 152+ptOffset.y, rcTemp.Width(), rcTemp.Height());
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.

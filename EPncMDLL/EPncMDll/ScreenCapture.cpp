@@ -153,11 +153,11 @@ void CScreenCapture::Capture()
 				hEncoder_.CompressImage( (unsigned char*)pTileImage_, (unsigned char*)pJpgBuffer_, szTile_.cx, szTile_.cy, nJpgImageSize_ );
 				dw = GetTickCount() - dw;
 
-#ifdef _DEBUG 
-				CString str;
-				str.Format(_T("compress(%d, %d) => %d msec\n"), tx, ty, dw );
-				TRACE( str );
-#endif 
+// #ifdef _DEBUG 
+// 				CString str;
+// 				str.Format(_T("compress(%d, %d) => %d msec\n"), tx, ty, dw );
+// 				TRACE( str );
+// #endif 
 
 				// 이미지 헤더 저장 
 				memcpy((void*)(pSendImageBuffer_+nSendImageIndex_), (void*)&nJpgImageSize_, 4);	// 조각 이미지 크기
@@ -188,11 +188,11 @@ void CScreenCapture::Capture()
 	// 이미지 백업 
 	memcpy( (void*)pPrevImageBuffer_, (const void*)pImageBuffer_, szScreen_.cx*szScreen_.cy*3 );
 
-#ifdef _DEBUG 
-	// 로그 출력
-	dwTime = GetTickCount() - dwTime;
-	CString strdbg;
-	strdbg.Format(_T("CTestCERemoteServerDlg::send_screen_image3() => %dmsec \n"), dwTime );
-	TRACE( strdbg );
-#endif 
+// #ifdef _DEBUG 
+// 	// 로그 출력
+// 	dwTime = GetTickCount() - dwTime;
+// 	CString strdbg;
+// 	strdbg.Format(_T("CTestCERemoteServerDlg::send_screen_image3() => %dmsec \n"), dwTime );
+// 	TRACE( strdbg );
+// #endif 
 }

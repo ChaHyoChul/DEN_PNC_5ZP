@@ -378,11 +378,11 @@ void pa::CPAStatus::SetNCFileMachiningLine( int nMachiningLine, BOOL bSaveMem )
 		return ;
 	}
 
-#ifdef _DEBUG
-	CString strDbg;
-	strDbg.Format( _T("::CPAStatus::SetNCFileMachiningLine() - %d\n"), nMachiningLine );
-	TRACE( strDbg );
-#endif 
+// #ifdef _DEBUG
+// 	CString strDbg;
+// 	strDbg.Format( _T("::CPAStatus::SetNCFileMachiningLine() - %d\n"), nMachiningLine );
+// 	TRACE( strDbg );
+// #endif 
 
 	pThreadState_->hNCFileInfo.machining_lines = nMachiningLine;
 

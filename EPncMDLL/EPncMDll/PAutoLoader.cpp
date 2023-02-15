@@ -293,8 +293,6 @@ int pa::ACAutoLoader::GetWorkSpaceItemNumber()
 
 void pa::ACAutoLoader::SetAutoLoaderHandItemNumber( int itemNumber )
 {
-	TRACE(_T("pItemLocationState_:%X \n"), pItemLocationState_);
-
 	if( pItemLocationState_ ) {
 		pItemLocationState_->autoLoaderHandItemNumber = itemNumber;
 		// 파일에 저장 (Flush) 

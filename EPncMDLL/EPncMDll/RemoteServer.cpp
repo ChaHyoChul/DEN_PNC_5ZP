@@ -279,11 +279,11 @@ void CRemoteClient::mouse_click( int isdown, int x, int y)
 {
 	EnterCriticalSection( &cs_ );
 
-#ifdef _DEBUG 
-	CString str;
-	str.Format( _T("Mouse Click : %d, %d, %d\n"), isdown, x, y);
-	TRACE( str );
-#endif 
+// #ifdef _DEBUG 
+// 	CString str;
+// 	str.Format( _T("Mouse Click : %d, %d, %d\n"), isdown, x, y);
+// 	TRACE( str );
+// #endif 
 
 	INPUT Lclick;
 	ZeroMemory( &Lclick, sizeof(INPUT) );

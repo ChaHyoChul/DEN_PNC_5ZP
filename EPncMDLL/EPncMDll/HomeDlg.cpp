@@ -13,43 +13,52 @@ CHomeDlg* CHomeDlg::P_HOME_DLG = NULL;
 
 void CHomeDlg::INITIALIZE_DLG()
 {
+#ifdef _USE_PA_
 	CHomeDlg::DELETE_DLG();
 
 	CHomeDlg::P_HOME_DLG = new CHomeDlg();
 	CHomeDlg::P_HOME_DLG->Create( IDD_DIALOG_HOME );
 	CHomeDlg::P_HOME_DLG->ShowWindow( SW_HIDE );
+#endif 
 }
 
 void CHomeDlg::DELETE_DLG()
 {
+#ifdef _USE_PA_
 	if( CHomeDlg::P_HOME_DLG != NULL ) 
 	{
 		CHomeDlg::P_HOME_DLG->DestroyWindow();
 		delete CHomeDlg::P_HOME_DLG;
 		CHomeDlg::P_HOME_DLG = NULL; 
 	}
+#endif 
 }
 
 void CHomeDlg::SHOW_DLG()
 {
+#ifdef _USE_PA_
 	if( CHomeDlg::P_HOME_DLG != NULL ) 
 	{
 		CHomeDlg::P_HOME_DLG->ShowWindow( SW_SHOW );
 		CHomeDlg::P_HOME_DLG->SetTimer( 1, 500, NULL );
 	}
+#endif 
 }
 
 void CHomeDlg::HIDE_DLG()
 {
+#ifdef _USE_PA_
 	if( CHomeDlg::P_HOME_DLG != NULL ) 
 	{
 		CHomeDlg::P_HOME_DLG->KillTimer( 1 );
 		CHomeDlg::P_HOME_DLG->ShowWindow( SW_HIDE );
 	}
+#endif 
 }
 
 BOOL CHomeDlg::IS_SHOW()
 {
+#ifdef _USE_PA_
 	BOOL bRet = FALSE; 
 
 	if( CHomeDlg::P_HOME_DLG ) {
@@ -57,6 +66,9 @@ BOOL CHomeDlg::IS_SHOW()
 	}
 
 	return bRet;
+#else 
+	return FALSE;
+#endif 
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -108,7 +120,7 @@ BOOL CHomeDlg::OnInitDialog()
 
 	brhBkgnd_.CreateSolidBrush( RGB(250, 250, 250) );
 	brhHome_[0].CreateSolidBrush( RGB(94, 204, 94) );
-	brhHome_[1].CreateSolidBrush( RGB(210, 120, 82 ) );
+	brhHome_[1].CreateSolidBrush( RGB(210, 120, 82 ) ); 
 	brhStop_.CreateSolidBrush( RGB(160, 160, 160) );
 
 	fntButton_.CreateFont(

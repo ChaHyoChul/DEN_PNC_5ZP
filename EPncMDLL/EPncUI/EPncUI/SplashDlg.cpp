@@ -192,15 +192,19 @@ void CSplashDlg::OnTimer(UINT_PTR nIDEvent)
 
 		if (bRet == FALSE) {
 			//((CEPncUIDlg2*)AfxGetMainWnd())->PostMessage(WM_EPNCUI_QUIT, 0, 0);
-			pPncUIDlg_->PostMessage(WM_EPNCUI_QUIT, 0, 0);
-			return;
+			// pPncUIDlg_->PostMessage(WM_EPNCUI_QUIT, 0, 0);
+			PostQuitMessage(0);
+			return CDialog::OnTimer(nIDEvent);
 		}
 
-		if (STEP_NO <= 20) {
-			SetTimer(1, 150, NULL);
+		if (STEP_NO <= 15) {
+			SetTimer(1, 10, NULL);
+		}
+		else if (STEP_NO <= 20) {
+			SetTimer(1, 100, NULL);	
 		}
 		else {
-		//	CSplashDlgThread::GetInstance()->Hide();
+
 		}
 	}
 

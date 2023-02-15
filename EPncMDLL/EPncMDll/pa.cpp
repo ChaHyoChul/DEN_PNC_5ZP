@@ -145,12 +145,12 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	BOOL	bRet;
 	char	sztemp[128];
 
-#ifdef _DEBUG
-	Sleep( 5*1000 );	// 제어기 부팅까지 1초간 대기 
-#else 
-// 	Sleep( 30*1000 );	// 제어기 부팅까지 30초간 대기 
+// #ifdef _DEBUG
+// 	Sleep( 5*1000 );	// 제어기 부팅까지 1초간 대기 
+// #else 
+// // 	Sleep( 30*1000 );	// 제어기 부팅까지 30초간 대기 
 	Sleep( 10*1000 );	// 제어기 부팅까지 10초간 대기 
-#endif 
+// #endif 
 
 	strConfigFilePath = CString( INI_PA_CONFIG_PATH );
 	strAutoLoaderConfigFilePath = CString( INI_AL_TEACHING_POINT_PATH ); //AutoLoaderConfig.ini") );
@@ -865,13 +865,13 @@ void pa::INIT_CLEAN_SPINDLE_RUN_TIME()
 
 	fclose( pf ); pf = NULL;
 
-#ifdef _DEBUG
-	CString strDbg;
-	strDbg.Format( _T("CLEAN_SPINDLE_RUN_TIME : %d sec\n"), PPAStatus->GetThreadState()->dwCLEAN_SPINDLE_RUN_TIME );
-	TRACE(strDbg);
-// 	PPAStatus->GetThreadState()->dwCLEAN_SPINDLE_RUN_TIME = 500*60*60 + 12;
-// 	SAVE_CLEAN_SPINDLE_RUN_TIME();
-#endif
+// #ifdef _DEBUG
+// 	CString strDbg;
+// 	strDbg.Format( _T("CLEAN_SPINDLE_RUN_TIME : %d sec\n"), PPAStatus->GetThreadState()->dwCLEAN_SPINDLE_RUN_TIME );
+// 	TRACE(strDbg);
+// // 	PPAStatus->GetThreadState()->dwCLEAN_SPINDLE_RUN_TIME = 500*60*60 + 12;
+// // 	SAVE_CLEAN_SPINDLE_RUN_TIME();
+// #endif
 }
 
 void pa::SAVE_CLEAN_SPINDLE_RUN_TIME()

@@ -599,22 +599,22 @@ void pa::CPAAsyncComm::process_response( char* pResponse )
 		case CMD_RND_STATE:
 			parsing_rnd_state_data( pDataPtr, FALSE );
 			{
-#ifdef _DEBUG
-				DWORD dwTime = GetTickCount();
-				CString strDbg;
-				strDbg.Format( _T("CMD_RND_STATE[%d] : %d %d %d %d %d %d %d %d \n"), 
-					dwTime, 
-					pRefPAStatus_->nIO_Board_Status,
-					pRefPAStatus_->nSpindle_Board_Status, 
-					pRefPAStatus_->nCurrentToolNo,
-					pRefPAStatus_->nSpindleRun,
-					pRefPAStatus_->nSpindleSpeed,
-					pRefPAStatus_->nSpindleOverride,
-					pRefPAStatus_->nMotorOverride,
-					pRefPAStatus_->nMotorFeedrate
-					);
-			//	TRACE( strDbg );
-#endif
+// #ifdef _DEBUG
+// 				DWORD dwTime = GetTickCount();
+// 				CString strDbg;
+// 				strDbg.Format( _T("CMD_RND_STATE[%d] : %d %d %d %d %d %d %d %d \n"), 
+// 					dwTime, 
+// 					pRefPAStatus_->nIO_Board_Status,
+// 					pRefPAStatus_->nSpindle_Board_Status, 
+// 					pRefPAStatus_->nCurrentToolNo,
+// 					pRefPAStatus_->nSpindleRun,
+// 					pRefPAStatus_->nSpindleSpeed,
+// 					pRefPAStatus_->nSpindleOverride,
+// 					pRefPAStatus_->nMotorOverride,
+// 					pRefPAStatus_->nMotorFeedrate
+// 					);
+// 			//	TRACE( strDbg );
+// #endif
 			}
 			break;
 
@@ -991,21 +991,21 @@ void pa::CPAAsyncComm::parsing_rnd_state_data( char* pData, BOOL is_error )
 			case 14:
 				{
 					pRefPAStatus_->nDuringToolChaneFlag = atoi( szTemp );
-#ifdef DEBUG 
-					CString strDbg;
-					strDbg.Format( _T("during tool change flag : %d\n"), pRefPAStatus_->nDuringToolChaneFlag );
-					TRACE( strDbg );
-#endif 
+// #ifdef DEBUG 
+// 					CString strDbg;
+// 					strDbg.Format( _T("during tool change flag : %d\n"), pRefPAStatus_->nDuringToolChaneFlag );
+// 					TRACE( strDbg );
+// #endif 
 				}
 				break;
 			case 15:
 				{
 					pRefPAStatus_->nEMOButtonFlag = atoi( szTemp );
-#ifdef DEBUG 
-					CString strDbg;
-					strDbg.Format( _T("emo button flag : %d\n"), pRefPAStatus_->nEMOButtonFlag );
-					TRACE( strDbg );
-#endif 
+// #ifdef DEBUG 
+// 					CString strDbg;
+// 					strDbg.Format( _T("emo button flag : %d\n"), pRefPAStatus_->nEMOButtonFlag );
+// 					TRACE( strDbg );
+// #endif 
 				}
 				break;
 			case 16: // RND ErrorMessage 
@@ -1437,6 +1437,10 @@ void pa::CPAAsyncComm::write_log( pa::CPAAsyncComm::EN_COMMAND hCommand, LPCTSTR
 
 void pa::CPAAsyncComm::SendCommand( pa::CPAAsyncComm::EN_COMMAND hCommand )
 {
+#ifndef _USE_PA_ 
+	return ;
+#endif
+
 	//////////////////////////////////////////////////////////////////////////
 	// 2017.05.25 
 	if( socket_ == INVALID_SOCKET ) {
@@ -1482,6 +1486,10 @@ void pa::CPAAsyncComm::SendCommand( pa::CPAAsyncComm::EN_COMMAND hCommand )
 
 void pa::CPAAsyncComm::SendCommand( pa::CPAAsyncComm::EN_COMMAND hCommand, char* pParam )
 {
+#ifndef _USE_PA_ 
+	return ;
+#endif
+
 	//////////////////////////////////////////////////////////////////////////
 	// 2017.05.25 
 	if( socket_ == INVALID_SOCKET ) {
@@ -1527,6 +1535,10 @@ void pa::CPAAsyncComm::SendCommand( pa::CPAAsyncComm::EN_COMMAND hCommand, char*
 
 void pa::CPAAsyncComm::SendCommand( char* p )
 {
+#ifndef _USE_PA_ 
+	return ;
+#endif
+
 	//////////////////////////////////////////////////////////////////////////
 	// 2017.05.25 
 	if( socket_ == INVALID_SOCKET ) {
@@ -1578,6 +1590,10 @@ void pa::CPAAsyncComm::SendCommand( char* p )
 
 void pa::CPAAsyncComm::Wait( pa::CPAAsyncComm::EN_COMMAND hCommand, DWORD dwTimeout/*=5000*/ )
 {
+#ifndef _USE_PA_ 
+	return ;
+#endif
+
 	DWORD dwTime = GetTickCount();
 
 	while( B_IS_RUNNING_COMPLETE[hCommand] == TRUE )

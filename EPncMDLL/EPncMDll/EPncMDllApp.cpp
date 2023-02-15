@@ -19,7 +19,7 @@ CEPncMDllApp::~CEPncMDllApp(void)
 int CEPncMDllApp::Initialize()
 {
 // 	_CrtDumpMemoryLeaks();
-// 	_CrtSetBreakAlloc(2209);
+// 	_CrtSetBreakAlloc(2474);
 
 	//////////////////////////////////////////////////////////////////////////
 	// 코드가 없으면, 다이얼로그를 만들 수 없다

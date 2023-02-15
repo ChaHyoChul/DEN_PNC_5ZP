@@ -35,8 +35,7 @@ BOOL CEPncUIApp::InitInstance()
 {
 	// 2022.12.03 
 // 	_CrtDumpMemoryLeaks();
-// 	_CrtSetBreakAlloc(76);
-
+// 	_CrtSetBreakAlloc(2474);
 
 	// 표준 초기화
 	// 이들 기능을 사용하지 않고 최종 실행 파일의 크기를 줄이려면
@@ -349,12 +348,24 @@ BOOL CEPncUIApp::InitInstance()
 // #endif
 
 
-#ifdef _STANDARD_COORD_
-	P_VERSION = _T("PNCS-230208-001");							// 
-#else															// 
-	P_VERSION = _T("PNCR-230208-001");							// 
-#endif
+// #ifdef _STANDARD_COORD_
+// 	P_VERSION = _T("PNCS-230208-001");							// 
+// #else															// 
+// 	P_VERSION = _T("PNCR-230208-001");							// 
+// #endif
 
+//	P_VERSION = _T("PNCx-230208-002");							// 디버그 모드에서 종료시, 에러 메시지 출력 수정 
+
+	P_VERSION = new TCHAR [128];
+
+	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-002-d001"));	// min/close 버튼 삭제, file dialog 수정, 
+
+	
+#ifdef _STANDARD_COORD_ 
+	P_VERSION[3] = _T('S');
+#else 
+	P_VERSION[3] = _T('R');
+#endif 
 
 	if( isRunningProgram() ) {
 		// TODO: is this fine to do?
@@ -440,6 +451,9 @@ BOOL CEPncUIApp::IsMotorStop()
  
 int CEPncUIApp::ExitInstance()
 {
+	delete [] P_VERSION;
+	P_VERSION = NULL;
+
 	return CWinApp::ExitInstance();
 }
 

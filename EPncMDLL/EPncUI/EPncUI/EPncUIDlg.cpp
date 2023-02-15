@@ -1021,16 +1021,12 @@ void CEPncUIDlg::doButtonSetup()
 	writeLog( _T("setup button click") );
 	//////////////////////////////////////////////////////////////////////////
 
-// #ifndef _DEBUG
 	if( theApp.bNoNeedEnterPassword_ == FALSE ) {
 		CPasswordDlg dlg;
 		if( dlg.DoModal() != IDOK ) {
 			b = FALSE;
 		}
 	}
-// #else 
-// 	b = TRUE;
-// #endif
 
 	if( b ) {
 		//////////////////////////////////////////////////////////////////////////

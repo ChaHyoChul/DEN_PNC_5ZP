@@ -44,8 +44,8 @@ public:
 		OPER_BTN_RESCAN_CASSETTE,
 		OPER_BTN_RETURN_ITEMS,
 
-		OPER_BTN_PROGRAM_COLLAPSE,	// PC 버전 추가 
-		OPER_BTN_PROGRAM_CLOSE,		// PC 버전 추가 
+// 		OPER_BTN_PROGRAM_COLLAPSE,	// PC 버전 추가 
+// 		OPER_BTN_PROGRAM_CLOSE,		// PC 버전 추가 
 
 		OPER_BTN_MANUAL_1,
 		OPER_BTN_MANUAL_2,
@@ -211,8 +211,8 @@ private:
 	void doButtonFLVDeselectAll();
 	void doButtonRescanCassette();
 	void doButtonReturnItems();
-	void doButtonProgramCollapse();
-	void doButtonProgramClose();
+// 	void doButtonProgramCollapse();
+// 	void doButtonProgramClose();
 
 	void writeLog( LPCTSTR log_msg );
 

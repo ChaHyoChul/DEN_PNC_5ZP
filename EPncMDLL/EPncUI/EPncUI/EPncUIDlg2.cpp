@@ -53,7 +53,7 @@ CEPncUIDlg2::CEPncUIDlg2(CWnd* pParent /*=NULL*/)
 
 CEPncUIDlg2::~CEPncUIDlg2()
 {
-	CMsgDlgThread::GetInstance()->ExitInstance();
+
 }
 
 void CEPncUIDlg2::DoDataExchange(CDataExchange* pDX)
@@ -415,7 +415,7 @@ BOOL CEPncUIDlg2::OnInitDialog()
 // 	//////////////////////////////////////////////////////////////////////////		
 // 	// Splash 사용할 경우 삭제 
 
-	CSplashDlgThread::GetInstance()->Hide();
+// 	CSplashDlgThread::GetInstance()->Hide();
 // 	CSplashDlgThread::GetInstance()->SuspendThread();
 // 	CSplashDlgThread::DeleteInstance();
 
@@ -544,7 +544,7 @@ BOOL CEPncUIDlg2::Splash_Call_Init(int stepNo)
 
 	case 20:
 		CenterWindow();
-		break;
+		return FALSE;
 	}
 
 	return TRUE;
@@ -793,17 +793,17 @@ BOOL CEPncUIDlg2::PreTranslateMessage(MSG* pMsg)
 			pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->update();
 		}
 
-		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_PROGRAM_COLLAPSE]->GetSafeHwnd())
-		{
-			pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->bIsPress_ = TRUE;
-			pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->update();
-		}
-
-		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_PROGRAM_CLOSE]->GetSafeHwnd())
-		{
-			pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->bIsPress_ = TRUE;
-			pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->update();
-		}
+// 		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_PROGRAM_COLLAPSE]->GetSafeHwnd())
+// 		{
+// 			pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->bIsPress_ = TRUE;
+// 			pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->update();
+// 		}
+// 
+// 		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_PROGRAM_CLOSE]->GetSafeHwnd())
+// 		{
+// 			pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->bIsPress_ = TRUE;
+// 			pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->update();
+// 		}
 	}
 
 	else if (pMsg->message == WM_POINTERUP)
@@ -834,7 +834,7 @@ void CEPncUIDlg2::initialize_OperButtons()
 		IDC_BUTTON_V2_EXPAND, IDC_BUTTON_V2_COLLAPSE, 
 		IDC_BUTTON_V2_FLV_COPY_TO_USB, IDC_BUTTON_V2_FLV_SELECT_ALL, IDC_BUTTON_V2_FLV_DESELECT_ALL,
 		IDC_BUTTON_V2_RESCAN_CASSETTE, IDC_BUTTON_V2_RETURN_ITEMS, 
-		IDC_BUTTON_MINIMIZE, IDC_BUTTON_CLOSE, 
+//		IDC_BUTTON_MINIMIZE, IDC_BUTTON_CLOSE, 
 		IDC_BUTTON_V2_READY_POS1, IDC_BUTTON_V2_READY_POS2, IDC_BUTTON_V2_READY_POS3, IDC_BUTTON_V2_READY_POS4, IDC_BUTTON_V2_READY_POS5, IDC_BUTTON_V2_READY_POS6
 	};
 
@@ -1113,28 +1113,28 @@ void CEPncUIDlg2::initialize_OperButtons()
 			_T(""),
 			_T(""),
 		},
-		{
-			// Program Collapse
-			_T("btn_program_collapse"),
-			_T(""),
-			_T("btn_program_collapse_p"),
-			_T(""),
-			_T(""),
-			_T(""),
-			_T(""),
-			_T(""),
-		},
-		{
-			// Program Close
-			_T("btn_program_close"),
-			_T(""),
-			_T("btn_program_close_p"),
-			_T(""),
-			_T(""),
-			_T(""),
-			_T(""),
-			_T(""),
-		},
+// 		{
+// 			// Program Collapse
+// 			_T("btn_program_collapse"),
+// 			_T(""),
+// 			_T("btn_program_collapse_p"),
+// 			_T(""),
+// 			_T(""),
+// 			_T(""),
+// 			_T(""),
+// 			_T(""),
+// 		},
+// 		{
+// 			// Program Close
+// 			_T("btn_program_close"),
+// 			_T(""),
+// 			_T("btn_program_close_p"),
+// 			_T(""),
+// 			_T(""),
+// 			_T(""),
+// 			_T(""),
+// 			_T(""),
+// 		},
 
 		//////////////////////////////////////////////////////////////////////////
 		// Mamual Button 
@@ -1895,12 +1895,12 @@ LRESULT CEPncUIDlg2::OnImgButtonExClicked(WPARAM wparam, LPARAM lparam)
 		case OPER_BTN_RETURN_ITEMS:
 			doButtonReturnItems();
 			break;
-		case OPER_BTN_PROGRAM_COLLAPSE:
-			doButtonProgramCollapse();
-			break;
-		case OPER_BTN_PROGRAM_CLOSE:
-			doButtonProgramClose();
-			break;
+// 		case OPER_BTN_PROGRAM_COLLAPSE:
+// 			doButtonProgramCollapse();
+// 			break;
+// 		case OPER_BTN_PROGRAM_CLOSE:
+// 			doButtonProgramClose();
+// 			break;
 		}
 	}
 
@@ -2036,8 +2036,6 @@ void CEPncUIDlg2::doButtonEMO()
 }
 
 #include "PasswordDlg.h"
-// #include "NumericInputDlg.h"
-// #include "CalculatorDlg.h";
 void CEPncUIDlg2::doButtonSetup()
 {
 	BOOL b = TRUE;
@@ -2051,7 +2049,6 @@ void CEPncUIDlg2::doButtonSetup()
 	writeLog( _T("setup button click") );
 	//////////////////////////////////////////////////////////////////////////
 
-// #ifndef _DEBUG
 	if( theApp.bNoNeedEnterPassword_ == FALSE ) 
 	{
 		CPasswordDlg dlg;
@@ -2060,13 +2057,8 @@ void CEPncUIDlg2::doButtonSetup()
 		}
 	}
 	else {
-	//	pa::USER_MODE = pa::USER_MODE_RND;
 		pa::SET_CURRENT_USERMODE( pa::USER_MODE_RND );
 	}
-// #else 
-// 	pa::USER_MODE = pa::USER_MODE_RND;
-// 	b = TRUE;
-// #endif
 
 	if( b ) {
 		//////////////////////////////////////////////////////////////////////////
@@ -2579,8 +2571,8 @@ void CEPncUIDlg2::doButtonBlock()
 		}
 		else if (hM28Type == pa::SModelInfo2::M28_TYPE_DRY)
 		{
-			// DS200-5Z
-			if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20041_RoomCleaning] == FALSE ) {
+			// DS200-5Z 
+			if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal] == FALSE ) {
 				// start room clearning 
 				PPNC_IPC_CLIENT->CleanRoom( TRUE );
 			}
@@ -2625,7 +2617,21 @@ void CEPncUIDlg2::doButtonBlock()
 
 void CEPncUIDlg2::doButtonNcFileAdd()
 {
-	CFileDialog hOpenDlg( TRUE, NULL, NULL, OFN_HIDEREADONLY | OFN_ALLOWMULTISELECT | OFN_OVERWRITEPROMPT, _T("NC Files (*.nc)|*.nc|*.*|") );
+// 	CFileDialog hOpenDlg( TRUE, NULL, NULL, OFN_HIDEREADONLY | OFN_ALLOWMULTISELECT | OFN_OVERWRITEPROMPT, _T("NC Files (*.nc)|*.nc|*.*|") );
+	CString filename;
+	wchar_t* p = filename.GetBuffer(65535);
+
+	CFileDialog hOpenDlg(TRUE);
+	OPENFILENAME& ofn = hOpenDlg.GetOFN();
+	ofn.Flags |= OFN_ALLOWMULTISELECT | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT;
+	ofn.lpstrFile = p; 
+	ofn.nMaxFile = 65535;
+	ofn.lpstrFilter = _T("NC Files (*.nc)\0*.nc");
+
+// 	if( hOpenDlg.DoModal() != IDOK ) {
+// 		return ;
+// 	}
+// 	filename.ReleaseBuffer();
 
 	//////////////////////////////////////////////////////////////////////////
 	// NC File의 이름을 입력받는다
@@ -2637,8 +2643,10 @@ void CEPncUIDlg2::doButtonNcFileAdd()
 	}
 	
 	if( hOpenDlg.DoModal() != IDOK ) {
+		filename.ReleaseBuffer();
 		return ;
 	}
+	filename.ReleaseBuffer();
 
 	POSITION pos ( hOpenDlg.GetStartPosition() );
 
@@ -3064,15 +3072,15 @@ void CEPncUIDlg2::doButtonReturnItems()
 	}
 }
 
-void CEPncUIDlg2::doButtonProgramCollapse()
-{
-	this->ShowWindow(SW_MINIMIZE);
-}
-
-void CEPncUIDlg2::doButtonProgramClose()
-{
-	CDialog::OnOK();
-}
+// void CEPncUIDlg2::doButtonProgramCollapse()
+// {
+// 	this->ShowWindow(SW_MINIMIZE);
+// }
+// 
+// void CEPncUIDlg2::doButtonProgramClose()
+// {
+// 	CDialog::OnOK();
+// }
 
 //////////////////////////////////////////////////////////////////////////
 
@@ -3446,12 +3454,12 @@ LRESULT CEPncUIDlg2::OnAutoLoaderRefill(WPARAM wparam, LPARAM lparam)
 void CEPncUIDlg2::updateButtonState()
 {
 	static BOOL PrevToolError = TRUE;
-	static int PREV_BTN_ENA[OPER_BTN_NUM+1] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1 };	// enable
-	static int PREV_BTN_BLK[OPER_BTN_NUM+1] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1 };	// blink
-	static int PREV_BTN_SEL[OPER_BTN_NUM+1] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1 };	// select
-	int btn_ena[OPER_BTN_NUM+1] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0 };
-	int btn_blk[OPER_BTN_NUM+1] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0 };
-	int btn_sel[OPER_BTN_NUM+1] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0 };
+	static int PREV_BTN_ENA[OPER_BTN_NUM+1] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1 };	// enable
+	static int PREV_BTN_BLK[OPER_BTN_NUM+1] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1 };	// blink
+	static int PREV_BTN_SEL[OPER_BTN_NUM+1] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1 };	// select
+	int btn_ena[OPER_BTN_NUM+1] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0 };
+	int btn_blk[OPER_BTN_NUM+1] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0 };
+	int btn_sel[OPER_BTN_NUM+1] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0 };
 
 	pa::EN_RUNMODE	hRunMode = pa::PPAStatus->GetThreadState()->hRunMode;
 	BOOL	bOriginComplete = pa::PPAStatus->GetThreadState()->bIsOriginComplete_;
@@ -3852,6 +3860,7 @@ void CEPncUIDlg2::updateButtonState()
 	//////////////////////////////////////////////////////////////////////////
 	// PA Controller와 연결 끊기면 모든 버튼 disable
 	// 그렇지 않으면, 현재 상태 표시  
+#ifdef _USE_PA_
 	if( pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0 ) 
 	{
 		for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
@@ -3870,6 +3879,14 @@ void CEPncUIDlg2::updateButtonState()
 			pOperButtonsEx_[i]->SetSelect(btn_sel[i]);
 		}
 	}
+#else 
+	for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
+	{
+		pOperButtonsEx_[i]->SetEnable(btn_ena[i]);
+		pOperButtonsEx_[i]->SetBlink(btn_blk[i]);
+		pOperButtonsEx_[i]->SetSelect(btn_sel[i]);
+	}
+#endif 
 	//////////////////////////////////////////////////////////////////////////
 }
 

@@ -68,10 +68,10 @@ BOOL pa::CPNCFile::Open( CString& strNcFilePath, CString& strErrMsg )
 
 	nWorkLine_ = 0;
 
-	dwTime = GetTickCount() - dwTime;
-	CString strDebug;
-	strDebug.Format( _T("Open() : %d\n"), dwTime );
-	TRACE( strDebug );
+// 	dwTime = GetTickCount() - dwTime;
+// 	CString strDebug;
+// 	strDebug.Format( _T("Open() : %d\n"), dwTime );
+// 	TRACE( strDebug );
 
 	return TRUE;
 }
@@ -103,11 +103,11 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 	// 파일의 크기를 알아 낸다 
 	if( hcutil::GetFileSize( strNcFilePath, &dwFileSize, strErrMsg ) == FALSE ) {
 		strErrMsg.Format( _T("get file size error. [open2()]") );
-#ifdef _DEBUG
-		CString strDbg;
-		strDbg.Format( _T("%s\n"), strErrMsg );
-		TRACE( strDbg );
-#endif
+// #ifdef _DEBUG
+// 		CString strDbg;
+// 		strDbg.Format( _T("%s\n"), strErrMsg );
+// 		TRACE( strDbg );
+// #endif
 		return FALSE;
 	}
 
@@ -183,11 +183,11 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 					Close();
 					fclose( pf );
 					strErrMsg.Format( _T("The MACHINE ID in the selected NC-file '%s' does not match MACHINE ID of this machine '%s'."), strCurrLine, strModelCode );
-#ifdef _DEBUG
-					CString strDbg;
-					strDbg.Format( _T("%s\n"), strErrMsg );
-					TRACE( strDbg );
-#endif
+// #ifdef _DEBUG
+// 					CString strDbg;
+// 					strDbg.Format( _T("%s\n"), strErrMsg );
+// 					TRACE( strDbg );
+// #endif
 					return FALSE;
 				}
 			}
@@ -202,11 +202,11 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 				else {
 					//	nM14X_LineNo = nNumTotalLines_;
 					nM14X_SecondLineNo = nNumTotalLines_;
-#ifdef _DEBUG
-					CString strDbg;
-					strDbg.Format( _T("\nM14x line is %d\n\n"), nM14X_SecondLineNo );
-					TRACE( strDbg );
-#endif
+// #ifdef _DEBUG
+// 					CString strDbg;
+// 					strDbg.Format( _T("\nM14x line is %d\n\n"), nM14X_SecondLineNo );
+// 					TRACE( strDbg );
+// #endif
 				}
 			}
 		}
@@ -254,11 +254,11 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 		Close();
 		fclose( pf );
 		strErrMsg.Format( _T("The MACHINE ID could not be verified because the (MACHINE ID=<ID>) line was not found in the NC file!") );
-#ifdef _DEBUG
-		CString strDbg;
-		strDbg.Format( _T("%s\n"), strErrMsg );
-		TRACE( strDbg );
-#endif
+// #ifdef _DEBUG
+// 		CString strDbg;
+// 		strDbg.Format( _T("%s\n"), strErrMsg );
+// 		TRACE( strDbg );
+// #endif
 		return FALSE;  
 	}
 
@@ -322,12 +322,12 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 
 	fclose( pf ); 
 
-#ifdef _DEBUG
-	dwTime = GetTickCount() - dwTime;
-	CString strDebug;
-	strDebug.Format( _T("Open2() : %d\n"), dwTime );
-	TRACE( strDebug );
-#endif 
+// #ifdef _DEBUG
+// 	dwTime = GetTickCount() - dwTime;
+// 	CString strDebug;
+// 	strDebug.Format( _T("Open2() : %d\n"), dwTime );
+// 	TRACE( strDebug );
+// #endif 
 
 	//////////////////////////////////////////////////////////////////////////
 	// tool change 라인번호를 저장 
