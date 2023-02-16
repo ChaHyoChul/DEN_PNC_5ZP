@@ -429,6 +429,8 @@ void CSetupToolDlg::initToolDrawIndexWnd()
 	pToolDrawIndexWnd_->Create( this, rcWnd );
 }
 
+#ifdef _USE_PA_
+
 void CSetupToolDlg::updateToolErrMsg()
 {
 	static TCHAR *P_ERR_MSG[] = {
@@ -438,7 +440,8 @@ void CSetupToolDlg::updateToolErrMsg()
 		_T("Short   "),
 		_T("Unknown ")
 	};
-	static DWORD PREV_TOOL_ERR[pa::MAX_TOOL_NUM] = {-1, };
+// 	static DWORD PREV_TOOL_ERR[pa::MAX_TOOL_NUM] = {-1,-1,-1,-1,-1, -1,-1,-1,-1,-1, -1,-1,-1,-1,-1, -1,-1,-1,-1.-1};
+// 	static int PREV_TOOL_TIMEOUT[pa::MAX_TOOL_NUM] = {-1,-1,-1,-1,-1, -1,-1,-1,-1,-1, -1,-1,-1,-1,-1, -1,-1,-1,-1.-1};
 
 	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
 
@@ -447,11 +450,13 @@ void CSetupToolDlg::updateToolErrMsg()
 		DWORD dwErrCode = pa::PTool->GetToolData(i+1)->dwErrCode;
 		DWORD dwMaximumTime = pa::PTool->GetToolData(i+1)->dwMaximumTime;
 		DWORD dwUsingTime = pa::PTool->GetToolData(i+1)->dwUsingTime;
+		strErrMsg[i].Format(_T(""));
 
-		if( PREV_TOOL_ERR[i] != dwErrCode ) 
+//		if( PREV_TOOL_ERR[i] != dwErrCode ) 
 		{
-			PREV_TOOL_ERR[i] = dwErrCode;
-			if( PREV_TOOL_ERR[i] != 0 ) 
+// 			PREV_TOOL_ERR[i] = dwErrCode;
+			//if( PREV_TOOL_ERR[i] != 0 ) 
+			if (dwErrCode != 0)
 			{
 				int err_msg_index = 0;
 				switch( dwErrCode )
@@ -472,25 +477,60 @@ void CSetupToolDlg::updateToolErrMsg()
 					err_msg_index = 4; 
 					break;
 				}
-				strErrMsg[i].Format( _T("%s"), P_ERR_MSG[err_msg_index] );
+				strErrMsg[i].Format( _T("%s\r\n"), P_ERR_MSG[err_msg_index] );
 				is_tool_error[i] = TRUE;
 			} 
 			else 
 			{
-				strErrMsg[i].Format( _T("") );
+				strErrMsg[i].Format( _T("\r\n") );
 				is_tool_error[i] = FALSE;
 			}
 		} 
 
 		// 툴 사용 시간 초과하면 Tool Error처리
-		if ( dwMaximumTime!=0 && dwMaximumTime < dwUsingTime )
+// 		if ( dwMaximumTime!=0 && dwMaximumTime < dwUsingTime )
+// 		{
+// 			//strErrMsg[i].Format( _T("Timeout") );
+// 			strErrMsg[i] += _T("Timeout");
+// 			is_tool_error[i] = TRUE;
+// 		}
+		int toolTimeout = (dwMaximumTime!=0 && dwMaximumTime < dwUsingTime) ? 1 : 0;
+//		if (PREV_TOOL_TIMEOUT[i] != toolTimeout)
 		{
-			strErrMsg[i].Format( _T("Timeout") );
-			//strErrMsg[i] += _T("\r\nTimeout");
-			is_tool_error[i] = TRUE;
+//			PREV_TOOL_TIMEOUT[i] = toolTimeout;
+			if (toolTimeout == 1) 
+			{
+				strErrMsg[i] += _T("Timeout");
+				is_tool_error[i] = TRUE;
+			}
 		}
 	}
 }
+
+#else 
+
+void CSetupToolDlg::updateToolErrMsg()
+{
+	static TCHAR *P_ERR_MSG[] = {
+		_T("Empty   "),
+		_T("Broken  "),
+		_T("Long    "),
+		_T("Short   "),
+		_T("Unknown ")
+	};
+	static DWORD PREV_TOOL_ERR[pa::MAX_TOOL_NUM] = {-1, };
+
+	int tool_num = pa::PUIToolPocketAutoTeaching->GetToolNum();
+
+	for( int i = 0; i < tool_num; i++ )
+	{
+		int err_msg_index = i % 5;
+		strErrMsg[i].Format(_T("%s\r\n"), P_ERR_MSG[err_msg_index]);
+		strErrMsg[i] += _T("Timeout");
+		is_tool_error[i] = TRUE;
+	}
+}
+#endif 
 
 void CSetupToolDlg::updateState_MenuButton()
 {
@@ -605,13 +645,11 @@ void CSetupToolDlg::updateState_MenuButton()
 		if( curr_name_tool_clamp != 0 ) {
 			// clamp
 			isToolClamp_ = TRUE;
-			// ((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nClamp") );
 			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Collet\r\nClose") );
 		}
 		else {
 			// unclamp
 			isToolClamp_ = FALSE;
-			// ((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Tool\r\nUnclamp") );
 			((CButton*)GetDlgItem(IDC_CHECK_TOOL_CLAMP_UNCLAMP))->SetWindowText( _T("Collet\r\nOpen") );
 		}
 	}
@@ -649,11 +687,6 @@ void CSetupToolDlg::updateState_MenuButton()
 
 void CSetupToolDlg::updateSpindleRPM()
 {
-// 	TCHAR szTemp[64];
-// 	int curr_spindle_rpm = pa::PPAStatus->GetPAStatus()->nSpindleSpeedWithOverride;
-// 	wprintf_s(szTemp, 64, _T("%d"), curr_spindle_rpm);
-// 	((CStatic*)GetDlgItem(IDC_STATIC_SPINDLE_RPM))->SetWindowText(szTemp);
-
 	static CString strRPM;
 	int curr_spindle_rpm = pa::PPAStatus->GetPAStatus()->nSpindleSpeedWithOverride;
 	strRPM.Format(_T("%d"), curr_spindle_rpm);
@@ -937,9 +970,6 @@ void CSetupToolDlg::OnBnClickedButtonResetUsageTime()
 		writeLog( strLog );
 
 		DWORD dwMax = pa::PTool->GetToolData(nToolNo)->dwMaximumTime;
-		is_tool_error[nToolNo - 1] = FALSE;
-		strErrMsg[nToolNo - 1].Format( _T("") );
-
 		PPNC_IPC_CLIENT->ResetToolUsingTime( nToolNo, dwMax );
 	}
 }
@@ -953,8 +983,6 @@ void CSetupToolDlg::OnBnClickedButtonEditTool()
 	dlg.SetToolNo(nToolNo);
 	if( dlg.DoModal() == IDOK ) 
 	{
-		is_tool_error[nToolNo - 1] = FALSE;
-		strErrMsg[nToolNo - 1].Format( _T("") );
 		DWORD dwMaximumTime = dlg.GetMaximunTime();
 
 		CString strLog;

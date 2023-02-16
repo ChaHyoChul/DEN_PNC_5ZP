@@ -42,7 +42,7 @@ void pa::CUIToolPocketAutoTeaching5Z::InitToolPocketLayout(CRect rcWnd)
 			rcToolSel_[index].bottom+= 3;
 
 			rcErrMsg_[index].left	= rcTool_[index].right + 5;
-			rcErrMsg_[index].top	= rcTool_[index].bottom - 20;
+			rcErrMsg_[index].top	= rcTool_[index].bottom - 30; //20;
 			rcErrMsg_[index].right	= rcTool_[index].right + 55;
 			rcErrMsg_[index].bottom	= rcTool_[index].bottom;
 

@@ -10,6 +10,7 @@ class CToolDrawWnd : public CWnd
 
 	hcutil::CCanvasCE	*pCanvas_;
 	CFont	fntText_;
+	CFont	fntErrMsg_;
 	CPen	hPen;
 	CBrush	hBrh;
 	CBrush	hBrhSel;

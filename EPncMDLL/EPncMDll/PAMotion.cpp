@@ -881,6 +881,8 @@ void pa::CPAMotion::ErrorReset()
 
 	int nRetryCount = 0;
 
+	//////////////////////////////////////////////////////////////////////////
+	// 2023.02.16 
 // 	while( PPAAsyncComm[0]->GetConnectState() == pa::CONNECT_STATUS_NOT )
 // 	{
 // 		DWORD dwErrNo = PPAAsyncComm[0]->Connect( theApp.szIpAddr, theApp.nPortNo1 );
@@ -926,7 +928,7 @@ void pa::CPAMotion::ErrorReset()
 // 			break;
 // 		}
 // 	}
-
+	//////////////////////////////////////////////////////////////////////////
 // 	CWaitDlg::SHOW_DLG();
 
 	DWORD dwTime = GetTickCount();

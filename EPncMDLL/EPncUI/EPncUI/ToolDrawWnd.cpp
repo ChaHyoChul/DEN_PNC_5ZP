@@ -63,6 +63,16 @@ int CToolDrawWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		DEFAULT_QUALITY, 
 		DEFAULT_PITCH, _T("Arial") ); //_T("MS Sans Serif") );
 
+	fntErrMsg_.CreateFont( 
+		14, 0, 
+		0, 0, FW_THIN, //FW_BOLD, //FW_NORMAL, 
+		FALSE, FALSE, FALSE, 
+		ANSI_CHARSET, 
+		OUT_DEFAULT_PRECIS, 
+		CLIP_DEFAULT_PRECIS, 
+		DEFAULT_QUALITY, 
+		DEFAULT_PITCH, _T("MS Sans Serif") );
+
 	ReleaseDC( pDC );
 	pDC = NULL;
 
@@ -82,6 +92,7 @@ void CToolDrawWnd::OnDestroy()
 	}
 
 	fntText_.DeleteObject();
+	fntErrMsg_.DeleteObject();
 	hPen.DeleteObject();
 	hBrh.DeleteObject();
 	hBrhSel.DeleteObject();
@@ -149,7 +160,7 @@ void CToolDrawWnd::draw_object()
 		}
 		else 
 		{
-			strErrMsg[i].Format(_T("           "));
+			strErrMsg[i].Format(_T("           \r\n           "));
 		}
 		bIsError[i] = ((CSetupToolDlg*)GetParent())->GetToolErrStatus(i);
 	}
@@ -177,14 +188,23 @@ void CToolDrawWnd::draw_object()
 		pLayer->DrawText(strToolName, pa::PUIToolPocketAutoTeaching->GetToolPos(i), DT_SINGLELINE|DT_CENTER|DT_VCENTER);
 	}
 
+	pLayer->SelectObject(&fntErrMsg_);
+
 	for (int i = 0; i<nToolNum; i++)
 	{
-		pLayer->SetTextColor(RGB(255, 32, 32));
-		pLayer->DrawText(strErrMsg[i], 
-			&pa::PUIToolPocketAutoTeaching->GetToolErrorMegPos(i), 
-			DT_CENTER|DT_VCENTER|DT_SINGLELINE);
-			//DT_LEFT|DT_VCENTER);
-		pLayer->Update(pa::PUIToolPocketAutoTeaching->GetToolErrorMegPos(i), FALSE);
+		if (bIsError[i])
+		{
+			pLayer->SetTextColor(RGB(220, 32, 32));
+			pLayer->DrawText(
+				strErrMsg[i], 
+				&pa::PUIToolPocketAutoTeaching->GetToolErrorMegPos(i), 
+				DT_LEFT|DT_VCENTER);
+			pLayer->Update(pa::PUIToolPocketAutoTeaching->GetToolErrorMegPos(i), FALSE);
+		}
+		else
+		{
+			pLayer->Clear(pa::PUIToolPocketAutoTeaching->GetToolErrorMegPos(i), FALSE);
+		}
 	}
 
 	pLayer->SetTextColor(oldTextColor);

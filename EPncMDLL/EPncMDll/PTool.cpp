@@ -65,9 +65,9 @@ void pa::CPTool::IncToolUsingTime( int nToolNo, DWORD dwTime )
 void pa::CPTool::ResetToolUsingTime( int nToolNo, DWORD dwMaximumTime )
 {
 	pToolData_->hTool[nToolNo].dwUsingTime		= 0;
-	pToolData_->hTool[nToolNo].dwMaximumTime	= dwMaximumTime;
+// 	pToolData_->hTool[nToolNo].dwMaximumTime	= dwMaximumTime;
 	pToolData_->hTool[nToolNo].fUsingRate		= 0.0;
-	pToolData_->hTool[nToolNo].dwErrCode		= 0;
+// 	pToolData_->hTool[nToolNo].dwErrCode		= 0;
 
 	// 2015.04.21 
 	//PTool->SaveToolUsingTime( nToolNo );
