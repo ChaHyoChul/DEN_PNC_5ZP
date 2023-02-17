@@ -63,7 +63,6 @@
 #define IDD_DIALOG_SPLASH               183
 #define IDD_DIALOG_SETUP_MENU_USER      184
 #define IDD_DIALOG2                     185
-#define IDD_DIALOG_SETUP_USERMODE_AUTOCAL 185
 #define IDC_BUTTON_EMG_RESET            1000
 #define IDC_BUTTON_HOME                 1001
 #define IDC_BUTTON_SINGLE_BATCH         1002
