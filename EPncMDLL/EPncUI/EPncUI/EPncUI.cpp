@@ -350,7 +350,7 @@ BOOL CEPncUIApp::InitInstance()
 
 // #ifdef _STANDARD_COORD_
 // 	P_VERSION = _T("PNCS-230208-001");							// 
-// #else															// 
+// #else														// 
 // 	P_VERSION = _T("PNCR-230208-001");							// 
 // #endif
 
@@ -359,10 +359,11 @@ BOOL CEPncUIApp::InitInstance()
 	P_VERSION = new TCHAR [128];
 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-002-d001"));	// min/close 버튼 삭제, file dialog 수정, 
-	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-003"));			// tool 에러 발생시, setup -> tool 화면으로 자동 전환
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-003"));			// tool 에러 발생시, setup -> tool 화면으로 자동 전환
 																// tool 화면에 tool에러를 timeout 과 short/long등을 따로 표시 
 																// tool 에러 클리어, tool 사용시간 리셋 기능 수정 (해당 기능만 수행하도록, 시간 리셋했는데 에러까지 리셋되지 않도록) 
 
+	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-004"));			// User mode simple setup screen 
 
 	
 #ifdef _STANDARD_COORD_ 

@@ -14,6 +14,7 @@
 #include "SetupLogDlg.h"
 #include "SetupSystemDlg.h"
 #include "SetupMultiOriginDlg.h"
+#include "SetupMenuUserDlg.h" 
 
 //////////////////////////////////////////////////////////////////////////
 // CSetupDlg 대화 상자입니다.
@@ -84,7 +85,8 @@ BOOL CSetupDlg::OnInitDialog()
 	hDlgMap_.AddDialog( _T("Log"), RUNTIME_CLASS(CSetupLogDlg), IDD_DIALOG_SETUP_LOG, rcWnd );
 	hDlgMap_.AddDialog( _T("System"), RUNTIME_CLASS(CSetupSystemDlg), IDD_DIALOG_SETUP_SYSTEM, rcWnd );
 	hDlgMap_.AddDialog( _T("MultiOrg"), RUNTIME_CLASS(CSetupMultiOriginDlg), IDD_DIALOG_SETUP_MULTIORG, rcWnd );
-	
+	hDlgMap_.AddDialog(_T("MenuUser"), RUNTIME_CLASS(CSetupMenuUserDlg), IDD_DIALOG_SETUP_MENU_USER, rcWnd);
+
 	((CSetupMenuDlg*)hDlgMap_.GetDialog(_T("Menu")))->SetParentWnd( this );
 	((CSetupTeachingDlg*)hDlgMap_.GetDialog(_T("Teaching")))->SetParentWnd( this );
 	((CSetupToolDlg*)hDlgMap_.GetDialog(_T("Tool")))->SetParentWnd( this );
@@ -95,24 +97,16 @@ BOOL CSetupDlg::OnInitDialog()
 	((CSetupLogDlg*)hDlgMap_.GetDialog(_T("Log")))->SetParentWnd( this );
 	((CSetupSystemDlg*)hDlgMap_.GetDialog(_T("System")))->SetParentWnd( this );
 	((CSetupMultiOriginDlg*)hDlgMap_.GetDialog(_T("MultiOrg")))->SetParentWnd( this );
+	((CSetupMenuUserDlg*)hDlgMap_.GetDialog(_T("MenuUser")))->SetParentWnd(this);
 
 	hDlgMap_.HideAll();
-
 	hDlgMap_.Show( _T("Menu") );
-
 	brhBackground_.CreateSolidBrush( RGB(100, 100, 100) );
 
 	CPoint ptOffset = loadDialogOffset();
 	CRect rcTemp;
-
-//	CenterWindow();
 	GetWindowRect( &rcTemp );
-// 	MoveWindow(rcTemp.left, rcTemp.top + 97, 1280, 648);
-//	MoveWindow(rcTemp.left, rcTemp.top + 97-17, 1280, 648);
-//	MoveWindow(rcTemp.left+ptOffset.x, rcTemp.top+97+ptOffset.y , 1280, 648);
-
-// 	GetWindowRect(&rcTempr
- 	MoveWindow(0+ptOffset.x, 152+ptOffset.y, rcTemp.Width(), rcTemp.Height());
+	MoveWindow(0+ptOffset.x, 152+ptOffset.y, rcTemp.Width(), rcTemp.Height());
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
@@ -160,8 +154,18 @@ LRESULT CSetupDlg::OnSetup(WPARAM wparam, LPARAM lparam)
 		ShowWindow( SW_HIDE );
 		break;
 	case SETUP_BACK:
-		hDlgMap_.HideAll();
-		hDlgMap_.Show( _T("Menu") );
+		{
+			hDlgMap_.HideAll();
+			pa::EN_USER_MODE userMode = pa::GET_CURRENT_USERMODE();
+			if (userMode == pa::USER_MODE_USR)
+			{
+				hDlgMap_.Show( _T("MenuUser") );
+			}
+			else 
+			{
+				hDlgMap_.Show( _T("Menu") );
+			}
+		}
 		break;
 	case SETUP_TEACHING:
 		hDlgMap_.HideAll();
@@ -211,8 +215,19 @@ void CSetupDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 
 void CSetupDlg::ShowMain()
 {
+	pa::EN_USER_MODE userMode = pa::GET_CURRENT_USERMODE();
+
 	hDlgMap_.HideAll();
-	hDlgMap_.Show( _T("Menu") );
+
+	if (userMode == pa::USER_MODE_USR)
+	{
+		hDlgMap_.Show( _T("MenuUser") );
+	}
+	else 
+	{
+		hDlgMap_.Show( _T("Menu") );
+	}
+
 	((CSetupToolDlg*)hDlgMap_.GetDialog(_T("Tool")))->SetDirectAccess( FALSE );
 }
 
@@ -226,10 +241,6 @@ void CSetupDlg::ShowToolSetup()
 //메인창의 위치정보를 받아 업데이트
 LRESULT CSetupDlg::OnWindowMove(WPARAM wparam, LPARAM lparam)
 {
-// 	LPPOINT ChangedPos=(LPPOINT)lparam;
-// 	MoveWindow(ChangedPos->x-1,ChangedPos->y+153, 1280,648);
-// 	((CSetupMultiOriginDlg*)hDlgMap_.GetDialog(_T("MultiOrg")))->PostMessage(WM_NOTIFY_WINDOW_MOVE, (WPARAM)0, (LPARAM)lparam );
-
 	return 0;
 }
 

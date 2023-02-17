@@ -414,6 +414,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\SetupMenuUserDlg.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\SetupMultiOriginAutoTeachDlg.cpp"
 				>
 			</File>
@@ -805,6 +809,10 @@
 			</File>
 			<File
 				RelativePath=".\SetupMenuDlg.h"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupMenuUserDlg.h"
 				>
 			</File>
 			<File

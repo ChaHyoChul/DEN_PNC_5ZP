@@ -89,6 +89,8 @@
 #define SETUP_LOG           (8)
 #define SETUP_SYSTEM        (9)
 #define SETUP_MULTIORG      (10)
+#define SETUP_USERMODE_AUTOTEACH	(11) 
+#define SETUP_USERMODE_AUTOCAL		(12) 
 
 #include <vector>
 #include <algorithm>

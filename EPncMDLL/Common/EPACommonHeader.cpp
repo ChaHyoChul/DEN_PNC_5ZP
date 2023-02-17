@@ -311,6 +311,10 @@ COLORREF CLR_SETUP_IO			= RGB( 198, 255, 255 );
 COLORREF CLR_SETUP_LOG			= RGB( 250, 244, 192 );
 COLORREF CLR_SETUP_BKGND		= RGB( 190, 190, 190 );
 
+COLORREF CLR_SETUP_MAIN_USER		= RGB(250, 250, 250);
+COLORREF CLR_SETUP_AUTO_TEACHING	= RGB(120, 160, 255);
+COLORREF CLR_SETUP_AUTO_CALIBRATION	= RGB(255, 153, 120);
+
 //////////////////////////////////////////////////////////////////////////
 // Multi-Origin Data
 //////////////////////////////////////////////////////////////////////////
