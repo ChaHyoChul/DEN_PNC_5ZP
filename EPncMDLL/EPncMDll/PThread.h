@@ -103,6 +103,7 @@ private:
 	BOOL measure_RoundBar( BOOL bResetStep, int coord_index, int coord_no, int objectno );
 
 	void doATCTest();											// step : 62000 ~ 62999
+	void doMoveReadyPosForAutoCal();							// step : 63000 ~ 63999 
 
 	BOOL doAutoloaderRescan( BOOL bResetStep );
 	BOOL doAutoloaderExistanceScan( BOOL bResetStep );
@@ -203,6 +204,7 @@ public:
 	void DoStopAutoCalSingleAbutmentCoordinateOffset();
 	void DoStartAutoCalSingleAbutmentCoordinateOffset_A();
 	void DoStopAutoCalSingleAbutmentCoordinateOffset_A();
+	void DoMoveReadyPosForAutoCal();
 
 	void DoStartATCTest();
 	void DoStopATCTest();

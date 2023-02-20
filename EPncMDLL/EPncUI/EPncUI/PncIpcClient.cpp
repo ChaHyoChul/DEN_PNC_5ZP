@@ -878,6 +878,18 @@ void CPncIpcClient::Stop_SA_AutoCal_CoordinateOffset_XYZ()
 	pIpcClient_->Write( &cmd );
 }
 
+void CPncIpcClient::Move_ReadyPos_For_AutoCal()
+{
+	pa::SIpcCommCommand cmd;
+
+	ASSERT( pIpcClient_ );
+
+	cmd.m_cmd				= pa::IPC_COMMAND_MANUAL;
+	cmd.param.sp.s_cmd		= pa::IPC_SUBCMD_MOVE_READYPOS_FOR_AUTOCAL;
+
+	pIpcClient_->Write( &cmd );
+}
+
 void CPncIpcClient::Start_AutoTeach_MultiOrigin()
 {
 	pa::SIpcCommCommand cmd;

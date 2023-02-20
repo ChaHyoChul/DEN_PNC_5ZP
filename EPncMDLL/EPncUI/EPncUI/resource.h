@@ -63,6 +63,8 @@
 #define IDD_DIALOG_SPLASH               183
 #define IDD_DIALOG_SETUP_MENU_USER      184
 #define IDD_DIALOG2                     185
+#define IDD_DIALOG_SETUP_USERMODE_AUTOCAL 186
+#define IDD_DIALOG_SETUP_USERMODE_AUTOTEACH 187
 #define IDC_BUTTON_EMG_RESET            1000
 #define IDC_BUTTON_HOME                 1001
 #define IDC_BUTTON_SINGLE_BATCH         1002
@@ -82,6 +84,8 @@
 #define IDC_BUTTON_START                1014
 #define IDC_BUTTON_MANUAL               1014
 #define IDC_BUTTON_CLOSE                1015
+#define IDC_BUTTON_START2               1016
+#define IDC_BUTTON_COLLET               1016
 #define IDC_PROGRESS1                   1035
 #define IDC_PROGRESS2                   1036
 #define IDC_BUTTON_CANCEL               1037
@@ -739,14 +743,16 @@
 #define IDC_BUTTON_SU_TOOL              1492
 #define IDC_BUTTON_SU_OPTION            1493
 #define IDC_BUTTON_SU_CLOSE             1494
+#define IDC_BUTTON_PREVIOUS             1495
+#define IDC_BUTTON_NEXT                 1496
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        186
+#define _APS_NEXT_RESOURCE_VALUE        188
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1495
+#define _APS_NEXT_CONTROL_VALUE         1497
 #define _APS_NEXT_SYMED_VALUE           109
 #endif
 #endif

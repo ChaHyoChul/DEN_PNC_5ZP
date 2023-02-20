@@ -15,6 +15,8 @@
 #include "SetupSystemDlg.h"
 #include "SetupMultiOriginDlg.h"
 #include "SetupMenuUserDlg.h" 
+#include "SetupUserModeAutoCalDlg.h"
+#include "SetupUserModeAutoTeachDlg.h"
 
 //////////////////////////////////////////////////////////////////////////
 // CSetupDlg 대화 상자입니다.
@@ -86,6 +88,8 @@ BOOL CSetupDlg::OnInitDialog()
 	hDlgMap_.AddDialog( _T("System"), RUNTIME_CLASS(CSetupSystemDlg), IDD_DIALOG_SETUP_SYSTEM, rcWnd );
 	hDlgMap_.AddDialog( _T("MultiOrg"), RUNTIME_CLASS(CSetupMultiOriginDlg), IDD_DIALOG_SETUP_MULTIORG, rcWnd );
 	hDlgMap_.AddDialog(_T("MenuUser"), RUNTIME_CLASS(CSetupMenuUserDlg), IDD_DIALOG_SETUP_MENU_USER, rcWnd);
+	hDlgMap_.AddDialog(_T("MenuUserAutoCal"), RUNTIME_CLASS(CSetupUserModeAutoCalDlg), IDD_DIALOG_SETUP_USERMODE_AUTOCAL, rcWnd);
+	hDlgMap_.AddDialog(_T("MenuUserAutoTeach"), RUNTIME_CLASS(CSetupUserModeAutoTeachDlg), IDD_DIALOG_SETUP_USERMODE_AUTOTEACH, rcWnd);
 
 	((CSetupMenuDlg*)hDlgMap_.GetDialog(_T("Menu")))->SetParentWnd( this );
 	((CSetupTeachingDlg*)hDlgMap_.GetDialog(_T("Teaching")))->SetParentWnd( this );
@@ -98,6 +102,8 @@ BOOL CSetupDlg::OnInitDialog()
 	((CSetupSystemDlg*)hDlgMap_.GetDialog(_T("System")))->SetParentWnd( this );
 	((CSetupMultiOriginDlg*)hDlgMap_.GetDialog(_T("MultiOrg")))->SetParentWnd( this );
 	((CSetupMenuUserDlg*)hDlgMap_.GetDialog(_T("MenuUser")))->SetParentWnd(this);
+	((CSetupUserModeAutoCalDlg*)hDlgMap_.GetDialog(_T("MenuUserAutoCal")))->SetParentWnd(this);
+	((CSetupUserModeAutoTeachDlg*)hDlgMap_.GetDialog(_T("MenuUserAutoTeach")))->SetParentWnd(this);
 
 	hDlgMap_.HideAll();
 	hDlgMap_.Show( _T("Menu") );
@@ -202,6 +208,14 @@ LRESULT CSetupDlg::OnSetup(WPARAM wparam, LPARAM lparam)
 	case SETUP_MULTIORG:
 		hDlgMap_.HideAll();
 		hDlgMap_.Show( _T("MultiOrg") );
+		break;
+	case SETUP_USERMODE_AUTOCAL:
+		hDlgMap_.HideAll();
+		hDlgMap_.Show( _T("MenuUserAutoCal") );
+		break;
+	case SETUP_USERMODE_AUTOTEACH:
+		hDlgMap_.HideAll();
+		hDlgMap_.Show( _T("MenuUserAutoTeach") );
 		break;
 	}
 

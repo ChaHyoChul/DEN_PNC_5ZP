@@ -44,6 +44,8 @@ class CSetupUserModeAutoCalDlg : public CDialogListPage
 	void update_work_state_for_5axis(void);
 	void update_work_state_for(int selected_items[]);
 
+	void reposbutton(CButton* Cbuttn);
+
 public:
 	CSetupUserModeAutoCalDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.
 	virtual ~CSetupUserModeAutoCalDlg();
@@ -61,4 +63,19 @@ protected:
 	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV 지원입니다.
 
 	DECLARE_MESSAGE_MAP()
+public:
+	virtual BOOL PreTranslateMessage(MSG* pMsg);
+protected:
+	virtual void PreInitDialog();
+public:
+	virtual BOOL OnInitDialog();
+	afx_msg void OnDestroy();
+	afx_msg void OnPaint();
+	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
+	afx_msg void OnTimer(UINT_PTR nIDEvent);
+	afx_msg void OnBnClickedButtonClose();
+	afx_msg void OnBnClickedButtonPrevious();
+	afx_msg void OnBnClickedButtonNext();
+	afx_msg void OnBnClickedButtonGetTool();
+	afx_msg void OnBnClickedButtonStart();
 };

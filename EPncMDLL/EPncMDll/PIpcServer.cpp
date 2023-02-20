@@ -179,7 +179,8 @@ void pa::CPIpcServer::Execute()
 					cmd.param.sp.s_cmd == IPC_SUBCMD_SEND_SFSF ||
 					cmd.param.sp.s_cmd == IPC_SUBCMD_SEND_WPAR || 
 					cmd.param.sp.s_cmd == IPC_SUBCMD_CHANGE_IP_ADDRESS ||
-					cmd.param.sp.s_cmd == IPC_SUBCMD_UPLOAD_IP_ADDRESS )
+					cmd.param.sp.s_cmd == IPC_SUBCMD_UPLOAD_IP_ADDRESS ||
+					cmd.param.sp.s_cmd == IPC_SUBCMD_MOVE_READYPOS_FOR_AUTOCAL)
 				{
 					subCommandProc( cmd );
 				}
@@ -651,6 +652,12 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 			int nPurgeAirHoldTime = (bUsingSpindleAirPurge == TRUE) ? PConfig->pConfig_->nPurgeAirHoldTime : 0;
 			PAMotion->RND_WPAR( TRUE, nPurgeAirHoldTime );
 		}
+		break;
+
+	case IPC_SUBCMD_MOVE_READYPOS_FOR_AUTOCAL:
+		strLog.Format( _T("IPC_SUBCMD_MOVE_READYPOS_FOR_AUTOCAL") );
+		writeLog_IPC( strLog );
+		pa::PThread->DoMoveReadyPosForAutoCal();
 		break;
 	}
 }

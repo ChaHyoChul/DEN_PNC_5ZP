@@ -498,6 +498,14 @@
 				>
 			</File>
 			<File
+				RelativePath=".\SetupUserModeAutoCalDlg.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupUserModeAutoTeachDlg.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\SplashDlg.cpp"
 				>
 			</File>
@@ -893,6 +901,14 @@
 			</File>
 			<File
 				RelativePath=".\SetupToolResetDlg.h"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupUserModeAutoCalDlg.h"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupUserModeAutoTeachDlg.h"
 				>
 			</File>
 			<File

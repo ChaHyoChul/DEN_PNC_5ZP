@@ -180,7 +180,10 @@ public:
 
 // 	void SpindleRunError();
 // 
-// 	void DoorOpBeforeRun();
+// 	void DoorOpBeforeRun();
+
+	void Move_ReadyPos_For_AutoCal();
+
 public:
 	CPncIpcClient(void);
 	~CPncIpcClient(void);

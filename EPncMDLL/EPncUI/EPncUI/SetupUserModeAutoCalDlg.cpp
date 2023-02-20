@@ -4,13 +4,14 @@
 #include "stdafx.h"
 #include "EPncUI.h"
 #include "SetupUserModeAutoCalDlg.h"
-
+#include "MsgDlg.h"
+#include "MsgDlgThread.h"
 
 // CSetupUserModeAutoCalDlg 대화 상자입니다.
 
-IMPLEMENT_DYNCREATE(CSetupUserModeAutoCalDlg, CDialogListPage)
-
 int CSetupUserModeAutoCalDlg::NUM_PAGE = 5; 
+
+IMPLEMENT_DYNCREATE(CSetupUserModeAutoCalDlg, CDialogListPage)
 
 CSetupUserModeAutoCalDlg::CSetupUserModeAutoCalDlg(CWnd* pParent /*=NULL*/)
 	: CDialogListPage(CSetupUserModeAutoCalDlg::IDD, pParent)
@@ -33,6 +34,7 @@ void CSetupUserModeAutoCalDlg::DoDataExchange(CDataExchange* pDX)
 void CSetupUserModeAutoCalDlg::StartPageWork()
 {
 	// Page 번호를 초기화 한다 
+	nPrevWorkStepNo_ = -1;
 	nWorkStepNo_ = 0;
 	selectStepPage();
 	update_tool_number();
@@ -57,11 +59,11 @@ BEGIN_MESSAGE_MAP(CSetupUserModeAutoCalDlg, CDialogListPage)
 	ON_WM_PAINT()
 	ON_WM_CTLCOLOR()
 	ON_WM_TIMER()
+	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CSetupUserModeAutoCalDlg::OnBnClickedButtonClose)
 	ON_BN_CLICKED(IDC_BUTTON_PREVIOUS, &CSetupUserModeAutoCalDlg::OnBnClickedButtonPrevious)
 	ON_BN_CLICKED(IDC_BUTTON_NEXT, &CSetupUserModeAutoCalDlg::OnBnClickedButtonNext)
-	ON_BN_CLICKED(IDC_BUTTON_TOOL, &CSetupUserModeAutoCalDlg::OnBnClickedButtonTool)
+	ON_BN_CLICKED(IDC_BUTTON_GET_TOOL, &CSetupUserModeAutoCalDlg::OnBnClickedButtonGetTool)
 	ON_BN_CLICKED(IDC_BUTTON_START, &CSetupUserModeAutoCalDlg::OnBnClickedButtonStart)
-	ON_BN_CLICKED(IDC_BUTTON_CLOSE, &CSetupUserModeAutoCalDlg::OnBnClickedButtonClose)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -98,10 +100,11 @@ void CSetupUserModeAutoCalDlg::PreInitDialog()
 	strImageFilePathStep2.Format( _T("%s\\AutoCalStep2a.bmp"), RESOURCE_2_PATH);
 	strImageFilePathStep3.Format( _T("%s\\AutoCalStep3a.bmp"), RESOURCE_2_PATH);
 	strImageFilePathStep4.Format(_T("%s\\%s"), 
-		RESOURCE_PATH, 
+		RESOURCE_2_PATH, 
 		(nNumAxis_ <= 4) ? _T("AutoCalStep4a_4.bmp") : _T("AutoCalStep4a_5.bmp"));
 	strImageFilePathStep5.Format( _T("%s\\AutoCalStep5a.bmp"), RESOURCE_2_PATH);
 
+	MoveWindow(0, 0, 1279, 646);
 	GetClientRect( &rcWnd );
 
 	pCanvasCE_ = new hcutil::CCanvasCE();
@@ -119,7 +122,6 @@ void CSetupUserModeAutoCalDlg::PreInitDialog()
 	pCanvasCE_->GetCanvasCELayerMgr()->Get(0)->FillSolidRect(rcWnd, RGB(255, 255, 255)); //pa::CLR_SETUP_MAIN );
 	pCanvasCE_->GetCanvasCELayerMgr()->Get(1)->LoadImageFormFile(strImageFilePath, CPoint(0, 0), CPoint(rcWnd.Width(), rcWnd.Height()));
 
-	//CPoint pt(20, 20);
 	CPoint	ptLT(20, 2);
 	CPoint	ptSize(986, 492);
 	pCanvasCE_->GetCanvasCELayerMgr()->Get(2)->LoadImageFormFile(strImageFilePathStep1, ptLT, ptSize);
@@ -201,23 +203,56 @@ BOOL CSetupUserModeAutoCalDlg::OnInitDialog()
 	((CButton*)GetDlgItem(IDC_BUTTON_PREVIOUS))->SetFont(&fntMoveButton_);
 	((CButton*)GetDlgItem(IDC_BUTTON_NEXT))->SetFont(&fntMoveButton_);
 	((CButton*)GetDlgItem(IDC_BUTTON_CLOSE))->SetFont(&fntMoveButton_);
-	((CButton*)GetDlgItem(IDC_BUTTON_TOOL))->SetFont(&fntOperButton_);
+	((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->SetFont(&fntOperButton_);
 	((CButton*)GetDlgItem(IDC_BUTTON_START))->SetFont(&fntMoveButton_);
 
-	((CButton*)GetDlgItem(IDC_BUTTON_TOOL))->ShowWindow(SW_HIDE);
+	((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->ShowWindow(SW_HIDE);
 	((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_HIDE);
 
 	//////////////////////////////////////////////////////////////////////////
-	// Step No. 영역 초기화 
-// 	hcutil::GetControlPos(IDC_STATIC_STEP_NUM, this, &rcWorkStep_, TRUE);
 	// Step2의 ToolNo 영역 초기화 
 	rcToolNo_.SetRect(220+20, 326+2, 283+20, 354+2);
 
-	return TRUE;
+	reposbutton((CButton*)GetDlgItem(IDC_BUTTON_PREVIOUS));
+	reposbutton((CButton*)GetDlgItem(IDC_BUTTON_NEXT));
+	reposbutton((CButton*)GetDlgItem(IDC_BUTTON_CLOSE));
+	reposbutton((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL));
+	reposbutton((CButton*)GetDlgItem(IDC_BUTTON_START));
+
+	return TRUE;  // return TRUE unless you set the focus to a control
+	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
 }
+
+//메뉴 버튼 위치 변경
+void CSetupUserModeAutoCalDlg::reposbutton(CButton* Cbuttn)
+{
+	CRect Cbuttonpos;
+	Cbuttn->GetWindowRect( &Cbuttonpos );
+	ScreenToClient( &Cbuttonpos );
+
+	int top=Cbuttonpos.top;
+	int bottom=Cbuttonpos.bottom;
+	int left=Cbuttonpos.left;
+	int right=Cbuttonpos.right;
+	double newheight=646.0/671;
+	double newwidth=1279.0/878;
+
+	int newtop=(int)(top*newheight+0.5);
+	int newbottom=(int)(bottom*newheight+0.5);
+
+	int newleft=(int)(left*newwidth+0.5);
+	int newright=(int)(right*newwidth+0.5);
+
+	Cbuttn->MoveWindow(newleft,newtop, newright-newleft,newbottom-newtop);
+	Cbuttn->GetWindowRect( &Cbuttonpos );
+	ScreenToClient( &Cbuttonpos );
+}
+
 
 void CSetupUserModeAutoCalDlg::OnDestroy()
 {
+	CDialogListPage::OnDestroy();
+
 	brhBackgound_.DeleteObject();
 	brhMoveButton_.DeleteObject();
 	brhCloseButton_.DeleteObject();
@@ -229,12 +264,16 @@ void CSetupUserModeAutoCalDlg::OnDestroy()
 	fntStepNum_.DeleteObject();
 	fntToolNo_.DeleteObject();
 
-	CDialogListPage::OnDestroy();
+	if (pCanvasCE_)
+	{
+		delete pCanvasCE_;
+		pCanvasCE_ = NULL;
+	}
 }
 
 void CSetupUserModeAutoCalDlg::OnPaint()
 {
-	CPaintDC dc(this);
+	CPaintDC dc(this); 
 
 	if (pCanvasCE_)
 	{
@@ -264,7 +303,7 @@ HBRUSH CSetupUserModeAutoCalDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor
 		case IDC_BUTTON_CLOSE:
 			hbr = (HBRUSH)brhCloseButton_;
 			break; 
-		case IDC_BUTTON_TOOL:
+		case IDC_BUTTON_GET_TOOL:
 			hbr = (HBRUSH)brhColletButton_;
 			break;
 		case IDC_BUTTON_START:
@@ -308,6 +347,12 @@ void CSetupUserModeAutoCalDlg::OnTimer(UINT_PTR nIDEvent)
 	CDialogListPage::OnTimer(nIDEvent);
 }
 
+void CSetupUserModeAutoCalDlg::OnBnClickedButtonClose()
+{
+	ASSERT(pWndParent_);
+	pWndParent_->PostMessage(WM_SETUP, (WPARAM)SETUP_BACK, (LPARAM)0);
+}
+
 void CSetupUserModeAutoCalDlg::OnBnClickedButtonPrevious()
 {
 	if (nWorkStepNo_ > 0)
@@ -326,13 +371,13 @@ void CSetupUserModeAutoCalDlg::OnBnClickedButtonNext()
 	}
 }
 
-void CSetupUserModeAutoCalDlg::OnBnClickedButtonTool()
+void CSetupUserModeAutoCalDlg::OnBnClickedButtonGetTool()
 {
 	int cal_tool_number = (int)(pa::PPAStatus->GetAutoCalCoordinateOffsetParam()->fParam[pa::SAutoCalCoordinateOffsetParam::PARAM_TOOL_NO]);
 	char szCmd[16];
 	CString strBtn;
 
-	((CButton*)GetDlgItem(IDC_BUTTON_TOOL))->GetWindowText(strBtn);
+	((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->GetWindowText(strBtn);
 
 	if (strBtn == CString(_T("Get Tool")))
 	{
@@ -343,30 +388,11 @@ void CSetupUserModeAutoCalDlg::OnBnClickedButtonTool()
 
 		if (ret == CMsgDlg::RET_OK)
 		{
-			// 			memset((void*)szCmd, 0, 16);
-			// 			sprintf_s(szCmd, 15, "T%d", cal_tool_number);
-			// 			PPNC_IPC_CLIENT->SendMDACommand(szCmd);
 			PPNC_IPC_CLIENT->Move_ReadyPos_For_AutoCal();
 		}
 	}
 	else 
 	{
-		// 		else if (strBtn == CString(_T("Collet Open")))
-		// 		{
-		// 			CString strMsg;
-		// 			strMsg.Format(_T("do you want to return tool [%d] ?"), cal_tool_number);
-		// 			CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg);
-		// 			CMsgDlg::EN_RET ret = CMsgDlgThread::GetInstance()->Wait();
-		// 
-		// 			if (ret == CMsgDlg::RET_OK)
-		// 			{
-		// 				memset((void*)szCmd, 0, 16);
-		// 	//			sprintf_s(szCmd, 15, "M148");
-		// 	//			PPNC_IPC_CLIENT->SendMDACommand(szCmd);
-		// 				PPNC_IPC_CLIENT->ToolClamp(TRUE);
-		// 			}
-		// 		}
-
 		CString strMsg;
 		if (pa::PPAStatus->GetPAStatus()->nSpindleClamp == 0)
 		{
@@ -375,7 +401,7 @@ void CSetupUserModeAutoCalDlg::OnBnClickedButtonTool()
 			CMsgDlg::EN_RET ret = CMsgDlgThread::GetInstance()->Wait();
 			if (ret == CMsgDlg::RET_OK)
 			{
-				((CButton*)GetDlgItem(IDC_BUTTON_TOOL))->SetWindowText(_T("Collet Close"));
+				((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->SetWindowText(_T("Collet Close"));
 
 				PPNC_IPC_CLIENT->ToolClamp(TRUE);
 			}
@@ -387,7 +413,7 @@ void CSetupUserModeAutoCalDlg::OnBnClickedButtonTool()
 			CMsgDlg::EN_RET ret = CMsgDlgThread::GetInstance()->Wait();
 			if (ret == CMsgDlg::RET_OK)
 			{
-				((CButton*)GetDlgItem(IDC_BUTTON_TOOL))->SetWindowText(_T("Collet Open"));
+				((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->SetWindowText(_T("Collet Open"));
 
 				PPNC_IPC_CLIENT->ToolClamp(FALSE);
 				PPNC_IPC_CLIENT->SendMDACommand("M139");
@@ -440,12 +466,6 @@ void CSetupUserModeAutoCalDlg::OnBnClickedButtonStart()
 	}
 }
 
-void CSetupUserModeAutoCalDlg::OnBnClickedButtonClose()
-{
-	ASSERT(pWndParent_);
-	pWndParent_->PostMessage(WM_SETUP, (WPARAM)SETUP_BACK, (LPARAM)0);
-}
-
 void CSetupUserModeAutoCalDlg::selectStepPage()
 {
 	const int PAGE_INDEX = 2;
@@ -457,6 +477,12 @@ void CSetupUserModeAutoCalDlg::selectStepPage()
 		if (nPrevWorkStepNo_ != -1) 
 		{
 			pCanvasCE_->GetCanvasCELayerMgr()->Get(nPrevWorkStepNo_+2)->SetIsDrawing(FALSE);
+		}
+		else 
+		{
+			for (int i = 0; i<5; i++) {
+				pCanvasCE_->GetCanvasCELayerMgr()->Get(i+2)->SetIsDrawing(FALSE);
+			}
 		}
 		pCanvasCE_->GetCanvasCELayerMgr()->Get(nWorkStepNo_+2)->SetIsDrawing(TRUE);
 
@@ -500,29 +526,28 @@ void CSetupUserModeAutoCalDlg::updateStepPage()
 	case 0: 
 	case 2: 
 	default:
-		((CButton*)GetDlgItem(IDC_BUTTON_TOOL))->SetWindowText(_T("Get Tool"));
-		((CButton*)GetDlgItem(IDC_BUTTON_TOOL))->ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->SetWindowText(_T("Get Tool"));
+		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->ShowWindow(SW_HIDE);
 		((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_HIDE);
 		break;
 	case 1: 
-		((CButton*)GetDlgItem(IDC_BUTTON_TOOL))->ShowWindow(SW_SHOW);
+		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->ShowWindow(SW_SHOW);
 		((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_HIDE);
 		break;
 	case 3: 
-		((CButton*)GetDlgItem(IDC_BUTTON_TOOL))->ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->ShowWindow(SW_HIDE);
 		((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_SHOW);
 		break;
 	case 4: 
-		//((CButton*)GetDlgItem(IDC_BUTTON_TOOL))->SetWindowText(_T("Collet Open"));
 		if (pa::PPAStatus->GetPAStatus()->nSpindleClamp == 0)
 		{
-			((CButton*)GetDlgItem(IDC_BUTTON_TOOL))->SetWindowText(_T("Collet Open"));
+			((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->SetWindowText(_T("Collet Open"));
 		}
 		else 
 		{
-			((CButton*)GetDlgItem(IDC_BUTTON_TOOL))->SetWindowText(_T("Collet Close"));
+			((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->SetWindowText(_T("Collet Close"));
 		}
-		((CButton*)GetDlgItem(IDC_BUTTON_TOOL))->ShowWindow(SW_SHOW);
+		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->ShowWindow(SW_SHOW);
 		((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_HIDE);
 		break;
 	}
@@ -530,30 +555,7 @@ void CSetupUserModeAutoCalDlg::updateStepPage()
 
 void CSetupUserModeAutoCalDlg::updateWorkStepNo()
 {
-	// 	if (nPrevWorkStepNo_ != nWorkStepNo_)
-	// 	{
-	// 		// 현재 Step 번호를 업데이트 한다 
-	// 		hcutil::CCanvasCELayer* pLayer = (hcutil::CCanvasCELayer*)pCanvasCE_->GetCanvasCELayerMgr()->Get(1);
-	// 
-	// 		if (pLayer)
-	// 		{
-	// 			CString strStep;
-	// 			strStep.Format(_T("%d / %d"), nWorkStepNo_+1, CSetupUserModeAutoCalDlg::NUM_PAGE);
-	// 
-	// 			CFont* pOldFont = pLayer->SelectObject(&fntStepNum_);
-	// 			int oldBkMode = pLayer->SetBkMode(TRANSPARENT);
-	// 			COLORREF clrOld = pLayer->SetTextColor(RGB(0, 0, 0));
-	// 
-	// 			pLayer->FillSolidRect(&rcWorkStep_, RGB(230, 230, 230));
-	// 			pLayer->DrawText(strStep, &rcWorkStep_, DT_CENTER|DT_VCENTER|DT_SINGLELINE);
-	// 
-	// 			pLayer->SelectObject(pOldFont);
-	// 			pLayer->SetBkMode(oldBkMode);
-	// 			pLayer->SetTextColor(clrOld);
-	// 
-	// 			InvalidateRect(&rcWorkStep_, FALSE);
-	// 		}
-	// 	}
+
 }
 
 
@@ -659,7 +661,7 @@ void CSetupUserModeAutoCalDlg::update_button_state()
 	if (prev_btn_get_tool != btn_get_tool)
 	{
 		prev_btn_get_tool = btn_get_tool;
-		((CButton*)GetDlgItem(IDC_BUTTON_TOOL))->EnableWindow(btn_get_tool);
+		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->EnableWindow(btn_get_tool);
 	}
 }
 
@@ -740,10 +742,6 @@ void CSetupUserModeAutoCalDlg::init_work_state_rect()
 {
 	if (nNumAxis_ <= 4)
 	{
-		// 		rcWorkState_[0].SetRect(476, 259, 491, 274);
-		// 		rcWorkState_[1].SetRect(476, 285, 491, 301);
-		// 		rcWorkState_[2].SetRect(476, 311, 491, 326);
-		// 		rcWorkState_[3].SetRect(476, 337, 491, 352);
 		rcWorkState_[0].SetRect(519, 273, 534, 288);
 		rcWorkState_[1].SetRect(519, 299, 534, 315);
 		rcWorkState_[2].SetRect(519, 326, 534, 342);
@@ -761,12 +759,6 @@ void CSetupUserModeAutoCalDlg::init_work_state_rect()
 	else
 	{
 		// 5축의 측정 순서에 맞게 Box 순서를 바꾼다 
-		// 		rcWorkState_[0].SetRect(476+43, 258+15, 491+43, 274+15); 0 
-		// 		rcWorkState_[1].SetRect(476+43, 284+15, 491+43, 300+15); 1  
-		// 		rcWorkState_[2].SetRect(476+43, 338+15, 491+43, 352+15); 3 
-		// 		rcWorkState_[3].SetRect(476+43, 312+15, 491+43, 328+15); 2 
-		// 		rcWorkState_[4].SetRect(476+43, 365+15, 491+43, 380+15); 4 
-		// 		rcWorkState_[5].SetRect(476+43, 390+15, 491+43, 406+15); 5 
 		rcWorkState_[0].SetRect(519, 273, 534, 288);
 		rcWorkState_[1].SetRect(519, 299, 534, 315);
 		rcWorkState_[3].SetRect(519, 326, 534, 342);
@@ -827,5 +819,4 @@ void CSetupUserModeAutoCalDlg::update_work_state_for(int selected_items[])
 		}
 	}
 }
-
 
