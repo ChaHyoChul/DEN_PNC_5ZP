@@ -61,6 +61,7 @@ namespace pa
 		double	fMeasurePoint_[2];		// 측정 위치를 저장해 놓는다 
 
 	private:
+		int nProgressRate_;
 		BOOL create_shared_mem_object();
 		BOOL load_parameter_data(CString strFilepath);
 		BOOL move_pN_position(BOOL resetStep, int point);
@@ -77,6 +78,7 @@ namespace pa
 
 		BOOL LoadParam(CString strFilepath, CString& strErrMsg);
 		BOOL SaveParam(CString strFilepath, CString& strErrMsg);
+		int GetProgressRate();
 
 	public:
 		CToolPocketAutoTeachingBase(void);

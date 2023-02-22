@@ -52,4 +52,5 @@ public:
 	afx_msg void OnBnClickedButtonSuAutoCalibration();
 	afx_msg void OnBnClickedButtonSuTool();
 	afx_msg void OnBnClickedButtonSuOption();
+	afx_msg void OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct);
 };

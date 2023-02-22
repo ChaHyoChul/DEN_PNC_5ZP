@@ -133,14 +133,22 @@ BOOL pa::CToolPocketAutoTeachingBase::load_parameter_data(CString strFilepath)
 
 BOOL pa::CToolPocketAutoTeachingBase::Run(BOOL bResetStep)
 {
-	static int		N_MEASURE_INDEX = 0;
+	static int N_MEASURE_INDEX = 0;
+	static int PREV_STEP = -1;
 	int& step = nStepNo_;
 
 	step = (bResetStep == TRUE) ? 1 : step;
 
+	if (PREV_STEP != step)
+	{
+		PREV_STEP = step;
+		PPAStatus->GetThreadState()->nToolPocketAutoTeachingStepCount += 1;
+	}
+
 	switch (step)
 	{
 	case 1:
+		PPAStatus->GetThreadState()->nToolPocketAutoTeachingStepCount = 0;
 		N_MEASURE_INDEX = 0;
 		for (int i = 0; i<3; i++)
 			fMeasureResult_[i][0] = fMeasureResult_[i][1] = 0.0;
@@ -212,6 +220,7 @@ BOOL pa::CToolPocketAutoTeachingBase::Run(BOOL bResetStep)
 		break;
 
 	case 200:
+		PREV_STEP = -1;
 		step = 0;
 		break;
 	}
@@ -412,4 +421,5 @@ BOOL pa::CToolPocketAutoTeachingBase::measure_position(BOOL resetStep, int point
 
 	return (step == 0);
 }
+
 

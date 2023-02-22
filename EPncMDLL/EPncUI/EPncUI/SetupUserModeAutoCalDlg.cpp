@@ -64,6 +64,7 @@ BEGIN_MESSAGE_MAP(CSetupUserModeAutoCalDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_NEXT, &CSetupUserModeAutoCalDlg::OnBnClickedButtonNext)
 	ON_BN_CLICKED(IDC_BUTTON_GET_TOOL, &CSetupUserModeAutoCalDlg::OnBnClickedButtonGetTool)
 	ON_BN_CLICKED(IDC_BUTTON_START, &CSetupUserModeAutoCalDlg::OnBnClickedButtonStart)
+	ON_WM_DRAWITEM()
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -122,7 +123,7 @@ void CSetupUserModeAutoCalDlg::PreInitDialog()
 	pCanvasCE_->GetCanvasCELayerMgr()->Get(0)->FillSolidRect(rcWnd, RGB(255, 255, 255)); //pa::CLR_SETUP_MAIN );
 	pCanvasCE_->GetCanvasCELayerMgr()->Get(1)->LoadImageFormFile(strImageFilePath, CPoint(0, 0), CPoint(rcWnd.Width(), rcWnd.Height()));
 
-	CPoint	ptLT(20, 2);
+	CPoint	ptLT(22, 30);//ptLT(20, 2);
 	CPoint	ptSize(986, 492);
 	pCanvasCE_->GetCanvasCELayerMgr()->Get(2)->LoadImageFormFile(strImageFilePathStep1, ptLT, ptSize);
 	pCanvasCE_->GetCanvasCELayerMgr()->Get(3)->LoadImageFormFile(strImageFilePathStep2, ptLT, ptSize);
@@ -169,7 +170,7 @@ BOOL CSetupUserModeAutoCalDlg::OnInitDialog()
 		DEFAULT_PITCH, _T("Arial"));
 
 	fntOperButton_.CreateFont(
-		17, 0, 
+		20, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -206,8 +207,8 @@ BOOL CSetupUserModeAutoCalDlg::OnInitDialog()
 	((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->SetFont(&fntOperButton_);
 	((CButton*)GetDlgItem(IDC_BUTTON_START))->SetFont(&fntMoveButton_);
 
-	((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->ShowWindow(SW_HIDE);
-	((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_HIDE);
+	((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
+	((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
 
 	//////////////////////////////////////////////////////////////////////////
 	// Step2의 ToolNo 영역 초기화 
@@ -293,26 +294,27 @@ HBRUSH CSetupUserModeAutoCalDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor
 	}
 	else if (nCtlColor == CTLCOLOR_BTN)
 	{
-		int nButtonID = pWnd->GetDlgCtrlID();
-		switch (nButtonID)
-		{
-		case IDC_BUTTON_PREVIOUS:
-		case IDC_BUTTON_NEXT:
-			hbr = (HBRUSH)brhMoveButton_;
-			break;
-		case IDC_BUTTON_CLOSE:
-			hbr = (HBRUSH)brhCloseButton_;
-			break; 
-		case IDC_BUTTON_GET_TOOL:
-			hbr = (HBRUSH)brhColletButton_;
-			break;
-		case IDC_BUTTON_START:
-			hbr = (HBRUSH)brhStartButton_;
-			break;
-		}
+// 		int nButtonID = pWnd->GetDlgCtrlID();
+// 		switch (nButtonID)
+// 		{
+// 		case IDC_BUTTON_PREVIOUS:
+// 		case IDC_BUTTON_NEXT:
+// 			hbr = (HBRUSH)brhMoveButton_;
+// 			break;
+// 		case IDC_BUTTON_CLOSE:
+// 			hbr = (HBRUSH)brhCloseButton_;
+// 			break; 
+// 		case IDC_BUTTON_GET_TOOL:
+// 			hbr = (HBRUSH)brhColletButton_;
+// 			break;
+// 		case IDC_BUTTON_START:
+// 			hbr = (HBRUSH)brhStartButton_;
+// 			break;
+// 		}
 	}
 	else 
 	{
+		pDC->SetBkMode(TRANSPARENT);
 		hbr = (HBRUSH)brhBackgound_;
 	}
 
@@ -527,16 +529,16 @@ void CSetupUserModeAutoCalDlg::updateStepPage()
 	case 2: 
 	default:
 		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->SetWindowText(_T("Get Tool"));
-		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->ShowWindow(SW_HIDE);
-		((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
 		break;
 	case 1: 
-		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->ShowWindow(SW_SHOW);
-		((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->EnableWindow(TRUE); //ShowWindow(SW_SHOW);
+		((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
 		break;
 	case 3: 
-		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->ShowWindow(SW_HIDE);
-		((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_SHOW);
+		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(TRUE); //ShowWindow(SW_SHOW);
 		break;
 	case 4: 
 		if (pa::PPAStatus->GetPAStatus()->nSpindleClamp == 0)
@@ -547,8 +549,8 @@ void CSetupUserModeAutoCalDlg::updateStepPage()
 		{
 			((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->SetWindowText(_T("Collet Close"));
 		}
-		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->ShowWindow(SW_SHOW);
-		((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->EnableWindow(TRUE); //ShowWindow(SW_SHOW);
+		((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
 		break;
 	}
 }
@@ -565,14 +567,12 @@ void CSetupUserModeAutoCalDlg::update_button_state()
 	static int prev_btn_previous = -1;
 	static int prev_btn_next = -1;
 	static int prev_btn_close = -1;
-	static int prev_btn_get_tool = -1;
 
 	pa::EN_RUNMODE currRunMode = pa::PPAStatus->GetRunMode();
 	int btn_start = 1;
 	int btn_previous = 1;
 	int btn_next = 1;
 	int btn_close = 1;
-	int btn_get_tool = 1;
 
 	int cal_tool_number = (int)(pa::PPAStatus->GetAutoCalCoordinateOffsetParam()->fParam[pa::SAutoCalCoordinateOffsetParam::PARAM_TOOL_NO]);
 	int current_tool_number =  pa::PPAStatus->GetPAStatus()->nCurrentToolNo;
@@ -585,7 +585,6 @@ void CSetupUserModeAutoCalDlg::update_button_state()
 		btn_previous = 1;
 		btn_next = 1;
 		btn_close = 1;
-		btn_get_tool = 1;
 
 		if (nIsPressStopButton_ == 1)
 		{
@@ -607,7 +606,6 @@ void CSetupUserModeAutoCalDlg::update_button_state()
 		btn_previous = 0;
 		btn_next = 0;
 		btn_close = 0;
-		btn_get_tool = 0;
 		break; 
 
 	case pa::EN_RUNMODE::RUNMODE_INIT:
@@ -618,7 +616,6 @@ void CSetupUserModeAutoCalDlg::update_button_state()
 		btn_previous = 1;
 		btn_next = 1;
 		btn_close = 1;
-		btn_get_tool = 0;
 		break;
 	}
 
@@ -658,11 +655,6 @@ void CSetupUserModeAutoCalDlg::update_button_state()
 		prev_btn_close = btn_close;
 		((CButton*)GetDlgItem(IDC_BUTTON_CLOSE))->EnableWindow(btn_close);
 	}
-	if (prev_btn_get_tool != btn_get_tool)
-	{
-		prev_btn_get_tool = btn_get_tool;
-		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->EnableWindow(btn_get_tool);
-	}
 }
 
 void CSetupUserModeAutoCalDlg::update_tool_touch_state()
@@ -678,7 +670,7 @@ void CSetupUserModeAutoCalDlg::update_tool_touch_state()
 	{
 		// 720, 433, 732, 445, 
 		// rcCheck = CRect(810+20, 411+2, 824+20, 425+2);
-		rcCheck = CRect(720+20, 433+2, 732+20, 445+2);
+		rcCheck = CRect(720+20+2, 433+2+28, 732+20+2, 445+2+28);
 		if (prev_step1_state != curr_touch_signal) 
 		{
 			prev_step1_state = curr_touch_signal; 
@@ -689,7 +681,7 @@ void CSetupUserModeAutoCalDlg::update_tool_touch_state()
 	{
 		// 521, 445, 533, 457 
 		// rcCheck = CRect(478+20, 430+2, 490+20, 442+2);
-		rcCheck = CRect(521+20, 445+2, 533+20, 457+2);
+		rcCheck = CRect(521+20+2, 445+2+28, 533+20+2, 457+2+28);
 		if (prev_step2_state != curr_touch_signal)
 		{
 			prev_step2_state = curr_touch_signal; 
@@ -749,10 +741,10 @@ void CSetupUserModeAutoCalDlg::init_work_state_rect()
 
 		for (int i = 0; i<4; i++)
 		{
-			rcWorkState_[i].left += 20;
-			rcWorkState_[i].top += 2;
-			rcWorkState_[i].right += 20;
-			rcWorkState_[i].bottom += 2;
+			rcWorkState_[i].left += 20+2;
+			rcWorkState_[i].top += 2+28;
+			rcWorkState_[i].right += 20+2;
+			rcWorkState_[i].bottom += 2+28;
 			rcWorkState_[i].DeflateRect(2, 2, 1, 1);
 		}
 	}
@@ -768,10 +760,10 @@ void CSetupUserModeAutoCalDlg::init_work_state_rect()
 
 		for (int i = 0; i<6; i++)
 		{
-			rcWorkState_[i].left += 20;
-			rcWorkState_[i].top += 2;
-			rcWorkState_[i].right += 20;
-			rcWorkState_[i].bottom += 2;
+			rcWorkState_[i].left += 20+2;
+			rcWorkState_[i].top += 2+28;
+			rcWorkState_[i].right += 20+2;
+			rcWorkState_[i].bottom += 2+28;
 			rcWorkState_[i].DeflateRect(2, 2, 1, 1);
 		}
 	}
@@ -820,3 +812,62 @@ void CSetupUserModeAutoCalDlg::update_work_state_for(int selected_items[])
 	}
 }
 
+
+void CSetupUserModeAutoCalDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct)
+{
+	// TODO: 여기에 메시지 처리기 코드를 추가 및/또는 기본값을 호출합니다.
+//	CDialogListPage::OnDrawItem(nIDCtl, lpDrawItemStruct);
+	UINT state;
+	CDC dc;
+	RECT rctBtn;
+	TCHAR buffer[MAX_PATH];           //To store the Caption of the button.
+	ZeroMemory(buffer,MAX_PATH );     //Intializing the buffer to zero
+
+	dc.Attach(lpDrawItemStruct->hDC);  // Get the Button DC to CDC
+	rctBtn = lpDrawItemStruct->rcItem;     //Store the Button rect to our local rect.
+	dc.Draw3dRect(&rctBtn,RGB(191, 191, 191),RGB(191, 191, 191));
+	rctBtn.left++;
+	rctBtn.top++;
+	rctBtn.right--;
+	rctBtn.bottom--;
+
+	switch (nIDCtl)
+	{
+	case IDC_BUTTON_PREVIOUS:
+	case IDC_BUTTON_NEXT:
+		dc.FillSolidRect(&rctBtn, RGB(180, 180, 230));		//Setting the Text Background color
+		dc.SetBkColor(RGB(180, 180, 230));					//Setting the Text Background color
+		break;
+
+	case IDC_BUTTON_CLOSE:
+		dc.FillSolidRect(&rctBtn, RGB(180, 180, 230));		//Setting the Text Background color
+		dc.SetBkColor(RGB(180, 180, 230));					//Setting the Text Background color
+		break;
+
+	case IDC_BUTTON_GET_TOOL:
+		dc.FillSolidRect(&rctBtn, RGB(180, 180, 230));		//Setting the Text Background color
+		dc.SetBkColor(RGB(180, 180, 230));					//Setting the Text Background color
+		break;
+
+	case IDC_BUTTON_START:
+		dc.FillSolidRect(&rctBtn, RGB(180, 180, 230));		//Setting the Text Background color
+		dc.SetBkColor(RGB(180, 180, 230));					//Setting the Text Background color
+		break;
+	}
+
+	dc.SetTextColor(RGB(0, 0, 0));							//Setting the Text Color
+
+	state = lpDrawItemStruct->itemState;
+
+	if (state & ODS_DISABLED)
+	{
+		dc.FillSolidRect(&rctBtn, pa::CLR_SETUP_MAIN);		//Setting the Text Background color
+		dc.SetBkColor(pa::CLR_SETUP_MAIN);					//Setting the Text Background color
+		dc.SetTextColor(RGB(131, 131, 131));				//Setting the Text Color
+	}
+
+	::GetWindowText(lpDrawItemStruct->hwndItem,buffer,MAX_PATH); //Get the Caption of Button Window 
+	dc.DrawText(buffer,&rctBtn,DT_CENTER|DT_VCENTER|DT_SINGLELINE);//Redraw the  Caption of Button Window 
+
+	dc.Detach();  // Detach the Button DC
+}

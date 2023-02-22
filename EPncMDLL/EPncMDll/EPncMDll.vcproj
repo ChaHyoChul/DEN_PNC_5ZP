@@ -205,6 +205,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\ExtComm.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\GCodeHelper.cpp"
 				>
 			</File>
@@ -372,6 +376,10 @@
 			</File>
 			<File
 				RelativePath=".\ErrorDlg.h"
+				>
+			</File>
+			<File
+				RelativePath=".\ExtComm.h"
 				>
 			</File>
 			<File

@@ -227,6 +227,7 @@ class CToolPocketAutoTeaching5ZC1;
 class CToolPocketAutoTeaching5ZC2;
 class CToolPocketAutoTeaching5A;
 class CToolPocketAutoTeaching4WG;
+class CExtComm;
 
 extern CPAAsyncComm*		PPAAsyncComm[2];
 extern CPAStatus*			PPAStatus;
@@ -241,6 +242,7 @@ extern ACAutoLoader*		PAutoLoader;
 extern CPContinueRunInfo*	PContinueRunInfo;
 extern CPTool*				PTool;
 extern CToolPocketAutoTeachingBase* PToolPocketAutoTeaching;
+extern CExtComm*			PExtComm;
 
 extern BOOL IS_SUCCESS_FIRST_CONNECT;
 

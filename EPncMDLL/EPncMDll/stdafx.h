@@ -77,3 +77,5 @@
 
 #include "ScreenCapture.h"
 #include "RemoteServer.h"
+
+#include "ExtComm.h"

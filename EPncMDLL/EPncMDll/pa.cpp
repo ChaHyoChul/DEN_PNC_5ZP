@@ -25,6 +25,7 @@ CPConfig*			PConfig			= NULL;
 ACAutoLoader*		PAutoLoader		= NULL;
 CPContinueRunInfo*	PContinueRunInfo= NULL;
 CPTool*				PTool			= NULL;
+CExtComm*			PExtComm		= NULL;
 
 CToolPocketAutoTeachingBase* PToolPocketAutoTeaching = NULL;
 
@@ -721,13 +722,28 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	//////////////////////////////////////////////////////////////////////////
 	// 2017.09.02. 변수초기화가 중요 
 	PPAStatus->GetThreadState()->bCompleteResetOrigin_  = TRUE;		// 초기 값은 true, 동작중일 경우 false
+	
 	//////////////////////////////////////////////////////////////////////////
+	//
+	PExtComm = new CExtComm();
+	ASSERT(PExtComm);
+	if (PExtComm->Initialize(50, EXTCOMM_FILEPATH, strErrMsg) == TRUE)
+	{
+		PExtComm->Start();
+	}
 
 	return TRUE;
 }
 
 void pa::PA_DESTROY()
 {
+	if (PExtComm)
+	{
+		PExtComm->Stop();
+		delete PExtComm;
+		PExtComm = NULL;
+	}
+
 	if (P_SCRN_CAPTURE) { delete P_SCRN_CAPTURE; P_SCRN_CAPTURE = NULL; }
 	if (P_REMOTE_SERVER) { delete P_REMOTE_SERVER; P_REMOTE_SERVER = NULL; }
 

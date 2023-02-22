@@ -51,6 +51,7 @@ BEGIN_MESSAGE_MAP(CSetupMenuUserDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_SU_AUTO_CALIBRATION, &CSetupMenuUserDlg::OnBnClickedButtonSuAutoCalibration)
 	ON_BN_CLICKED(IDC_BUTTON_SU_TOOL, &CSetupMenuUserDlg::OnBnClickedButtonSuTool)
 	ON_BN_CLICKED(IDC_BUTTON_SU_OPTION, &CSetupMenuUserDlg::OnBnClickedButtonSuOption)
+	ON_WM_DRAWITEM()
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -199,25 +200,25 @@ HBRUSH CSetupMenuUserDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 	}
 	else if (nCtlColor == CTLCOLOR_BTN) 
 	{
-		int nBtnID = pWnd->GetDlgCtrlID();
-		switch (nBtnID)
-		{
-		case IDC_BUTTON_SU_AUTO_TEACHING:
-			hbr = (HBRUSH)brhAutoTeachingButton_;
-			break;
-		case IDC_BUTTON_SU_AUTO_CALIBRATION:
-			hbr = (HBRUSH)brhAutoCalibrationButton_;
-			break;
-		case IDC_BUTTON_OPTION:
-			hbr = (HBRUSH)brhOptionButton_;
-			break;
-		case IDC_BUTTON_CLOSE:
-			hbr = (HBRUSH)brhBackButton_;
-			break;
-		default:
-			hbr = (HBRUSH)brhSetupMainUser_;
-			break;
-		}
+// 		int nBtnID = pWnd->GetDlgCtrlID();
+// 		switch (nBtnID)
+// 		{
+// 		case IDC_BUTTON_SU_AUTO_TEACHING:
+// 			hbr = (HBRUSH)brhAutoTeachingButton_;
+// 			break;
+// 		case IDC_BUTTON_SU_AUTO_CALIBRATION:
+// 			hbr = (HBRUSH)brhAutoCalibrationButton_;
+// 			break;
+// 		case IDC_BUTTON_OPTION:
+// 			hbr = (HBRUSH)brhOptionButton_;
+// 			break;
+// 		case IDC_BUTTON_CLOSE:
+// 			hbr = (HBRUSH)brhBackButton_;
+// 			break;
+// 		default:
+// 			hbr = (HBRUSH)brhSetupMainUser_;
+// 			break;
+// 		}
 	}
 	else 
 	{
@@ -256,4 +257,70 @@ void CSetupMenuUserDlg::OnBnClickedButtonSuOption()
 {
 	ASSERT( pWndParent_ );
 	pWndParent_->PostMessage( WM_SETUP, (WPARAM)SETUP_OPTION, (LPARAM)0 );
+}
+
+void CSetupMenuUserDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct)
+{
+	// TODO: 여기에 메시지 처리기 코드를 추가 및/또는 기본값을 호출합니다.
+//	CDialogListPage::OnDrawItem(nIDCtl, lpDrawItemStruct);
+
+	UINT state;
+	CDC dc;
+	RECT rctBtn;
+	TCHAR buffer[MAX_PATH];           //To store the Caption of the button.
+	ZeroMemory(buffer,MAX_PATH );     //Intializing the buffer to zero
+
+	dc.Attach(lpDrawItemStruct->hDC);  // Get the Button DC to CDC
+	rctBtn = lpDrawItemStruct->rcItem;     //Store the Button rect to our local rect.
+	dc.Draw3dRect(&rctBtn,RGB(191, 191, 191),RGB(191, 191, 191));
+	rctBtn.left++;
+	rctBtn.top++;
+	rctBtn.right--;
+	rctBtn.bottom--;
+
+	switch (nIDCtl)
+	{
+	case IDC_BUTTON_SU_AUTO_TEACHING:
+		dc.FillSolidRect(&rctBtn, pa::CLR_SETUP_TEACHING);		//Setting the Text Background color
+		dc.SetBkColor(pa::CLR_SETUP_TEACHING);					//Setting the Text Background color
+		break;
+
+	case IDC_BUTTON_SU_AUTO_CALIBRATION:
+		dc.FillSolidRect(&rctBtn, pa::CLR_SETUP_AUTOLOADER);	//Setting the Text Background color
+		dc.SetBkColor(pa::CLR_SETUP_AUTOLOADER);				//Setting the Text Background color
+		break;
+
+	case IDC_BUTTON_SU_TOOL:
+		dc.FillSolidRect(&rctBtn, pa::CLR_SETUP_TOOL);	//Setting the Text Background color
+		dc.SetBkColor(pa::CLR_SETUP_TOOL);						//Setting the Text Background color
+		break;
+
+	case IDC_BUTTON_SU_OPTION:
+		dc.FillSolidRect(&rctBtn, pa::CLR_SETUP_OPTION);	//Setting the Text Background color
+		dc.SetBkColor(pa::CLR_SETUP_OPTION);					//Setting the Text Background color
+		break;
+
+	case IDC_BUTTON_SU_CLOSE:
+		dc.FillSolidRect(&rctBtn, pa::CLR_BUTTON_BACK);
+		dc.SetBkColor(pa::CLR_BUTTON_BACK);
+		break;
+	}
+
+	int old = dc.SetBkMode(TRANSPARENT);
+	dc.SetTextColor(RGB(0, 0, 0));							//Setting the Text Color
+	dc.SetBkMode(old);
+
+	state = lpDrawItemStruct->itemState;
+
+	if (state & ODS_DISABLED)
+	{
+		dc.FillSolidRect(&rctBtn, pa::CLR_SETUP_MAIN);		//Setting the Text Background color
+		dc.SetBkColor(pa::CLR_SETUP_MAIN);					//Setting the Text Background color
+		dc.SetTextColor(RGB(131, 131, 131));				//Setting the Text Color
+	}
+
+	::GetWindowText(lpDrawItemStruct->hwndItem,buffer,MAX_PATH); //Get the Caption of Button Window 
+	dc.DrawText(buffer,&rctBtn,DT_CENTER|DT_VCENTER|DT_SINGLELINE);//Redraw the  Caption of Button Window 
+
+	dc.Detach();  // Detach the Button DC
 }

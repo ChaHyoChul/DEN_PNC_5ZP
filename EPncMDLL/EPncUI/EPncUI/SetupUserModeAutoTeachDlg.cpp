@@ -63,6 +63,7 @@ BEGIN_MESSAGE_MAP(CSetupUserModeAutoTeachDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_NEXT, &CSetupUserModeAutoTeachDlg::OnBnClickedButtonNext)
 	ON_BN_CLICKED(IDC_BUTTON_COLLET, &CSetupUserModeAutoTeachDlg::OnBnClickedButtonCollet)
 	ON_BN_CLICKED(IDC_BUTTON_START, &CSetupUserModeAutoTeachDlg::OnBnClickedButtonStart)
+	ON_WM_DRAWITEM()
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -114,11 +115,11 @@ void CSetupUserModeAutoTeachDlg::PreInitDialog()
 	pCanvasCE_->GetCanvasCELayerMgr()->Get(0)->FillSolidRect(rcWnd, RGB(255, 255, 255)); //pa::CLR_SETUP_MAIN );
 	pCanvasCE_->GetCanvasCELayerMgr()->Get(1)->LoadImageFormFile(strImageFilePath, CPoint(0, 0), CPoint(rcWnd.Width(), rcWnd.Height()));
 
-	pCanvasCE_->GetCanvasCELayerMgr()->Get(2)->LoadImageFormFile(strImageFilePathStep1, CPoint(20, 2), CPoint(986, 492));
-	pCanvasCE_->GetCanvasCELayerMgr()->Get(3)->LoadImageFormFile(strImageFilePathStep2, CPoint(20, 2), CPoint(986, 492));
-	pCanvasCE_->GetCanvasCELayerMgr()->Get(4)->LoadImageFormFile(strImageFilePathStep3, CPoint(20, 2), CPoint(986, 492));
-	pCanvasCE_->GetCanvasCELayerMgr()->Get(5)->LoadImageFormFile(strImageFilePathStep4, CPoint(20, 2), CPoint(986, 492));
-	pCanvasCE_->GetCanvasCELayerMgr()->Get(6)->LoadImageFormFile(strImageFilePathStep5, CPoint(20, 2), CPoint(986, 492));
+	pCanvasCE_->GetCanvasCELayerMgr()->Get(2)->LoadImageFormFile(strImageFilePathStep1, CPoint(22, 30), CPoint(986, 492));	// (20, 2) -> (22, 30) => +2, +28 
+	pCanvasCE_->GetCanvasCELayerMgr()->Get(3)->LoadImageFormFile(strImageFilePathStep2, CPoint(22, 30), CPoint(986, 492));
+	pCanvasCE_->GetCanvasCELayerMgr()->Get(4)->LoadImageFormFile(strImageFilePathStep3, CPoint(22, 30), CPoint(986, 492));
+	pCanvasCE_->GetCanvasCELayerMgr()->Get(5)->LoadImageFormFile(strImageFilePathStep4, CPoint(22, 30), CPoint(986, 492));
+	pCanvasCE_->GetCanvasCELayerMgr()->Get(6)->LoadImageFormFile(strImageFilePathStep5, CPoint(22, 30), CPoint(986, 492));
 
 	pCanvasCE_->GetCanvasCELayerMgr()->Get(2)->SetIsDrawing(FALSE);
 	pCanvasCE_->GetCanvasCELayerMgr()->Get(3)->SetIsDrawing(FALSE);
@@ -159,7 +160,7 @@ BOOL CSetupUserModeAutoTeachDlg::OnInitDialog()
 		DEFAULT_PITCH, _T("Arial"));
 
 	fntButtonOper_.CreateFont(
-		17, 0, 
+		20, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -260,24 +261,24 @@ HBRUSH CSetupUserModeAutoTeachDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlCol
 	}
 	else if (nCtlColor == CTLCOLOR_BTN) 
 	{
-		int nButtonID = pWnd->GetDlgCtrlID();
-		switch (nButtonID)
-		{
-		case IDC_BUTTON_PREVIOUS:
-		case IDC_BUTTON_NEXT:
-			hbr = (HBRUSH)brhMoveButton_;
-			break;
-		case IDC_BUTTON_CLOSE:
-			hbr = (HBRUSH)brhClosButton_;
-			break; 
-
-		case IDC_BUTTON_COLLET:
-			hbr = (HBRUSH)brhColletButton_;
-			break;
-		case IDC_BUTTON_START:
-			hbr = (HBRUSH)brhStartButton_;
-			break; 
-		}
+// 		int nButtonID = pWnd->GetDlgCtrlID();
+// 		switch (nButtonID)
+// 		{
+// 		case IDC_BUTTON_PREVIOUS:
+// 		case IDC_BUTTON_NEXT:
+// 			hbr = (HBRUSH)brhMoveButton_;
+// 			break;
+// 		case IDC_BUTTON_CLOSE:
+// 			hbr = (HBRUSH)brhClosButton_;
+// 			break; 
+// 
+// 		case IDC_BUTTON_COLLET:
+// 			hbr = (HBRUSH)brhColletButton_;
+// 			break;
+// 		case IDC_BUTTON_START:
+// 			hbr = (HBRUSH)brhStartButton_;
+// 			break; 
+// 		}
 	}
 	else
 	{
@@ -333,14 +334,24 @@ void CSetupUserModeAutoTeachDlg::OnBnClickedButtonNext()
 
 void CSetupUserModeAutoTeachDlg::OnBnClickedButtonCollet()
 {
-	if (pa::PPAStatus->GetPAStatus()->nSpindleClamp == 0)
+// 	if (pa::PPAStatus->GetPAStatus()->nSpindleClamp == 0)
+// 	{
+// 		PPNC_IPC_CLIENT->ToolClamp(TRUE);
+// 	}
+// 	else 
+// 	{
+// 		PPNC_IPC_CLIENT->ToolClamp(FALSE);
+// 		PPNC_IPC_CLIENT->SendMDACommand("M139");
+// 	}
+
+	if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp] != FALSE ) 
 	{
-		PPNC_IPC_CLIENT->ToolClamp(TRUE);
+		PPNC_IPC_CLIENT->ToolClamp( FALSE );	// clamp
 	}
 	else 
 	{
-		PPNC_IPC_CLIENT->ToolClamp(FALSE);
-		PPNC_IPC_CLIENT->SendMDACommand("M139");
+		PPNC_IPC_CLIENT->ToolClamp( TRUE );		// unclamp
+		PPNC_IPC_CLIENT->SendMDACommand( "M139" );
 	}
 }
 
@@ -408,33 +419,39 @@ void CSetupUserModeAutoTeachDlg::updateStepPage()
 	switch (nWorkStepNo_)
 	{
 	case 0: 
-		((CButton*)GetDlgItem(IDC_BUTTON_COLLET))->ShowWindow(SW_HIDE);
-		((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_COLLET))->EnableWindow(FALSE);
+		((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(FALSE);
+		((CProgressCtrl*)GetDlgItem(IDC_PROGRESS))->EnableWindow(FALSE);
 		((CProgressCtrl*)GetDlgItem(IDC_PROGRESS))->ShowWindow(SW_HIDE);
 		break; 
 	case 1: 
-		((CButton*)GetDlgItem(IDC_BUTTON_COLLET))->ShowWindow(SW_SHOW);
-		((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_COLLET))->EnableWindow(TRUE);
+		((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(FALSE);
+		((CProgressCtrl*)GetDlgItem(IDC_PROGRESS))->EnableWindow(FALSE);
 		((CProgressCtrl*)GetDlgItem(IDC_PROGRESS))->ShowWindow(SW_HIDE);
 		break;
 	case 2: 
-		((CButton*)GetDlgItem(IDC_BUTTON_COLLET))->ShowWindow(SW_HIDE);
-		((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_COLLET))->EnableWindow(FALSE);
+		((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(FALSE);
+		((CProgressCtrl*)GetDlgItem(IDC_PROGRESS))->EnableWindow(FALSE);
 		((CProgressCtrl*)GetDlgItem(IDC_PROGRESS))->ShowWindow(SW_HIDE);
 		break;
 	case 3: 
-		((CButton*)GetDlgItem(IDC_BUTTON_COLLET))->ShowWindow(SW_HIDE);
-		((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_SHOW);
+		((CButton*)GetDlgItem(IDC_BUTTON_COLLET))->EnableWindow(FALSE);
+		((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(TRUE);
+		((CProgressCtrl*)GetDlgItem(IDC_PROGRESS))->EnableWindow(TRUE);
 		((CProgressCtrl*)GetDlgItem(IDC_PROGRESS))->ShowWindow(SW_SHOW);
 		break; 
 	case 4: 
-		((CButton*)GetDlgItem(IDC_BUTTON_COLLET))->ShowWindow(SW_SHOW);
-		((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_COLLET))->EnableWindow(TRUE);
+		((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(FALSE);
+		((CProgressCtrl*)GetDlgItem(IDC_PROGRESS))->EnableWindow(FALSE);
 		((CProgressCtrl*)GetDlgItem(IDC_PROGRESS))->ShowWindow(SW_HIDE);
 		break; 
 	default:
-		((CButton*)GetDlgItem(IDC_BUTTON_COLLET))->ShowWindow(SW_HIDE);
-		((CButton*)GetDlgItem(IDC_BUTTON_START))->ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_COLLET))->EnableWindow(FALSE);
+		((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(FALSE);
+		((CProgressCtrl*)GetDlgItem(IDC_PROGRESS))->EnableWindow(FALSE);
 		((CProgressCtrl*)GetDlgItem(IDC_PROGRESS))->ShowWindow(SW_HIDE);
 		break; 
 	}
@@ -449,7 +466,7 @@ void CSetupUserModeAutoTeachDlg::updateWorkStepNo()
 void CSetupUserModeAutoTeachDlg::update_collet_button_state()
 {
 	static int PREV_STATE = -1;
-	int curr_state = pa::PPAStatus->GetPAStatus()->nSpindleClamp;
+	int curr_state =  pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp];
 
 	if (PREV_STATE != curr_state)
 	{
@@ -565,7 +582,7 @@ void CSetupUserModeAutoTeachDlg::update_tool_touch_state()
 
 	if (nWorkStepNo_ == 2)
 	{
-		rcCheck = CRect(894+20, 406, 912+20, 423);
+		rcCheck = CRect(894+20+2, 406+28, 912+20+2, 423+28);
 		if (prev_step2_state != curr_touch_signal)
 		{
 			prev_step2_state = curr_touch_signal; 
@@ -574,7 +591,7 @@ void CSetupUserModeAutoTeachDlg::update_tool_touch_state()
 	}
 	else if (nWorkStepNo_ == 3)
 	{
-		rcCheck = CRect(539+20, 406, 551+20, 418);
+		rcCheck = CRect(539+20+2, 406+28, 551+20+2, 418+28);
 		if (prev_step1_state != curr_touch_signal)
 		{
 			prev_step1_state = curr_touch_signal; 
@@ -598,8 +615,6 @@ void CSetupUserModeAutoTeachDlg::update_tool_touch_state()
 void CSetupUserModeAutoTeachDlg::update_progress(void)
 {
 	static int PREV_PROG = -1;
-	const int min_step = 52000;
-	const int max_step = 52800; 
 	pa::EN_RUNMODE currRunMode = pa::PPAStatus->GetRunMode();
 	int prog;
 
@@ -609,14 +624,9 @@ void CSetupUserModeAutoTeachDlg::update_progress(void)
 	case pa::EN_RUNMODE::RUNMODE_TOSTOP:
 	case pa::EN_RUNMODE::RUNMODE_TORUN:
 		{
-			int step_range = max_step - min_step;
-			int stepno = pa::PPAStatus->GetThreadState()->nRunMode_StepNo - min_step;		
-			prog = (int)((((double)stepno / (double)step_range) * 100.0) + 0.5); 
-
-			if (prog < 0) { prog = 0.0; }
-			if (prog > 100) { prog = 100.0; }
-
-			((CProgressCtrl*)GetDlgItem(IDC_PROGRESS))->SetPos((int)prog);
+			prog = (pa::PPAStatus->GetThreadState()->nToolPocketAutoTeachingStepCount / 30.0 * 100.0);
+			if (prog < 0) { prog = 0; }
+			if (prog > 100) { prog = 100; }
 		}
 		break;
 
@@ -632,3 +642,62 @@ void CSetupUserModeAutoTeachDlg::update_progress(void)
 	}
 }
 
+
+void CSetupUserModeAutoTeachDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct)
+{
+	// TODO: 여기에 메시지 처리기 코드를 추가 및/또는 기본값을 호출합니다.
+//	CDialogListPage::OnDrawItem(nIDCtl, lpDrawItemStruct);
+	UINT state;
+	CDC dc;
+	RECT rctBtn;
+	TCHAR buffer[MAX_PATH];           //To store the Caption of the button.
+	ZeroMemory(buffer,MAX_PATH );     //Intializing the buffer to zero
+
+	dc.Attach(lpDrawItemStruct->hDC);  // Get the Button DC to CDC
+	rctBtn = lpDrawItemStruct->rcItem;     //Store the Button rect to our local rect.
+	dc.Draw3dRect(&rctBtn,RGB(191, 191, 191),RGB(191, 191, 191));
+	rctBtn.left++;
+	rctBtn.top++;
+	rctBtn.right--;
+	rctBtn.bottom--;
+
+	switch (nIDCtl)
+	{
+	case IDC_BUTTON_PREVIOUS:
+	case IDC_BUTTON_NEXT:
+		dc.FillSolidRect(&rctBtn, RGB(180, 180, 230));		//Setting the Text Background color
+		dc.SetBkColor(RGB(180, 180, 230));					//Setting the Text Background color
+		break;
+
+	case IDC_BUTTON_CLOSE:
+		dc.FillSolidRect(&rctBtn, RGB(180, 180, 230));		//Setting the Text Background color
+		dc.SetBkColor(RGB(180, 180, 230));					//Setting the Text Background color
+		break;
+
+	case IDC_BUTTON_COLLET:
+		dc.FillSolidRect(&rctBtn, RGB(180, 180, 230));		//Setting the Text Background color
+		dc.SetBkColor(RGB(180, 180, 230));					//Setting the Text Background color
+		break;
+
+	case IDC_BUTTON_START:
+		dc.FillSolidRect(&rctBtn, RGB(180, 180, 230));		//Setting the Text Background color
+		dc.SetBkColor(RGB(180, 180, 230));					//Setting the Text Background color
+		break;
+	}
+
+	dc.SetTextColor(RGB(0, 0, 0));							//Setting the Text Color
+
+	state = lpDrawItemStruct->itemState;
+
+	if (state & ODS_DISABLED)
+	{
+		dc.FillSolidRect(&rctBtn, pa::CLR_SETUP_MAIN);		//Setting the Text Background color
+		dc.SetBkColor(pa::CLR_SETUP_MAIN);					//Setting the Text Background color
+		dc.SetTextColor(RGB(131, 131, 131));				//Setting the Text Color
+	}
+
+	::GetWindowText(lpDrawItemStruct->hwndItem,buffer,MAX_PATH); //Get the Caption of Button Window 
+	dc.DrawText(buffer,&rctBtn,DT_CENTER|DT_VCENTER|DT_SINGLELINE);//Redraw the  Caption of Button Window 
+
+	dc.Detach();  // Detach the Button DC
+}
