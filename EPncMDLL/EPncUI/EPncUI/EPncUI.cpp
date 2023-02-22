@@ -363,7 +363,8 @@ BOOL CEPncUIApp::InitInstance()
 																// tool 화면에 tool에러를 timeout 과 short/long등을 따로 표시 
 																// tool 에러 클리어, tool 사용시간 리셋 기능 수정 (해당 기능만 수행하도록, 시간 리셋했는데 에러까지 리셋되지 않도록) 
 
-	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-004"));			// User mode simple setup screen 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-004"));			// User mode simple setup screen 
+ 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-005"));	
 
 	
 #ifdef _STANDARD_COORD_ 
