@@ -1216,10 +1216,10 @@ void CSetupOptionDlg::OnBnClickedCheckUsingDetectBlockSensor()
 	}
 
 	// 파일에 저장 
-	CCEIniFile hIniFile;
-	hIniFile.Open( INI_INIT_DOWNLOAD_PATH );
-	hIniFile.SetValue( CString(_T("P5019")), CString(_T("Data")), (int)val );
-	hIniFile.Close();
+// 	CCEIniFile hIniFile;
+// 	hIniFile.Open( INI_INIT_DOWNLOAD_PATH );
+// 	hIniFile.SetValue( CString(_T("P5019")), CString(_T("Data")), (int)val );
+// 	hIniFile.Close();
 
 }
 
