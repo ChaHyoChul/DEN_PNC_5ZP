@@ -33,6 +33,8 @@ namespace pa
 			SECOND_MEASURE_OFFSET,
 			MOVESPEED_FOR_MEAS_POS,
 
+			MEASURE_DIR_Y,	// Y축 측정 방향 
+
 			NUM
 		};
 

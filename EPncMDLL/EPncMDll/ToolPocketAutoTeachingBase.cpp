@@ -26,7 +26,9 @@ CString pa::SToolPocketAutoTeachingParam::STR_PARAM_NAME[] =
 
 	_T("1st_MaxDistance"),
 	_T("2nd_MeasureOffset"),
-	_T("MoveSpeed_For_MeasurePosition") 
+	_T("MoveSpeed_For_MeasurePosition"), 
+
+	_T("Measure_Dir_Y")
 };
 
 
@@ -339,16 +341,32 @@ BOOL pa::CToolPocketAutoTeachingBase::measure_position(BOOL resetStep, int point
 
 			case 2:
 				{
-					// +Y축 접근 
-					double first_max_distance = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::FIRST_MAX_DISTANCE];
-					double second_measure_offset = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::SECOND_MEASURE_OFFSET] * -1.0;
-					PAMotion->DO_MEASURE(FALSE, 
-						pa::AXIS_Y, 
-						0.01, -0.001, 
-						(int)move_speed, 
-						(int)measure_count, 
-						first_max_distance, 
-						second_measure_offset);
+					if (fabs(pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::MEASURE_DIR_Y]) < 0.001)
+					{
+						// +Y축 접근 
+						double first_max_distance = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::FIRST_MAX_DISTANCE];
+						double second_measure_offset = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::SECOND_MEASURE_OFFSET] * -1.0;
+						PAMotion->DO_MEASURE(FALSE, 
+							pa::AXIS_Y, 
+							0.01, -0.001, 
+							(int)move_speed, 
+							(int)measure_count, 
+							first_max_distance, 
+							second_measure_offset);
+					}
+					else 
+					{
+						// - Y축 접근 
+						double first_max_distance = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::FIRST_MAX_DISTANCE] * -1.0;
+						double second_measure_offset = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::SECOND_MEASURE_OFFSET];
+						PAMotion->DO_MEASURE(FALSE, 
+							pa::AXIS_Y, 
+							-0.01, 0.001, 
+							(int)move_speed, 
+							(int)measure_count, 
+							first_max_distance, 
+							second_measure_offset);
+					}
 				}
 				break;				 
 			}
@@ -373,16 +391,32 @@ BOOL pa::CToolPocketAutoTeachingBase::measure_position(BOOL resetStep, int point
 
 			case 2:
 				{
-					// - Y축 접근 
-					double first_max_distance = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::FIRST_MAX_DISTANCE] * -1.0;
-					double second_measure_offset = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::SECOND_MEASURE_OFFSET];
-					PAMotion->DO_MEASURE(FALSE, 
-						pa::AXIS_Y, 
-						-0.01, 0.001, 
-						(int)move_speed, 
-						(int)measure_count, 
-						first_max_distance, 
-						second_measure_offset);
+					if (fabs(pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::MEASURE_DIR_Y]) < 0.001)
+					{
+						// - Y축 접근 
+						double first_max_distance = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::FIRST_MAX_DISTANCE] * -1.0;
+						double second_measure_offset = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::SECOND_MEASURE_OFFSET];
+						PAMotion->DO_MEASURE(FALSE, 
+							pa::AXIS_Y, 
+							-0.01, 0.001, 
+							(int)move_speed, 
+							(int)measure_count, 
+							first_max_distance, 
+							second_measure_offset);
+					}
+					else 
+					{
+						// +Y축 접근 
+						double first_max_distance = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::FIRST_MAX_DISTANCE];
+						double second_measure_offset = pToolPocketAutoTeachingParam_->fParam[SToolPocketAutoTeachingParam::SECOND_MEASURE_OFFSET] * -1.0;
+						PAMotion->DO_MEASURE(FALSE, 
+							pa::AXIS_Y, 
+							0.01, -0.001, 
+							(int)move_speed, 
+							(int)measure_count, 
+							first_max_distance, 
+							second_measure_offset);
+					}
 				}
 				break;				 
 			}

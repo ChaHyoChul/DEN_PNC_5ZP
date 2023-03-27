@@ -666,21 +666,21 @@ void CSetupMultiOriginDlg::update_atc_door_state()
 	static int PREV_NAME_ATC_DOOR = -1;
 	if( PREV_ATCDOOR_OPEN != 0 )
 	{
-		int curr_name_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_];
+		int curr_name_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_];
 		if( PREV_NAME_ATC_DOOR != curr_name_atc_door )
 		{
 			PREV_NAME_ATC_DOOR = curr_name_atc_door;
 			if( curr_name_atc_door != 0 )
 			{
-				// open 
-				isATCOpened_ = FALSE;
-				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
-			}
-			else 
-			{
 				// close 
 				isATCOpened_ = TRUE;
 				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
+			}
+			else 
+			{
+				// open 
+				isATCOpened_ = FALSE;
+				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
 			}
 		}
 	}
@@ -1066,15 +1066,15 @@ void CSetupMultiOriginDlg::OnBnClickedCheckAtcDoor()
 			isATCOpened_ = FALSE;
 		}
 
-		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_] == FALSE ) 
+		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_] == FALSE ) 
 		{
-			// open 되어 있으므로, close 한다 
-			PPNC_IPC_CLIENT->ATCDoor( FALSE );
+			// open 되어 있으므로, open 한다 
+			PPNC_IPC_CLIENT->ATCDoor(TRUE);
 		} 
 		else 
 		{
-			// close 되어 있으므로 open 한다 
-			PPNC_IPC_CLIENT->ATCDoor( TRUE );
+			// close 되어 있으므로 close 한다 
+			PPNC_IPC_CLIENT->ATCDoor(FALSE);
 		}
 	}
 }

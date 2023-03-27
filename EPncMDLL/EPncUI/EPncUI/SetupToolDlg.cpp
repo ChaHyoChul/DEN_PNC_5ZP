@@ -658,21 +658,21 @@ void CSetupToolDlg::updateState_MenuButton()
 	static int PREV_NAME_ATC_DOOR = -1;
 	if( PREV_ATCDOOR_OPEN != 0 )
 	{
-		int curr_name_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_];
+		int curr_name_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_];
 		if( PREV_NAME_ATC_DOOR != curr_name_atc_door )
 		{
 			PREV_NAME_ATC_DOOR = curr_name_atc_door;
 			if( curr_name_atc_door != 0 )
 			{
 				// open 
-				isATCOpened_ = FALSE;
-				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
+				isATCOpened_ = TRUE;
+				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
 			}
 			else 
 			{
 				// close 
-				isATCOpened_ = TRUE;
-				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nClose") );
+				isATCOpened_ = FALSE;
+				((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("ATC Door\r\nOpen") );
 			}
 		}
 	}
@@ -752,13 +752,15 @@ void CSetupToolDlg::updateUsingTime()
 
 	CString strToolName;
 	//for( int i = 0; i < pa::MAX_TOOL_NUM; i++ ) 
-	for (int i = 0; i<tool_num; i++)
-	{
-		strToolName.Format(_T("TOOL_%02d"), i);
-		int index = pToolListBox_->AddString(strToolName);
-		void* p = &(pa::PSWConfig->GetConfigData()->szToolInfo[i][1]);
-		pToolListBox_->SetItemDataPtr( index, p );
-	}
+
+	// 2023/03/21
+// 	for (int i = 0; i<tool_num; i++)
+// 	{
+// 		strToolName.Format(_T("TOOL_%02d"), i);
+// 		int index = pToolListBox_->AddString(strToolName);
+// 		void* p = &(pa::PSWConfig->GetConfigData()->szToolInfo[i][1]);
+// 		pToolListBox_->SetItemDataPtr( index, p );
+// 	}
 
 	if (isChanged)
 	{
@@ -923,16 +925,16 @@ void CSetupToolDlg::OnBnClickedCheckAtcDoor()
 			isATCOpened_ = FALSE;
 		}
 
- 		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_] == FALSE ) 
+		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_] == FALSE ) 
 		{
- 			// open 되어 있으므로, close 한다 
- 			PPNC_IPC_CLIENT->ATCDoor( FALSE );
- 		} 
- 		else 
+			// open 되어 있으므로, open 한다 
+			PPNC_IPC_CLIENT->ATCDoor(TRUE);
+		} 
+		else 
 		{
- 			// close 되어 있으므로 open 한다 
- 			PPNC_IPC_CLIENT->ATCDoor( TRUE );
- 		}
+			// close 되어 있으므로 close 한다 
+			PPNC_IPC_CLIENT->ATCDoor(FALSE);
+		}
 	}
 }
 
@@ -1115,14 +1117,15 @@ void CSetupToolDlg::RedrawBackupTool()
 		_tcscpy(pa::PSWConfig->GetConfigData()->szToolInfo[i][2], strBackupTool[i]);
 	}
 
-	CString strToolName;
-	for( int i = 0; i < tool_num; i++ ) 
-	{
-		strToolName.Format(_T("TOOL_%02d"), i);
-		int index = pToolListBox_->AddString(strToolName);
-		void* p = &(pa::PSWConfig->GetConfigData()->szToolInfo[i][2]);
-		pToolListBox_->SetItemDataPtr( index, p );
-	}
+	// 2023/03/21 bychul2
+// 	CString strToolName;
+// 	for( int i = 0; i < tool_num; i++ ) 
+// 	{
+// 		strToolName.Format(_T("TOOL_%02d"), i);
+// 		int index = pToolListBox_->AddString(strToolName);
+// 		void* p = &(pa::PSWConfig->GetConfigData()->szToolInfo[i][2]);
+// 		pToolListBox_->SetItemDataPtr( index, p );
+// 	}
 }
 
 void CSetupToolDlg::OnBnClickedCheckMaxUsageTime()

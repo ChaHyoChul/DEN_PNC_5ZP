@@ -49,8 +49,16 @@ void pa::CToolPocketAutoTeaching5ZC1::calc_pocket_position()
 	p2 = x2 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
 	q2 = y2 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
 
-	p3 = x3 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
-	q3 = y3 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+	if (fabs(p->fParam[SToolPocketAutoTeachingParam::MEASURE_DIR_Y]) < 0.001) 
+	{
+		p3 = x3 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
+		q3 = y3 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+	}
+	else 
+	{
+		p3 = x3 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
+		q3 = y3 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+	}
 
 	// 기준점 좌표 구하기
 	p4 = ((q2 - q1)*(p1*q2 - p2*q1) + p3*(p2 - p1)*(p2 - p1) + q3*(p2 - p1)*(q2 - q1)) / ((p2 - p1)*(p2 - p1) + (q2 - q1)*(q2 - q1));

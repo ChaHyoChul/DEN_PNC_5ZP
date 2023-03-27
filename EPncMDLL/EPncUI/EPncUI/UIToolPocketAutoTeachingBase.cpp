@@ -28,7 +28,9 @@ CString pa::SUIToolPocketAutoTeachingParam::STR_PARAM_NAME[] =
 
 	_T("1st_MaxDistance"),
 	_T("2nd_MeasureOffset"),
-	_T("MoveSpeed_For_MeasurePosition") 
+	_T("MoveSpeed_For_MeasurePosition"), 
+
+	_T("Measure_Dir_Y")
 };
 
 BOOL pa::SUIToolPocketAutoTeachingParam::Load(CString strFilepath)

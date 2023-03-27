@@ -22,6 +22,24 @@ void pa::CToolPocketAutoTeaching5Z::calc_pocket_position()
 	fMeasureResult_[2][1] *= -1.0;
 #endif 
 
+	fMeasureResult_[0][0] -= p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2.0;
+	fMeasureResult_[0][1] += p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2.0;
+
+	fMeasureResult_[1][0] -= p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2.0;
+	fMeasureResult_[1][1] += p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2.0;
+
+	if (fabs(p->fParam[SToolPocketAutoTeachingParam::MEASURE_DIR_Y]) < 0.001) 
+	{
+		fMeasureResult_[2][0] -= p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2.0;
+		fMeasureResult_[2][1] -= p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2.0;
+	}
+	else 
+	{
+		fMeasureResult_[2][0] -= p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2.0;
+		fMeasureResult_[2][1] += p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2.0;
+	}
+// 	fMeasureResult_[2][1] += p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2.0;
+
 	// 기준 위치 
 	hc3dutil::CVector	vtrToolPos[8];
 	hc3dutil::CVector	vtrSensor;

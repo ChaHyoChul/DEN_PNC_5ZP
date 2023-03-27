@@ -8,61 +8,12 @@
 #include "EPncUIDlg2.h"
 
 //////////////////////////////////////////////////////////////////////////
-// CSplashDlg 대화 상자입니다.
+
+CString CSplashDlg::STR_MODEL_NAME = _T("");
+CString CSplashDlg::STR_SPLASH_IMAGE_FILENAME = _T("");
+
 //////////////////////////////////////////////////////////////////////////
-
-// CSplashDlg* CSplashDlg::P_SPLASH_DLG = NULL;
-
-// void CSplashDlg::INITIALIZE_DLG()
-// {
-// 	CSplashDlg::DELETE_DLG();
-// 
-// 	CSplashDlg::P_SPLASH_DLG = new CSplashDlg();
-// 	CSplashDlg::P_SPLASH_DLG->Create(IDD_DIALOG_SPLASH);
-// 	CSplashDlg::P_SPLASH_DLG->SetWindowPos( &wndTop, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE);
-// 	CSplashDlg::P_SPLASH_DLG->ShowWindow(SW_HIDE);
-// 
-// }
-// 
-// void CSplashDlg::DELETE_DLG()
-// {
-// 	if( CSplashDlg::P_SPLASH_DLG != NULL ) 
-// 	{
-// 		CSplashDlg::P_SPLASH_DLG->DestroyWindow();
-// 		delete CSplashDlg::P_SPLASH_DLG;
-// 		CSplashDlg::P_SPLASH_DLG = NULL; 
-// 	}
-// }
-// 
-// void CSplashDlg::SHOW_DLG()
-// {
-// 	if( CSplashDlg::P_SPLASH_DLG != NULL ) 
-// 	{
-// 		CSplashDlg::P_SPLASH_DLG->ShowWindow(SW_SHOW);
-// 		CSplashDlg::P_SPLASH_DLG->SetTimer(1, 1, NULL);
-// 	}
-// }
-// 
-// void CSplashDlg::HIDE_DLG()
-// {
-// 	if( CSplashDlg::P_SPLASH_DLG != NULL ) 
-// 	{
-// 		CSplashDlg::P_SPLASH_DLG->KillTimer(1);
-// 		CSplashDlg::P_SPLASH_DLG->ShowWindow(SW_HIDE);
-// 	}
-// }
-// 
-// BOOL CSplashDlg::IS_SHOW()
-// {
-// 	BOOL bRet = FALSE; 
-// 
-// 	if( CSplashDlg::P_SPLASH_DLG ) {
-// 		bRet = CSplashDlg::P_SPLASH_DLG->IsWindowVisible();
-// 	}
-// 
-// 	return bRet;
-// }
-
+// CSplashDlg 대화 상자입니다.
 //////////////////////////////////////////////////////////////////////////
 
 IMPLEMENT_DYNAMIC(CSplashDlg, CDialog)
@@ -103,13 +54,12 @@ BOOL CSplashDlg::PreTranslateMessage(MSG* pMsg)
 
 void CSplashDlg::PreInitDialog()
 {
-	TCHAR*	pImageFilePath = _T("785_512_splash_screen.bmp");
 	CString strImageFilePath;
 	CDC*	pDC = GetDC();
 	CRect	rcWnd;
 	GetClientRect(&rcWnd);
 
-	strImageFilePath.Format(_T("%s\\786_512_splash_screen.bmp"), RESOURCE_2_PATH);
+	strImageFilePath.Format(_T("%s\\%s"), RESOURCE_2_PATH, CSplashDlg::STR_SPLASH_IMAGE_FILENAME);
 
 	pCanvasCE_ = new hcutil::CCanvasCE();
 	ASSERT(pCanvasCE_);
@@ -232,7 +182,8 @@ void CSplashDlg::updateProgress(int stepNo)
 	case 2:
 	case 3:
 	case 50:
-		strMsg.Format(_T("Establishing connection with MAXX-5AW..."));
+		//strMsg.Format(_T("Establishing connection with MAXX-5AW..."));
+		strMsg.Format(_T("Establishing connection with %s..."), CSplashDlg::STR_MODEL_NAME);
 		break;
 	default:
 		strMsg.Format(_T("Initializing..."));

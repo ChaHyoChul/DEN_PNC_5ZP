@@ -364,7 +364,12 @@ BOOL CEPncUIApp::InitInstance()
 																// tool 에러 클리어, tool 사용시간 리셋 기능 수정 (해당 기능만 수행하도록, 시간 리셋했는데 에러까지 리셋되지 않도록) 
 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-004"));			// User mode simple setup screen 
- 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-005"));	
+//  _stprintf_s(P_VERSION, 128, _T("PNCx-230208-005"));	
+//	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-006"));			// 4AX 모델대응. tool pocket 12개 (4WG 모델과 동일). Model 정보에 splash image 파일 이름 추가 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-007"));			// Tool Pocket Door에서 Close 센서 제거 대응 수정 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-008"));			// Tool Pocket Auto Teaching 할 때, Y축 측정 방향에 대한 Option 추가 "Measure_Y_Dir" 추가 
+ 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-009"));			// "Measure_Y_Dir" 버그 수정. 0:-방향, 1:+방향으로 고정 
+
 
 	
 #ifdef _STANDARD_COORD_ 
@@ -389,16 +394,18 @@ BOOL CEPncUIApp::InitInstance()
 		return FALSE;
 	}
 
-	//CSplashDlg::INITIALIZE_DLG();
+	pa::MODEL_INFO.Load();
+	LoadPW();
+
+	// Splash Dialog / Thread 초기화 
+	CSplashDlg::STR_MODEL_NAME.Format(_T("%s"),	pa::MODEL_INFO.GetDisplayModelName());
+	CSplashDlg::STR_SPLASH_IMAGE_FILENAME.Format(_T("%s"), pa::MODEL_INFO.GetSplashDisplayImageFilename());
 	CSplashDlgThread::GetInstance();
 
 	bNoNeedEnterPassword_ = FALSE;
 
 // 	hJogMode_ = KB_JOG_MODE_NONE;
 	hKeyboardMgeReceiveWnd_ = NULL;
-
-	pa::MODEL_INFO.Load();
-	LoadPW();
 
 // 	CEPncUIDlg dlg;
 	CEPncUIDlg2 dlg;

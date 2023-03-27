@@ -141,6 +141,7 @@ BOOL CSetupTeachingAutoTeachingDlg::OnInitDialog()
 	pParamListBox_->SetItemHeight( 35 );
 	pParamListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pParamListBox_->SetID( IDC_STATIC_LIST_AREA );
+	rcTemp.DeflateRect(0, 0, 0, 8);
 	pParamListBox_->Create( WS_CHILD|WS_VISIBLE, rcTemp, this, IDC_STATIC_LIST_AREA );
 
 	int params_num = pa::PUIToolPocketAutoTeaching->GetParamNum();
@@ -279,13 +280,22 @@ LRESULT CSetupTeachingAutoTeachingDlg::OnNotifyPointDataListBox(WPARAM wparam, L
 		}
 		//////////////////////////////////////////////////////////////////////////
 
-		if( nCurSel >= pa::SAutoTeachToolPocketParam::PARAM_MOVESPEED_FOR_MEAS_POS )
+		if( nCurSel == pa::SAutoTeachToolPocketParam::PARAM_MOVESPEED_FOR_MEAS_POS )
 		{
 			if( fVal < 1.0 ) {
 				fVal = 1.0;
 			}
 			else if( fVal > 100.0 ) {
 				fVal = 100.0;
+			}
+		}
+		else if (nCurSel == pa::SUIToolPocketAutoTeachingParam::MEASURE_DIR_Y)
+		{
+			if (fVal < 1.0) {
+				fVal = 0.0;
+			}
+			else {
+				fVal = 1.0;
 			}
 		}
 

@@ -58,7 +58,7 @@ void CSetupMultiOriginAutoTeachDlg::UpdatePage()
 void CSetupMultiOriginAutoTeachDlg::update_init_control()
 {
 	for( int i = 0; i<10; i++ ) { nIndexToCoordNo_[i] = 0; }
-
+                                                                 
 	cboSelCoord_.ResetContent();
 
 	int nNumCoord = pa::PPAStatus->GetMultiOriginData()->nNumGCode;

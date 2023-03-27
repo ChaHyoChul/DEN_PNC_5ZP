@@ -160,7 +160,16 @@ void CEPncUIDlg2::PreInitDialog()
 
 	//////////////////////////////////////////////////////////////////////////
 // 	strImageFilePath.Format( _T("%s\\Background.bmp"), pResourcePath_ );
-	strImageFilePath.Format( _T("%s\\Background2.bmp"), pResourcePath_ );
+// 	strImageFilePath.Format( _T("%s\\Background2.bmp"), pResourcePath_ );
+	strImageFilePath.Format(_T("%s\\%s"), pResourcePath_, pa::MODEL_INFO.GetBkgndImageFileName());
+	if (hcutil::IsExistFile(strImageFilePath))
+	{
+		TRACE("Exist\n");
+	}
+	else 
+	{
+		TRACE("Have not \n");
+	}
 
 	pCanvasCE_ = new hcutil::CCanvasCE();
 	ASSERT(pCanvasCE_ );
@@ -290,8 +299,15 @@ void CEPncUIDlg2::draw_model_info()
 	CString strModel;
 	strModel.Format( _T("%s"), pa::MODEL_INFO.GetDisplayModelName() );
 
-	((CStatic*)GetDlgItem(IDC_STATIC_MODEL_INFO))->SetFont(&hFntModel_, TRUE);
-	SetDlgItemText(IDC_STATIC_MODEL_INFO, strModel);
+	if (strModel.IsEmpty())
+	{
+		((CStatic*)GetDlgItem(IDC_STATIC_MODEL_INFO))->ShowWindow(FALSE);
+	}
+	else 
+	{
+		((CStatic*)GetDlgItem(IDC_STATIC_MODEL_INFO))->SetFont(&hFntModel_, TRUE);
+		SetDlgItemText(IDC_STATIC_MODEL_INFO, strModel);
+	}
 }
 
 void CEPncUIDlg2::draw_MaxxLink_info()
@@ -2798,15 +2814,15 @@ void CEPncUIDlg2::doButtonToolATCDoor()
 
 	if (pa::MODEL_INFO.IsUsingATCDoor())
 	{
-		if (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20014_AtcDoorCloseCheck_] == FALSE)
+		if (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_] == FALSE)
 		{
-			// open 되어 있으므로, close 한다 
-			PPNC_IPC_CLIENT->ATCDoor( FALSE );
+			// open 되어 있으므로, open 한다 
+			PPNC_IPC_CLIENT->ATCDoor(TRUE);
 		}
 		else
 		{
-			// close 되어 있으므로 open 한다 
-			PPNC_IPC_CLIENT->ATCDoor( TRUE );
+			// close 되어 있으므로 close 한다 
+			PPNC_IPC_CLIENT->ATCDoor(FALSE);
 		}
 	}
 }

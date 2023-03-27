@@ -43,7 +43,6 @@ void pa::CToolPocketAutoTeaching4WG::calc_pocket_position()
 	double fcos = cos(fRadian);
 	double fsin = sin(fRadian);
 
-
 	// 찍힌 점의 위치 구하기
 	p1 = x1 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
 	q1 = y1 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
@@ -51,8 +50,17 @@ void pa::CToolPocketAutoTeaching4WG::calc_pocket_position()
 	p2 = x2 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
 	q2 = y2 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
 
-	p3 = x3 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
-	q3 = y3 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+	if (fabs(p->fParam[SToolPocketAutoTeachingParam::MEASURE_DIR_Y]) < 0.001) 
+	{
+		p3 = x3 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
+		q3 = y3 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+	}
+	else 
+	{
+		p3 = x3 - ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fsin;
+		q3 = y3 + ( p->fParam[SAutoTeachToolPocketParam::PARAM_TOOL_DIAMETER] / 2 ) * fcos;
+	}
+
 
 	// 기준점 좌표 구하기
 	p4 = ((q2 - q1)*(p1*q2 - p2*q1) + p3*(p2 - p1)*(p2 - p1) + q3*(p2 - p1)*(q2 - q1)) / ((p2 - p1)*(p2 - p1) + (q2 - q1)*(q2 - q1));
@@ -76,10 +84,12 @@ void pa::CToolPocketAutoTeaching4WG::calc_pocket_position()
 	ToolPoint[3][1] = q4 - (-a) * fsin + (b+3*n) * fcos;
 	ToolPoint[4][0] = p4 + (-a) * fcos + (b+4*n) * fsin;
 	ToolPoint[4][1] = q4 - (-a) * fsin + (b+4*n) * fcos;
+
 	ToolPoint[5][0] = p4 + (-a-m) * fcos + (b+1.5*n) * fsin;
 	ToolPoint[5][1] = q4 - (-a-m) * fsin + (b+1.5*n) * fcos;
 	ToolPoint[6][0] = p4 + (-a-m) * fcos + (b+2.5*n) * fsin;
 	ToolPoint[6][1] = q4 - (-a-m) * fsin + (b+2.5*n) * fcos;
+
 	ToolPoint[7][0] = p4 + (-a-2*m) * fcos + (b) * fsin;
 	ToolPoint[7][1] = q4 - (-a-2*m) * fsin + (b) * fcos;
 	ToolPoint[8][0] = p4 + (-a-2*m) * fcos + (b+n) * fsin;

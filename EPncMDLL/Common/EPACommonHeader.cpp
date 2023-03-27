@@ -1330,6 +1330,9 @@ void SModelInfo2::Load()
 	hIniFile.GetValue( strKeyName, _T("pa_ctrl_type"), (int*)&ntemp ); hPaCtrlType = (EN_PA_CTRL_TYPE)ntemp;
 	hIniFile.GetValue( strKeyName, _T("air_pressure_sensor_type"), (int*)&ntemp ); hAirPressureSensorType = (EN_AIR_PRESSURE_SENEOR_TYPE)ntemp;
 	hIniFile.GetValue( strKeyName, _T("tool_pocket_type"), (int*)&ntemp); hToolPocketType = (EN_TOOL_POCKET_TYPE)ntemp;
+
+	hIniFile.GetValue(strKeyName, _T("splash_image_filename"), (LPTSTR)szSplashDisplayImageFilename, 256);
+
 	//////////////////////////////////////////////////////////////////////////
 
 	hIniFile.Close();

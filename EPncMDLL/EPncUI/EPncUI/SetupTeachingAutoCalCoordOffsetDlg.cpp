@@ -169,10 +169,11 @@ BOOL CSetupTeachingAutoCalCoordOffsetDlg::OnInitDialog()
 
 	pParamListBox_ = new COptionDataListBox();
 	pParamListBox_->SetBackgroundColor( RGB(180, 180, 180) );
-	pParamListBox_->SetFontSize( 10, 20 );
-	pParamListBox_->SetItemHeight( 35 );
+	pParamListBox_->SetFontSize(10, 20);
+	pParamListBox_->SetItemHeight(35); 
 	pParamListBox_->SetItemWidth( nNumRow, nRowWidth );
 	pParamListBox_->SetID( IDC_STATIC_LIST_AREA );
+	rcTemp.DeflateRect(0, 0, 0, 10);
 	pParamListBox_->Create( WS_CHILD|WS_VISIBLE, rcTemp, this, IDC_STATIC_LIST_AREA );
 
 	for( int i = 0; i<(int)pa::SAutoCalCoordinateOffsetParam::PARAM_NUM; i++ ) 
@@ -181,6 +182,7 @@ BOOL CSetupTeachingAutoCalCoordOffsetDlg::OnInitDialog()
 		void *p = &(pa::PPAStatus->GetAutoCalCoordinateOffsetParam()->fParam[i] );
 		pParamListBox_->SetItemDataPtr( i, p );
 	}
+
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
