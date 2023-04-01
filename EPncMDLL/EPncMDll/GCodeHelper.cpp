@@ -103,6 +103,8 @@ void pa::CGCodeHelper::RemoveCommentFromGCode( char* pGCode )
 	if( p ) { *p = NULL; }
 	p = strstr( pGCode, ";" );
 	if( p ) { *p = NULL; }
+	p = strstr(pGCode, "(");
+	if (p) { *p = NULL; }
 }
 
 void pa::CGCodeHelper::RemoveCommantFromGCode2( char* pGCode, char* char_for_command[], int command_count )

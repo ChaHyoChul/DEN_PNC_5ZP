@@ -963,6 +963,9 @@ int GET_IP_ADDRESS( CString strIpAddress[], int nSize )
 			addr.sin_addr.S_un.S_un_b.s_b4 );	//sin_addr.s_b4 );
 		
 		pHost->h_addr_list++;
+
+		if (count >= nSize) 
+			break; 
 	} 
 
 	return count;

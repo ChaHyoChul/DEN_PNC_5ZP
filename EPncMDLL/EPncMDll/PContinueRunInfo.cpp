@@ -123,7 +123,13 @@ void pa::CPContinueRunInfo::Execute()
 		}
 		else 
 		{
-			if( update( szNCCode, i ) == FALSE )
+			if (strstr(szNCCode, "%") ||
+				strstr(szNCCode, ";") ||
+				strstr(szNCCode, "("))
+			{
+				;
+			}
+			else if( update( szNCCode, i ) == FALSE )
 			{
 				// ¿¡·¯ 
 				bIsError_ = TRUE;

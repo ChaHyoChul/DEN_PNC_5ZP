@@ -368,8 +368,8 @@ BOOL CEPncUIApp::InitInstance()
 //	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-006"));			// 4AX 모델대응. tool pocket 12개 (4WG 모델과 동일). Model 정보에 splash image 파일 이름 추가 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-007"));			// Tool Pocket Door에서 Close 센서 제거 대응 수정 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-008"));			// Tool Pocket Auto Teaching 할 때, Y축 측정 방향에 대한 Option 추가 "Measure_Y_Dir" 추가 
- 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-009"));			// "Measure_Y_Dir" 버그 수정. 0:-방향, 1:+방향으로 고정 
-
+//  _stprintf_s(P_VERSION, 128, _T("PNCx-230208-009"));			// "Measure_Y_Dir" 버그 수정. 0:-방향, 1:+방향으로 고정 
+	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-011"));			// 이어실행 버그 수정 
 
 	
 #ifdef _STANDARD_COORD_ 
