@@ -1014,7 +1014,7 @@ void CSetupOptionDlg::updateControlState()
 			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2))->EnableWindow( curr_state );		// DRY
 			break;
 		}
-#elif 
+#else 
 		chkUsingBlockAutoLoader_.EnableWindow( FALSE );
 		chkUsingDetectBlockSensor_.EnableWindow( FALSE );
 		btnBlockGripInterval_.EnableWindow( FALSE );

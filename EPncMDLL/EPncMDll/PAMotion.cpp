@@ -869,10 +869,11 @@ void pa::CPAMotion::EMO( EN_PNC_ERR hErrCode )
 // 제어기 에러 리셋 
 void pa::CPAMotion::ErrorReset()
 {
-	if (pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0)
-	{
-		return;
-	}
+	// 2023.04.05
+// 	if (pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0)
+// 	{
+// 		return;
+// 	}
 
 	CString strLog;
 

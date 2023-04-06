@@ -1596,6 +1596,16 @@ void pa::CPAAsyncComm::Wait( pa::CPAAsyncComm::EN_COMMAND hCommand, DWORD dwTime
 
 	DWORD dwTime = GetTickCount();
 
+	//////////////////////////////////////////////////////////////////////////
+	if( socket_ == INVALID_SOCKET ) 
+	{
+		if( ( PPAStatus->GetThreadState()->hRunMode != pa::RUNMODE_ERROR ) )
+		{
+			throw CPException( ERR_TIMEOUT, hCommand, _T("") );
+		}
+	}
+	//////////////////////////////////////////////////////////////////////////
+
 	while( B_IS_RUNNING_COMPLETE[hCommand] == TRUE )
 	{
 		// checking timeout 

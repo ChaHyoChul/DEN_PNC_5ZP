@@ -547,6 +547,7 @@ BOOL CEPncUIDlg2::Splash_Call_Init(int stepNo)
 		SetTimer( 2, 1000, NULL );		// Screen State Timer 
 		SetTimer( 3, 1000, NULL );		// NcFile Update for Remote Control
 		SetTimer( 4, 2000, NULL );		// USB 메모리 연결 여부 확인  
+		SetTimer( 5, 1000, NULL	);		// 
 
 		//pOperButtonsEx_[OPER_BTN_STOP]->ShowWindow(SW_HIDE);
 		//pOperButtonsEx_[OPER_BTN_START]->ShowWindow(SW_SHOW);
@@ -1824,6 +1825,25 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 
 		SetTimer( 4, 1000, NULL );
 	}
+	else if( nIDEvent == 5 )
+	{
+		// 200 mase 
+		KillTimer( 5 );
+
+// 		if( pa::PPAAsyncComm[0] == NULL || pa::PPAAsyncComm[1] == NULL ) 
+// 		{
+// 			pa::PPAStatus->GetThreadState()->nIsConnectedPAController = 0; 
+// 		}
+// 		else 
+// 		{
+// 			pa::PPAStatus->GetThreadState()->nIsConnectedPAController = 
+// 				(pa::PPAAsyncComm[0]->GetConnectState() == hcsock::ISocket::CONNECTED &&
+// 				pa::PPAAsyncComm[1]->GetConnectState() == hcsock::ISocket::CONNECTED) ? 1 : 0;
+// 		}
+
+		SetTimer( 5, 200, NULL );
+	}
+
 
 	CDialog::OnTimer(nIDEvent);
 }
@@ -1931,10 +1951,11 @@ LRESULT CEPncUIDlg2::OnImgButtonExClicked(WPARAM wparam, LPARAM lparam)
 
 void CEPncUIDlg2::doButtonEMO()
 {
-	if( pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0 )
-	{
-		return;
-	}
+	// 2023.04.05 
+// 	if( pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0 )
+// 	{
+// 		return;
+// 	}
 
 	if( pa::PPAStatus->GetThreadState()->hRunMode == pa::RUNMODE_ERROR ) 
 	{
@@ -1983,18 +2004,21 @@ void CEPncUIDlg2::doButtonEMO()
 			BOOL	bIsErrorReset = TRUE;
 			strMsg.Format( _T("Wait until error clear...\n") );
 			if( pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0 ) {
-				/*
+				
 				CString strTemp;
 				strTemp.Format( _T("(Reconnect with controller...)\n") );
 				strMsg += strTemp;
-				*/
+				
+			/*
 				strMsg.Format( _T("Disconnected with controller...") );
 				for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
 				{
 					pOperButtonsEx_[i]->SetEnable( FALSE );
 				}
 				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+				
 				return;
+				*/
 			}
 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
 
@@ -2013,6 +2037,7 @@ void CEPncUIDlg2::doButtonEMO()
 					break;
 				}
 			}
+
 			if( bIsErrorReset == FALSE )
 			{
 				strMsg.Format( _T("failed error clear") );
@@ -3862,24 +3887,25 @@ void CEPncUIDlg2::updateButtonState()
 	// PA Controller와 연결 끊기면 모든 버튼 disable
 	// 그렇지 않으면, 현재 상태 표시  
 #ifdef _USE_PA_
-	if( pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0 ) 
-	{
-		for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
-		{
-			pOperButtonsEx_[i]->SetEnable(FALSE);
-			pOperButtonsEx_[i]->SetBlink(btn_blk[i]);
-			pOperButtonsEx_[i]->SetSelect(btn_sel[i]);
-		}
-	}
-	else 
-	{
+	// 2023.04.05
+// 	if( pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0 ) 
+// 	{
+// 		for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
+// 		{
+// 			pOperButtonsEx_[i]->SetEnable(FALSE);
+// 			pOperButtonsEx_[i]->SetBlink(btn_blk[i]);
+// 			pOperButtonsEx_[i]->SetSelect(btn_sel[i]);
+// 		}
+// 	}
+// 	else 
+// 	{
 		for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
 		{
 			pOperButtonsEx_[i]->SetEnable(btn_ena[i]);
 			pOperButtonsEx_[i]->SetBlink(btn_blk[i]);
 			pOperButtonsEx_[i]->SetSelect(btn_sel[i]);
 		}
-	}
+// 	}
 #else 
 	for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
 	{

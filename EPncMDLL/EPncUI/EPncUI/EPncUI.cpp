@@ -370,7 +370,8 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-008"));			// Tool Pocket Auto Teaching 할 때, Y축 측정 방향에 대한 Option 추가 "Measure_Y_Dir" 추가 
 //  _stprintf_s(P_VERSION, 128, _T("PNCx-230208-009"));			// "Measure_Y_Dir" 버그 수정. 0:-방향, 1:+방향으로 고정 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-011"));			// 이어실행 버그 수정 
-	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-012"));			// Run -> Pause -> Run 했을 때, 가공 종료 후 Stop 모드로 전환되지 않는 버그 수정  
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-012"));			// Run -> Pause -> Run 했을 때, 가공 종료 후 Stop 모드로 전환되지 않는 버그 수정  
+	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-013"));			// 통신이 끊어진 경우, Reset 했을 때 통신을 재연결 기능 추가 
 
 	
 #ifdef _STANDARD_COORD_ 

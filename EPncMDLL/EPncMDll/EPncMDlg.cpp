@@ -157,6 +157,7 @@ void CEPncMDlg::OnDestroy()
 	KillTimer( 1 );
 	KillTimer( 2 );
 	KillTimer( 3 );
+	KillTimer( 4 );
 
 	pa::PA_DESTROY();
 
@@ -325,24 +326,24 @@ void CEPncMDlg::OnTimer(UINT_PTR nIDEvent)
 
 		SetTimer( 3, 250, NULL );
 	}
-	else if( nIDEvent == 4 )
-	{
-		// 200 mase 
-		KillTimer( 4 );
-
-		if( pa::PPAAsyncComm[0] == NULL || pa::PPAAsyncComm[1] == NULL ) 
-		{
-			pa::PPAStatus->GetThreadState()->nIsConnectedPAController = 0; 
-		}
-		else 
-		{
-			pa::PPAStatus->GetThreadState()->nIsConnectedPAController = 
-				(pa::PPAAsyncComm[0]->GetConnectState() == hcsock::ISocket::CONNECTED &&
-				pa::PPAAsyncComm[1]->GetConnectState() == hcsock::ISocket::CONNECTED) ? 1 : 0;
-		}
-
-		SetTimer( 4, 200, NULL );
-	}
+// 	else if( nIDEvent == 4 )
+// 	{
+// 		// 200 mase 
+// 		KillTimer( 4 );
+// 
+// 		if( pa::PPAAsyncComm[0] == NULL || pa::PPAAsyncComm[1] == NULL ) 
+// 		{
+// 			pa::PPAStatus->GetThreadState()->nIsConnectedPAController = 0; 
+// 		}
+// 		else 
+// 		{
+// 			pa::PPAStatus->GetThreadState()->nIsConnectedPAController = 
+// 				(pa::PPAAsyncComm[0]->GetConnectState() == hcsock::ISocket::CONNECTED &&
+// 				pa::PPAAsyncComm[1]->GetConnectState() == hcsock::ISocket::CONNECTED) ? 1 : 0;
+// 		}
+// 
+// 		SetTimer( 4, 200, NULL );
+// 	}
 
 	CDialog::OnTimer(nIDEvent);
 }
