@@ -869,68 +869,12 @@ void pa::CPAMotion::EMO( EN_PNC_ERR hErrCode )
 // 제어기 에러 리셋 
 void pa::CPAMotion::ErrorReset()
 {
-	// 2023.04.05
-// 	if (pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0)
-// 	{
-// 		return;
-// 	}
-
 	CString strLog;
 
 	ASSERT( PPAAsyncComm[0] );
 	ASSERT( PPAAsyncComm[1] );
 
 	int nRetryCount = 0;
-
-	//////////////////////////////////////////////////////////////////////////
-	// 2023.02.16 
-// 	while( PPAAsyncComm[0]->GetConnectState() == pa::CONNECT_STATUS_NOT )
-// 	{
-// 		DWORD dwErrNo = PPAAsyncComm[0]->Connect( theApp.szIpAddr, theApp.nPortNo1 );
-// 		if( dwErrNo != 0 ) {
-// 			if( ++nRetryCount >= 3 )
-// 			{
-// 				// 접속 실폐. 전원 OFF 
-// 				AfxMessageBox( _T("connect fail. power off !!!"), MB_OK|MB_ICONERROR );
-// 				return ;
-// 			}
-// 			else 
-// 			{
-// 				Sleep( 1000 );
-// 				continue;
-// 			}
-// 		}
-// 		else 
-// 		{
-// 			// 접속 성공 
-// 			break;
-// 		}
-// 	}
-// 	nRetryCount = 0;
-// 	while( PPAAsyncComm[1]->GetConnectState() == pa::CONNECT_STATUS_NOT )
-// 	{
-// 		DWORD dwErrNo = PPAAsyncComm[1]->Connect( theApp.szIpAddr, theApp.nPortNo2 );
-// 		if( dwErrNo != 0 ) {
-// 			if( ++nRetryCount >= 3 )
-// 			{
-// 				// 접속 실폐. 전원 OFF 
-// 				AfxMessageBox( _T("connect fail. power off !!!"), MB_OK|MB_ICONERROR );
-// 				return ;
-// 			}
-// 			else 
-// 			{
-// 				Sleep( 1000 );
-// 				continue;
-// 			}
-// 		}
-// 		else 
-// 		{
-// 			// 접속 성공 
-// 			break;
-// 		}
-// 	}
-	//////////////////////////////////////////////////////////////////////////
-// 	CWaitDlg::SHOW_DLG();
 
 	DWORD dwTime = GetTickCount();
 
@@ -944,9 +888,9 @@ void pa::CPAMotion::ErrorReset()
 
 			//////////////////////////////////////////////////////////////////////////
 			// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
-			if( (GetTickCount() - dwTime) > 30*1000 )
+			if( (GetTickCount() - dwTime) > 60*1000 )
 			{
-				AfxMessageBox( _T("connect fail(1). power off !!!"), MB_OK|MB_ICONERROR );
+				// AfxMessageBox( _T("connect fail(1). power off !!!"), MB_OK|MB_ICONERROR );
 				return ;
 			}
 			//////////////////////////////////////////////////////////////////////////
@@ -981,9 +925,9 @@ void pa::CPAMotion::ErrorReset()
 
 			//////////////////////////////////////////////////////////////////////////
 			// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
-			if( (GetTickCount() - dwTime) > 30*1000 )
+			if( (GetTickCount() - dwTime) > 60*1000 )
 			{
-				AfxMessageBox( _T("connect fail(2). power off !!!"), MB_OK|MB_ICONERROR );
+				// AfxMessageBox( _T("connect fail(2). power off !!!"), MB_OK|MB_ICONERROR );
 				return ;
 			}
 			//////////////////////////////////////////////////////////////////////////
@@ -1032,18 +976,6 @@ void pa::CPAMotion::ErrorReset()
 	RST();
 	Sleep(100);
 	STOP();
-
-	//////////////////////////////////////////////////////////////////////////
-	// Collet이 열려 있고, COLLET-OPEN LOW LIMIT 일 경우
-	// Collet을 닫는다 
-	// 2018.03.01 업그레이드 작업중 필요 없어져서 샂제 함 
-// 	int curr_main_air2 = PPAStatus->GetPAStatus()->bInput[pa::IN10006_MainAirCheck2];
-// 	int curr_collet_state = PPAStatus->GetPAStatus()->bOutput[pa::OUT20040_ToolClamp];
-// 	if( curr_main_air2 == 0 && curr_collet_state != 0 )
-// 	{
-// 		pa::PAMotion->ToolClamp( pa::CPAMotion::CLAMP );
-// 	}
-	//////////////////////////////////////////////////////////////////////////
 
 	PPAAsyncComm[0]->Reset();
 	PPAAsyncComm[1]->Reset();

@@ -1829,19 +1829,6 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 	{
 		// 200 mase 
 		KillTimer( 5 );
-
-// 		if( pa::PPAAsyncComm[0] == NULL || pa::PPAAsyncComm[1] == NULL ) 
-// 		{
-// 			pa::PPAStatus->GetThreadState()->nIsConnectedPAController = 0; 
-// 		}
-// 		else 
-// 		{
-// 			pa::PPAStatus->GetThreadState()->nIsConnectedPAController = 
-// 				(pa::PPAAsyncComm[0]->GetConnectState() == hcsock::ISocket::CONNECTED &&
-// 				pa::PPAAsyncComm[1]->GetConnectState() == hcsock::ISocket::CONNECTED) ? 1 : 0;
-// 		}
-
-		SetTimer( 5, 200, NULL );
 	}
 
 
@@ -1951,12 +1938,6 @@ LRESULT CEPncUIDlg2::OnImgButtonExClicked(WPARAM wparam, LPARAM lparam)
 
 void CEPncUIDlg2::doButtonEMO()
 {
-	// 2023.04.05 
-// 	if( pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0 )
-// 	{
-// 		return;
-// 	}
-
 	if( pa::PPAStatus->GetThreadState()->hRunMode == pa::RUNMODE_ERROR ) 
 	{
 		TRACE( _T("CEPncUIDlg::doButtonEmoReset(RESET)\n") );
@@ -1997,40 +1978,30 @@ void CEPncUIDlg2::doButtonEMO()
 		//////////////////////////////////////////////////////////////////////////
 		// servo의 power 속성이 0이면, 1이될 때 까지 Wait Dialog를 띄운다 
 		if( pa::PPAStatus->GetPAStatus()->nServoPower == 0 || pa::PPAStatus->GetPAStatus()->nGPLErrorCode != 0 ||
-			pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0 ) 
+			pa::PPAStatus->GetThreadState()->hConnectStatus != pa::CONNECT_STATUS_CONNECTED) 
 		{
 			DWORD	dwTime = GetTickCount();
 			CString strMsg;
 			BOOL	bIsErrorReset = TRUE;
 			strMsg.Format( _T("Wait until error clear...\n") );
-			if( pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0 ) {
+			if (pa::PPAStatus->GetThreadState()->hConnectStatus != pa::CONNECT_STATUS_CONNECTED)
+			{
 				
 				CString strTemp;
 				strTemp.Format( _T("(Reconnect with controller...)\n") );
 				strMsg += strTemp;
-				
-			/*
-				strMsg.Format( _T("Disconnected with controller...") );
-				for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
-				{
-					pOperButtonsEx_[i]->SetEnable( FALSE );
-				}
-				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-				
-				return;
-				*/
 			}
 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
 
 			while( TRUE )
 			{
-			//	pa::PPAStatus->GetThreadState()->
-			//	if( pa::PPAStatus->GetPAStatus()->nServoPower != 0 ) {
-				if( pa::PPAStatus->GetPAStatus()->nServoPower != 0 && pa::PPAStatus->GetThreadState()->nIsConnectedPAController != 0 ) {
+				if( pa::PPAStatus->GetPAStatus()->nServoPower != 0 && 
+					pa::PPAStatus->GetThreadState()->hConnectStatus == pa::CONNECT_STATUS_CONNECTED) 
+				{
 					break;
 				}
 				Sleep( 100 );
-				if( ( GetTickCount() - dwTime ) > 70000 ) {
+				if( ( GetTickCount() - dwTime ) > 60000 ) {
 					// timeout
 					CMsgDlgThread::GetInstance()->Hide();
 					bIsErrorReset = FALSE;
@@ -3887,25 +3858,12 @@ void CEPncUIDlg2::updateButtonState()
 	// PA Controller와 연결 끊기면 모든 버튼 disable
 	// 그렇지 않으면, 현재 상태 표시  
 #ifdef _USE_PA_
-	// 2023.04.05
-// 	if( pa::PPAStatus->GetThreadState()->nIsConnectedPAController == 0 ) 
-// 	{
-// 		for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
-// 		{
-// 			pOperButtonsEx_[i]->SetEnable(FALSE);
-// 			pOperButtonsEx_[i]->SetBlink(btn_blk[i]);
-// 			pOperButtonsEx_[i]->SetSelect(btn_sel[i]);
-// 		}
-// 	}
-// 	else 
-// 	{
-		for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
-		{
-			pOperButtonsEx_[i]->SetEnable(btn_ena[i]);
-			pOperButtonsEx_[i]->SetBlink(btn_blk[i]);
-			pOperButtonsEx_[i]->SetSelect(btn_sel[i]);
-		}
-// 	}
+	for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
+	{
+		pOperButtonsEx_[i]->SetEnable(btn_ena[i]);
+		pOperButtonsEx_[i]->SetBlink(btn_blk[i]);
+		pOperButtonsEx_[i]->SetSelect(btn_sel[i]);
+	}
 #else 
 	for( int i = 0; i<OPER_BTN_NUM - (6-nNumManualButton_); i++ )
 	{
