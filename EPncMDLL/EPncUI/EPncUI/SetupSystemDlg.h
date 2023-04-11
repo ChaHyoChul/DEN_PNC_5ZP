@@ -15,6 +15,8 @@ class CSetupSystemDlg : public CDialogListPage
 	CFont		fntButton_;
 	CFont		fntStatic_;
 
+	CBrush		brhHideButton_;
+	CBrush		brhExitButtin_;
 	CBrush		brhBackButton_;
 	CBrush		brhStaticBg_;
 
@@ -63,4 +65,7 @@ public:
 	afx_msg void OnBnClickedButtonRunTimeInfo();
 	afx_msg void OnBnClickedButtonChangeIp();
 	afx_msg void OnBnClickedButtonAtcTest();
+	afx_msg void OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct);
+	afx_msg void OnBnClickedButtonHide();
+	afx_msg void OnBnClickedButtonExit();
 };

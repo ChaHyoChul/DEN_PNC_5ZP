@@ -78,6 +78,8 @@ BEGIN_MESSAGE_MAP(CEPncUIDlg2, CDialog)
 	ON_MESSAGE(WM_SPLASH_STEP, &CEPncUIDlg2::OnSplashStep)
 	ON_MESSAGE(WM_SETUP, &CEPncUIDlg2::OnSetup)
 	ON_WM_CLOSE()
+	ON_MESSAGE(WM_EPNCUI_HIDE, &CEPncUIDlg2::OnEPncUIHide)
+	ON_MESSAGE(WM_EPNCUI_EXIT, &CEPncUIDlg2::OnEPncUIExit)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -4803,3 +4805,15 @@ LRESULT CEPncUIDlg2::OnSetup(WPARAM wparam, LPARAM lparam)
 	return 0; 
 }
 
+LRESULT CEPncUIDlg2::OnEPncUIHide(WPARAM wparam, LPARAM lparam)
+{
+	ShowWindow(SW_MINIMIZE);
+	PSETUP_DLG->ShowWindow(SW_HIDE);
+	return 0;
+}
+
+LRESULT CEPncUIDlg2::OnEPncUIExit(WPARAM wparam, LPARAM lparam)
+{
+	CDialog::OnOK();
+	return 0;
+}

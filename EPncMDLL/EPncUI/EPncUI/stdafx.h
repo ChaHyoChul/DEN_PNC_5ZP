@@ -78,6 +78,9 @@
 #define WM_EPNCUI_QUIT		(WM_USER+121)
 #define WM_SPLASH_STEP		(WM_USER+122)
 
+#define WM_EPNCUI_HIDE		(WM_USER+123)
+#define WM_EPNCUI_EXIT		(WM_USER+124)
+
 #define SETUP_EXIT          (0)
 #define SETUP_BACK          (1)
 #define SETUP_TEACHING      (2)

@@ -178,6 +178,9 @@ BEGIN_MESSAGE_MAP(CSetupSystemDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_RUN_TIME_INFO, &CSetupSystemDlg::OnBnClickedButtonRunTimeInfo)
 	ON_BN_CLICKED(IDC_BUTTON_CHANGE_IP, &CSetupSystemDlg::OnBnClickedButtonChangeIp)
 	ON_BN_CLICKED(IDC_BUTTON_ATC_TEST, &CSetupSystemDlg::OnBnClickedButtonAtcTest)
+	ON_WM_DRAWITEM()
+	ON_BN_CLICKED(IDC_BUTTON_HIDE, &CSetupSystemDlg::OnBnClickedButtonHide)
+	ON_BN_CLICKED(IDC_BUTTON_EXIT, &CSetupSystemDlg::OnBnClickedButtonExit)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -197,6 +200,8 @@ BOOL CSetupSystemDlg::OnInitDialog()
 	CDialogListPage::OnInitDialog();
 
 	//////////////////////////////////////////////////////////////////////////
+	brhHideButton_.CreateSolidBrush(RGB(220, 150, 120));
+	brhExitButtin_.CreateSolidBrush(RGB(250, 64, 64));
 	brhBackButton_.CreateSolidBrush( pa::CLR_BUTTON_BACK );
 	brhStaticBg_.CreateSolidBrush( RGB(190, 190, 190) );
 
@@ -211,6 +216,8 @@ BOOL CSetupSystemDlg::OnInitDialog()
 		DEFAULT_QUALITY, 
 		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") ); //_T("MS Sans Serif") );
 
+	((CButton*)GetDlgItem(IDC_BUTTON_HIDE))->SetFont( &fntMenuButton_, TRUE );
+	((CButton*)GetDlgItem(IDC_BUTTON_EXIT))->SetFont( &fntMenuButton_, TRUE );
 	((CButton*)GetDlgItem(IDC_BUTTON_CLOSE))->SetFont( &fntMenuButton_, TRUE );
 
 	CRect recbutton;
@@ -261,8 +268,8 @@ BOOL CSetupSystemDlg::OnInitDialog()
 	// hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_ATC_TEST), this, &recbutton, &CUIrectSS);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_CHANGE_IP), this, &recbutton, &CUIrectSS);
 
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON1), this, &recbutton, &CUIrectSS);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON5), this, &recbutton, &CUIrectSS);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_HIDE), this, &recbutton, &CUIrectSS);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_EXIT), this, &recbutton, &CUIrectSS);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON7), this, &recbutton, &CUIrectSS);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON14), this, &recbutton, &CUIrectSS);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON15), this, &recbutton, &CUIrectSS);
@@ -287,6 +294,8 @@ BOOL CSetupSystemDlg::OnInitDialog()
 
 void CSetupSystemDlg::OnDestroy()
 {
+	brhHideButton_.DeleteObject();
+	brhExitButtin_.DeleteObject();
 	brhBackButton_.DeleteObject();
 	brhStaticBg_.DeleteObject();
 
@@ -352,8 +361,7 @@ HBRUSH CSetupSystemDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 		{
 		case IDC_BUTTON_CLOSE:
 			return (HBRUSH)brhBackButton_;
-			break;
-
+			
 		case IDC_STATIC_EPNCUI_VER:
 		case IDC_STATIC_PA_CONTROLLER_VER:
 		case IDC_STATIC_PA_CONTROLLER_DATE:
@@ -571,3 +579,85 @@ void CSetupSystemDlg::OnBnClickedButtonAtcTest()
 	CSetupSystemATCTestDlg dlg;
 	dlg.DoModal();
 }
+
+//////////////////////////////////////////////////////////////////////////
+//
+//////////////////////////////////////////////////////////////////////////
+
+void CSetupSystemDlg::OnBnClickedButtonHide()
+{
+	AfxGetMainWnd()->PostMessage(WM_EPNCUI_HIDE, (WPARAM)0, (LPARAM)0);
+}
+
+void CSetupSystemDlg::OnBnClickedButtonExit()
+{
+	// 사용자 확인 
+	CString strMsg;
+	strMsg.Format( _T("Do you want to exit program ?") );
+
+	// MsgDlg를 사용하면, 프로그램이 비정상 종료 한다 
+// 	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
+// 	CMsgDlg::EN_RET hRet = CMsgDlgThread::GetInstance()->Wait();
+// 	if( hRet == CMsgDlg::RET_CANCEL ) {
+// 		return ;
+// 	}
+// 	CMsgDlgThread::DeleteInstance();
+
+	int result = AfxMessageBox(strMsg, MB_YESNO | MB_ICONQUESTION);
+
+	if (result == IDNO)
+	{
+		return ;
+	}
+
+	AfxGetMainWnd()->PostMessage(WM_EPNCUI_EXIT, (WPARAM)0, (LPARAM)0);
+}
+
+void CSetupSystemDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct)
+{
+	UINT state;
+	CDC dc;
+	RECT rctBtn;
+	TCHAR buffer[MAX_PATH];					// To store the Caption of the button.
+	ZeroMemory(buffer,MAX_PATH );			// Intializing the buffer to zero
+
+	dc.Attach(lpDrawItemStruct->hDC);		// Get the Button DC to CDC
+	rctBtn = lpDrawItemStruct->rcItem;		// Store the Button rect to our local rect.
+	dc.Draw3dRect(&rctBtn,RGB(191, 191, 191),RGB(191, 191, 191));
+	rctBtn.left += 2;
+	rctBtn.top += 2;
+	rctBtn.right -= 2;
+	rctBtn.bottom -= 2;
+
+	switch (nIDCtl)
+	{
+	case IDC_BUTTON_HIDE:
+		dc.FillSolidRect(&rctBtn, RGB(250, 180, 120));
+		dc.SetBkColor(RGB(250, 180, 120));
+		break;
+		
+	case IDC_BUTTON_EXIT:
+		dc.FillSolidRect(&rctBtn, RGB(250, 32, 32));
+		dc.SetBkColor(RGB(250, 32, 32));
+		break;
+	}
+
+	int old = dc.SetBkMode(TRANSPARENT);
+	dc.SetTextColor(RGB(0, 0, 0));							//Setting the Text Color
+	dc.SetBkMode(old);
+
+	state = lpDrawItemStruct->itemState;
+
+	if (state & ODS_DISABLED)
+	{
+		dc.FillSolidRect(&rctBtn, pa::CLR_SETUP_MAIN);		//Setting the Text Background color
+		dc.SetBkColor(pa::CLR_SETUP_MAIN);					//Setting the Text Background color
+		dc.SetTextColor(RGB(131, 131, 131));				//Setting the Text Color
+	}
+
+	::GetWindowText(lpDrawItemStruct->hwndItem,buffer,MAX_PATH); //Get the Caption of Button Window 
+	dc.DrawText(buffer,&rctBtn,DT_CENTER|DT_VCENTER|DT_SINGLELINE);//Redraw the  Caption of Button Window 
+
+	dc.Detach(); 
+}
+

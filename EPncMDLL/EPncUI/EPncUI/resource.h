@@ -745,6 +745,8 @@
 #define IDC_BUTTON_SU_CLOSE             1494
 #define IDC_BUTTON_PREVIOUS             1495
 #define IDC_BUTTON_NEXT                 1496
+#define IDC_BUTTON_HIDE                 1497
+#define IDC_BUTTON_EXIT                 1498
 
 // Next default values for new objects
 // 
@@ -752,7 +754,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        188
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1497
+#define _APS_NEXT_CONTROL_VALUE         1499
 #define _APS_NEXT_SYMED_VALUE           109
 #endif
 #endif
