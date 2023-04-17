@@ -8,11 +8,16 @@
 //////////////////////////////////////////////////////////////////////////
 
 CSplashDlgThread* CSplashDlgThread::PSPLASH_DLG_THREAD = NULL;
+CRITICAL_SECTION CSplashDlgThread::hCS;
+
 
 CSplashDlgThread* CSplashDlgThread::GetInstance()
 {
 	if (PSPLASH_DLG_THREAD == NULL)
 	{
+		InitializeCriticalSection(&hCS);
+		EnterCriticalSection(&hCS);
+
 		PSPLASH_DLG_THREAD = new CSplashDlgThread();
 		PSPLASH_DLG_THREAD->CreateThread();
 	}
@@ -28,6 +33,8 @@ void CSplashDlgThread::DeleteInstance()
 		PSPLASH_DLG_THREAD->ExitInstance();
 		delete PSPLASH_DLG_THREAD;
 		PSPLASH_DLG_THREAD = NULL;
+
+		DeleteCriticalSection(&hCS);
 	}
 }
 
@@ -51,6 +58,8 @@ BOOL CSplashDlgThread::InitInstance()
 	pDlg_->UpdateWindow();
 	pDlg_->ShowWindow(SW_HIDE);
 
+	LeaveCriticalSection(&hCS);
+
 	return TRUE;
 }
 
@@ -58,9 +67,11 @@ int CSplashDlgThread::ExitInstance()
 {
 	if (pDlg_)
 	{
+		EnterCriticalSection(&hCS);
 		pDlg_->DestroyWindow();
 		delete pDlg_;
 		pDlg_ = NULL;
+		LeaveCriticalSection(&hCS);
 	}
 
 	return CWinThread::ExitInstance();
@@ -76,8 +87,10 @@ void CSplashDlgThread::Show()
 {
 	if (pDlg_)
 	{
+		EnterCriticalSection(&hCS);
 		pDlg_->ShowWindow(SW_SHOW);
 		pDlg_->SetTimer(1, 1, NULL);
+		LeaveCriticalSection(&hCS);
 	}
 }
 
@@ -85,8 +98,10 @@ void CSplashDlgThread::Hide()
 {
 	if (pDlg_)
 	{
+		EnterCriticalSection(&hCS);
 		pDlg_->KillTimer(1);
 		pDlg_->ShowWindow(SW_HIDE);
+		LeaveCriticalSection(&hCS);
 	}
 }
 

@@ -69,17 +69,12 @@ void CSetupMultiOriginDlg::StartPageWork()
 	//
 	reflash_max_min_data();
 
-// 	bIsModify_ = FALSE;
-//	bIsModifyAutoTeach_ = FALSE;
-
 	SetTimer( 1, 500, NULL );
 	SetTimer( 2, 100, NULL );
 }
 
 void CSetupMultiOriginDlg::StopPageWork()
 {
-// 	bIsModify_ = FALSE;
-// 	bIsModifyAutoTeach_ = FALSE;
 	bIsModify_ = TRUE;
 	bIsModifyAutoTeach_ = TRUE;
 
@@ -156,8 +151,6 @@ void CSetupMultiOriginDlg::PreInitDialog()
 BOOL CSetupMultiOriginDlg::OnInitDialog()
 {
 	CDialogListPage::OnInitDialog();
-
-// 	bIsModify_ = FALSE;
 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -254,10 +247,6 @@ BOOL CSetupMultiOriginDlg::OnInitDialog()
 	((CStatic*)GetDlgItem(IDC_STATIC_HOLDER_SELECT_TITLE))->SetFont(&fntButton_, FALSE);
 	((CStatic*)GetDlgItem(IDC_STATIC_HOLDER_SELECT_VAL))->SetFont(&fntHolderList_, FALSE);
 
-
-// 	lbHolderList_.AddString(_T("Holder 1"));
-// 	lbHolderList_.AddString(_T("Holder 2"));
-// 	lbHolderList_.AddString(_T("Holder 3"));
 	lbHolderList_.SetFont(&fntHolderList_, FALSE);
 
 	//////////////////////////////////////////////////////////////////////////
@@ -412,34 +401,6 @@ void CSetupMultiOriginDlg::OnBnClickedButtonClose()
 
 	pDlgMap_->HideAll();
 
-	if( bIsModify_ == TRUE ) {
-		// 데이터 저장 확인 
-		// 		strMsg.Format( _T("Data is modified. Do you want to save ?") );
-		// 		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, strMsg );
-		// 		CMsgDlg::EN_RET hRet = CMsgDlgThread::GetInstance()->Wait();
-		// 
-		// 		if( hRet == TRUE ) {
-		// 			strMsg.Format( _T("Wait for save data...") );
-		// 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, strMsg );
-		// 
-		// 			// 데이터 저장 
-		// 			pmac::SMultiOriginData *p = pmac::PState->GetMultiOriginData();
-		// 			memcpy((void*)(p), (void*)&(hTempMultiOriginData_), sizeof(pmac::SMultiOriginData) );
-		// 			pmac::PState->GetMultiOriginData()->Save( INI_MULTI_ORIGIN_CONFIG_PATH );
-		// 
-		// 			CMsgDlgThread::GetInstance()->Hide();
-		// 		} 
-
-		// 데이터 다운로드 확인 
-// 		strMsg.Format( _T("data is modified. but did not downloaded !\r\ndo you want to close page ?") );
-// 		CMsgDlg::EN_RET hRet;
-// 		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
-// 		hRet = CMsgDlgThread::GetInstance()->Wait();
-// 		if( hRet != CMsgDlg::RET_OK ) {
-// 			return;
-// 		}
-	}
-
 	//////////////////////////////////////////////////////////////////////////
 	ASSERT( pParentWnd_ );
 	pParentWnd_->PostMessage( WM_SETUP, (WPARAM)SETUP_BACK, (LPARAM)0 );
@@ -505,10 +466,12 @@ LRESULT CSetupMultiOriginDlg::OnNotifyPointDataListBox(WPARAM wparam, LPARAM lpa
 		double fVal = hcutil::ToDouble( (wchar_t*)(LPCTSTR)dlg.GetNumber(), FALSE );
 		double fMin = pa::PPAStatus->GetMultiOriginData()->fOffset_Min_;
 		double fMax = pa::PPAStatus->GetMultiOriginData()->fOffset_Max_;
-		if( fVal >= fMin && fVal <= fMax ) {
+		if( fVal >= fMin && fVal <= fMax ) 
+		{
 			hTempMultiOriginData_.hMultiOrigin[nGCodeIndex].fOffset[nGCodeSel][nGCodeSubitem] = fVal;		
-// 			bIsModify_ = TRUE;
-		} else {
+		}
+		else 
+		{
 			CString strMsg;
 			strMsg.Format( _T("Offset data is available [%.3f ~ %.3f]"), fMin, fMax );
 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
@@ -729,58 +692,13 @@ void CSetupMultiOriginDlg::update_atc_door_state()
 // 데이터를 업로드 하고, temp 변수에 복사 한다 
 void CSetupMultiOriginDlg::upload_to_pc()
 {
-// 	CString strMsg;
-// 	DWORD	dwTime = 0;
-// 
-// #ifdef _HAS_MACHINE_
-// 
-// 	//////////////////////////////////////////////////////////////////////////
-// 	// log
-// 	writeLog( _T("upload multi-origin data button click") );
-// 	//////////////////////////////////////////////////////////////////////////
-// 
-// 	strMsg.Format( _T("wait for upload multi-origin offset data") );
-// 	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
-// 
-// 	// Coordinate Offset 
-// 	pa::PPAStatus->SetIpcCommandComplete( FALSE );
-// 	PPNC_IPC_CLIENT->UploadMultiOriginData();
-// 	Sleep( 500 );
-// 	dwTime = GetTickCount();
-// 	while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) { 
-// 		if( ( GetTickCount() - dwTime ) > 10000 ) {
-// 			// 에러 
-// 			// CMsgDlgThread::GetInstance()->Hide();	
-// 			strMsg.Format( _T("Failed  to upload multi-origin data") );
-// 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-// 			CMsgDlgThread::GetInstance()->Wait();
-// 			return ;
-// 		}
-// 		Sleep( 100 );
-// 	}
-// 
-// 	CMsgDlgThread::GetInstance()->Hide();
-// 
-// 	memcpy((void*)&hTempMultiOriginData_, (void*)(pa::PPAStatus->GetMultiOriginData()), sizeof(pa::SMultiOriginData));
-// 
-// #endif
-// 
-// 	bIsModify_ = FALSE;
-
 }
 
 //////////////////////////////////////////////////////////////////////////
 // 데이터를 제어기에 저장하지 않는다 
-
 void CSetupMultiOriginDlg::OnBnClickedButtonDownloadToCtrl()
 {
-
 }
-
-//void CSetupMultiOriginDlg::OnBnClickedButtonUploadToPc()
-//{
-//
-//}
 
 void CSetupMultiOriginDlg::save_control()
 {
@@ -809,18 +727,11 @@ void CSetupMultiOriginDlg::OnBnClickedButtonSav()
 			strMsg.Format( _T("Wait for save data...") );
 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_INFO, strMsg );
 
-			// 		pmac::SMultiOriginData *p = pmac::PState->GetMultiOriginData();
-			// 		memcpy((void*)(p), (void*)&(hTempMultiOriginData_), sizeof(pmac::SMultiOriginData) );
-			// 		pmac::PState->GetMultiOriginData()->Save( INI_MULTI_ORIGIN_CONFIG_PATH );
-
 			// 파일에 저장 
-			int holder_number = pa::PPAStatus->GetMultiOriginHolderInfo()->GetSelectedHolderNumber();
-			hTempMultiOriginData_.Save( INI_MULTI_ORIGIN_CONFIG_PATH, holder_number );
-// 			bIsModify_ = FALSE;
-
-			// 원본 데이터 저장 
 			pa::SMultiOriginData* p = pa::PPAStatus->GetMultiOriginData();
 			memcpy((void*)p, (void*)&hTempMultiOriginData_, sizeof(pa::SMultiOriginData) );
+			pa::PPAStatus->GetMultiOriginHolderInfo()->SaveSelectedHolderData();
+			// 원본 데이터 저장 
 
 			CMsgDlgThread::GetInstance()->Hide();
 
@@ -860,8 +771,6 @@ void CSetupMultiOriginDlg::OnBnClickedButtonSav()
 				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
 				CMsgDlgThread::GetInstance()->Wait();
 			}
-
-// 			bIsModifyAutoTeach_ = FALSE;
 		}
 	}
 	else 
@@ -898,21 +807,20 @@ void CSetupMultiOriginDlg::OnBnClickedButtonLoad()
 			pa::SMultiOriginData hT;
 			CString strErrMsg;
 
-			int holder_number = pa::PPAStatus->GetMultiOriginHolderInfo()->GetSelectedHolderNumber();
-			if( hT.Load( INI_MULTI_ORIGIN_CONFIG_PATH, strErrMsg, TRUE, holder_number ) == FALSE )
+			if (pa::PPAStatus->GetMultiOriginHolderInfo()->LoadSelectedHolderData(strErrMsg, FALSE))
 			{
-				// 데이터를 읽다 에러가 났을 경우
-				// 원래 데이터로 되돌리고 
-				pa::SMultiOriginData *p = pa::PPAStatus->GetMultiOriginData();
-				memcpy((void*)&hTempMultiOriginData_, (void*)p, sizeof(pa::SMultiOriginData) );
-				// 에러 메시지 박스를 띄운다  
+				// 데이터를 읽다 에러가 난 경우, 원래 데이터로 돌린다 
+				pa::SMultiOriginData* p = pa::PPAStatus->GetMultiOriginData();
+				memcpy((void*)&hTempMultiOriginData_, (void*)p, sizeof(pa::SMultiOriginData));
+				// 에러 메시지 박스를 띄우다 
 				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strErrMsg );
-				CMsgDlgThread::GetInstance()->Wait();
+				CMsgDlgThread::GetInstance()->Wait();	
 			}
 			else 
 			{
-				// 데이터를 읽었을 경우, 읽어온 데이터로 갱신한다 
-				memcpy((void*)&hTempMultiOriginData_, (const void*)&hT, sizeof(pa::SMultiOriginData) );
+				// 데이터를 읽었을 경우, 읽으 데이터로 갱신한다 
+				pa::SMultiOriginData* p = pa::PPAStatus->GetMultiOriginData();
+				memcpy((void*)&hTempMultiOriginData_, (void*)p, sizeof(pa::SMultiOriginData));
 			}
 
 			reflash_listbox();
@@ -923,8 +831,6 @@ void CSetupMultiOriginDlg::OnBnClickedButtonLoad()
 		pDataListBox_->Invalidate( TRUE );
 
 		reflash_max_min_data();
-
-// 		bIsModify_ = TRUE;
 	}
 	else 
 	{
@@ -953,9 +859,7 @@ void CSetupMultiOriginDlg::OnBnClickedButtonLoad()
 			{
 				CMsgDlgThread::GetInstance()->Hide();
 				((CSetupMultiOriginAutoTeachDlg*)(pDlgMap_->GetDialog(_T("AUTO_TEACH"))))->Copy_to_Temp();
-// 				bIsModifyAutoTeach_ = TRUE;
-			}
-			
+			}			
 		}
 	}
 }
@@ -1006,7 +910,6 @@ LRESULT CSetupMultiOriginDlg::OnWindowMove(WPARAM wparam, LPARAM lparam)
 	((CSetupMultiOriginAutoTeachDlg*)pDlgMap_->GetDialog( _T("AUTO_TEACH") ))->PostMessage(WM_NOTIFY_WINDOW_MOVE, (WPARAM)0, (LPARAM)lparam );
 	
 	return 0;
-
 }
 
 void CSetupMultiOriginDlg::OnStnClickedStaticTable2()

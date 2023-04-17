@@ -28,6 +28,7 @@ BOOL CLog::Initialize( int nKeepingDays )
 	if( nKeepingDays > 0 ) {
 		delete_old_file( nKeepingDays, _T("log"), LOG_PATH );
 		delete_old_file( nKeepingDays, _T("err"), ERROR_LOG_PATH );
+		delete_old_file( 7, _T("dmp"), _T("C:\\PNC"));
 	}
 
 	return TRUE;

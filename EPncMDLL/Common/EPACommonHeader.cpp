@@ -321,9 +321,20 @@ COLORREF CLR_SETUP_AUTO_CALIBRATION	= RGB(255, 153, 120);
 
 SMultiOriginHolderInfo::SMultiOriginHolderInfo()
 {
-	nNumOfHolfer = 0;
+	nNumOfHolder = 0;
 	for (int i = 0; i<50; i++) { nHolderNumber[i] = 0; }
 	nSelectedIndex = -1;
+	pRefMOD_ = NULL;
+}
+
+void SMultiOriginHolderInfo::SetRefMultiOriginData(SMultiOriginData* pMOD)
+{
+	pRefMOD_ = pMOD;
+}
+
+SMultiOriginData* SMultiOriginHolderInfo::GetRefMultiOriginData()
+{
+	return pRefMOD_;
 }
 
 BOOL SMultiOriginHolderInfo::Load(TCHAR* pFilepath, CString& strErrMsg)
@@ -331,27 +342,40 @@ BOOL SMultiOriginHolderInfo::Load(TCHAR* pFilepath, CString& strErrMsg)
 	CCEIniFile iniFile;
 	CString strKeyname, strValuename;
 	int		iTemp;
+	TCHAR	szTemp[64];
+	DWORD	dw;
 
 	strErrMsg.Format(_T(""));
 
 	if (hcutil::IsExistFile(pFilepath) == FALSE) 
 	{
-		nNumOfHolfer = 0;
-		for (int i = 0; i<50; i++) {nHolderNumber[i] = 0;}
+		nNumOfHolder = 0;
+		for (int i = 0; i<20; i++) 
+		{
+			nHolderNumber[i] = 0;
+			memset((void*)szHolderFileName[i], 0, sizeof(TCHAR)*64);
+		}
 		nSelectedIndex = -1;
 		return TRUE;
 	}
 
 	iniFile.Open(pFilepath);
 	strKeyname.Format(_T("Holder"));
-	iniFile.GetValue(strKeyname, _T("Num"), (int*)&iTemp); nNumOfHolfer = iTemp;
+	iniFile.GetValue(strKeyname, _T("Num"), (int*)&iTemp); nNumOfHolder = iTemp;
 	iniFile.GetValue(strKeyname, _T("SelectedIndex"), (int*)&iTemp); nSelectedIndex = iTemp;
 
-	for (int i = 0; i<nNumOfHolfer; i++)
+	for (int i = 0; i<nNumOfHolder; i++)
 	{
-		strValuename.Format(_T("HolderID%d"), i);
+		strKeyname.Format(_T("Holder%d"), i);
+		
+		strValuename.Format(_T("ID"));
 		iniFile.GetValue(strKeyname, strValuename, (int*)&iTemp); 
 		nHolderNumber[i] = iTemp;
+
+		strValuename.Format(_T("Filename"));
+		memset((void*)szTemp, 0, sizeof(TCHAR)*64);
+		iniFile.GetValue(strKeyname, strValuename, (LPTSTR)szTemp, 63);
+		memcpy((void*)szHolderFileName[i], (const void*)szTemp, sizeof(TCHAR)*63);
 	}
 
 	iniFile.Close();
@@ -361,7 +385,7 @@ BOOL SMultiOriginHolderInfo::Load(TCHAR* pFilepath, CString& strErrMsg)
 
 int SMultiOriginHolderInfo::HolderIndex(int holder_number)
 {
-	for (int i = 0; i<nNumOfHolfer; i++)
+	for (int i = 0; i<nNumOfHolder; i++)
 	{
 		if (nHolderNumber[i] == holder_number)
 		{
@@ -373,14 +397,14 @@ int SMultiOriginHolderInfo::HolderIndex(int holder_number)
 
 int SMultiOriginHolderInfo::HolderNumber(int holder_index)
 {
-	if (holder_index < 0 || holder_index > nNumOfHolfer)
+	if (holder_index < 0 || holder_index > nNumOfHolder)
 		return -1;
 	return nHolderNumber[holder_index];
 }
 
 int SMultiOriginHolderInfo::GetNumOfHolder()
 {
-	return nNumOfHolfer;
+	return nNumOfHolder;
 }
 
 int SMultiOriginHolderInfo::GetSelectedIndex()
@@ -394,12 +418,18 @@ int SMultiOriginHolderInfo::GetSelectedHolderNumber()
 	return nHolderNumber[nSelectedIndex];
 }
 
+TCHAR* SMultiOriginHolderInfo::GetSelectedHolderFileName()
+{
+	if (nSelectedIndex < 0) return NULL;
+	return szHolderFileName[nSelectedIndex];
+}
+
 BOOL SMultiOriginHolderInfo::SetSelectIndex(int nIndex)
 {
 	if (hcutil::IsExistFile(INI_MULTI_ORIGIN_HOLDERINFO_PATH) == FALSE) 
 		return FALSE;
 
-	if (nIndex < 0 || nIndex > nNumOfHolfer)
+	if (nIndex < 0 || nIndex > nNumOfHolder)
 		return FALSE;
 
 	nSelectedIndex = nIndex; 
@@ -432,9 +462,32 @@ BOOL SMultiOriginHolderInfo::SetSelectHolderNumber(int holder_number)
 	return TRUE;
 }
 
+// 선택된 Holder의 정보를 파일에서 읽어 저장한다 
+BOOL SMultiOriginHolderInfo::LoadSelectedHolderData(CString& strErrMsg, BOOL bCheckError)
+{
+	CString strFileapth; 
+
+	if (pRefMOD_ == NULL) return FALSE; 
+
+	strFileapth.Format(_T("C:\\PNC\\Data\\Epnc\\Config\\%s"), szHolderFileName[nSelectedIndex]);
+
+	return pRefMOD_->load((TCHAR*)(LPCTSTR)strFileapth, strErrMsg, bCheckError, 0);
+}
+
+void SMultiOriginHolderInfo::SaveSelectedHolderData()
+{
+	CString strFilepath; 
+
+	if (pRefMOD_ == NULL) return ; 
+
+	strFilepath.Format(_T("C:\\PNC\\Data\\Epnc\\Config\\%s"), szHolderFileName[nSelectedIndex]);
+
+	pRefMOD_->save((TCHAR*)(LPCTSTR)strFilepath, 0);
+}
+
 //////////////////////////////////////////////////////////////////////////
 
-BOOL SMultiOriginData::Load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckError, int holder_number )
+BOOL SMultiOriginData::load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckError, int holder_number )
 {
 	CCEIniFile	hIniFile;
 	CString		strKeyName, strValueName;
@@ -553,7 +606,7 @@ void SMultiOriginData::load_gcode_offset( CCEIniFile* pIniFile, int index, int g
 	}
 }
 
-void SMultiOriginData::Save( TCHAR* pFilePath, int holder_number )
+void SMultiOriginData::save( TCHAR* pFilePath, int holder_number )
 {
 	CCEIniFile	hIniFile;
 	CString		strKeyName, strValueName;
@@ -1231,7 +1284,8 @@ void DELETE_OLD_FILE( int nKeepingDays, TCHAR* extension, TCHAR* path )
 			{
 				TCHAR szTemp[512];
 				memset((void*)szTemp, 0, sizeof(TCHAR)*512);
-				_stprintf( szTemp, _T("%s\\%s"), LOG_PATH, hWFD.cFileName );
+				//_stprintf( szTemp, _T("%s\\%s"), LOG_PATH, hWFD.cFileName );
+				_stprintf( szTemp, _T("%s\\%s"), path, hWFD.cFileName );
 
 				::DeleteFile( szTemp );
 			}

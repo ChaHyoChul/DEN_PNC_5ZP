@@ -22,7 +22,9 @@ public:
 	CSplashDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.
 	virtual ~CSplashDlg();
 
-	void SetPncUIDlg(CWnd* p) { pPncUIDlg_ = p; }
+	void SetPncUIDlg(CWnd* p) {
+		pPncUIDlg_ = p; 
+	}
 
 
 // 대화 상자 데이터입니다.

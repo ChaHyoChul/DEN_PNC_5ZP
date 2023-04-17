@@ -73,8 +73,11 @@ BOOL pa::CPAStatus::Initialize( CString& strErrMsg )
 		strErrMsg.Format( _T("create shared memory error for pa::SMultiOriginData object") );
 		return FALSE;
 	}
-	int holderNumber = pMultiOriginHolderInfo_->GetSelectedHolderNumber();
-	pMultiOriginData_->Load(INI_MULTI_ORIGIN_CONFIG_PATH, strErrMsg, FALSE, holderNumber);
+// 	int holderNumber = pMultiOriginHolderInfo_->GetSelectedHolderNumber();
+// 	pMultiOriginData_->Load(INI_MULTI_ORIGIN_CONFIG_PATH, strErrMsg, FALSE, holderNumber);
+	//
+	pMultiOriginHolderInfo_->SetRefMultiOriginData(pMultiOriginData_);
+	pMultiOriginHolderInfo_->LoadSelectedHolderData(strErrMsg, FALSE);
 
 	//////////////////////////////////////////////////////////////////////////
 	// 2. Auto Cal. CoordinateOffsetParam
@@ -226,7 +229,7 @@ BOOL pa::CPAStatus::ReloadMultiOriginDataWithHolderIndex(int holderIndex, CStrin
 		return FALSE;
 	}
 
-	return pMultiOriginData_->Load(INI_MULTI_ORIGIN_CONFIG_PATH, strErrMsg, FALSE, holderNumber);
+	return pMultiOriginHolderInfo_->LoadSelectedHolderData(strErrMsg, FALSE);
 }
 
 // HolderNumber 번호를 사용해서 MultiOrigin 데이터를 Reload 한다

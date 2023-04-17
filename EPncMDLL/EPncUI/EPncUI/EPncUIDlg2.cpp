@@ -355,8 +355,12 @@ BOOL CEPncUIDlg2::OnInitDialog()
 {
 	CDialog::OnInitDialog();
 
-	CSplashDlgThread::GetInstance()->GetDlg()->SetPncUIDlg((CWnd*)this);
+	EnterCriticalSection(&CSplashDlgThread::hCS);
+//	CSplashDlgThread::GetInstance()->GetDlg()->SetPncUIDlg((CWnd*)this);
+	CSplashDlg* p = CSplashDlgThread::GetInstance()->GetDlg();
+	p->SetPncUIDlg((CWnd*)this);
 	CSplashDlgThread::GetInstance()->Show();
+	LeaveCriticalSection(&CSplashDlgThread::hCS);
 
 	//////////////////////////////////////////////////////////////////////////
 	// 따로 동기화 하지 않아도, 아래 함수가 끝나야 리턴된다 
@@ -1764,7 +1768,7 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 			if( PERROR_DLG ) {
 				PERROR_DLG->RESET_SHOW_ERROR_DLG();
 			}
-			pa::PPAStatus->GetThreadState()->bHideErrorMsgDialog_ == FALSE;
+			pa::PPAStatus->GetThreadState()->bHideErrorMsgDialog_ = FALSE;
 		}
 		// show setup-tool dialog
 		if (pa::PPAStatus->GetThreadState()->bShowSetupToolDlg_ == TRUE)

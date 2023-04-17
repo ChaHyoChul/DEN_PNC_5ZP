@@ -117,7 +117,6 @@ BOOL CSetupSystemMultiOriginDlg::OnInitDialog()
 		CString strItem;
 		for( int j = 0; j<num_sub_coord; j++ )
 		{
-//			TCHAR *pReverseXY = pmac::PState->GetMultiOriginData()->hMultiOrigin[i].bReverseXY[j] == TRUE ? _T("-") : _T("");
 			TCHAR *pReverseXY = pa::PPAStatus->GetMultiOriginData()->hMultiOrigin[i].bReverseXY[j] == TRUE ? _T("-") : _T("");
 
 			strItem.Format( _T("G%d.%d %s"), gcode_no, j+1, pReverseXY );
@@ -181,7 +180,8 @@ void CSetupSystemMultiOriginDlg::OnBnClickedButtonClose()
 			int holder_number = pa::PPAStatus->GetMultiOriginHolderInfo()->GetSelectedHolderNumber();
 			pa::SMultiOriginData *p = pa::PPAStatus->GetMultiOriginData();
 			memcpy((void*)(p), (void*)&(hTempMultiOriginData_), sizeof(pa::SMultiOriginData) );
-			pa::PPAStatus->GetMultiOriginData()->Save( INI_MULTI_ORIGIN_CONFIG_PATH, holder_number );
+			//pa::PPAStatus->GetMultiOriginData()->Save( INI_MULTI_ORIGIN_CONFIG_PATH, holder_number );
+			pa::PPAStatus->GetMultiOriginHolderInfo()->SaveSelectedHolderData();
 
 			CMsgDlgThread::GetInstance()->Hide();
 		} 
@@ -211,7 +211,8 @@ void CSetupSystemMultiOriginDlg::OnBnClickedButtonSave()
 		int holder_number = pa::PPAStatus->GetMultiOriginHolderInfo()->GetSelectedHolderNumber();
 		pa::SMultiOriginData *p = pa::PPAStatus->GetMultiOriginData();
 		memcpy((void*)(p), (void*)&(hTempMultiOriginData_), sizeof(pa::SMultiOriginData) );
-		pa::PPAStatus->GetMultiOriginData()->Save( INI_MULTI_ORIGIN_CONFIG_PATH, holder_number);
+		//pa::PPAStatus->GetMultiOriginData()->Save( INI_MULTI_ORIGIN_CONFIG_PATH, holder_number);
+		pa::PPAStatus->GetMultiOriginHolderInfo()->SaveSelectedHolderData();
 
 		CMsgDlgThread::GetInstance()->Hide();
 
@@ -231,7 +232,6 @@ LRESULT CSetupSystemMultiOriginDlg::OnNotifyPointDataListBox(WPARAM wparam, LPAR
 	int		nCurSel = LOWORD( lparam );			// low word
 	int		nCurSelItem = HIWORD( lparam );		// high word
 
-//	if( pa::USER_MODE < pa::USER_MODE_RND )
 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_RND )
 	{
 		return 0;

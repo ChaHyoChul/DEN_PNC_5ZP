@@ -31,6 +31,7 @@ protected:
 private:
 	static CSplashDlgThread* PSPLASH_DLG_THREAD;
 public:
+	static CRITICAL_SECTION hCS;
 	static CSplashDlgThread* GetInstance();
 	static void DeleteInstance();
 };

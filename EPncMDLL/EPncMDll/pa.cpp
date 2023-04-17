@@ -144,7 +144,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	CString strReplaceNCCodeConfigFilePath;
 	CString strCheckNcCodeConfigFilePath;
 	BOOL	bRet;
-	char	sztemp[128];
+// 	char	sztemp[128];
 
 // #ifdef _DEBUG
 // 	Sleep( 5*1000 );	// 제어기 부팅까지 1초간 대기 
@@ -190,10 +190,9 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		hcsock::ISocket::EN_CONNECT_STATE conn_status = PPAAsyncComm[0]->GetConnectState();
 
 		//////////////////////////////////////////////////////////////////////////
-		// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
-		if( (GetTickCount() - dwTime) > 3*60*1000 )
+		// Timeout Checking : 10분 안에 연결되지 않으면, 에러 처리 한다 
+		if( (GetTickCount() - dwTime) > 10*60*1000 )
 		{
-		//	AfxMessageBox( _T("not 1") );
 			ShowConnectFailDialog( 1 );
 			return FALSE;
 		}
@@ -206,25 +205,19 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		}
 		else if( conn_status == hcsock::ISocket::PENDING_CONNECT ) 
 		{
-			// 다시 연결 시도 
-		//	PPAAsyncComm[0]->Connect( pIpAddr, nPortNo1 );
-			// 5초 대기 
-			Sleep( 1000 );;	
+			;
 		}
 		else if( conn_status == hcsock::ISocket::NOT_CONNECT ) 
 		{
 			PPAAsyncComm[0]->Close();
-			// 5초 대기 
-			Sleep( 5000 );	
-
+			Sleep( 2000 );	
+			// 다시 연결 시도 
 			delete PPAAsyncComm[0];
 			PPAAsyncComm[0] = new CPAAsyncComm( 2048 );
-			
-			// 다시 연결 시도 
 			PPAAsyncComm[0]->Connect( pIpAddr, nPortNo1 );
-			// 5초 대기 
-			Sleep( 1000 );	
 		}
+		//
+		Sleep( 1000 );	
 	}
 
 	dwTime = GetTickCount();
@@ -238,7 +231,6 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
 		if( (GetTickCount() - dwTime) > 60*1000 )
 		{
-		//	AfxMessageBox( _T("not 2") );
 			ShowConnectFailDialog( 2 );
 			return FALSE;
 
@@ -252,15 +244,20 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		}
 		else if( conn_status == hcsock::ISocket::PENDING_CONNECT ) 
 		{
-			PPAAsyncComm[1]->Connect( pIpAddr, nPortNo2 );
+			;
 		}
 		else if( conn_status == hcsock::ISocket::NOT_CONNECT ) 
 		{
+			PPAAsyncComm[1]->Close();
+			Sleep(2000);
+
 			// 다시 연결 시도 
+			delete PPAAsyncComm[1];
+			PPAAsyncComm[1] = new CPAAsyncComm(2048);
 			PPAAsyncComm[1]->Connect( pIpAddr, nPortNo2 );
 		}
 
-		// 5초 대기 
+		// 
 		Sleep( 1000 );	
 	}
 #endif
