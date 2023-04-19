@@ -1385,6 +1385,21 @@ void CSetupTeachingDlg::update_atc_door_state()
 	// atc door 
 	static int PREV_ATCDOOR_OPEN= -1;
 	static int PREV_NAME_ATC_DOOR = -1;
+	BOOL isMotorStop	= pa::PPAStatus->GetPAStatus()->nRunStatus == 0 ? TRUE : FALSE; //theApp.MotionDone( TRUE ); //theApp.IsMotorStop();
+	BOOL isStopMode		= (BOOL)( pa::PPAStatus->GetRunMode() == pa::RUNMODE_STOP && isMotorStop );
+	BOOL isIpcComplete	= TRUE; // (BOOL)( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == TRUE ); => 조건의 의미 없음 
+	BOOL isSpindleRun	= (BOOL)( pa::PPAStatus->GetPAStatus()->nSpindleRun != 0 );
+	int curr_atcdoor_open; 
+
+	curr_atcdoor_open = (BOOL)( isStopMode && isIpcComplete && !isSpindleRun ? 1 : 0 );
+	curr_atcdoor_open = ( pa::MODEL_INFO.IsUsingATCDoor() == 0 ) ? 0 : curr_atcdoor_open; 
+
+	if (PREV_ATCDOOR_OPEN != curr_atcdoor_open)
+	{
+		PREV_ATCDOOR_OPEN = curr_atcdoor_open; 
+		((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->EnableWindow(PREV_ATCDOOR_OPEN);
+	}
+
 	if( PREV_ATCDOOR_OPEN != 0 )
 	{
 		int curr_name_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_];
