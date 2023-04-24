@@ -79,3 +79,5 @@
 #include "RemoteServer.h"
 
 #include "ExtComm.h"
+
+#pragma comment (lib, "Iphlpapi.lib")

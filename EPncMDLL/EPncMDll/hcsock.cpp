@@ -968,6 +968,120 @@ int GET_IP_ADDRESS( CString strIpAddress[], int nSize )
 			break; 
 	} 
 
+//////////////////////////////////////////////////////////////////////////
+
+// 	IP_ADAPTER_INFO  *pAdapterInfo;
+// 	ULONG            ulOutBufLen;
+// 	DWORD            dwRetVal;
+// 
+// 	pAdapterInfo = (IP_ADAPTER_INFO *) malloc( sizeof(IP_ADAPTER_INFO) );
+// 	ulOutBufLen = sizeof(IP_ADAPTER_INFO);
+// 
+// 	if (GetAdaptersInfo( pAdapterInfo, &ulOutBufLen) != ERROR_SUCCESS) {
+// 		free (pAdapterInfo);
+// 		pAdapterInfo = (IP_ADAPTER_INFO *) malloc ( ulOutBufLen );
+// 	}
+// 
+// 	if ((dwRetVal = GetAdaptersInfo( pAdapterInfo, &ulOutBufLen)) != ERROR_SUCCESS) {
+// 		printf("GetAdaptersInfo call failed with %d\n", dwRetVal);
+// 	}
+// 
+// 	PIP_ADAPTER_INFO pAdapter = pAdapterInfo;
+// 	while (pAdapter) {
+// 		TRACE(("Adapter Name: %s\n"), pAdapter->AdapterName);
+// 		TRACE(("Adapter Desc: %s\n"), pAdapter->Description);
+// 		TRACE(("\tAdapter Addr: \t"));
+// 		for (UINT i = 0; i < pAdapter->AddressLength; i++) {
+// 			if (i == (pAdapter->AddressLength - 1))
+// 				TRACE(("%.2X\n"),(int)pAdapter->Address[i]);
+// 			else
+// 				TRACE(("%.2X-"),(int)pAdapter->Address[i]);
+// 		}
+// 		TRACE(("IP Address: %s\n"), pAdapter->IpAddressList.IpAddress.String);
+// 		TRACE(("IP Mask: %s\n"), pAdapter->IpAddressList.IpMask.String);
+// 		TRACE(("\tGateway: \t%s\n"), pAdapter->GatewayList.IpAddress.String);
+// 		TRACE(("\t***\n"));
+// 		if (pAdapter->DhcpEnabled) {
+// 			TRACE(("\tDHCP Enabled: Yes\n"));
+// 			TRACE(("\t\tDHCP Server: \t%s\n"), pAdapter->DhcpServer.IpAddress.String);
+// 		}
+// 		else
+// 			TRACE("\tDHCP Enabled: No\n");
+// 
+// 		pAdapter = pAdapter->Next;
+// 	}
+// 
+// 	if (pAdapterInfo)
+// 		free(pAdapterInfo);
+
+// 	PIP_ADAPTER_ADDRESSES pAdapterAddresses = NULL;
+// 	ULONG ulBufferSize = 0;
+// 	DWORD dwRetVal = 0;
+// 
+// 	// Get the size of the buffer needed.
+// 	GetAdaptersAddresses(AF_UNSPEC, GAA_FLAG_INCLUDE_PREFIX, NULL, NULL, &ulBufferSize);
+// 
+// 	// Allocate memory for the buffer.
+// 	pAdapterAddresses = (PIP_ADAPTER_ADDRESSES) malloc(ulBufferSize);
+// 
+// 	// Get the adapter addresses.
+// 	dwRetVal = GetAdaptersAddresses(AF_UNSPEC, GAA_FLAG_INCLUDE_PREFIX, NULL, pAdapterAddresses, &ulBufferSize);
+// 
+// 	if (dwRetVal == NO_ERROR) {
+// 		// Loop through the adapter addresses and print the adapter names.
+// 		PIP_ADAPTER_ADDRESSES pAdapter = pAdapterAddresses;
+// 		while (pAdapter) {
+// 			TRACE("Adapter name: %s\n", pAdapter->FriendlyName);
+// 			pAdapter = pAdapter->Next;
+// 		}
+// 	}
+// 
+// 	// Free the memory allocated for the buffer.
+// 	if (pAdapterAddresses) {
+// 		free(pAdapterAddresses);
+// 	}
+
+	// 네트워크 어댑터 GUID 값
+//	wchar_t* adapterGuid = L"{6B0649CA-7088-41F9-AA52-46A5C9637EB2}";
+// 	PIP_ADAPTER_ADDRESSES pAdapterAddresses = NULL;
+// 	ULONG ulBufferSize = 0;
+// 	DWORD dwRetVal = 0;
+// 
+// 	// Get the size of the buffer needed.
+// 	GetAdaptersAddresses(AF_UNSPEC, GAA_FLAG_INCLUDE_PREFIX, NULL, NULL, &ulBufferSize);
+// 
+// 	// Allocate memory for the buffer.
+// 	pAdapterAddresses = (PIP_ADAPTER_ADDRESSES) malloc(ulBufferSize);
+// 
+// 	// Get the adapter addresses.
+// 	dwRetVal = GetAdaptersAddresses(AF_UNSPEC, GAA_FLAG_INCLUDE_PREFIX, NULL, pAdapterAddresses, &ulBufferSize);
+// 
+// 	if (dwRetVal == NO_ERROR) {
+// 		// Loop through the adapter addresses and find the adapter with the specified GUID.
+// 		PIP_ADAPTER_ADDRESSES pAdapter = pAdapterAddresses;
+// 		while (pAdapter) {
+// 			// Compare the adapter GUID with the specified GUID.
+// 			wchar_t* pwszAdapterGuid = NULL;
+// 			StringFromIID((const IID&)pAdapter->AdapterName, &pwszAdapterGuid);
+// 		//	if (wcscmp(pwszAdapterGuid, adapterGuid) == 0) {
+// 				// Found the adapter with the specified GUID.
+// 				TRACE("Adapter name: %s\n", pAdapter->FriendlyName);
+// 		//		break;
+// 		//	}
+// 			CoTaskMemFree(pwszAdapterGuid);
+// 
+// 			// Move to the next adapter.
+// 			pAdapter = pAdapter->Next;
+// 		}
+// 	}
+// 
+// 	// Free the memory allocated for the buffer.
+// 	if (pAdapterAddresses) {
+// 		free(pAdapterAddresses);
+// 	}
+
+//////////////////////////////////////////////////////////////////////////
+
 	return count;
 }
 
