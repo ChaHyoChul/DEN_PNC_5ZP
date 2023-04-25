@@ -1962,17 +1962,16 @@ void CEPncUIDlg2::doButtonEMO()
 		//////////////////////////////////////////////////////////////////////////
 		// 2018.05.18 공압 에러 사용이고, 공압이 없으면 알림 메시지를 띄운다 
 		// bInput[pa::IN20006_MainAirCheck
-		// 2023.04.24. 공압에러 무시하고 ErrorReset 하도록 수정 
-// 		if( (pa::PSWConfig->GetConfigData()->bUsingAirLimitSensor == TRUE) &&
-// 			(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20006_MainAirCheck] == FALSE) )
-// 		{
-// 			writeLog(_T("reset button pressed"));
-// 			CString strMsg;
-// 			strMsg.Format( _T("Reset button is pressed\n\rbut the air is not charged") );
-// 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
-// 			CMsgDlgThread::GetInstance()->Wait();
-// 			return ;
-// 		}
+		if( (pa::PSWConfig->GetConfigData()->bUsingAirLimitSensor == TRUE) &&
+			(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20006_MainAirCheck] == FALSE) )
+		{
+			writeLog(_T("reset button pressed"));
+			CString strMsg;
+			strMsg.Format( _T("Reset button is pressed\n\rbut the air is not charged") );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
 
 		PPNC_IPC_CLIENT->ErrorReset();
 		

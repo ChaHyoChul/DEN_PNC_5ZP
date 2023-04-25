@@ -372,9 +372,8 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-011"));			// 이어실행 버그 수정 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-012"));			// Run -> Pause -> Run 했을 때, 가공 종료 후 Stop 모드로 전환되지 않는 버그 수정  
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-013"));			// 통신이 끊어진 경우, Reset 했을 때 통신을 재연결 기능 추가 
-// 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-014"));			// Config->System->Hide/Exit 버튼 추가 
+	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-014"));			// Config->System->Hide/Exit 버튼 추가 
 																// ATCDoor 미사용일 경우, 버튼 Disable 
-	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-014.1"));		// 공압 에러 무시하고, 에러 리셋 할 수 있도로 수정 
 
 	
 #ifdef _STANDARD_COORD_ 
