@@ -616,6 +616,11 @@ BOOL pa::CGCodeHelper::CheckNcFile( char* pNCCode )
 		return TRUE;
 	}
 	//////////////////////////////////////////////////////////////////////////
+	// 2023.04.28. "("가 있으면 스킵한다 
+	if (strstr(pNCCode, "(") || strstr(pNCCode, ")"))
+	{
+		return TRUE;	
+	}
 
 	memset( (void*)sztemp, 0, sizeof(char)*64 );
 	tempIndex = 0;
