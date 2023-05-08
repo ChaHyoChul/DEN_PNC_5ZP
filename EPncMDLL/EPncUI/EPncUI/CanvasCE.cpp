@@ -12,6 +12,9 @@ namespace hcutil
 CCanvasCELayer::CCanvasCELayer( CCanvasCELayerMgr* pParent )
 {
 	init( pParent );
+
+	nBitmapWidth_ = 0;
+	nBitmapHeight_= 0;
 }
 
 CCanvasCELayer::~CCanvasCELayer( void )
@@ -96,6 +99,9 @@ BOOL CCanvasCELayer::LoadImageFormFile( LPCTSTR strBitmapImageFilePath, CPoint p
 			width = szDest.cx;
 			height= szDest.cy;
 		}
+
+		nBitmapWidth_ = bitmap.bmWidth;
+		nBitmapHeight_= bitmap.bmHeight;
 
 		// StretchBlt() 함수 사용
 		::StretchBlt(

@@ -141,6 +141,10 @@
 #include "SplashDlg.h"
 #include "SplashDlgThread.h"
 
+#include "SetupMultiOriginHolderInfoWnd.h"
+#include "SetupMultiOriginHolderWnd.h"
+
+
 namespace pa
 {
     class CPAutoLoader;

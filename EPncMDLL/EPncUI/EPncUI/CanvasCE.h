@@ -31,7 +31,9 @@ private:
 	int			nWidth_;				// Layer의 크기 
 	int			nHeight_;				
 	BOOL		bIsDrawing_;			// 화면에 그릴지 여부를 저장한다
-
+	
+	int			nBitmapWidth_;			// Bitmap 이미지를 로드했을 경우, 이미지의 width 
+	int			nBitmapHeight_;			// Bitmap 이미지를 로드했을 경우, 이미지의 height 
 
 
 	// Implement 
@@ -91,6 +93,24 @@ public:
 	 */
 	COLORREF GetTransparentColor( void ) {
 		return clrTransparent_;
+	}
+
+	/** 
+	 *  Bitmap 이미지와 화면 크기의 비율을 리턴 한다 
+	 */
+	void GetBitmapSizeRatio(double* w, double* h) {
+		double fW = 1.0; 
+		double fH = 1.0; 
+
+		if (nWidth_ != 0 && nBitmapWidth_ != 0) {
+			fW = (double)nWidth_ / (double)nBitmapWidth_;
+		}
+		if (nHeight_ != 0 && nBitmapHeight_ != 0) {
+			fH = (double)nHeight_ / (double)nBitmapHeight_;
+		}
+
+		if (w != NULL) { *w = fW; } 
+		if (h != NULL) { *h = fH; }
 	}
 
 	// Constructor & Destructor

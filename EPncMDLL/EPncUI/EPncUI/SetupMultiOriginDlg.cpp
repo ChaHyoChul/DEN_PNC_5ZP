@@ -328,10 +328,10 @@ void CSetupMultiOriginDlg::reflash_listbox()
 	for( int i = 0; i<nNumGCode; i++ ) 
 	{
 		int gcode_no = hTempMultiOriginData_.hMultiOrigin[i].nGcode;
-		int num_sub_coord = hTempMultiOriginData_.hMultiOrigin[i].nNumSubCoord;
+		int nNumAbutment = hTempMultiOriginData_.nNumAbutment;
 
 		CString strItem;
-		for( int j = 0; j<num_sub_coord; j++ )
+		for( int j = 0; j<nNumAbutment; j++ )
 		{
 			TCHAR	*pReverseXY = hTempMultiOriginData_.hMultiOrigin[i].bReverseXY[j] == TRUE ? _T("-") : _T("");
 
@@ -443,7 +443,7 @@ LRESULT CSetupMultiOriginDlg::OnNotifyPointDataListBox(WPARAM wparam, LPARAM lpa
 	int nTemp = 0;
 	for( int i = 0; i<hTempMultiOriginData_.nNumGCode; i++ )
 	{
-		int nStop = hTempMultiOriginData_.hMultiOrigin[i].nNumSubCoord;
+		int nStop = hTempMultiOriginData_.nNumAbutment; 
 
 		if( nCurSel < (nTemp + nStop) ) 
 		{

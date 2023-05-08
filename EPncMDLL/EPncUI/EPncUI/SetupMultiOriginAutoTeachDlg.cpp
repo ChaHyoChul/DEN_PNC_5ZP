@@ -19,6 +19,7 @@ CSetupMultiOriginAutoTeachDlg::CSetupMultiOriginAutoTeachDlg(CWnd* pParent /*=NU
 {
 	pParent_ = NULL;
 	nIsPressStopButton_ = -1;
+	pHolderWnd_ = NULL;
 }
 
 CSetupMultiOriginAutoTeachDlg::~CSetupMultiOriginAutoTeachDlg()
@@ -40,7 +41,6 @@ void CSetupMultiOriginAutoTeachDlg::StartPageWork()
 
 	SetTimer( 1, 500, NULL );
 	SetTimer( 2, 100, NULL );
-
 }
 
 void CSetupMultiOriginAutoTeachDlg::StopPageWork()
@@ -111,18 +111,11 @@ BEGIN_MESSAGE_MAP(CSetupMultiOriginAutoTeachDlg, CDialogListPage)
 	ON_WM_TIMER()
 	ON_MESSAGE(WM_NOTIFY_OPTIONDATA_LISTBOX, &CSetupMultiOriginAutoTeachDlg::OnNotifyPointDataListBox)
 	ON_BN_CLICKED(IDC_BUTTON_START_STOP, &CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonStartStop)
-	ON_BN_CLICKED(IDC_CHECK_RB_1, &CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb1)
-	ON_BN_CLICKED(IDC_CHECK_RB_2, &CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb2)
-	ON_BN_CLICKED(IDC_CHECK_RB_3, &CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb3)
 	ON_CBN_SELCHANGE(IDC_COMBO_SEL_COORD, &CSetupMultiOriginAutoTeachDlg::OnCbnSelchangeComboSelCoord)
-	ON_BN_CLICKED(IDC_CHECK_RB_4, &CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb4)
-	ON_BN_CLICKED(IDC_CHECK_RB_5, &CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb5)
-	ON_BN_CLICKED(IDC_CHECK_RB_6, &CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb6)
-	ON_BN_CLICKED(IDC_CHECK_RB_7, &CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb7)
-	ON_BN_CLICKED(IDC_CHECK_RB_8, &CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb8)
-	ON_BN_CLICKED(IDC_CHECK_RB_9, &CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb9)
-	ON_BN_CLICKED(IDC_CHECK_RB_10, &CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb10)
-    	ON_MESSAGE(WM_NOTIFY_WINDOW_MOVE,&CSetupMultiOriginAutoTeachDlg::OnWindowMove )
+    ON_MESSAGE(WM_NOTIFY_WINDOW_MOVE,&CSetupMultiOriginAutoTeachDlg::OnWindowMove )
+	ON_STN_CLICKED(IDC_STATIC_MSG_1, &CSetupMultiOriginAutoTeachDlg::OnStnClickedStaticMsg1)
+	ON_BN_CLICKED(IDC_BUTTON_SELECT_ALL, &CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonSelectAll)
+	ON_BN_CLICKED(IDC_BUTTON_CLEAR_ALL, &CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonClearAll)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -174,6 +167,16 @@ BOOL CSetupMultiOriginAutoTeachDlg::OnInitDialog()
 		DEFAULT_QUALITY, 
 		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") ); //_T("MS Sans Serif") );
 
+	fntState_.CreateFont(
+		15, 0,
+		0, 0, FW_BOLD, //FW_NORMAL, 
+		FALSE, FALSE, FALSE, 
+		ANSI_CHARSET, 
+		OUT_DEFAULT_PRECIS, 
+		CLIP_DEFAULT_PRECIS, 
+		DEFAULT_QUALITY, 
+		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") ); //_T("MS Sans Serif") );
+
 	((CButton *)GetDlgItem(IDC_BUTTON_START_STOP))->SetFont( &fntBtn_, TRUE );
 
 	cboSelCoord_.SetFont( &fntComBo_, TRUE );
@@ -213,33 +216,24 @@ BOOL CSetupMultiOriginAutoTeachDlg::OnInitDialog()
 	for( int i = 0; i<(int)pa::SAutoTeachMultiOrgParam::PARAM_NUM; i++ )
 	{
 		int index = pParamListBox_->AddString( pa::SAutoTeachMultiOrgParam::STR_PARAM_NAME[i] );
-//		void *p = &(pa::PPAStatus->GetAutoTeachMultiOrgParam()->fParam[i]);
 		void *p = &(hTempAutoTeachMultiOrgParam_.fParam[i]);
 		pParamListBox_->SetItemDataPtr( i, p );
 	}
 
 	CRect recbutton;
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_START_STOP), this, &recbutton, &CUIrectSTMOA);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_RB_1), this, &recbutton, &CUIrectSTMOA);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_RB_2), this, &recbutton, &CUIrectSTMOA);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_RB_3), this, &recbutton, &CUIrectSTMOA);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_RB_4), this, &recbutton, &CUIrectSTMOA);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_RB_5), this, &recbutton, &CUIrectSTMOA);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_RB_6), this, &recbutton, &CUIrectSTMOA);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_RB_7), this, &recbutton, &CUIrectSTMOA);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_RB_8), this, &recbutton, &CUIrectSTMOA);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_RB_9), this, &recbutton, &CUIrectSTMOA);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_RB_10), this, &recbutton, &CUIrectSTMOA);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL2), this, &recbutton, &CUIrectSTMOA);
-
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_MSG_1), this, &recbutton, &CUIrectSTMOA);
-	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_NUM_ROUNDBAR), this, &recbutton, &CUIrectSTMOA);
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_G), this, &recbutton, &CUIrectSTMOA);
-
 	hcutil::reposcombo( (CComboBox*)GetDlgItem(IDC_COMBO_SEL_COORD), this, &recbutton, &CUIrectSTMOA);
 
-	return TRUE;  // return TRUE unless you set the focus to a control
-	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
+	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_SELECT_ALL), this, &recbutton, &CUIrectSTMOA);
+	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_CLEAR_ALL), this, &recbutton, &CUIrectSTMOA);
+
+	init_holder_wnd();
+	init_holder_info_wnd();
+
+	return TRUE;
 }
 
 void CSetupMultiOriginAutoTeachDlg::OnDestroy()
@@ -247,6 +241,7 @@ void CSetupMultiOriginAutoTeachDlg::OnDestroy()
 	brhBkgnd_.DeleteObject();
 	fntBtn_.DeleteObject();
 	fntComBo_.DeleteObject();
+	fntState_.DeleteObject();
 
 	if( pTitleBarWnd_ ) {
 		pTitleBarWnd_->DestroyWindow();
@@ -260,8 +255,58 @@ void CSetupMultiOriginAutoTeachDlg::OnDestroy()
 		pParamListBox_ = NULL;
 	}
 
+	destroy_holder_wnd();
+	destroy_holder_info_wnd();
+
 	CDialogListPage::OnDestroy();
 }
+
+void CSetupMultiOriginAutoTeachDlg::init_holder_wnd()
+{
+	CRect rcTemp;
+
+	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_HOLDER_WND), this, &rcTemp, &CUIrectSTMOA);
+
+	// IDC_STATIC_HOLDER_WND 
+	hcutil::GetControlPos(IDC_STATIC_HOLDER_WND, this, &rcTemp, TRUE);
+	
+	pHolderWnd_ = new CSetupMultiOriginHolderWnd();
+	pHolderWnd_->Create(this, rcTemp);
+}
+ 
+void CSetupMultiOriginAutoTeachDlg::destroy_holder_wnd()
+{
+	if (pHolderWnd_)
+	{
+		pHolderWnd_->DestroyWindow();
+		delete pHolderWnd_;
+		pHolderWnd_ = NULL;
+	}
+}
+
+void CSetupMultiOriginAutoTeachDlg::init_holder_info_wnd()
+{
+	CRect rcTemp;
+
+	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_HOLDER_INFO_WND), this, &rcTemp, &CUIrectSTMOA);
+
+	// IDC_STATIC_HOLDER_WND 
+	hcutil::GetControlPos(IDC_STATIC_HOLDER_INFO_WND, this, &rcTemp, TRUE);
+
+	pHolderInfoWnd_ = new CSetupMultiOriginHolderInfoWnd();
+	pHolderInfoWnd_->Create(this, rcTemp, _T("multiorigin_status_explain.bmp"));
+}
+
+void CSetupMultiOriginAutoTeachDlg::destroy_holder_info_wnd()
+{
+	if (pHolderInfoWnd_)
+	{
+		pHolderInfoWnd_->DestroyWindow();
+		delete pHolderInfoWnd_;
+		pHolderInfoWnd_ = NULL;
+	}
+}
+
 
 void CSetupMultiOriginAutoTeachDlg::OnPaint()
 {
@@ -280,21 +325,10 @@ HBRUSH CSetupMultiOriginAutoTeachDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtl
 		switch( nCtrlID )
 		{
 		case IDC_STATIC_MSG_1:				// IDC_STATIC_MSG_1
-		case IDC_STATIC_NUM_ROUNDBAR:
 			pDC->SetBkMode( TRANSPARENT );
 		case IDC_CHECK_TOUCH_SIGNAL:
 		case IDC_STATIC_G:
 		case IDC_CHECK_TOUCH_SIGNAL2:
-		case IDC_CHECK_RB_1:
-		case IDC_CHECK_RB_2:
-		case IDC_CHECK_RB_3:
-		case IDC_CHECK_RB_4:
-		case IDC_CHECK_RB_5:
-		case IDC_CHECK_RB_6:
-		case IDC_CHECK_RB_7:
-		case IDC_CHECK_RB_8:
-		case IDC_CHECK_RB_9:
-		case IDC_CHECK_RB_10:
 			hbr = (HBRUSH)brhBkgnd_;
 			break;
 		}
@@ -314,7 +348,7 @@ void CSetupMultiOriginAutoTeachDlg::OnTimer(UINT_PTR nIDEvent)
 		if( pa::PPAStatus->GetRunMode() == pa::RUNMODE_RUN )
 		{
 			// Run 모드일 경우에만, CheckBox 상태를 변경한다 
-			updateCheckBoxState();
+			updateAbutmemtState();
 		}
 
 		if( IsWindowVisible() ) 
@@ -341,11 +375,7 @@ void CSetupMultiOriginAutoTeachDlg::update_control_state()
 	static int PREV_IS_STOP_MODE = -1;
 	int is_stop_mode = (pa::PPAStatus->GetRunMode() == pa::RUNMODE_STOP) ? 1 : 0;
 	int nCtrlID[] = { 
-		IDC_COMBO_SEL_COORD, 
-		IDC_CHECK_RB_1, IDC_CHECK_RB_2, IDC_CHECK_RB_3, 
-		IDC_CHECK_RB_4, IDC_CHECK_RB_5, IDC_CHECK_RB_6,
-		IDC_CHECK_RB_7, IDC_CHECK_RB_8, IDC_CHECK_RB_9,
-		IDC_CHECK_RB_10
+		IDC_COMBO_SEL_COORD
 	};
 
 	//////////////////////////////////////////////////////////////////////////
@@ -353,7 +383,7 @@ void CSetupMultiOriginAutoTeachDlg::update_control_state()
 	if( PREV_IS_STOP_MODE != is_stop_mode )
 	{
 		PREV_IS_STOP_MODE = is_stop_mode;
-		for( int i = 0; i<11; i++ ) {
+		for( int i = 0; i<1; i++ ) {
 			((CButton *)GetDlgItem(nCtrlID[i]))->EnableWindow( PREV_IS_STOP_MODE );
 		}
 	}
@@ -426,30 +456,28 @@ void CSetupMultiOriginAutoTeachDlg::update_control_state()
 
 			if( nIsPressStopButton_ == 0 )
 			{
-#ifdef _WRITE_LOG_PA_COMMAND_
-				// 다시 시작 
-				((CButton*)GetDlgItem(IDC_CHECK_RB_1))->SetCheck( 1 );
-				((CButton*)GetDlgItem(IDC_CHECK_RB_2))->SetCheck( 1 );
-				((CButton*)GetDlgItem(IDC_CHECK_RB_3))->SetCheck( 1 );
-				OnBnClickedButtonStartStop();
-#else 
+				measure_stop_proc();
+
 				// 완료 메시지 박스
 				TRACE( _T("Auto Teaching Complete !!!\n") );
 				CString strMsg;
 				strMsg.Format( _T("Auto Teaching Complete !!!") );
 				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
 				CMsgDlgThread::GetInstance()->Wait();	
-#endif
-				if( pParent_ != NULL ) {
+
+				if( pParent_ != NULL ) 
+				{
 					pParent_->SendMessage( WM_MULTIORG_COMPLETE, 0, 0 );
 				}
 			}
 		}
 	} 
-	//	if( PREV_BTN_ENABLE != curr_btn_enable ) 
+
 	{
 		PREV_BTN_ENABLE = curr_btn_enable;
 		((CButton*)GetDlgItem(IDC_BUTTON_START_STOP))->EnableWindow( PREV_BTN_ENABLE );
+		((CButton*)GetDlgItem(IDC_BUTTON_SELECT_ALL))->EnableWindow( PREV_BTN_ENABLE );
+		((CButton*)GetDlgItem(IDC_BUTTON_CLEAR_ALL))->EnableWindow( PREV_BTN_ENABLE );
 	}
 }
 
@@ -459,16 +487,6 @@ LRESULT CSetupMultiOriginAutoTeachDlg::OnNotifyPointDataListBox(WPARAM wparam, L
 	int		nCurSel		= LOWORD( lparam );		// low  word
 	int		nCurSelItem = HIWORD( lparam );		// high word
 
-	//////////////////////////////////////////////////////////////////////////
-	// 2017.04.28 
-// 	switch( nCurSel )
-// 	{
-// 	case pa::SAutoTeachMultiOrgParam::PARAM_TOOL_NO:
-// 	case pa::SAutoTeachMultiOrgParam::PARAM_TOOL_DIAMETER:
-// 		break;
-// 	default:
-// 		return 0;
-// 	}
 	//////////////////////////////////////////////////////////////////////////
 	// 2020.02.26 
 	if (pa::GET_CURRENT_USERMODE() == pa::USER_MODE_USR)
@@ -486,16 +504,9 @@ LRESULT CSetupMultiOriginAutoTeachDlg::OnNotifyPointDataListBox(WPARAM wparam, L
 			return 0;
 		}
 	}
-	//////////////////////////////////////////////////////////////////////////
-	// 2020.02.26 주석 처리 
-// 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_RND )
-// 	{
-// 		return 0;
-// 	}
 
 	dlg.SetIsFloatType( TRUE );
 	dlg.SetPrevNumber( hTempAutoTeachMultiOrgParam_.fParam[nCurSel] );
-	//	dlg.SetProperty( CNumericInputDlg::PROPERTY_CALC_BUTTON );
 	dlg.SetProperty( 0 );
 
 	if( dlg.DoModal() == IDOK ) 
@@ -570,20 +581,11 @@ void CSetupMultiOriginAutoTeachDlg::Copy_to_Original()
 
 void CSetupMultiOriginAutoTeachDlg::writeLog( LPCTSTR log_msg )
 {
-	//////////////////////////////////////////////////////////////////////////
-	// log 
 	WriteLog( CLog::TYPE_OPER, 3, log_msg );
-	//////////////////////////////////////////////////////////////////////////
 }
 
 void CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonStartStop()
 {
-	UINT nIDs[] = {
-		IDC_CHECK_RB_1, IDC_CHECK_RB_2, IDC_CHECK_RB_3,
-		IDC_CHECK_RB_4, IDC_CHECK_RB_5, IDC_CHECK_RB_6,
-		IDC_CHECK_RB_7, IDC_CHECK_RB_8, IDC_CHECK_RB_9,
-		IDC_CHECK_RB_10
-	};
 	CString strBtn;
 	CString strMsg;
 
@@ -591,36 +593,33 @@ void CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonStartStop()
 
 	if( strBtn == CString( _T("Start") ) ) 
 	{
-#ifdef _WRITE_LOG_PA_COMMAND_
-		CMsgDlg::EN_RET ret = CMsgDlg::RET_OK;
-#else 
 		strMsg.Format( _T("do you want to start auto teaching ?") );
 		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
 		CMsgDlg::EN_RET ret = CMsgDlgThread::GetInstance()->Wait();
-#endif
+
 		if( ret == CMsgDlg::RET_OK )
 		{
 			nIsPressStopButton_ = 0;
 
 			int nCoordIndex = cboSelCoord_.GetCurSel();			// ComboBox에서 사용자가 선택한 좌표계 인데스		(0, 1, 2, 3, ...)
 			int nCoordNo	= nIndexToCoordNo_[nCoordIndex];	// 좌표계 인덱스를 Coordinate 좌표계 번호로 바꾼 것 (G57, G56, G55, G59, G54 ...)
-			int nNumRoundBar = pa::PPAStatus->GetMultiOriginData()->hMultiOrigin[nCoordIndex].nNumSubCoord;
+			int nNumAbutment = pa::PPAStatus->GetMultiOriginData()->nNumAbutment; 
 
-			// 			pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_CoordinateNo	= nCoordIndex;
 			pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_CoordIndex		= nCoordIndex;
 			pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_CoordinateNo	= nCoordNo;
-			pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_NumRoundBar		= pa::PPAStatus->GetMultiOriginData()->hMultiOrigin[nCoordIndex].nNumSubCoord;
+			pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_NumRoundBar		= pa::PPAStatus->GetMultiOriginData()->nNumAbutment; 
 
-			// pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[0]	= ((CButton*)GetDlgItem(IDC_CHECK_RB_1))->GetCheck();
-			// pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[1]	= ((CButton*)GetDlgItem(IDC_CHECK_RB_2))->GetCheck();
-			// pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[2]	= ((CButton*)GetDlgItem(IDC_CHECK_RB_3))->GetCheck();
-			for( int i = 0; i<10; i++ ) {
+			for( int i = 0; i<10; i++ ) 
+			{
 				pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[i]	= 0;
 			}
-			for( int i = 0; i<nNumRoundBar; i++ ) {
-				pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[i]	= ((CButton*)GetDlgItem(nIDs[i]))->GetCheck();
+			for( int i = 0; i<nNumAbutment; i++ ) 
+			{
+				CSetupMultiOriginHolderWnd::EM_ABUTMENT_STATE state = pHolderWnd_->GetAbutmentState(i);
+				pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[i] = (state == CSetupMultiOriginHolderWnd::SELECTED) ? 1 : 0;
 			}
 
+			pHolderWnd_->SetEnable(FALSE);
 			PPNC_IPC_CLIENT->Start_AutoTeach_MultiOrigin();
 		}
 	}
@@ -633,132 +632,57 @@ void CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonStartStop()
 		if( ret == CMsgDlg::RET_OK )
 		{
 			nIsPressStopButton_ = 1;
-
-			pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_CoordinateNo	= 0;
-			pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_NumRoundBar		= 0;
-			//pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[0]	= 0;
-			//pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[1]	= 0;
-			//pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[2]	= 0;
-			for( int i = 0; i<10; i++ ) {
-				pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[i]	= 0;
-			}
+			
+			measure_stop_proc();
 
 			PPNC_IPC_CLIENT->Stop_AutoTeach_MultuOrigin();
 		}
 	}
 }
 
-void CSetupMultiOriginAutoTeachDlg::updateCheckBoxState()
+void CSetupMultiOriginAutoTeachDlg::measure_stop_proc()
 {
-	static int PREV_SEL_MULTIORG[10] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
-	int nID_CHECKBOX[10] = { 
-		IDC_CHECK_RB_1, IDC_CHECK_RB_2, IDC_CHECK_RB_3, 
-		IDC_CHECK_RB_4, IDC_CHECK_RB_5, IDC_CHECK_RB_6,
-		IDC_CHECK_RB_7, IDC_CHECK_RB_8, IDC_CHECK_RB_9,
-		IDC_CHECK_RB_10
-	};
-	int nCoordIndex		= cboSelCoord_.GetCurSel();
-	int nNumRoundBar	= pa::PPAStatus->GetMultiOriginData()->hMultiOrigin[nCoordIndex].nNumSubCoord;
+	pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_CoordinateNo	= 0;
+	pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_NumRoundBar		= 0;
 
-	for( int i = 0; i<nNumRoundBar; i++ )
+	pHolderWnd_->ClearAll();
+	pHolderWnd_->SetEnable(TRUE);
+
+	for (int i = 0; i<10; i++) 
 	{
-		if( PREV_SEL_MULTIORG[i] != pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[i] )
+		pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[i] = 0;
+	}
+
+}
+
+void CSetupMultiOriginAutoTeachDlg::updateAbutmemtState()
+{
+	static int PREV_STATE[10] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+	int nNumRoundBar = pa::PPAStatus->GetMultiOriginData()->nNumAbutment;
+
+	for (int i = 0; i<nNumRoundBar; i++)
+	{
+		CSetupMultiOriginHolderWnd::EM_ABUTMENT_STATE abutment_state = pHolderWnd_->GetAbutmentState(i);
+		int state = pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[i];	// 0:NotSelect, 1:Select, 2:Measure, 3:Complete 
+
+		if (abutment_state != state)
 		{
-			PREV_SEL_MULTIORG[i] = pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[i];
-			((CButton*)GetDlgItem(nID_CHECKBOX[i]))->SetCheck( PREV_SEL_MULTIORG[i] );
+			pHolderWnd_->SetAbutmentState(i, (CSetupMultiOriginHolderWnd::EM_ABUTMENT_STATE)state);
 		}
 	}
 }
 
-void CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb1()
-{
-	pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[0]	= ((CButton*)GetDlgItem(IDC_CHECK_RB_1))->GetCheck();
-}
-
-void CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb2()
-{
-	pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[1]	= ((CButton*)GetDlgItem(IDC_CHECK_RB_2))->GetCheck();
-}
-
-void CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb3()
-{
-	pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[2]	= ((CButton*)GetDlgItem(IDC_CHECK_RB_3))->GetCheck();
-}
-
-void CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb4()
-{
-	pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[3]	= ((CButton*)GetDlgItem(IDC_CHECK_RB_4))->GetCheck();
-}
-
-void CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb5()
-{
-	pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[4]	= ((CButton*)GetDlgItem(IDC_CHECK_RB_5))->GetCheck();
-}
-
-void CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb6()
-{
-	pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[5]	= ((CButton*)GetDlgItem(IDC_CHECK_RB_6))->GetCheck();
-}
-
-
-void CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb7()
-{
-	pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[6]	= ((CButton*)GetDlgItem(IDC_CHECK_RB_7))->GetCheck();
-}
-
-void CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb8()
-{
-	pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[7]	= ((CButton*)GetDlgItem(IDC_CHECK_RB_8))->GetCheck();
-}
-
-void CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb9()
-{
-	pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[8]	= ((CButton*)GetDlgItem(IDC_CHECK_RB_9))->GetCheck();
-}
-
-void CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckRb10()
-{
-	pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_Sel_RoundBar[9]	= ((CButton*)GetDlgItem(IDC_CHECK_RB_10))->GetCheck();
-}
-
-// 2016.10.12 
-// 선택된 coordinate 에 따라, checkbox 상태를 바꾼다 
 void CSetupMultiOriginAutoTeachDlg::OnCbnSelchangeComboSelCoord()
 {
-	UINT nIDs[] = {
-		IDC_CHECK_RB_1, IDC_CHECK_RB_2, IDC_CHECK_RB_3,
-		IDC_CHECK_RB_4, IDC_CHECK_RB_5, IDC_CHECK_RB_6,
-		IDC_CHECK_RB_7, IDC_CHECK_RB_8, IDC_CHECK_RB_9,
-		IDC_CHECK_RB_10
-	};
-	int nSel = cboSelCoord_.GetCurSel();
-	int nNumCoord = pa::PPAStatus->GetMultiOriginData()->nNumGCode;
-	int nNumRoundBar = pa::PPAStatus->GetMultiOriginData()->hMultiOrigin[nSel].nNumSubCoord;
+	int sel = cboSelCoord_.GetCurSel();
 
-	/*
-	switch( nSel )
+	if (pHolderWnd_)
 	{
-	case 0:	// G57 [Multi]
-	case 1:	// G56 [Analog]
-		((CButton*)GetDlgItem(IDC_CHECK_RB_1))->ShowWindow( SW_SHOW );
-		((CButton*)GetDlgItem(IDC_CHECK_RB_2))->ShowWindow( SW_SHOW );
-		((CButton*)GetDlgItem(IDC_CHECK_RB_3))->ShowWindow( SW_SHOW );
-		break;
-	case 2:	// G55 [Single]
-		((CButton*)GetDlgItem(IDC_CHECK_RB_1))->ShowWindow( SW_SHOW );
-		((CButton*)GetDlgItem(IDC_CHECK_RB_2))->ShowWindow( SW_HIDE );
-		((CButton*)GetDlgItem(IDC_CHECK_RB_3))->ShowWindow( SW_HIDE );
-		break;
-	}
-	*/
-//	for( int i = 0; i<6; i++ )
-	for( int i = 0; i<10; i++ )
-	{
-		if( i < nNumRoundBar ) {
-			((CButton*)GetDlgItem(nIDs[i]))->ShowWindow( SW_SHOW );
-		} else {
-			((CButton*)GetDlgItem(nIDs[i]))->ShowWindow( SW_HIDE );
-		}
+		pa::SMultiOriginData* pMOD = pa::PPAStatus->GetMultiOriginData();
+		//int gcode_no = pMOD->hMultiOrigin[sel].nGcode;
+
+		//pHolderWnd_->InitState(pa::PPAStatus->GetMultiOriginData(), );
+		pHolderWnd_->InitState(pMOD, sel);
 	}
 }
 
@@ -768,4 +692,21 @@ LRESULT CSetupMultiOriginAutoTeachDlg::OnWindowMove(WPARAM wparam, LPARAM lparam
     MoveWindow(ChangedPos->x+10,ChangedPos->y+149+10+7, 808,492);   
 
     return 0;
+}
+
+void CSetupMultiOriginAutoTeachDlg::OnStnClickedStaticMsg1()
+{
+	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
+}
+
+// Abutment 전체 선택 
+void CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonSelectAll()
+{
+	pHolderWnd_->SelectAll();
+}
+
+// Abutment 전체 해제 
+void CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonClearAll()
+{
+	pHolderWnd_->ClearAll();
 }

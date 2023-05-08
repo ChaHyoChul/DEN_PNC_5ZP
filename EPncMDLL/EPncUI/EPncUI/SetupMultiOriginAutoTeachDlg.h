@@ -13,18 +13,21 @@ class CSetupMultiOriginAutoTeachDlg : public CDialogListPage
 	CWnd*	pParent_;
 	CTitleBarWnd*		pTitleBarWnd_;
 	COptionDataListBox*	pParamListBox_;
+	CSetupMultiOriginHolderWnd* pHolderWnd_;
+	CSetupMultiOriginHolderInfoWnd* pHolderInfoWnd_;
 
 	pa::SAutoTeachMultiOrgParam	hTempAutoTeachMultiOrgParam_;	// 데이터 백업용...
 
 	CBrush	brhBkgnd_;		// 배경색 
 	CFont	fntComBo_;		// 
 	CFont	fntBtn_;		// Run 버튼  
+	CFont	fntState_;		// State 문자 
 	int		nIsPressStopButton_;	// 
 
 	CRect	CUIrectSTMOA; 
 
 	void updateButtonState();
-	void updateCheckBoxState();
+	void updateAbutmemtState();
 
 	void update_init_control();
 
@@ -33,6 +36,14 @@ class CSetupMultiOriginAutoTeachDlg : public CDialogListPage
 	void update_control_state();
 
 	int nIndexToCoordNo_[10];
+
+	void init_holder_wnd();
+	void destroy_holder_wnd();
+
+	void init_holder_info_wnd();
+	void destroy_holder_info_wnd();
+
+	void measure_stop_proc();
 
 public:
 	CSetupMultiOriginAutoTeachDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.
@@ -70,16 +81,9 @@ public:
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	LRESULT OnNotifyPointDataListBox(WPARAM wparam, LPARAM lparam);
 	afx_msg void OnBnClickedButtonStartStop();
-	afx_msg void OnBnClickedCheckRb1();
-	afx_msg void OnBnClickedCheckRb2();
-	afx_msg void OnBnClickedCheckRb3();
 	afx_msg void OnCbnSelchangeComboSelCoord();
-	afx_msg void OnBnClickedCheckRb4();
-	afx_msg void OnBnClickedCheckRb5();
-	afx_msg void OnBnClickedCheckRb6();
-	afx_msg void OnBnClickedCheckRb7();
-	afx_msg void OnBnClickedCheckRb8();
-	afx_msg void OnBnClickedCheckRb9();
-	afx_msg void OnBnClickedCheckRb10();
 	afx_msg LRESULT OnWindowMove(WPARAM wparam, LPARAM lparam);
+	afx_msg void OnStnClickedStaticMsg1();
+	afx_msg void OnBnClickedButtonSelectAll();
+	afx_msg void OnBnClickedButtonClearAll();
 };

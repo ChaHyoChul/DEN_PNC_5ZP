@@ -112,10 +112,10 @@ BOOL CSetupSystemMultiOriginDlg::OnInitDialog()
 	for( int i = 0; i<nNumGCode; i++ )
 	{
 		int gcode_no = pa::PPAStatus->GetMultiOriginData()->hMultiOrigin[i].nGcode;
-		int num_sub_coord = pa::PPAStatus->GetMultiOriginData()->hMultiOrigin[i].nNumSubCoord;
+		int nNumAbutment = pa::PPAStatus->GetMultiOriginData()->nNumAbutment; 
 
 		CString strItem;
-		for( int j = 0; j<num_sub_coord; j++ )
+		for( int j = 0; j<nNumAbutment; j++ )
 		{
 			TCHAR *pReverseXY = pa::PPAStatus->GetMultiOriginData()->hMultiOrigin[i].bReverseXY[j] == TRUE ? _T("-") : _T("");
 
@@ -253,7 +253,7 @@ LRESULT CSetupSystemMultiOriginDlg::OnNotifyPointDataListBox(WPARAM wparam, LPAR
 	int nTemp = 0;
 	for( int i = 0; i<hTempMultiOriginData_.nNumGCode; i++ )
 	{
-		int nStop = hTempMultiOriginData_.hMultiOrigin[i].nNumSubCoord;
+		int nStop = hTempMultiOriginData_.nNumAbutment;
 		
 		if( nCurSel < (nTemp + nStop) ) 
 		{

@@ -426,6 +426,14 @@
 				>
 			</File>
 			<File
+				RelativePath=".\SetupMultiOriginHolderInfoWnd.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupMultiOriginHolderWnd.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\SetupOptionDlg.cpp"
 				>
 			</File>
@@ -829,6 +837,14 @@
 			</File>
 			<File
 				RelativePath=".\SetupMultiOriginDlg.h"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupMultiOriginHolderInfoWnd.h"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupMultiOriginHolderWnd.h"
 				>
 			</File>
 			<File

@@ -516,7 +516,8 @@ BOOL SMultiOriginData::load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckEr
 		strKeyName.Format(_T("multi_origin_gcode.%d"), holder_number);
 	}
 
-	hIniFile.GetValue( strKeyName, _T("num"), (int*)&nNumGCode );
+	hIniFile.GetValue(strKeyName, _T("num_gcode"), (int*)&nNumGCode);
+	hIniFile.GetValue(strKeyName, _T("num_abutment"), (int*)&nNumAbutment);
 
 	// 범위를 비교하기 위해, 범위 데이터를 먼저 읽는다 
 	hIniFile.GetValue( _T("Offset"), _T("Min"), (double*)&fOffset_Min_ );
@@ -527,18 +528,15 @@ BOOL SMultiOriginData::load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckEr
 	for( int i = 0; i<nNumGCode; i++ )
 	{
 		int gcode_no = 0;
-		int num_sub_coord = 0;
 
 		strValueName.Format( _T("gcode_%d"), i+1 );
 		hIniFile.GetValue( strKeyName, strValueName, (int*)&gcode_no );
-		strValueName.Format( _T("gcode_%d_num_sub_coord"), i+1 );
-		hIniFile.GetValue( strKeyName, strValueName, (int*)&num_sub_coord );
 
-		load_gcode_offset( &hIniFile, i, gcode_no, num_sub_coord, holder_number );
+		load_gcode_offset( &hIniFile, i, gcode_no, holder_number );
 
 		if( bCheckError == TRUE )
 		{
-			for( int j = 0; j<hMultiOrigin[i].nNumSubCoord; j++ )
+			for (int j = 0; j<nNumAbutment; j++)
 			{
 				CString strTemp;
 
@@ -560,7 +558,52 @@ BOOL SMultiOriginData::load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckEr
 				}			
 			}
 		}
+
+		// 이미지 파일 경로와 
+		memset((void*)hMultiOrigin[i].szImageFilename, 0, sizeof(TCHAR)*64);
+		strValueName.Format(_T("image_filename_%d"), gcode_no);
+		hIniFile.GetValue(strKeyName, strValueName, hMultiOrigin[i].szImageFilename, 63);
+
+		// Abutmenut표시위치 좌표를 읽는다 
+		CString strTemp, strX1, strY1, strX2, strY2;
+		for (int j = 0; j<nNumAbutment; j++)
+		{
+			strValueName.Format(_T("abutment_area_%d_%d"), gcode_no, j);
+			hIniFile.GetValue(strKeyName, strValueName, &strTemp);
+
+			AfxExtractSubString(strX1, strTemp, 0, ',');
+			AfxExtractSubString(strY1, strTemp, 1, ',');
+			AfxExtractSubString(strX2, strTemp, 2, ',');
+			AfxExtractSubString(strY2, strTemp, 3, ',');
+
+			hMultiOrigin[i].nAbutmentArea[j][0] = _ttoi((LPCTSTR)strX1);
+			hMultiOrigin[i].nAbutmentArea[j][1] = _ttoi((LPCTSTR)strY1);
+			hMultiOrigin[i].nAbutmentArea[j][2] = _ttoi((LPCTSTR)strX2);
+			hMultiOrigin[i].nAbutmentArea[j][3] = _ttoi((LPCTSTR)strY2);
+		}
 	}
+	
+	// UI 데이터 로딩 
+// 	memset((void*)szImageFilename, 0, sizeof(TCHAR)*64);
+// 	hIniFile.GetValue(strKeyName, _T("image_filename"), szImageFilename, 63);
+// 
+// 	CString strTemp;
+// 	CString strX1, strY1, strX2, strY2;
+// 	for (int i = 0; i<nNumAbutment; i++)
+// 	{
+// 		strValueName.Format(_T("abutment_area_%d"), i);
+// 		hIniFile.GetValue(strKeyName, strValueName, &strTemp);
+// 
+// 		AfxExtractSubString(strX1, strTemp, 0, ',');
+// 		AfxExtractSubString(strY1, strTemp, 1, ',');
+// 		AfxExtractSubString(strX2, strTemp, 2, ',');
+// 		AfxExtractSubString(strY2, strTemp, 3, ',');
+// 	
+// 		nAbutmentArea[i][0] = _ttoi((LPCTSTR)strX1);
+// 		nAbutmentArea[i][1] = _ttoi((LPCTSTR)strY1);
+// 		nAbutmentArea[i][2] = _ttoi((LPCTSTR)strX2);
+// 		nAbutmentArea[i][3] = _ttoi((LPCTSTR)strY2);
+// 	}
 
 	hIniFile.Close();
 
@@ -568,16 +611,15 @@ BOOL SMultiOriginData::load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckEr
 }
 
 // start_no:1, stop_no=10
-void SMultiOriginData::load_gcode_offset( CCEIniFile* pIniFile, int index, int gcode_no, int num_sub_coord, int holder_number )
+void SMultiOriginData::load_gcode_offset( CCEIniFile* pIniFile, int index, int gcode_no, int holder_number )
 {
-	CString strKeyName;
+	CString strKeyName, strValueName;
 	double	fTemp;
 	int		nTemp;
 
 	hMultiOrigin[index].nGcode	= gcode_no;
-	hMultiOrigin[index].nNumSubCoord = num_sub_coord;
 
-	for( int i = 0; i<hMultiOrigin[index].nNumSubCoord; i++ )
+	for( int i = 0; i<nNumAbutment; i++ )
 	{
 		if (holder_number == -1)
 		{
@@ -627,20 +669,18 @@ void SMultiOriginData::save( TCHAR* pFilePath, int holder_number )
 	for( int i = 0; i<nNumGCode; i++ )
 	{
 		int	gcode_no = hMultiOrigin[i].nGcode;
-		int num_sub_coord = hMultiOrigin[i].nNumSubCoord;
-
-		save_gcode_offset( &hIniFile, i, gcode_no, num_sub_coord, holder_number );
+		save_gcode_offset( &hIniFile, i, gcode_no, holder_number );
 	}
 
 	hIniFile.Close();
 }
 
 // G57.1-G57.10까지 저장 
-void SMultiOriginData::save_gcode_offset( CCEIniFile* pIniFile, int index, int gcode_no, int num_sub_coord, int holder_number )
+void SMultiOriginData::save_gcode_offset( CCEIniFile* pIniFile, int index, int gcode_no, int holder_number )
 {
 	CString strKeyName;
 
-	for( int i = 0; i<num_sub_coord; i++ )
+	for (int i = 0; i<nNumAbutment; i++)
 	{
 		if (holder_number == -1)
 		{

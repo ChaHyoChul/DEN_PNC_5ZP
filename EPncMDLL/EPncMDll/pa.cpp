@@ -1278,10 +1278,11 @@ BOOL pa::CHECK_MULTIORIGIN_RANGE()
 
 	double	fmin = pa::PPAStatus->GetMultiOriginData()->fOffset_Min_;
 	double	fmax = pa::PPAStatus->GetMultiOriginData()->fOffset_Max_;
+	int		nNumAbutment = pa::PPAStatus->GetMultiOriginData()->nNumAbutment; 
 
 	for( int i = 0; i<nNumGCode; i++ )
 	{
-		for( int j = 0; j<pa::PPAStatus->GetMultiOriginData()->hMultiOrigin[i].nNumSubCoord; j++ )
+		for (int j = 0; j<nNumAbutment; j++)
 		{
 			for( int k = 3; k<6; k++ )
 			{
