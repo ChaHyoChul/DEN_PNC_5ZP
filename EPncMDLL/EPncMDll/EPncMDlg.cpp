@@ -319,8 +319,11 @@ void CEPncMDlg::OnTimer(UINT_PTR nIDEvent)
 
 		// User Confirm Dialog 
 		pa::PPAStatus->GetThreadState()->bIsShowUserConfirmDlg	= CUserConfirmDlg::IS_SHOW_DLG();
+
 		// Origin Dialog
+		
 		pa::PPAStatus->GetThreadState()->bIsShowOriginDlg		= CHomeDlg::IS_SHOW();
+		
 		// 
 		pa::PPAStatus->GetThreadState()->bIsShowCableConnectDlg = CAutoCalDlg::IS_SHOW_DLG();
 

@@ -1780,6 +1780,7 @@ void pa::CPAAsyncComm::parsing_rnd_cdt_data( char* pData, BOOL is_error )
 					pRefPAStatus_->nM00CommandFlag				= (nTemp & 0x00000100) == 0 ? 0 : 1;	// M00 Command
 					pRefPAStatus_->nSpindleClamp				= (nTemp & 0x00000200) == 0 ? 0 : 1;	// Spindle Clamp On
 					pRefPAStatus_->nPurgeAirOnOff				= (nTemp & 0x00000400) == 0 ? 0 : 1;	// Pirge air open
+					pRefPAStatus_->nAirRecharge					= (nTemp & 0x00000800) == 0 ? 0 : 1;	// Air Recharge 
 				}
 				break;
 			case 20: // RND ErrorMessage 

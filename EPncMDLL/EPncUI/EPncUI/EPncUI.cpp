@@ -372,15 +372,9 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-011"));			// 이어실행 버그 수정 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-012"));			// Run -> Pause -> Run 했을 때, 가공 종료 후 Stop 모드로 전환되지 않는 버그 수정  
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-013"));			// 통신이 끊어진 경우, Reset 했을 때 통신을 재연결 기능 추가 
-<<<<<<< HEAD
+//	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.1"));				// multi origin ui 업그레이드 완료 
 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.1"));				// multi origin ui 업그레이드 완료 
-=======
-// 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-014"));			// Config->System->Hide/Exit 버튼 추가 
-																// - Splash Dialog 에 interlock 기능 추가 
->>>>>>> 16fd80c (PNCx-230208-015)
-
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.0-test-multiorg-ui"));	// MultiOrigin UI 변경 테스트 작업 중 
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.2-test-notify-air-alarm"));	// 공압 재충전 알림 메시지 출력 
 
 
 #ifdef _STANDARD_COORD_ 

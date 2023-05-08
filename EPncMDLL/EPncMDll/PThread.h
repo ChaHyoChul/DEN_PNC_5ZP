@@ -152,7 +152,7 @@ private:
 	void logging_tool_status();		// 
 
 	void checkAirLimit_SingleSensor();
-	void checkAirLimit_DaulSensor();
+// 	void checkAirLimit_DaulSensor();
 	void checkFlowSensor();
 
 	EN_CHECK_NC_CODE checkNCCode( char* pNCCode, int* pnErrorToolNo, int* pnToolNo );

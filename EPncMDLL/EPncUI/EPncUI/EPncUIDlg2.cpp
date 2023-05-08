@@ -1721,20 +1721,6 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 			CMsgDlgThread::GetInstance()->Wait();
 		}
 
-// 		//
-// 		updateStatus();
-// 		// 
-// 		updateRemoteModeDisp();
-// 		//
-// 		updateUsbMemConnectDisp();
-// 		//
-// 		updateBlockExistDisp();
-// 		//
-// 		updateProgressBarStatus();
-		
-		// 사용 안함 
-		// updateDemoModeDisp();
-
 		// Restart Timer 
 		SetTimer( 2, 100, NULL );
 	}
