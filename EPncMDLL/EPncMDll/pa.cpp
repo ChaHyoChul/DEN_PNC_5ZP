@@ -573,7 +573,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		// 2018.02.27 UsingAirLimitSensor, nAirLimitInterval 변수 데이터를 제어기로 전송한다 
 		int nUsingAirLimitSensor = PConfig->pConfig_->bUsingAirLimitSensor == FALSE ? 0 : 1;
 		int nAirLimitInterval = PConfig->pConfig_->nAirLimitInterval;
-		int nSensorType = (int)pa::MODEL_INFO.GetAirPressureSensorType();
+		int nSensorType = 0; //(int)pa::MODEL_INFO.GetAirPressureSensorType();
 		PAMotion->RND_SALF( TRUE, nUsingAirLimitSensor, nAirLimitInterval, nSensorType );
 
 		//////////////////////////////////////////////////////////////////////////

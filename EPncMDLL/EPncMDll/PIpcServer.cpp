@@ -626,7 +626,7 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 
 			int nUsingAirLimitSensor = PConfig->pConfig_->bUsingAirLimitSensor == FALSE ? 0 : 1;
 			int nAirLimitInterval = PConfig->pConfig_->nAirLimitInterval;
-			int nSensorType = (int)pa::MODEL_INFO.GetAirPressureSensorType();
+			int nSensorType = 0; // 항목을 삭제하여 항상 0:Single을 사용한다 (int)pa::MODEL_INFO.GetAirPressureSensorType();
 			PAMotion->RND_SALF( TRUE, nUsingAirLimitSensor, nAirLimitInterval, nSensorType );
 		}
 		break;

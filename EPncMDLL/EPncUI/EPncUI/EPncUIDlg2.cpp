@@ -1605,6 +1605,7 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 {
 	static BOOL bBLINK_STATE = FALSE;
 	static int	PREV_ERROR_MODE = -1;
+	static int	PREV_IS_AIR_RECHARGE = -1;
 
 	if( nIDEvent == 1 ) 
 	{
@@ -1662,37 +1663,60 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 		// NCFileListBoxEx, NCFileListBoxSimple 
 		updateNCFileListBox();
 
-		// 2017.07.21. bIsPauseAirLimit_==TRUE 일 때, 메시지 박스를 띄운다 
-		static int PREV_IS_PAUSE_AIR_LIMIT = -1;
-		int curr_is_puase_air_limit = ( pa::PPAStatus->GetThreadState()->bIsPauseAirLimit_ == TRUE ) ? 1 :0;
-		if( PREV_IS_PAUSE_AIR_LIMIT != curr_is_puase_air_limit )
+// 		// 2017.07.21. bIsPauseAirLimit_==TRUE 일 때, 메시지 박스를 띄운다 
+// 		static int PREV_IS_PAUSE_AIR_LIMIT = -1;
+// 		int curr_is_puase_air_limit = ( pa::PPAStatus->GetThreadState()->bIsPauseAirLimit_ == TRUE ) ? 1 :0;
+// 		if( PREV_IS_PAUSE_AIR_LIMIT != curr_is_puase_air_limit )
+// 		{
+// 			PREV_IS_PAUSE_AIR_LIMIT = curr_is_puase_air_limit;
+// 			if( PREV_IS_PAUSE_AIR_LIMIT == 1 )
+// 			{
+// 				// 알림 메시지를 보여준다  
+// 				CString strMsg;
+// 				strMsg.Format( _T("Please wait until the air is charged.") );
+// 				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_WARM, strMsg );
+// 			}
+// 			else 
+// 			{
+// 				// 알림 메시지를 숨긴다 
+// 				CMsgDlgThread::GetInstance()->Hide();
+// 			}
+// 		}
+
+		// 2023.05.09 Air Recharge 알림기능 
+		int curr_error_mode = ( pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR ) ? 1 : 0;
+		int curr_is_air_recharge = (pa::PPAStatus->GetPAStatus()->nAirRecharge);
+
+		if (pa::PSWConfig->GetConfigData()->bUsingAirLimitSensor == TRUE)
 		{
-			PREV_IS_PAUSE_AIR_LIMIT = curr_is_puase_air_limit;
-			if( PREV_IS_PAUSE_AIR_LIMIT == 1 )
+			if ((curr_error_mode == 0) && 
+				(PREV_IS_AIR_RECHARGE != curr_is_air_recharge))
 			{
-				// 알림 메시지를 보여준다  
-				CString strMsg;
-				strMsg.Format( _T("Please wait until the air is charged.") );
-				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_WARM, strMsg );
-			}
-			else 
-			{
-				// 알림 메시지를 숨긴다 
-				CMsgDlgThread::GetInstance()->Hide();
+				PREV_IS_AIR_RECHARGE = curr_is_air_recharge; 
+				if (PREV_IS_AIR_RECHARGE == 1)
+				{
+					// 알림 메시지를 보여준다 
+					CString strMsg;
+					strMsg.Format(_T("Please wait until the air is recharged"));
+					CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_WARM, strMsg);
+				}
+				else 
+				{
+					// 알림 메시지를 숨긴다 
+					CMsgDlgThread::GetInstance()->Hide();
+				}
 			}
 		}
 
 		// 에러 모드일 경우, 에러 다이얼로그 박스를 띄운다 
-		int curr_error_mode = ( pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR ) ? 1 : 0;
 		if( PREV_ERROR_MODE != curr_error_mode ) {
 			PREV_ERROR_MODE = curr_error_mode;
 			if( PREV_ERROR_MODE != 0 ) {
 				//////////////////////////////////////////////////////////////////////////
-				// 2017.07.21 
-				// is_pause_ait_limit 메시지가 보여지고 있을 경우, 숨긴다	
-				if( PREV_IS_PAUSE_AIR_LIMIT == 1 )
+				// 2023.05.09. air recharge 메시지가 보여지고 있을 경우, 숨긴다	
+				if (PREV_IS_AIR_RECHARGE == 1)
 				{
-					PREV_IS_PAUSE_AIR_LIMIT = 0;
+					PREV_IS_AIR_RECHARGE = 0;
 					CMsgDlgThread::GetInstance()->Hide();
 				}
 				//////////////////////////////////////////////////////////////////////////
@@ -1706,9 +1730,9 @@ void CEPncUIDlg2::OnTimer(UINT_PTR nIDEvent)
 			//////////////////////////////////////////////////////////////////////////
 			// 2017.07.21 
 			// is_pause_ait_limit 메시지가 보여지고 있을 경우, 숨긴다	
-			if( PREV_IS_PAUSE_AIR_LIMIT == 1 )
+			if( PREV_IS_AIR_RECHARGE == 1 )
 			{
-				PREV_IS_PAUSE_AIR_LIMIT = 0;
+				PREV_IS_AIR_RECHARGE = 0;
 				CMsgDlgThread::GetInstance()->Hide();
 			}
 			//////////////////////////////////////////////////////////////////////////

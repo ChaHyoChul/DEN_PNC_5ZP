@@ -374,7 +374,7 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx-230208-013"));			// 통신이 끊어진 경우, Reset 했을 때 통신을 재연결 기능 추가 
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.1"));				// multi origin ui 업그레이드 완료 
 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.2-test-notify-air-alarm"));	// 공압 재충전 알림 메시지 출력 
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.2-test-notify-air-alarm"));	// 공압 재충전 알림 메시지 출력. Air Pressure Type 삭제(Single/Dual), bIsPauseAirLimit 삭제 
 
 
 #ifdef _STANDARD_COORD_ 
