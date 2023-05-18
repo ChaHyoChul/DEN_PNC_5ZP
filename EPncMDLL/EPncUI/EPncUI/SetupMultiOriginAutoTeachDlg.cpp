@@ -30,6 +30,7 @@ void CSetupMultiOriginAutoTeachDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CDialogListPage::DoDataExchange(pDX);
 	DDX_Control(pDX, IDC_COMBO_SEL_COORD, cboSelCoord_);
+	DDX_Control(pDX, IDC_CHECK_TOUCH_SIGNAL2, chkTouchSignal_);
 }
 
 void CSetupMultiOriginAutoTeachDlg::StartPageWork()
@@ -230,8 +231,13 @@ BOOL CSetupMultiOriginAutoTeachDlg::OnInitDialog()
 	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_SELECT_ALL), this, &recbutton, &CUIrectSTMOA);
 	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_CLEAR_ALL), this, &recbutton, &CUIrectSTMOA);
 
+	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON1), this, &recbutton, &CUIrectSTMOA);
+	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON5), this, &recbutton, &CUIrectSTMOA);
+
 	init_holder_wnd();
 	init_holder_info_wnd();
+
+	chkTouchSignal_.ModifyStyle(0, BS_OWNERDRAW);
 
 	return TRUE;
 }
@@ -327,12 +333,12 @@ HBRUSH CSetupMultiOriginAutoTeachDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtl
 		case IDC_STATIC_MSG_1:				// IDC_STATIC_MSG_1
 			pDC->SetBkMode( TRANSPARENT );
 		case IDC_CHECK_TOUCH_SIGNAL:
-		case IDC_STATIC_G:
-		case IDC_CHECK_TOUCH_SIGNAL2:
+		case IDC_STATIC_G:            
+//		case IDC_CHECK_TOUCH_SIGNAL2:
 			hbr = (HBRUSH)brhBkgnd_;
 			break;
 		}
-	}
+	} 
 
 	return hbr;
 }

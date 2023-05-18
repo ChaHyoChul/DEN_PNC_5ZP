@@ -570,6 +570,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\TouchSignalCheckBox.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\UIToolPocketAutoTeaching4WG.cpp"
 				>
 			</File>
@@ -969,6 +973,10 @@
 			</File>
 			<File
 				RelativePath=".\ToolTimeDispWnd.h"
+				>
+			</File>
+			<File
+				RelativePath=".\TouchSignalCheckBox.h"
 				>
 			</File>
 			<File

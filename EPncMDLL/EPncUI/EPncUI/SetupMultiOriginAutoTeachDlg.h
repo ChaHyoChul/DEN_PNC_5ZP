@@ -86,4 +86,6 @@ public:
 	afx_msg void OnStnClickedStaticMsg1();
 	afx_msg void OnBnClickedButtonSelectAll();
 	afx_msg void OnBnClickedButtonClearAll();
+//	CButton chkTouchSignal_;
+	CTouchSignalCheckBox chkTouchSignal_;
 };

@@ -183,6 +183,9 @@ BOOL CSetupTeachingAutoCalCoordOffsetDlg::OnInitDialog()
 		pParamListBox_->SetItemDataPtr( i, p );
 	}
 
+	//
+	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_SELECT_ALL), this, &recbutton, &CUIrectSTAO);
+	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_CLEAR_ALL), this, &recbutton, &CUIrectSTAO);
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.

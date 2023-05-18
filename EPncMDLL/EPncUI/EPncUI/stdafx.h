@@ -144,6 +144,8 @@
 #include "SetupMultiOriginHolderInfoWnd.h"
 #include "SetupMultiOriginHolderWnd.h"
 
+#include "TouchSignalCheckBox.h"
+
 
 namespace pa
 {
