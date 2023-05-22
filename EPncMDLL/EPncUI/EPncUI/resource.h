@@ -751,6 +751,8 @@
 #define IDC_STATIC_HOLDER_WND2          1500
 #define IDC_STATIC_HOLDER_INFO_WND      1500
 #define IDC_BUTTON_CLEAR_ALL            1503
+#define IDC_BUTTON_SELECT_DTYPE         1504
+#define IDC_BUTTON_SELECT_RTYPE         1505
 
 // Next default values for new objects
 // 
@@ -758,7 +760,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        188
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1504
+#define _APS_NEXT_CONTROL_VALUE         1506
 #define _APS_NEXT_SYMED_VALUE           109
 #endif
 #endif

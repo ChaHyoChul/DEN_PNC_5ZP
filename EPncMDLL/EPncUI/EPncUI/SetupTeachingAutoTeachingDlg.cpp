@@ -27,6 +27,7 @@ CSetupTeachingAutoTeachingDlg::~CSetupTeachingAutoTeachingDlg()
 void CSetupTeachingAutoTeachingDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CDialogListPage::DoDataExchange(pDX);
+	DDX_Control(pDX, IDC_CHECK_TOUCH_SIGNAL, chkTouchSignal_);
 }
 
 void CSetupTeachingAutoTeachingDlg::StartPageWork()
@@ -155,6 +156,9 @@ BOOL CSetupTeachingAutoTeachingDlg::OnInitDialog()
 	CRect recbutton;
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_START_STOP), this, &recbutton, &CUIrectSTAT);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL), this, &recbutton, &CUIrectSTAT);
+
+	chkTouchSignal_.ModifyStyle(0, BS_OWNERDRAW);
+	chkTouchSignal_.SetColor(pa::CLR_SETUP_TEACHING, RGB(255, 0, 0), RGB(250, 250, 250));
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
@@ -416,11 +420,12 @@ void CSetupTeachingAutoTeachingDlg::updateButtonState()
 
 	//////////////////////////////////////////////////////////////////////////
 	// touch signal 
-	int prev_touch_signal = ((CButton*)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL))->GetCheck();
+	int prev_touch_signal = chkTouchSignal_.GetCheck();
 	int curr_touch_signal = pa::PPAStatus->GetPAStatus()->bInput[pa::IN10002_AutoCalibration];
 	if( prev_touch_signal != curr_touch_signal ) 
 	{
-		((CButton*)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL))->SetCheck( curr_touch_signal );
+		chkTouchSignal_.SetCheck(curr_touch_signal);
+		chkTouchSignal_.Invalidate();
 	}
 }
 

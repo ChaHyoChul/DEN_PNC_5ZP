@@ -438,11 +438,14 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		// - tool pocket range 파라메타도 읽었음 (poweron_test_config.ini)
 		//////////////////////////////////////////////////////////////////////////
 		// coordinate offset 데이터 범위 에러 확인 
-		coord_offset = CHECK_COORD_OFFSET_RANGE();
+		CString strCoordErrMsg;
+		coord_offset = CHECK_COORD_OFFSET_RANGE(strCoordErrMsg);
 		// teaching point 데이터 범위 에러 확인 
-		teaching_point = CHECK_TEACH_POINT_RANGE();
+		CString strTeachErrMsg;
+		teaching_point = CHECK_TEACH_POINT_RANGE(strTeachErrMsg);
 		// multiorigin offset 데이터 범위 에러 확인 (base 위치는 확인하지 않고, offset 범위만 확인한다)
-		multi_origin = CHECK_MULTIORIGIN_RANGE();
+		CString strMultiOrgMsg;
+		multi_origin = CHECK_MULTIORIGIN_RANGE(strMultiOrgMsg);
 		// cleaning timeout 데이터를 확인한다 
 		DWORD dwCleanTimeout = pa::PConfig->pConfig_->nCleaningTimeout_Hour ;					// 시 단위
 		dwCleanTimeout = dwCleanTimeout * 60 * 60;												// -> 분 -> 초 
@@ -451,7 +454,12 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		//////////////////////////////////////////////////////////////////////////
 		// 응답에 에러가 있는지 확인 
 		// 에러가 있다면, 에러 정보를 표시해 주고 계속 진행 여부를 확인 한다 
-		if( ShowPowerOnTestFailDialog( dwErr, dwSysErr, nRespErrCode, nRespSysErrCode, coord_offset, teaching_point, multi_origin, cleaning_timeout ) == IDCANCEL )
+		if( ShowPowerOnTestFailDialog( 
+			dwErr, dwSysErr, nRespErrCode, nRespSysErrCode, 
+			coord_offset, strCoordErrMsg, 
+			teaching_point, strTeachErrMsg, 
+			multi_origin, strMultiOrgMsg, 
+			cleaning_timeout ) == IDCANCEL )
 		{
 			// Turn off power 메시지 출력 
 			// ShowPowerOffDialog();
@@ -999,7 +1007,11 @@ void pa::ShowConnectFailDialog( int nCount )
 	dlg.DoModal();
 }
 
-int pa::ShowPowerOnTestFailDialog( DWORD dwErrCode, DWORD dwSysErrCode, int nRespErrCode, int nRespSysErrCode, BOOL coord_offset, BOOL teach_point, BOOL multi_origin, BOOL cleaning_timeout )
+int pa::ShowPowerOnTestFailDialog( DWORD dwErrCode, DWORD dwSysErrCode, int nRespErrCode, int nRespSysErrCode, 
+								  BOOL coord_offset, CString& strCoordErrMsg, 
+								  BOOL teach_point, CString& strTeachErrMsg,  
+								  BOOL multi_origin, CString& strMultiOrgErrMsg, 
+								  BOOL cleaning_timeout )
 {
 	/*
 	enum EN_SMCT_ERR
@@ -1127,7 +1139,7 @@ int pa::ShowPowerOnTestFailDialog( DWORD dwErrCode, DWORD dwSysErrCode, int nRes
 		else 
 		{
 			strTemp.Format( _T("\r\n") ); strErrMsg += strTemp;
-			strTemp.Format( _T("System param error : %d\n\r"), dwSysErrCode ); strErrMsg += strTemp;
+			strTemp.Format( _T("System param error : %d\r\n"), dwSysErrCode ); strErrMsg += strTemp;
 			P_LOG->WriteLog( CLog::TYPE_OPER, 0, strTemp );
 			strErrMsg += ERR_MSG2[dwSysErrCode-1];
 			P_LOG->WriteLog( CLog::TYPE_OPER, 0, ERR_MSG2[dwSysErrCode-1] );
@@ -1137,28 +1149,28 @@ int pa::ShowPowerOnTestFailDialog( DWORD dwErrCode, DWORD dwSysErrCode, int nRes
 
 	if( coord_offset == FALSE || teach_point == FALSE || multi_origin == FALSE )
 	{
-		strTemp.Format( _T("system parameter error :\r\n") ); strErrMsg += strTemp;
+		// strTemp.Format( _T("system parameter error :\r\n") ); strErrMsg += strTemp;
 		if( coord_offset == FALSE )
 		{
-			strTemp.Format( _T(" > coordinate offset range error \r\n") );
-			P_LOG->WriteLog( CLog::TYPE_OPER, 0, strTemp );
-			strErrMsg += strTemp;
+		//	strTemp.Format( _T(" > coordinate offset range error \r\n") );
+			P_LOG->WriteLog( CLog::TYPE_OPER, 0, strCoordErrMsg );
+			strErrMsg += strCoordErrMsg;
 			nShowDlg = 1;
 		}
 
 		if( teach_point == FALSE )
 		{
-			strTemp.Format( _T(" > teaching point range error \r\n") );
-			P_LOG->WriteLog( CLog::TYPE_OPER, 0, strTemp );
-			strErrMsg += strTemp;
+		//	strTemp.Format( _T(" > teaching point range error \r\n") );
+			P_LOG->WriteLog( CLog::TYPE_OPER, 0, strTeachErrMsg );
+			strErrMsg += strTeachErrMsg;
 			nShowDlg = 1;
 		}
 
 		if( multi_origin == FALSE )
 		{
-			strTemp.Format( _T(" > multiorigin offset range error \r\n" ) );
-			P_LOG->WriteLog( CLog::TYPE_OPER, 0, strTemp );
-			strErrMsg += strTemp;
+		//	strTemp.Format( _T(" > multiorigin offset range error \r\n" ) );
+			P_LOG->WriteLog( CLog::TYPE_OPER, 0, strMultiOrgErrMsg );
+			strErrMsg += strMultiOrgErrMsg;
 			nShowDlg = 1;
 		}
 	}
@@ -1202,8 +1214,9 @@ void pa::ShowPowerOffDialog()
 }
 
 // Coordinate Offset 값의 범위를 비교 한다
-BOOL pa::CHECK_COORD_OFFSET_RANGE()
+BOOL pa::CHECK_COORD_OFFSET_RANGE(CString& strErrMsg)
 {
+	BOOL bRet = TRUE;
 	double	fx_min = pa::PPAStatus->GetCoordinateOffsetDataRange()->fMin[pa::AXIS_X];
 	double	fx_max = pa::PPAStatus->GetCoordinateOffsetDataRange()->fMax[pa::AXIS_X];
 	double	fy_min = pa::PPAStatus->GetCoordinateOffsetDataRange()->fMin[pa::AXIS_Y];
@@ -1211,6 +1224,9 @@ BOOL pa::CHECK_COORD_OFFSET_RANGE()
 	double	fz_min = pa::PPAStatus->GetCoordinateOffsetDataRange()->fMin[pa::AXIS_Z];
 	double	fz_max = pa::PPAStatus->GetCoordinateOffsetDataRange()->fMax[pa::AXIS_Z];
 	double	z_org_offset = 0.0; 
+
+	CString strTemp;
+	strErrMsg.Format(_T("Coordinate offset is out of range \r\n"));
 
 	// X, Y축 비교. 
 	// 비교는 G54부터 
@@ -1220,10 +1236,14 @@ BOOL pa::CHECK_COORD_OFFSET_RANGE()
 		double fy = pa::PConfig->pConfig_->fCoordOffset[i][pa::AXIS_Y];
 
 		if( fx < fx_min || fx > fx_max ) {
-			return FALSE;
+			strTemp.Format(_T(" - G%d X(%.3f), %.3f~%.3f\r\n"), 54+i, fx, fx_min, fx_max);
+			strErrMsg += strTemp;
+			bRet = FALSE;
 		}
 		if( fy < fy_min || fy > fy_max ) {
-			return FALSE;
+			strTemp.Format(_T(" - G%d Y(%.3f), %.3f~%.3f\r\n"), 54+i, fy, fy_min, fy_max);
+			strErrMsg += strTemp;
+			bRet = FALSE;
 		}
 	}
 
@@ -1231,18 +1251,22 @@ BOOL pa::CHECK_COORD_OFFSET_RANGE()
 	z_org_offset = PConfig->pConfig_->fOptionData[OPTION_ZAXIS_ORIGIN_OFFSET];
 	if( z_org_offset < fz_min && z_org_offset > fz_max )
 	{
-		return FALSE;
+		strTemp.Format(_T("- ZOffset Z(%.3f), %.3f~%.3f\r\n"), z_org_offset, fz_min, fz_max);
+		bRet = FALSE;
 	}
 
-	return TRUE;
+	return bRet;
 }
 
-BOOL pa:: CHECK_TEACH_POINT_RANGE()
+BOOL pa::CHECK_TEACH_POINT_RANGE(CString& strErrMsg)
 {
-	int		nCheckPoint[] = 
+	BOOL bRet = TRUE;
+	int	nCheckPoint[] = 
 	{
 		TEACHING_POINT_TOOL1, TEACHING_POINT_TOOL2, TEACHING_POINT_TOOL3, TEACHING_POINT_TOOL4, 
 		TEACHING_POINT_TOOL5, TEACHING_POINT_TOOL6, TEACHING_POINT_TOOL7, TEACHING_POINT_TOOL8,
+		TEACHING_POINT_TOOL9, TEACHING_POINT_TOOL10, TEACHING_POINT_TOOL11, TEACHING_POINT_TOOL12,
+		TEACHING_POINT_TOOL13, TEACHING_POINT_TOOL14, TEACHING_POINT_TOOL15, TEACHING_POINT_TOOL16, 
 		TEACHING_POINT_SENSING_UP, TEACHING_POINT_SENSING_DN
 	};
 	double	fx_min	= pa::PPAStatus->GetPowerOnTestConfig()->toolpocket_x_min;
@@ -1250,35 +1274,74 @@ BOOL pa:: CHECK_TEACH_POINT_RANGE()
 	double	fy_min	= pa::PPAStatus->GetPowerOnTestConfig()->toolpocket_y_min;
 	double	fy_max	= pa::PPAStatus->GetPowerOnTestConfig()->toolpocket_y_max;
 
+	int num_tools = pa::MODEL_INFO.GetNumTool();
+	CString strTemp;
+	strErrMsg.Format(_T("Teaching point is out of range \r\n"));
+
 	if( pa::PPAStatus->GetPowerOnTestConfig()->IsLoaded == 0 )
 	{
-		return FALSE;
+		// return FALSE;
+		strTemp.Format(_T(" - Power on test config file not loaded\r\n"));
+		strErrMsg += strTemp;
+		bRet = FALSE;
 	}
-
-	// Tool Pocket 위치가 범위 안에 들어있는지 확인한다 
-	for( int i = 0; i<10; i++ )
+	else 
 	{
-		double fx = pa::PConfig->pConfig_->fTeachingPoint[nCheckPoint[i]][pa::AXIS_X];
-		double fy = pa::PConfig->pConfig_->fTeachingPoint[nCheckPoint[i]][pa::AXIS_Y];
+		// Tool Pocket 위치가 범위 안에 들어있는지 확인한다 
+		for( int i = 0; i<num_tools; i++ )
+		{
+			double fx = pa::PConfig->pConfig_->fTeachingPoint[nCheckPoint[i]][pa::AXIS_X];
+			double fy = pa::PConfig->pConfig_->fTeachingPoint[nCheckPoint[i]][pa::AXIS_Y];
 
-		if( fx < fx_min || fx > fx_max ) {
-			return FALSE;
+			if( fx < fx_min || fx > fx_max ) {
+				strTemp.Format(_T(" - Tool %d X(%.3f), %.3f~%.3f\r\n"), fx, fx_min, fx_max);
+				strErrMsg += strTemp;
+				bRet = FALSE;
+			}
+			if( fy < fy_min || fy > fy_max ) {
+				strTemp.Format(_T(" - Tool %d Y(%.3f), %.3f~%.3f\r\n"), fy, fy_min, fy_max);
+				strErrMsg += strTemp;
+				bRet = FALSE; 
+			}
 		}
-		if( fy < fy_min || fy > fy_max ) {
-			return FALSE;
+
+		// Tool Sensor 의 위치를 검사 한다 
+		for( int i = 16; i<18; i++ )
+		{
+			double fx = pa::PConfig->pConfig_->fTeachingPoint[nCheckPoint[i]][pa::AXIS_X];
+			double fy = pa::PConfig->pConfig_->fTeachingPoint[nCheckPoint[i]][pa::AXIS_Y];
+
+			if( fx < fx_min || fx > fx_max ) {
+				strTemp.Format(_T(" - Tool sensing %s X(%.3f), %.3f~%.3f\r\n"), 
+					(i==16) ? _T("up") : _T("down"), 
+					fx, fx_min, fx_max);
+				strErrMsg += strTemp;
+				bRet = FALSE;
+			}
+			if( fy < fy_min || fy > fy_max ) {
+				strTemp.Format(_T(" - Tool sensing %s Y(%.3f), %.3f~%.3f\r\n"), 
+					(i==16) ? _T("up") : _T("down"), 
+					fy, fy_min, fy_max);
+				strErrMsg += strTemp;
+				bRet = FALSE; 
+			}
 		}
 	}
 
-	return TRUE;
+	return bRet;
 }
 
-BOOL pa::CHECK_MULTIORIGIN_RANGE()
+BOOL pa::CHECK_MULTIORIGIN_RANGE(CString& strErrMsg)
 {
+	TCHAR	AXIS[6] = {_T('X'), _T('Y'), _T('Z'), _T('X'), _T('Y'), _T('Z')};
+	BOOL	bRet = TRUE;
 	int		nNumGCode = pa::PPAStatus->GetMultiOriginData()->nNumGCode;
 
 	double	fmin = pa::PPAStatus->GetMultiOriginData()->fOffset_Min_;
 	double	fmax = pa::PPAStatus->GetMultiOriginData()->fOffset_Max_;
 	int		nNumAbutment = pa::PPAStatus->GetMultiOriginData()->nNumAbutment; 
+	CString strTemp;
+	strErrMsg.Format(_T("Multiorigin data is out of range \r\n"));
 
 	for( int i = 0; i<nNumGCode; i++ )
 	{
@@ -1289,13 +1352,22 @@ BOOL pa::CHECK_MULTIORIGIN_RANGE()
 				double fVal = pa::PPAStatus->GetMultiOriginData()->hMultiOrigin[i].fOffset[j][k];
 				if( fVal < fmin || fVal > fmax ) 
 				{
-					return FALSE;
+					int gcode = pa::PPAStatus->GetMultiOriginData()->hMultiOrigin[i].nGcode;
+					strTemp.Format(_T(" - G%d.%d %c(%.3f), %.3f~%.3f\r\n"), 
+						gcode,
+						j+1,
+						AXIS[k], 
+						fVal, 
+						fmin, fmax);
+					strErrMsg += strTemp;
+
+					bRet = FALSE;
 				}
 			}
 		}
 	}
 
-	return TRUE;
+	return bRet;
 }
 
 //////////////////////////////////////////////////////////////////////////

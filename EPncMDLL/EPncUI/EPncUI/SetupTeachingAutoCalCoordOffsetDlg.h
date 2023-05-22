@@ -2,6 +2,7 @@
 
 #include "OptionDataListBox.h"
 #include "TitleBarWnd.h"
+#include "afxwin.h"
 
 // CSetupTeachingAutoCalCoordOffsetDlg 대화 상자입니다.
 
@@ -16,6 +17,7 @@ class CSetupTeachingAutoCalCoordOffsetDlg : public CDialogListPage
 	CBrush	brhBkgnd_;		// 배경색 
 	CFont	fntBtn_;		// Run 버튼
 	CFont	fntText_;
+	CFont	fntBtn2_;
 	CRect	CUIrectSTAO; 
 	
 	int 	nIsPressStopButton_;
@@ -67,4 +69,7 @@ public:
 	afx_msg void OnBnClickedCheckXaxisCenter();
 	afx_msg void OnBnClickedCheckYaxisCenter();
 	afx_msg void OnBnClickedCheckZaxisOrgOffset();
+	CTouchSignalCheckBox chkTouchSignal_;
+	afx_msg void OnBnClickedButtonSelectAll();
+	afx_msg void OnBnClickedButtonClearAll();
 };

@@ -2,6 +2,7 @@
 
 #include "OptionDataListBox.h"
 #include "TitleBarWnd.h"
+#include "afxwin.h"
 
 // CSetupTeachingAutoTeachingDlg 대화 상자입니다.
 
@@ -52,4 +53,5 @@ public:
 	LRESULT OnNotifyPointDataListBox(WPARAM wparam, LPARAM lparam);
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	afx_msg void OnBnClickedButtonStartStop();
+	CTouchSignalCheckBox chkTouchSignal_;
 };

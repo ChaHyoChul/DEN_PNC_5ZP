@@ -26,6 +26,10 @@ class CSetupMultiOriginAutoTeachDlg : public CDialogListPage
 
 	CRect	CUIrectSTMOA; 
 
+	BOOL	bIsExistDType_;	// DType 유무 
+	BOOL	bIsExistRType_;	// RType 유무 
+	int		nCoordIndex_;	// ComboBox에서 사용. 선택된 Abutment 타입 인덱스 
+
 	void updateButtonState();
 	void updateAbutmemtState();
 
@@ -88,4 +92,6 @@ public:
 	afx_msg void OnBnClickedButtonClearAll();
 //	CButton chkTouchSignal_;
 	CTouchSignalCheckBox chkTouchSignal_;
+	afx_msg void OnBnClickedButtonSelectDtype();
+	afx_msg void OnBnClickedButtonSelectRtype();
 };

@@ -20,6 +20,7 @@ CSetupMultiOriginAutoTeachDlg::CSetupMultiOriginAutoTeachDlg(CWnd* pParent /*=NU
 	pParent_ = NULL;
 	nIsPressStopButton_ = -1;
 	pHolderWnd_ = NULL;
+	nCoordIndex_ = 0;
 }
 
 CSetupMultiOriginAutoTeachDlg::~CSetupMultiOriginAutoTeachDlg()
@@ -58,49 +59,106 @@ void CSetupMultiOriginAutoTeachDlg::UpdatePage()
 // combo 컨트롤을 업데이트 한다 
 void CSetupMultiOriginAutoTeachDlg::update_init_control()
 {
-	for( int i = 0; i<10; i++ ) { nIndexToCoordNo_[i] = 0; }
-                                                                 
-	cboSelCoord_.ResetContent();
+// 	for( int i = 0; i<10; i++ ) { nIndexToCoordNo_[i] = 0; }
+//                                                                  
+// 	cboSelCoord_.ResetContent();
+// 
+// 	int nNumCoord = pa::PPAStatus->GetMultiOriginData()->nNumGCode;
+// 	CString strData;
+// 
+// 	for( int i = 0; i<nNumCoord; i++ )
+// 	{
+// 		int coordno = pa::PPAStatus->GetMultiOriginData()->hMultiOrigin[i].nGcode;
+// 		switch( coordno )
+// 		{
+// 		case 57:
+// 			strData.Format( _T("[H] D-Type [G57]") );
+// 			nIndexToCoordNo_[i] = 57;
+// 			break;
+// 		case 56:
+// 			strData.Format( _T("[H] R-Type [G56]") );
+// 			nIndexToCoordNo_[i] = 56;
+// 			break;
+// 		case 55:
+// 			strData.Format( _T("Single [G55]") );
+// 			nIndexToCoordNo_[i] = 55;
+// 			break;
+// 		case 59:
+// 			strData.Format( _T("[V] D-Type [G59]") );
+// 			nIndexToCoordNo_[i] = 59;
+// 			break;
+// 		case 58:
+// 			strData.Format( _T("[V] R-Type [G58]") );
+// 			nIndexToCoordNo_[i] = 58;
+// 			break;
+// 		default:
+// 			strData.Format( _T("G%d"), coordno );
+// 			nIndexToCoordNo_[i] = 54;
+// 			break;
+// 		}
+// 		cboSelCoord_.AddString( strData );
+// 	}
+// 
+// 	cboSelCoord_.SetCurSel( 0 );
+// 
+// 	OnCbnSelchangeComboSelCoord();
+	
+	for (int i = 0; i<10; i++) { nIndexToCoordNo_[i] = 0; }
 
 	int nNumCoord = pa::PPAStatus->GetMultiOriginData()->nNumGCode;
 	CString strData;
+	bIsExistDType_ = FALSE;
+	bIsExistRType_ = FALSE;
 
-	for( int i = 0; i<nNumCoord; i++ )
+	((CButton*)GetDlgItem(IDC_BUTTON_SELECT_DTYPE))->EnableWindow(FALSE);
+	((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->EnableWindow(FALSE);
+
+	for (int i = 0; i<nNumCoord; i++)
 	{
 		int coordno = pa::PPAStatus->GetMultiOriginData()->hMultiOrigin[i].nGcode;
-		switch( coordno )
+		switch (coordno)
 		{
-		case 57:
-			strData.Format( _T("[H] D-Type [G57]") );
-			nIndexToCoordNo_[i] = 57;
+		case 57: 
+			strData.Format(_T("[H]DType [G57]")); 
+			nIndexToCoordNo_[i] = 57; 
+			bIsExistDType_ = TRUE;
+			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_DTYPE))->EnableWindow(TRUE);
+			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_DTYPE))->SetWindowText(strData);
 			break;
-		case 56:
-			strData.Format( _T("[H] R-Type [G56]") );
-			nIndexToCoordNo_[i] = 56;
+		case 56: 
+			strData.Format(_T("[H]RType [G56]")); 
+			nIndexToCoordNo_[i] = 56; 
+			bIsExistRType_ = TRUE;
+			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->EnableWindow(TRUE);
+			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->SetWindowText(strData);
 			break;
-		case 55:
-			strData.Format( _T("Single [G55]") );
-			nIndexToCoordNo_[i] = 55;
+		case 59: 
+			strData.Format(_T("[V]DType [G59]")); 
+			nIndexToCoordNo_[i] = 59; 
+			bIsExistDType_ = TRUE;
+			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_DTYPE))->EnableWindow(TRUE);
+			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_DTYPE))->SetWindowText(strData);
 			break;
-		case 59:
-			strData.Format( _T("[V] D-Type [G59]") );
-			nIndexToCoordNo_[i] = 59;
+		case 58: 
+			strData.Format(_T("[V]RType [G58]")); 
+			nIndexToCoordNo_[i] = 58; 
+			bIsExistRType_ = TRUE;
+			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->EnableWindow(TRUE);
+			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->SetWindowText(strData);
 			break;
-		case 58:
-			strData.Format( _T("[V] R-Type [G58]") );
-			nIndexToCoordNo_[i] = 58;
-			break;
-		default:
-			strData.Format( _T("G%d"), coordno );
-			nIndexToCoordNo_[i] = 54;
-			break;
-		}
-		cboSelCoord_.AddString( strData );
+		} 
 	}
 
-	cboSelCoord_.SetCurSel( 0 );
+	if (bIsExistDType_) {
+		OnBnClickedButtonSelectDtype();
+	}
+	else {
+		if (bIsExistRType_) {
+			OnBnClickedButtonSelectRtype();
+		}
+	}
 
-	OnCbnSelchangeComboSelCoord();
+	nCoordIndex_ = 0;	// ComboBox 대신 사용하는 Index를 0으로 초기화 한다 
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -117,6 +175,8 @@ BEGIN_MESSAGE_MAP(CSetupMultiOriginAutoTeachDlg, CDialogListPage)
 	ON_STN_CLICKED(IDC_STATIC_MSG_1, &CSetupMultiOriginAutoTeachDlg::OnStnClickedStaticMsg1)
 	ON_BN_CLICKED(IDC_BUTTON_SELECT_ALL, &CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonSelectAll)
 	ON_BN_CLICKED(IDC_BUTTON_CLEAR_ALL, &CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonClearAll)
+	ON_BN_CLICKED(IDC_BUTTON_SELECT_DTYPE, &CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonSelectDtype)
+	ON_BN_CLICKED(IDC_BUTTON_SELECT_RTYPE, &CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonSelectRtype)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -231,13 +291,14 @@ BOOL CSetupMultiOriginAutoTeachDlg::OnInitDialog()
 	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_SELECT_ALL), this, &recbutton, &CUIrectSTMOA);
 	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_CLEAR_ALL), this, &recbutton, &CUIrectSTMOA);
 
-	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON1), this, &recbutton, &CUIrectSTMOA);
-	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON5), this, &recbutton, &CUIrectSTMOA);
+	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_SELECT_DTYPE), this, &recbutton, &CUIrectSTMOA);
+	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE), this, &recbutton, &CUIrectSTMOA);
 
 	init_holder_wnd();
 	init_holder_info_wnd();
 
 	chkTouchSignal_.ModifyStyle(0, BS_OWNERDRAW);
+	chkTouchSignal_.SetColor(RGB(128, 196, 128), RGB(255, 0, 0), RGB(250, 250, 250));
 
 	return TRUE;
 }
@@ -396,12 +457,13 @@ void CSetupMultiOriginAutoTeachDlg::update_control_state()
 
 	//////////////////////////////////////////////////////////////////////////
 	// touch signal 
-	int prev_touch_signal = ((CButton*)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL2))->GetCheck();
+	int prev_touch_signal = chkTouchSignal_.GetCheck();
 	int curr_touch_signal = pa::PPAStatus->GetPAStatus()->bInput[pa::IN10002_AutoCalibration];
 
 	if( prev_touch_signal != curr_touch_signal ) 
 	{
-		((CButton*)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL2))->SetCheck( curr_touch_signal );
+		chkTouchSignal_.SetCheck(curr_touch_signal);
+		chkTouchSignal_.Invalidate();
 	}
 
 	//////////////////////////////////////////////////////////////////////////
@@ -607,8 +669,9 @@ void CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonStartStop()
 		{
 			nIsPressStopButton_ = 0;
 
-			int nCoordIndex = cboSelCoord_.GetCurSel();			// ComboBox에서 사용자가 선택한 좌표계 인데스		(0, 1, 2, 3, ...)
-			int nCoordNo	= nIndexToCoordNo_[nCoordIndex];	// 좌표계 인덱스를 Coordinate 좌표계 번호로 바꾼 것 (G57, G56, G55, G59, G54 ...)
+			//int nCoordIndex = cboSelCoord_.GetCurSel();			// ComboBox에서 사용자가 선택한 좌표계 인데스		(0, 1, 2, 3, ...)
+			int nCoordIndex = nCoordIndex_;
+			int nCoordNo	= nIndexToCoordNo_[nCoordIndex];		// 좌표계 인덱스를 Coordinate 좌표계 번호로 바꾼 것 (G57, G56, G55, G59, G54 ...)
 			int nNumAbutment = pa::PPAStatus->GetMultiOriginData()->nNumAbutment; 
 
 			pa::PPAStatus->GetThreadState()->nAutoTeach_MultiOrigin_CoordIndex		= nCoordIndex;
@@ -689,6 +752,50 @@ void CSetupMultiOriginAutoTeachDlg::OnCbnSelchangeComboSelCoord()
 
 		//pHolderWnd_->InitState(pa::PPAStatus->GetMultiOriginData(), );
 		pHolderWnd_->InitState(pMOD, sel);
+	}
+}
+
+// D-Type을 선택한다 
+void CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonSelectDtype()
+{
+	if (pHolderWnd_)
+	{
+		nCoordIndex_ = 0;
+		pa::SMultiOriginData* pMOD = pa::PPAStatus->GetMultiOriginData();
+		pHolderWnd_->InitState(pMOD, nCoordIndex_);
+
+// 		pa::SMultiOriginData* pMOD = pa::PPAStatus->GetMultiOriginData();
+// 		pHolderWnd_->InitState(pMOD, 0);
+// 
+// 		// DType이 우선이기 때문에, 버튼이 Enable일 경우, nCoordIndex_를 0으로 설정한다 
+// 		if (bIsExistDType_)
+// 		{
+// 			nCoordIndex_ = 0;
+// 		}
+	}
+}
+
+// R-Type을 선택한다 
+void CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonSelectRtype()
+{
+	if (pHolderWnd_)
+	{
+		nCoordIndex_ = 1;
+		if (bIsExistDType_ == FALSE) {
+			nCoordIndex_ = 0;
+		}
+
+		pa::SMultiOriginData* pMOD = pa::PPAStatus->GetMultiOriginData();
+		pHolderWnd_->InitState(pMOD, nCoordIndex_);
+
+// 		pa::SMultiOriginData* pMOD = pa::PPAStatus->GetMultiOriginData();
+// 		pHolderWnd_->InitState(pMOD, 1);
+// 
+// 		// RType은 1이지만, DType이 없을 경우, 0으로 설정한다 
+// 		nCoordIndex_ = 1; 
+// 		if (bIsExistDType_ == FALSE) {
+// 			nCoordIndex_ = 0;
+// 		}
 	}
 }
 

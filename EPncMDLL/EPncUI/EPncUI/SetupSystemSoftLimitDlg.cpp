@@ -114,9 +114,6 @@ BOOL CSetupSystemSoftLimitDlg::OnInitDialog()
 
 	//////////////////////////////////////////////////////////////////////////
 	TCHAR *pstrAxisName[] = { _T("X_Axis"), _T("Y_Axis"), _T("Z_Axis"), _T("A_Axis"), _T("B_Axis"), _T("C_Axis") };
-//	for( int i = 0; i<pa::PSWConfig->GetConfigData()->nNumAxis; i++ )
-//	for( int i = 0; i<pa::AXIS_NUM; i++ )
-//	for( int i = 0; i<pa::PSWConfig->GetConfigData()->nNumAxis; i++ )
 	for( int i = 0; i<pa::MODEL_INFO.GetNumAxis(); i++ )
 	{
 		int index = pDataListBox_->AddString( pstrAxisName[i] );
@@ -126,6 +123,17 @@ BOOL CSetupSystemSoftLimitDlg::OnInitDialog()
 
 	SetTimer( 1, 200, NULL );
 
+	//////////////////////////////////////////////////////////////////////////
+	// User 모드에 따라 Download/Save 버튼의 상태를 변경한다 
+	pa::EN_USER_MODE user_mode = pa::GET_CURRENT_USERMODE();
+	if (pa::GET_CURRENT_USERMODE() == pa::EN_USER_MODE::USER_MODE_RND)
+	{
+		((CButton*)GetDlgItem(IDC_BUTTON_DOWNLOAD_SAVE))->EnableWindow(TRUE);
+	}
+	else 
+	{
+		((CButton*)GetDlgItem(IDC_BUTTON_DOWNLOAD_SAVE))->EnableWindow(FALSE);
+	}
 	//////////////////////////////////////////////////////////////////////////
 	// Center Window 
 	CenterWindow();
@@ -306,6 +314,8 @@ void CSetupSystemSoftLimitDlg::OnTimer(UINT_PTR nIDEvent)
 
 	if( nIDEvent == 1 )
 	{
+		pa::EN_USER_MODE user_mode = pa::GET_CURRENT_USERMODE();
+
 		KillTimer( 1 );
 		
 		if( PREV_BTN_STATE != curr_btn_state ) 
@@ -313,7 +323,7 @@ void CSetupSystemSoftLimitDlg::OnTimer(UINT_PTR nIDEvent)
 			PREV_BTN_STATE = curr_btn_state;
 
 			((CButton*)GetDlgItem(IDC_BUTTON_UPLOAD))->EnableWindow( PREV_BTN_STATE );
-			((CButton*)GetDlgItem(IDC_BUTTON_DOWNLOAD_SAVE))->EnableWindow( PREV_BTN_STATE );
+			((CButton*)GetDlgItem(IDC_BUTTON_DOWNLOAD_SAVE))->EnableWindow( PREV_BTN_STATE && (user_mode==pa::EN_USER_MODE::USER_MODE_RND));
 			pDataListBox_->EnableWindow( PREV_BTN_STATE );
 		}
 		

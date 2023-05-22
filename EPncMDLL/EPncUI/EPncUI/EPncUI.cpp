@@ -375,7 +375,9 @@ BOOL CEPncUIApp::InitInstance()
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.1"));				// multi origin ui 업그레이드 완료 
 
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.2-test-notify-air-alarm"));	// 공압 재충전 알림 메시지 출력. Air Pressure Type 삭제(Single/Dual), bIsPauseAirLimit 삭제 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.1632-work-upgrade-ui"));			// UI 업그레으드 
+//	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.3-work-upgrade-ui"));			// UI 업그레으드 
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.3"));				// UI 업그레으드 
+
 
 #ifdef _STANDARD_COORD_ 
 	P_VERSION[3] = _T('S');

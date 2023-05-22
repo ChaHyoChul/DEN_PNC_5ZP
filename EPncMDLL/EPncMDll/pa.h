@@ -198,13 +198,13 @@ void DELETE_TODAY_SPINDLE_RUN_TIME(int nKeepingDays);		// keeping day 이전 파일�
 void CREATE_NECESSARY_DIRECTORIES();						//
 
 void ShowConnectFailDialog( int nCount );					//
-int  ShowPowerOnTestFailDialog( DWORD dwErrCode, DWORD dwSysErrCode, int nRespErrCode, int nRespSysErrCode, BOOL coord_offset, BOOL teach_point, BOOL multi_origin, BOOL cleaning_timeout );			//
+int  ShowPowerOnTestFailDialog( DWORD dwErrCode, DWORD dwSysErrCode, int nRespErrCode, int nRespSysErrCode, BOOL coord_offset, CString& strCoordErrMsg, BOOL teach_point, CString& strTeachErrMsg, BOOL multi_origin, CString& strMultiOrgErr, BOOL cleaning_timeout );			//
 void ShowPowerOffDialog();
 
 // 2017.06.29 
-BOOL CHECK_COORD_OFFSET_RANGE();
-BOOL CHECK_TEACH_POINT_RANGE();
-BOOL CHECK_MULTIORIGIN_RANGE();
+BOOL CHECK_COORD_OFFSET_RANGE(CString& strErrMsg);
+BOOL CHECK_TEACH_POINT_RANGE(CString& strErrMsg);
+BOOL CHECK_MULTIORIGIN_RANGE(CString& strErrMsg);
 
 //////////////////////////////////////////////////////////////////////////
 

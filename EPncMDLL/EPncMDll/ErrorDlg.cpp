@@ -78,7 +78,7 @@ BOOL CErrorDlg::OnInitDialog()
 		DEFAULT_PITCH, _T("Arial") ); 
 
 	fntMsg_.CreateFont(
-		18, 0, 
+		16, 0, 
 		0, 0, FW_BOLD, //FW_NORMAL, 
 		FALSE, FALSE, FALSE, 
 		ANSI_CHARSET, 
@@ -103,10 +103,13 @@ BOOL CErrorDlg::OnInitDialog()
 	btnStop_.SetFont( &fntButton_, TRUE );
 	btnClose_.SetFont( &fntButton_, TRUE );
 
+	((CEdit*)GetDlgItem(IDC_EDIT_MSG))->SetFont(&fntMsg_, TRUE);
+
 	//////////////////////////////////////////////////////////////////////////
 
 	stcTitle_.SetWindowText( strTitle_ );
 	stcMessage_.SetWindowText( strMseeage_ );
+	((CEdit*)GetDlgItem(IDC_EDIT_MSG))->SetWindowText(strMseeage_);
 
 	btnRun_.EnableWindow( bButtonStatus_ );
 	btnStop_.EnableWindow( bButtonStatus_ );

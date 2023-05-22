@@ -36,6 +36,7 @@ void CSetupTeachingAutoCalCoordOffsetDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_CHECK_BAXIS_HORIZ, chkBtnBAxisHoriz_);
 	DDX_Control(pDX, IDC_CHECK_YAXIS_CENTER, chkBtnYAxisCenter_);
 	DDX_Control(pDX, IDC_CHECK_ZAXIS_ORG_OFFSET, chkBtnZAxisOrgOffset_);
+	DDX_Control(pDX, IDC_CHECK_TOUCH_SIGNAL, chkTouchSignal_);
 }
 
 void CSetupTeachingAutoCalCoordOffsetDlg::StartPageWork()
@@ -76,6 +77,8 @@ BEGIN_MESSAGE_MAP(CSetupTeachingAutoCalCoordOffsetDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_CHECK_XAXIS_CENTER, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckXaxisCenter)
 	ON_BN_CLICKED(IDC_CHECK_YAXIS_CENTER, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckYaxisCenter)
 	ON_BN_CLICKED(IDC_CHECK_ZAXIS_ORG_OFFSET, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckZaxisOrgOffset)
+	ON_BN_CLICKED(IDC_BUTTON_SELECT_ALL, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedButtonSelectAll)
+	ON_BN_CLICKED(IDC_BUTTON_CLEAR_ALL, &CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedButtonClearAll)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -111,6 +114,16 @@ BOOL CSetupTeachingAutoCalCoordOffsetDlg::OnInitDialog()
 		DEFAULT_QUALITY, 
 		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") ); //_T("MS Sans Serif") );
 
+	fntBtn2_.CreateFont(
+		16, 0,
+		0, 0, FW_BOLD, //FW_NORMAL, 
+		FALSE, FALSE, FALSE, 
+		ANSI_CHARSET, 
+		OUT_DEFAULT_PRECIS, 
+		CLIP_DEFAULT_PRECIS, 
+		DEFAULT_QUALITY, 
+		DEFAULT_PITCH, _T("Arial") ); //_T("Courier New") ); //_T("MS Sans Serif") );
+
 	fntText_.CreateFont(
 		20, 0,
 		0, 0, FW_BOLD, //FW_NORMAL, 
@@ -129,6 +142,8 @@ BOOL CSetupTeachingAutoCalCoordOffsetDlg::OnInitDialog()
 	((CButton *)GetDlgItem(IDC_CHECK_YAXIS_CENTER))->SetFont( &fntText_, TRUE );
 	((CButton *)GetDlgItem(IDC_CHECK_ZAXIS_ORG_OFFSET))->SetFont( &fntText_, TRUE );
 	((CButton *)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL))->SetFont( &fntText_, TRUE );
+	((CButton *)GetDlgItem(IDC_BUTTON_SELECT_ALL))->SetFont(&fntBtn2_, TRUE);
+	((CButton *)GetDlgItem(IDC_BUTTON_CLEAR_ALL))->SetFont(&fntBtn2_, TRUE);
 
 	//////////////////////////////////////////////////////////////////////////
 	//
@@ -136,7 +151,6 @@ BOOL CSetupTeachingAutoCalCoordOffsetDlg::OnInitDialog()
 	GetClientRect( &CUIrectSTAO );
 	MoveWindow(0,0,808,540);
 	GetClientRect( &rcTemp );
-
 
 	CRect recbutton;
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_START_STOP), this, &recbutton, &CUIrectSTAO);
@@ -187,6 +201,10 @@ BOOL CSetupTeachingAutoCalCoordOffsetDlg::OnInitDialog()
 	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_SELECT_ALL), this, &recbutton, &CUIrectSTAO);
 	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_CLEAR_ALL), this, &recbutton, &CUIrectSTAO);
 
+	//
+	chkTouchSignal_.ModifyStyle(0, BS_OWNERDRAW);
+	chkTouchSignal_.SetColor(pa::CLR_SETUP_TEACHING, RGB(255, 0, 0), RGB(250, 250, 250));
+
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
 }
@@ -196,6 +214,7 @@ void CSetupTeachingAutoCalCoordOffsetDlg::OnDestroy()
 	brhBkgnd_.DeleteObject();
 
 	fntBtn_.DeleteObject();
+	fntBtn2_.DeleteObject();
 
 	if( pTitleBarWnd_ ) {
 		pTitleBarWnd_->DestroyWindow();
@@ -438,11 +457,12 @@ void CSetupTeachingAutoCalCoordOffsetDlg::updateButtonState()
 
 	//////////////////////////////////////////////////////////////////////////
 	// touch signal 
-	int prev_touch_signal = ((CButton*)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL))->GetCheck();
+	int prev_touch_signal = chkTouchSignal_.GetCheck(); 
 	int curr_touch_signal = pa::PPAStatus->GetPAStatus()->bInput[pa::IN10002_AutoCalibration];
 	if( prev_touch_signal != curr_touch_signal ) 
 	{
-		((CButton*)GetDlgItem(IDC_CHECK_TOUCH_SIGNAL))->SetCheck( curr_touch_signal );
+		chkTouchSignal_.SetCheck(curr_touch_signal);
+		chkTouchSignal_.Invalidate();
 	}
 
 	//////////////////////////////////////////////////////////////////////////
@@ -633,4 +653,53 @@ void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckYaxisCenter()
 void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedCheckZaxisOrgOffset()
 {
 	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
+}
+
+// 모든 측정 항목을 체크 한다 
+void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedButtonSelectAll()
+{
+	int axis_5_id[] = 
+	{
+		IDC_CHECK_DUMMY, IDC_CHECK_AAXIS_HORIZ, IDC_CHECK_BAXIS_HORIZ,
+		IDC_CHECK_XAXIS_CENTER, IDC_CHECK_YAXIS_CENTER, IDC_CHECK_ZAXIS_ORG_OFFSET
+	};
+	int axis_4_id[] = 
+	{
+		IDC_CHECK_DUMMY, IDC_CHECK_AAXIS_HORIZ, 
+		IDC_CHECK_XAXIS_CENTER, IDC_CHECK_ZAXIS_ORG_OFFSET
+	};
+
+	for (int i = 0; i<6; i++) 
+	{
+		((CButton*)GetDlgItem(axis_5_id[i]))->SetCheck(FALSE);
+	}
+
+	if (pa::MODEL_INFO.GetNumAxis() == 5) 
+	{
+		for (int i = 0; i<6; i++) 
+		{
+			((CButton*)GetDlgItem(axis_5_id[i]))->SetCheck(TRUE);
+		}
+	}
+	else if (pa::MODEL_INFO.GetNumAxis() == 4) 
+	{
+		for (int i = 0; i<4; i++) 
+		{
+			((CButton*)GetDlgItem(axis_4_id[i]))->SetCheck(TRUE);
+		}
+	}
+}
+
+// 모든 측정 항목의 체크를 클리어 한다 
+void CSetupTeachingAutoCalCoordOffsetDlg::OnBnClickedButtonClearAll()
+{
+	int axis_5_id[] = { 
+		IDC_CHECK_DUMMY, IDC_CHECK_AAXIS_HORIZ, IDC_CHECK_BAXIS_HORIZ,
+		IDC_CHECK_XAXIS_CENTER, IDC_CHECK_YAXIS_CENTER, IDC_CHECK_ZAXIS_ORG_OFFSET
+	};
+
+	for (int i = 0; i<6; i++)
+	{
+		((CButton*)GetDlgItem(axis_5_id[i]))->SetCheck(FALSE);
+	}
 }

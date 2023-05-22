@@ -400,7 +400,8 @@ void CSetupSystemATCTestDlg::updateResult()
 	double fMaxErr = 0.0;
 	CString strTemp;
 
-	for( int i = 0; i<pa::MAX_TOOL_NUM; i++ )
+	//for( int i = 0; i<pa::MAX_TOOL_NUM; i++ )
+	for( int i = 0; i<12; i++ )
 	{
 		fAvg = 0.0;
 		fMaxErr = 0.0;
@@ -408,7 +409,11 @@ void CSetupSystemATCTestDlg::updateResult()
 		{
 			for( int j = 0; j<measure_count; j++ ) 
 				fAvg += pa::PPAStatus->GetThreadState()->fATCTest_MeasureResult[i][j];
-			fAvg /= (double)measure_count;
+//			fAvg /= (double)measure_count;
+
+			if (measure_count == 0) { fAvg = 0.0; }
+			else { fAvg /= (double)measure_count; }
+
 			for( int j = 0; j<measure_count; j++ ) {
 				double f = fabs(pa::PPAStatus->GetThreadState()->fATCTest_MeasureResult[i][j] - fAvg); 			
 				fMaxErr = ( f > fMaxErr ) ? f : fMaxErr;

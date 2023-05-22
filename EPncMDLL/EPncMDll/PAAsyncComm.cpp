@@ -1777,6 +1777,7 @@ void pa::CPAAsyncComm::parsing_rnd_cdt_data( char* pData, BOOL is_error )
 					pRefPAStatus_->nEMOButtonFlag				= (nTemp & 0x00000020) == 0 ? 0 : 1;
 					pRefPAStatus_->nMotorMovingFlag				= (nTemp & 0x00000040) == 0 ? 0 : 1;	// 모터이동중 1, 멈춤 0
 					pRefPAStatus_->nMotorMovingFlagAutoloader	= (nTemp & 0x00000080) == 0 ? 0 : 1;	// 오토로더
+
 					pRefPAStatus_->nM00CommandFlag				= (nTemp & 0x00000100) == 0 ? 0 : 1;	// M00 Command
 					pRefPAStatus_->nSpindleClamp				= (nTemp & 0x00000200) == 0 ? 0 : 1;	// Spindle Clamp On
 					pRefPAStatus_->nPurgeAirOnOff				= (nTemp & 0x00000400) == 0 ? 0 : 1;	// Pirge air open
