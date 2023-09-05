@@ -310,6 +310,18 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		pa::PTool->ResetToolUsingTime( cmd.param.sp.param[0], dwtemp );
 		break;
 
+	case IPC_SUBCMD_TOOL_SET_MAXIMUM:
+		// tool reset.	[toolNo, maximum time]
+		memset((void*)sztemp, 0, sizeof(char)*32);
+		memcpy((void*)sztemp, (const void*)((char*)cmd.param.sp.param+1), sizeof(char)*31 );
+		dwtemp = (DWORD)atoi(sztemp);
+
+		strLog.Format( _T("IPC_SUBCMD_TOOL_SET_MAXIMUM : %d-%d"), cmd.param.sp.param[0], dwtemp );
+		writeLog_IPC( strLog );
+
+		pa::PTool->SetToolMaximumTime(cmd.param.sp.param[0], dwtemp); //ResetToolUsingTime( cmd.param.sp.param[0], dwtemp );
+		break;
+
 	case IPC_SUBCMD_CLEAR_TOOL_ERR:
 		strLog.Format( _T("IPC_SUBCMD_CLEAR_TOOL_ERR : %d"), cmd.param.sp.param[0] );
 		writeLog_IPC( strLog );

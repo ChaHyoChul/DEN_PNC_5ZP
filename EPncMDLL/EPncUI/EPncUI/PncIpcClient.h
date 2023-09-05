@@ -50,6 +50,7 @@ public:
 	void ATCDoor( BOOL bOpen );
 
 	void ResetToolUsingTime( int nToolNo, DWORD dwMaximumTime );
+	void SetToolMaximumTime( int nToolNo, DWORD dwMaximumTime );
 
 	void ClearToolError( int nToolNo );
 

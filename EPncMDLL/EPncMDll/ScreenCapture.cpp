@@ -105,8 +105,8 @@ void CScreenCapture::Capture()
 
 	nSendNumOfTile_ = 0;
 	nSendImageIndex_ = 0;		// 전송 데이터 버퍼 인덱스 변수 초기화 
-	nSendImageIndex_ += 4;	// Total Byte
-	nSendImageIndex_ += 4;	// 조각 개수 
+	nSendImageIndex_ += 4;		// Total Byte
+	nSendImageIndex_ += 4;		// 조각 개수 
 
 	for( int ty = 0; ty<szNumOfTile_.cy; ty++ )
 	{

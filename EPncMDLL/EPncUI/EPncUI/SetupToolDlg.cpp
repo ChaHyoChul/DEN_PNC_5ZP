@@ -992,7 +992,8 @@ void CSetupToolDlg::OnBnClickedButtonEditTool()
 		writeLog( strLog );
 
 		// Reset Tool Max Time
-		PPNC_IPC_CLIENT->ResetToolUsingTime( nToolNo, dwMaximumTime );
+		// PPNC_IPC_CLIENT->ResetToolUsingTime( nToolNo, dwMaximumTime );
+		PPNC_IPC_CLIENT->SetToolMaximumTime(nToolNo, dwMaximumTime);
 
 		// Reset Backup Tool	
 		char szTemp[128];

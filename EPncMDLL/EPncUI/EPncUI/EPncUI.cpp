@@ -376,7 +376,8 @@ BOOL CEPncUIApp::InitInstance()
 
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.2-test-notify-air-alarm"));	// 공압 재충전 알림 메시지 출력. Air Pressure Type 삭제(Single/Dual), bIsPauseAirLimit 삭제 
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.3-work-upgrade-ui"));			// UI 업그레으드 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.3"));				// UI 업그레으드 
+//	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.3"));				// UI 업그레으드 
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.4"));				// TOOL Maximum 시간설정 안되는 버그 수정 
 
 
 #ifdef _STANDARD_COORD_ 
