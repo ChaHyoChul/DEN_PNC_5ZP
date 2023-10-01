@@ -1344,6 +1344,8 @@ void pa::CPAMotion::doMovePosition(double x, double y, double z, double a, doubl
 // stream 모드를 시작하고, stream용 scoket 을 연결한다.  
 void pa::CPAMotion::StartStreamMode()
 {
+	static TCHAR ERROR_CODE[32];
+	int retry_count = 0;
 	int errcode = 0;
 
 	TRACE( _T("pa::CPAMotion::StartStreamMode()\n") );
@@ -1355,7 +1357,8 @@ void pa::CPAMotion::StartStreamMode()
 	STREAM();
 
 #ifdef _USE_PA_
- 
+GO_RETRY:
+
  	try {
  		// 1. socket 생성 
  		hSockStream_ = socket( AF_INET, SOCK_STREAM, IPPROTO_TCP );
@@ -1385,7 +1388,7 @@ void pa::CPAMotion::StartStreamMode()
  			throw errcode;
  		}
  	}
- 	catch( int& )
+ 	catch( int& errcode)
  	{
  		if( hSockStream_ != INVALID_SOCKET ) 
  		{
@@ -1393,7 +1396,19 @@ void pa::CPAMotion::StartStreamMode()
  			hSockStream_ = INVALID_SOCKET;
  		}
 
-		throw CPException( pa::ERR_PNC, pa::PNC_ERR_STREAM_SOCKET_CONNECT_FAIL, _T("") );
+		if (++retry_count <= 3) 
+		{
+			CString strLog;
+			strLog.Format(_T("Stream socket connect error (%d), RETRY(%d)"), errcode, retry_count);
+			P_LOG->WriteLog(CLog::TYPE_OPER, 0, strLog);
+
+			Sleep(1000);
+
+			goto GO_RETRY;
+		}
+
+		_stprintf_s(ERROR_CODE, _T("ERR(%d)"), errcode);
+		throw CPException( pa::ERR_PNC, pa::PNC_ERR_STREAM_SOCKET_CONNECT_FAIL, ERROR_CODE);
  	}
  
 #endif
