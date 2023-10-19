@@ -34,7 +34,7 @@ void CSetupOptionDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_BUTTON_AIR_PRESSURE_INTERVAL, btnAirPressureInterval_);
 	DDX_Control(pDX, IDC_CHECK_DEMO_MODE, chkDemoMode_);
 	DDX_Control(pDX, IDC_CHECK_USING_OP_PANEL, chkUsingOpPanel_);
-	DDX_Radio(pDX, IDC_RADIO_SELECT_OPER_M28, nSelectOperationM28_);
+	DDX_Radio(pDX, IDC_RADIO_SELECT_OPER_M28_WET, nSelectOperationM28_);
 	DDX_Radio(pDX, IDC_RADIO_TOOL_ERR_OCCURED_STOP, nToolErrOccureHandingCode_);
 	DDX_Control(pDX, IDC_CHECK_USING_FLOW_SENSOR, chkUsingFlowSensor_);
 	DDX_Control(pDX, IDC_BUTTON_FLOW_SENSOR_TIMEOUT, btnFlowSensorTimeout_);
@@ -144,8 +144,9 @@ BEGIN_MESSAGE_MAP(CSetupOptionDlg, CDialogListPage)
 	ON_WM_TIMER()
 	ON_WM_PAINT()
 	ON_BN_CLICKED(IDC_CHECK_DEMO_MODE, &CSetupOptionDlg::OnBnClickedCheckDemoMode)
-	ON_BN_CLICKED(IDC_RADIO_SELECT_OPER_M28, &CSetupOptionDlg::OnBnClickedRadioSelectOperM28)
-	ON_BN_CLICKED(IDC_RADIO_SELECT_OPER_M28_2, &CSetupOptionDlg::OnBnClickedRadioSelectOperM282)
+	ON_BN_CLICKED(IDC_RADIO_SELECT_OPER_M28_WET, &CSetupOptionDlg::OnBnClickedRadioSelectOperM28_WET)
+	ON_BN_CLICKED(IDC_RADIO_SELECT_OPER_M28_DRY, &CSetupOptionDlg::OnBnClickedRadioSelectOperM28_DRY)
+	ON_BN_CLICKED(IDC_RADIO_SELECT_OPER_M28_Z_WET, &CSetupOptionDlg::OnBnClickedRadioSelectOperM28_ZWET)
 	ON_BN_CLICKED(IDC_CHECK_USING_BLOCK_AUTOLOADER, &CSetupOptionDlg::OnBnClickedCheckUsingBlockAutoloader)
 	ON_BN_CLICKED(IDC_CHECK_USING_DETECT_BLOCK_SENSOR, &CSetupOptionDlg::OnBnClickedCheckUsingDetectBlockSensor)
 	ON_BN_CLICKED(IDC_CHECK_USING_FLOW_SENSOR, &CSetupOptionDlg::OnBnClickedCheckUsingFlowSensor)
@@ -244,8 +245,9 @@ BOOL CSetupOptionDlg::OnInitDialog()
 	((CStatic*)GetDlgItem(IDC_STATIC_PURGE_AIR_HOLD_TIME))->SetFont( &fntCheckBox_, TRUE );
 	
 	((CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL2))->SetFont( &fntCheckBox_, TRUE );
-	((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28))->SetFont( &fntCheckBox_, TRUE );
-	((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2))->SetFont( &fntCheckBox_, TRUE );
+	((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->SetFont( &fntCheckBox_, TRUE );
+	((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->SetFont( &fntCheckBox_, TRUE );
+	((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_STATIC_FLOW_SENSOR_TIMEOUT))->SetFont( &fntCheckBox_, TRUE );
 
 	hcutil::reposstatic((CStatic*)GetDlgItem(IDC_STATIC_PURGE_AIR_HOLD_TIME), this, &recbutton, &CUIrectSO);
@@ -255,8 +257,9 @@ BOOL CSetupOptionDlg::OnInitDialog()
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_AIR_PRESSURE_INTERVAL), this, &recbutton, &CUIrectSO);
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL2), this, &recbutton, &CUIrectSO);
 
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28), this, &recbutton, &CUIrectSO);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2), this, &recbutton, &CUIrectSO);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET), this, &recbutton, &CUIrectSO);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY), this, &recbutton, &CUIrectSO);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET), this, &recbutton, &CUIrectSO);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_STATIC_FLOW_SENSOR_TIMEOUT), this, &recbutton, &CUIrectSO);
 
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USING_LOGGING), this, &recbutton, &CUIrectSO);
@@ -392,8 +395,9 @@ HBRUSH CSetupOptionDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 		case IDC_BUTTON_PURGE_AIR_HOLD_TIME:
 		case IDC_STATIC_PURGE_AIR_HOLD_TIME:
 		case IDC_STATIC_BLOCK_GRIP_INTERVAL2:
-		case IDC_RADIO_SELECT_OPER_M28:
-		case IDC_RADIO_SELECT_OPER_M28_2:
+		case IDC_RADIO_SELECT_OPER_M28_WET:
+		case IDC_RADIO_SELECT_OPER_M28_DRY:
+		case IDC_RADIO_SELECT_OPER_M28_Z_WET:
 		case IDC_STATIC_TOOL_ERROR_MSG:
 		case IDC_RADIO_TOOL_ERR_OCCURED_STOP:
 		case IDC_RADIO_TOOL_ERR_RESTART_FROM_TOOL_CHANGE_LINE:
@@ -920,8 +924,9 @@ void CSetupOptionDlg::updateControlState()
 		btnBlockGripInterval_.EnableWindow( FALSE );
 		chkUsingFlowSensor_.EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_TIMEOUT))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2))->EnableWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->EnableWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->EnableWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->EnableWindow( FALSE );
 		chkUsingAirPressureLimit_.EnableWindow( FALSE );
 		btnPurgeAirHoldTime_.EnableWindow(FALSE);
 		chkUsingOpPanel_.EnableWindow( FALSE );
@@ -1001,17 +1006,25 @@ void CSetupOptionDlg::updateControlState()
 		switch( pa::MODEL_INFO.GetM28Type() )
 		{
 		case pa::SModelInfo2::M28_TYPE_WET:
-			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28))->EnableWindow( curr_state );			// WET
-			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2))->EnableWindow( FALSE );				// DRY
+			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->EnableWindow( curr_state );			// WET
+			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->EnableWindow( FALSE );				// DRY
+			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->EnableWindow( FALSE );				// Zirconia WET 
 			break;
 		case pa::SModelInfo2::M28_TYPE_DRY:
-			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28))->EnableWindow( FALSE );				// WET
-			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2))->EnableWindow( curr_state );		// DRY
+			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->EnableWindow( FALSE );				// WET
+			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->EnableWindow( curr_state );			// DRY
+			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->EnableWindow( FALSE );				// Zirconia WET 
 			break;
+		case pa::SModelInfo2::M28_TYPE_Z_WET:
+			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->EnableWindow( FALSE );				// WET
+			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->EnableWindow( FALSE );				// DRY
+			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->EnableWindow( curr_state );		// Zirconia WET 
+			break; 
 		case pa::SModelInfo2::M28_TYPE_SELECT:
 		default:
-			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28))->EnableWindow( curr_state );			// WET
-			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2))->EnableWindow( curr_state );		// DRY
+			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->EnableWindow( curr_state );			// WET
+			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->EnableWindow( curr_state );			// DRY
+			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->EnableWindow( curr_state );		// Zirconia WET 
 			break;
 		}
 #else 
@@ -1019,8 +1032,9 @@ void CSetupOptionDlg::updateControlState()
 		chkUsingDetectBlockSensor_.EnableWindow( FALSE );
 		btnBlockGripInterval_.EnableWindow( FALSE );
 		((CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28))->EnableWindow( FALSE );
-		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_2))->EnableWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->EnableWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->EnableWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->EnableWindow( FALSE );	
 		((CStatic*)GetDlgItem(IDC_STATIC_SELECT_M28_OPERATION))->EnableWindow( FALSE );
 #endif 
 
@@ -1109,7 +1123,7 @@ void CSetupOptionDlg::updateState_MenuButton()
 	}
 }
 
-void CSetupOptionDlg::OnBnClickedRadioSelectOperM28()
+void CSetupOptionDlg::OnBnClickedRadioSelectOperM28_WET()
 {
 	// Select WET 
 	if (chkUsingBlockAutoLoader_.GetCheck() == TRUE)
@@ -1120,7 +1134,7 @@ void CSetupOptionDlg::OnBnClickedRadioSelectOperM28()
 	UpdateData(FALSE);
 }
 
-void CSetupOptionDlg::OnBnClickedRadioSelectOperM282()
+void CSetupOptionDlg::OnBnClickedRadioSelectOperM28_DRY()
 {
 	// Select DRY
 	if (chkUsingBlockAutoLoader_.GetCheck() == TRUE)
@@ -1129,6 +1143,12 @@ void CSetupOptionDlg::OnBnClickedRadioSelectOperM282()
 	}
 	nSelectOperationM28_ = 1;
 	UpdateData(FALSE);
+}
+
+void CSetupOptionDlg::OnBnClickedRadioSelectOperM28_ZWET()
+{
+	// Selet Zirconia 
+
 }
 
 // AutoLoader의 사용 유무를 변경할 때 마다, 툴 에러 처리 방법을 Default로 변경한다 

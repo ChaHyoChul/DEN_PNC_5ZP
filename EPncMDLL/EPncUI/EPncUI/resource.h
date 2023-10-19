@@ -368,8 +368,8 @@
 #define IDC_CHECK_TOOL_MAX_USAGE_TIME   1235
 #define IDC_CHECK_TOOL_RELATED          1236
 #define IDC_EDIT_PASSWORD               1236
-#define IDC_RADIO_SELECT_OPER_M28       1238
-#define IDC_RADIO_SELECT_OPER_M28_2     1239
+#define IDC_RADIO_SELECT_OPER_M28_WET   1238
+#define IDC_RADIO_SELECT_OPER_M28_DRY   1239
 #define IDC_CHECK_NO_NDDE_PASSWORD      1239
 #define IDC_BUTTON1                     1240
 #define IDC_RADIO_TOOL_ERR_OCCURED_STOP 1240
@@ -389,6 +389,8 @@
 #define IDC_BUTTON_UNSELECT_ALL         1245
 #define IDC_BUTTON_STEP_06              1245
 #define IDC_BUTTON25                    1245
+#define IDC_RADIO_SELECT_OPER_M28_DRY2  1245
+#define IDC_RADIO_SELECT_OPER_M28_Z_WET 1245
 #define IDC_STATIC_INPUT                1246
 #define IDC_BUTTON19                    1246
 #define IDC_STATIC_TITLE                1247

@@ -66,8 +66,9 @@ public:
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	CButton chkUsingOpPanel_;
 	int nSelectOperationM28_;
-	afx_msg void OnBnClickedRadioSelectOperM28();
-	afx_msg void OnBnClickedRadioSelectOperM282();
+	afx_msg void OnBnClickedRadioSelectOperM28_WET();
+	afx_msg void OnBnClickedRadioSelectOperM28_DRY();
+	afx_msg void OnBnClickedRadioSelectOperM28_ZWET();
 	int nToolErrOccureHandingCode_;
 	afx_msg void OnBnClickedCheckUsingBlockAutoloader();
 	afx_msg void OnBnClickedCheckUsingDetectBlockSensor();

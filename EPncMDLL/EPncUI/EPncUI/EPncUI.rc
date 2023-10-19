@@ -487,22 +487,18 @@ BEGIN
     CONTROL         " Using. Automatically Adjusting Spindle Air Purge",IDC_CHECK_USING_SPINDLE_AIR_PURGE,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,24,101,201,18
     PUSHBUTTON      "",IDC_BUTTON_PURGE_AIR_HOLD_TIME,227,120,66,22
-    LTEXT           "The error does not occur with low air pressure interval (msec)",IDC_STATIC_AIR_PRESSURE_INTERVAL,24,158,185,22
     PUSHBUTTON      "",IDC_BUTTON_AIR_PRESSURE_INTERVAL,227,158,66,22
     CONTROL         " Using. Detect Block Sensor ",IDC_CHECK_USING_DETECT_BLOCK_SENSOR,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,24,190,117,18
-    LTEXT           "Block grip interval (msec)",IDC_STATIC_BLOCK_GRIP_INTERVAL,24,213,185,22
     PUSHBUTTON      "",IDC_BUTTON_BLOCK_GRIP_INTERVAL,227,213,66,22
     CONTROL         " Using. Flow Sensor",IDC_CHECK_USING_FLOW_SENSOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,24,241,91,18
-    LTEXT           "Flow sensor sensing timeout (msec)",IDC_STATIC_FLOW_SENSOR_TIMEOUT,24,262,185,22
     PUSHBUTTON      "",IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT,226,262,66,22
     PUSHBUTTON      "",IDC_BUTTON_FLOW_SENSOR_TIMEOUT,226,290,66,22
     CONTROL         " Using. Logging",IDC_CHECK_USING_LOGGING,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,24,308,81,18
     CONTROL         " Demo Mode ",IDC_CHECK_DEMO_MODE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,317,22,70,18
-    LTEXT           "Select. M28 Operation",IDC_STATIC_SELECT_M28_OPERATION,317,52,185,12
-    CONTROL         " WET",IDC_RADIO_SELECT_OPER_M28,"Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,336,67,41,12
-    CONTROL         " DRY",IDC_RADIO_SELECT_OPER_M28_2,"Button",BS_AUTORADIOBUTTON,434,67,41,12
-    LTEXT           "If the tool error occurred ...",IDC_STATIC_TOOL_ERROR_MSG,317,92,206,12
+    CONTROL         " WET",IDC_RADIO_SELECT_OPER_M28_WET,"Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,336,67,41,12
+    CONTROL         " DRY",IDC_RADIO_SELECT_OPER_M28_DRY,"Button",BS_AUTORADIOBUTTON,406,67,41,12
+    CONTROL         "Zirconia WET",IDC_RADIO_SELECT_OPER_M28_Z_WET,"Button",BS_AUTORADIOBUTTON,472,67,60,12
     CONTROL         " Stop",IDC_RADIO_TOOL_ERR_OCCURED_STOP,"Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,336,107,57,12
     CONTROL         " Restart from tool changed line",IDC_RADIO_TOOL_ERR_RESTART_FROM_TOOL_CHANGE_LINE,
                     "Button",BS_AUTORADIOBUTTON,336,122,143,12
@@ -512,7 +508,6 @@ BEGIN
                     "Button",BS_AUTORADIOBUTTON,336,150,99,12
     CONTROL         " User confirmation",IDC_RADIO_TOOL_ERR_OCCURED_USER_CONFIRM,
                     "Button",BS_AUTORADIOBUTTON,336,164,92,12
-    LTEXT           "When nc-file loading ... ",IDC_STATIC_NCFILE_LOADING,317,189,206,12
     CONTROL         " Checking. invalid nc-code",IDC_CHECK_INVALID_NC_CODE,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,336,205,118,12
     CONTROL         " Checking. start/stop tag(%) in nc-file",IDC_CHECK_NC_FILE_TAG,
@@ -520,7 +515,6 @@ BEGIN
     CONTROL         " Checking. MACHINE-ID",IDC_CHECK_MACHINE_ID,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,336,236,156,12
     CONTROL         "Transform coordinate (for G57.1 ~ 10)",IDC_CHECK_TRANSFORM_COORDINATE,
                     "Button",BS_AUTOCHECKBOX | WS_DISABLED | WS_TABSTOP,336,251,161,12
-    LTEXT           "Ready positions ",IDC_STATIC_READY_POSITIONS,317,268,206,12
     CONTROL         " Use multiple ready position",IDC_CHECK_USE_MULTIPLE_READY_POS,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,336,283,155,10
     CONTROL         " Confirmation before moving to ready position",IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING,
@@ -532,6 +526,13 @@ BEGIN
     PUSHBUTTON      "",IDC_BUTTON6,340,350,71,52,WS_DISABLED
     PUSHBUTTON      "",IDC_BUTTON8,422,350,71,52,WS_DISABLED
     PUSHBUTTON      "Back",IDC_BUTTON_CLOSE,505,350,71,52
+    LTEXT           "The error does not occur with low air pressure interval (msec)",IDC_STATIC_AIR_PRESSURE_INTERVAL,24,158,185,22
+    LTEXT           "Block grip interval (msec)",IDC_STATIC_BLOCK_GRIP_INTERVAL,24,213,185,22
+    LTEXT           "Flow sensor sensing timeout (msec)",IDC_STATIC_FLOW_SENSOR_TIMEOUT,24,262,185,22
+    LTEXT           "Select. M28 Operation",IDC_STATIC_SELECT_M28_OPERATION,317,52,185,12
+    LTEXT           "If the tool error occurred ...",IDC_STATIC_TOOL_ERROR_MSG,317,92,206,12
+    LTEXT           "When nc-file loading ... ",IDC_STATIC_NCFILE_LOADING,317,189,206,12
+    LTEXT           "Ready positions ",IDC_STATIC_READY_POSITIONS,317,268,206,12
     LTEXT           "Purge air hold time (sec)",IDC_STATIC_PURGE_AIR_HOLD_TIME,35,120,185,11
 END
 
