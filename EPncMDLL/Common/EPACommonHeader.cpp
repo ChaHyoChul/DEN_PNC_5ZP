@@ -1110,6 +1110,10 @@ CString SAutoTeachMultiOrgParam::STR_PARAM_NAME[PARAM_NUM] =
 	CString( _T("H_YPos1_For_XZAxis_G56 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
 	CString( _T("H_YPos2_For_XZAxis_G56 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
 //	CString( _T("H_YPos_For_XZAxis_G55 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리. Single abutment 기능 추가 
+	CString( _T("H_YPos1_For_XZAxis_G61 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
+	CString( _T("H_YPos2_For_XZAxis_G61 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 	
+	CString( _T("H_YPos1_For_XZAxis_G60 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 
+	CString( _T("H_YPos2_For_XZAxis_G60 [Offset]") ),		// Y축 측정 기준위치에서 떨어진 거리 	
 	CString( _T("H_XOffset_For_YAxis")),
 	CString( _T("H_XOffset_Sign_For_Reserve")),
 
