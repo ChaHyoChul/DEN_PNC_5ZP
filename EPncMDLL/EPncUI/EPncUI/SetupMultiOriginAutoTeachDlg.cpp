@@ -59,50 +59,6 @@ void CSetupMultiOriginAutoTeachDlg::UpdatePage()
 // combo 컨트롤을 업데이트 한다 
 void CSetupMultiOriginAutoTeachDlg::update_init_control()
 {
-// 	for( int i = 0; i<10; i++ ) { nIndexToCoordNo_[i] = 0; }
-//                                                                  
-// 	cboSelCoord_.ResetContent();
-// 
-// 	int nNumCoord = pa::PPAStatus->GetMultiOriginData()->nNumGCode;
-// 	CString strData;
-// 
-// 	for( int i = 0; i<nNumCoord; i++ )
-// 	{
-// 		int coordno = pa::PPAStatus->GetMultiOriginData()->hMultiOrigin[i].nGcode;
-// 		switch( coordno )
-// 		{
-// 		case 57:
-// 			strData.Format( _T("[H] D-Type [G57]") );
-// 			nIndexToCoordNo_[i] = 57;
-// 			break;
-// 		case 56:
-// 			strData.Format( _T("[H] R-Type [G56]") );
-// 			nIndexToCoordNo_[i] = 56;
-// 			break;
-// 		case 55:
-// 			strData.Format( _T("Single [G55]") );
-// 			nIndexToCoordNo_[i] = 55;
-// 			break;
-// 		case 59:
-// 			strData.Format( _T("[V] D-Type [G59]") );
-// 			nIndexToCoordNo_[i] = 59;
-// 			break;
-// 		case 58:
-// 			strData.Format( _T("[V] R-Type [G58]") );
-// 			nIndexToCoordNo_[i] = 58;
-// 			break;
-// 		default:
-// 			strData.Format( _T("G%d"), coordno );
-// 			nIndexToCoordNo_[i] = 54;
-// 			break;
-// 		}
-// 		cboSelCoord_.AddString( strData );
-// 	}
-// 
-// 	cboSelCoord_.SetCurSel( 0 );
-// 
-// 	OnCbnSelchangeComboSelCoord();
-	
 	for (int i = 0; i<10; i++) { nIndexToCoordNo_[i] = 0; }
 
 	int nNumCoord = pa::PPAStatus->GetMultiOriginData()->nNumGCode;
@@ -110,6 +66,8 @@ void CSetupMultiOriginAutoTeachDlg::update_init_control()
 	bIsExistDType_ = FALSE;
 	bIsExistRType_ = FALSE;
 
+	((CButton*)GetDlgItem(IDC_BUTTON_SELECT_DTYPE))->SetWindowText(_T(""));
+	((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->SetWindowText(_T(""));
 	((CButton*)GetDlgItem(IDC_BUTTON_SELECT_DTYPE))->EnableWindow(FALSE);
 	((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->EnableWindow(FALSE);
 
@@ -132,6 +90,7 @@ void CSetupMultiOriginAutoTeachDlg::update_init_control()
 			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->EnableWindow(TRUE);
 			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->SetWindowText(strData);
 			break;
+
 		case 59: 
 			strData.Format(_T("[V]DType [G59]")); 
 			nIndexToCoordNo_[i] = 59; 
@@ -146,6 +105,22 @@ void CSetupMultiOriginAutoTeachDlg::update_init_control()
 			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->EnableWindow(TRUE);
 			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->SetWindowText(strData);
 			break;
+	
+			// Axsys C-Clamp 
+		case 61:
+			strData.Format(_T("[H]DType [G61]"));
+			nIndexToCoordNo_[i] = 61;
+			bIsExistDType_ = TRUE;
+			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_DTYPE))->EnableWindow(TRUE);
+			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_DTYPE))->SetWindowText(strData);
+			break; 
+		case 60:
+			strData.Format(_T("[V]RType [G60]"));
+			nIndexToCoordNo_[i] = 60;
+			bIsExistRType_ = TRUE;
+			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->EnableWindow(TRUE);
+			((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->SetWindowText(strData);
+			break; 
 		} 
 	}
 
@@ -823,3 +798,4 @@ void CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonClearAll()
 {
 	pHolderWnd_->ClearAll();
 }
+  

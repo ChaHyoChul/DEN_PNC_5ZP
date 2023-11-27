@@ -101,7 +101,17 @@ void CSetupOptionDlg::updateState()
 
 	// 2017.03.24 
 	//	- 제어기에서 읽어서 표시하기 때문에 모델 구분이 필요 없음 
-	nSelectOperationM28_ = pa::PSWConfig->GetConfigData()->nSelectM28Operation;
+	// nSelectOperationM28_ = pa::PSWConfig->GetConfigData()->nSelectM28Operation;
+	// 2023.11.01 
+	switch (pa::MODEL_INFO.GetM28Type())
+	{
+	case pa::SModelInfo2::M28_TYPE_WET: nSelectOperationM28_ = pa::SModelInfo2::M28_TYPE_WET; break; 
+	case pa::SModelInfo2::M28_TYPE_DRY: nSelectOperationM28_ = pa::SModelInfo2::M28_TYPE_DRY; break; 
+	case pa::SModelInfo2::M28_TYPE_Z_WET: nSelectOperationM28_ = pa::SModelInfo2::M28_TYPE_Z_WET; break;
+	case pa::SModelInfo2::M28_TYPE_SELECT: 
+		nSelectOperationM28_ = pa::PSWConfig->GetConfigData()->nSelectM28Operation;
+		break; 
+	}
 	//////////////////////////////////////////////////////////////////////////
 
 	nToolErrOccureHandingCode_ = pa::PSWConfig->GetConfigData()->nToolErrorOccure_HandlingCode;
@@ -277,8 +287,7 @@ BOOL CSetupOptionDlg::OnInitDialog()
 	btnBlockGripInterval_.SetFont( &fntEditBox_, TRUE );
 	btnAirPressureInterval_.SetFont( &fntEditBox_, TRUE );
 
-	///
-
+	// 
 	((CStatic*)GetDlgItem(IDC_STATIC_TOOL_ERROR_MSG))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_STOP))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_RESTART_FROM_TOOL_CHANGE_LINE))->SetFont( &fntCheckBox_, TRUE );
@@ -286,14 +295,13 @@ BOOL CSetupOptionDlg::OnInitDialog()
 	((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_START_NEXT_NC_FILE))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_USER_CONFIRM))->SetFont( &fntCheckBox_, TRUE );
 
-	/// 
-
+	//  
 	((CButton*)GetDlgItem(IDC_STATIC_NCFILE_LOADING))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_CHECK_INVALID_NC_CODE))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_CHECK_NC_FILE_TAG))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->SetFont( &fntCheckBox_, TRUE );
 
-
+	// 
 	((CButton*)GetDlgItem(IDC_CHECK_USING_AUTOLOADER_SENSOR))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_CHECK_USING_AIR_BLOW))->SetFont( &fntCheckBox_, TRUE );
 	((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT))->SetFont( &fntCheckBox_, TRUE );
@@ -522,6 +530,23 @@ void CSetupOptionDlg::OnBnClickedButtonSave()
 		Sleep( 100 );
 	}
 
+	// 2023.10.31 
+    pa::PPAStatus->SetIpcCommandComplete(FALSE);
+	PPNC_IPC_CLIENT->SendSaveFlash();
+	Sleep(100);
+	dwTime = GetTickCount();
+	while (pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE)
+	{
+		if ((GetTickCount() - dwTime) > 10000)
+		{
+			strMsg.Format( _T("Timeout error: send save flash data") );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
+		Sleep(500);
+	}
+
 	CMsgDlgThread::GetInstance()->Hide();
 }
 
@@ -597,6 +622,16 @@ BOOL CSetupOptionDlg::save_sw_config_data( CString& strErrMsg )
 	pa::PSWConfig->GetConfigData()->nPurgeAirHoldTime = nTemp;
 
 	// 11. M28 Operation (WET / DRY)
+// 	hIniFile.SetValue( strKeyName, _T("M28_Oprtation"), (int)nSelectOperationM28_ );
+// 	pa::PSWConfig->GetConfigData()->nSelectM28Operation = nSelectOperationM28_;
+	// 2023.11.01 
+	switch (pa::MODEL_INFO.GetM28Type())
+	{
+	case pa::SModelInfo2::M28_TYPE_WET: nSelectOperationM28_ = pa::SModelInfo2::M28_TYPE_WET; break; 
+	case pa::SModelInfo2::M28_TYPE_DRY: nSelectOperationM28_ = pa::SModelInfo2::M28_TYPE_DRY; break; 	
+	case pa::SModelInfo2::M28_TYPE_Z_WET: nSelectOperationM28_ = pa::SModelInfo2::M28_TYPE_Z_WET; break; 
+	case pa::SModelInfo2::M28_TYPE_SELECT: nSelectOperationM28_ = nSelectOperationM28_; break; 
+	}
 	hIniFile.SetValue( strKeyName, _T("M28_Oprtation"), (int)nSelectOperationM28_ );
 	pa::PSWConfig->GetConfigData()->nSelectM28Operation = nSelectOperationM28_;
 
@@ -780,9 +815,19 @@ BOOL CSetupOptionDlg::load_sw_config_data( CString& strErrMsg )
 	pa::PSWConfig->GetConfigData()->nPurgeAirHoldTime = nTemp;
 
 	// 11. M28 Operation (WET / DRY)
+// 	hIniFile.GetValue( strKeyName, _T("M28_Oprtation"), (int*)&nTemp );
+// 	nSelectOperationM28_ = nTemp;
+// 	pa::PSWConfig->GetConfigData()->nSelectM28Operation = nTemp;
+	// 2023.11.01 
 	hIniFile.GetValue( strKeyName, _T("M28_Oprtation"), (int*)&nTemp );
-	nSelectOperationM28_ = nTemp;
-	pa::PSWConfig->GetConfigData()->nSelectM28Operation = nTemp;
+	switch (pa::MODEL_INFO.GetM28Type())
+	{
+	case pa::SModelInfo2::M28_TYPE_WET: nSelectOperationM28_ = pa::SModelInfo2::M28_TYPE_WET; break; 
+	case pa::SModelInfo2::M28_TYPE_DRY: nSelectOperationM28_ = pa::SModelInfo2::M28_TYPE_DRY; break; 
+	case pa::SModelInfo2::M28_TYPE_Z_WET: nSelectOperationM28_ = pa::SModelInfo2::M28_TYPE_Z_WET; break; 
+	case pa::SModelInfo2::M28_TYPE_SELECT: nSelectOperationM28_ = nTemp; break; 
+	}
+	pa::PSWConfig->GetConfigData()->nSelectM28Operation = nSelectOperationM28_;
 
 	// 12. Tool Error Occure...
 	hIniFile.GetValue( strKeyName, _T("ToolErrorOccure"), (int*)&nTemp ); 
@@ -1130,7 +1175,7 @@ void CSetupOptionDlg::OnBnClickedRadioSelectOperM28_WET()
 	{
 		chkUsingAutoloaderAirBlow_.SetCheck(TRUE);
 	}
-	nSelectOperationM28_ = 0;
+	nSelectOperationM28_ = pa::SModelInfo2::M28_TYPE_WET;
 	UpdateData(FALSE);
 }
 
@@ -1141,14 +1186,19 @@ void CSetupOptionDlg::OnBnClickedRadioSelectOperM28_DRY()
 	{
 		chkUsingAutoloaderAirBlow_.SetCheck(TRUE);
 	}
-	nSelectOperationM28_ = 1;
+	nSelectOperationM28_ = pa::SModelInfo2::M28_TYPE_DRY;
 	UpdateData(FALSE);
 }
 
 void CSetupOptionDlg::OnBnClickedRadioSelectOperM28_ZWET()
 {
 	// Selet Zirconia 
-
+	if (chkUsingAutoloaderAirBlow_.GetCheck() == TRUE)
+	{
+		chkUsingAutoloaderAirBlow_.SetCheck(TRUE);
+	}
+	nSelectOperationM28_ = pa::SModelInfo2::M28_TYPE_Z_WET; 
+	UpdateData(FALSE);
 }
 
 // AutoLoader의 사용 유무를 변경할 때 마다, 툴 에러 처리 방법을 Default로 변경한다 

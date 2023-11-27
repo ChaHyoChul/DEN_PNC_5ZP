@@ -76,6 +76,11 @@ BOOL pa::CPConfig::Load( int& using_autoloader, CString& strErrMsg )
 		return FALSE;
 	}
 
+	//////////////////////////////////////////////////////////////////////////
+	if (load_flash_write(strErrMsg) == FALSE) {
+		return FALSE; 
+	}
+
 	return TRUE;
 }
 
@@ -677,3 +682,19 @@ BOOL pa::CPConfig::load_from_file_sw_config_data( int& using_autoloader, CString
 	return TRUE;
 }
 
+BOOL pa::CPConfig::load_flash_write(CString& strErrMsg)
+{
+	CString strFilePath = INI_PA_CONFIG_PATH; 
+	CCEIniFile hIniFile;
+	int temp = 0;
+
+	if (!hIniFile.Open(strFilePath))
+	{
+        strErrMsg.Format(_T("config file open fail (pa::CPConfig::load_flash_write())"));
+		return FALSE;
+	}
+
+    hIniFile.GetValue(_T("Flash"), _T("Write"), (int*)&temp);
+    pConfig_->bFlashWrite = (BOOL)((temp == 0) ? FALSE : TRUE);
+	return TRUE;
+}

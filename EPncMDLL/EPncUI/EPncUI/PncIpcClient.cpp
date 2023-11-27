@@ -1082,6 +1082,19 @@ void CPncIpcClient::SendSFSF()
 	pIpcClient_->Write( &cmd );
 }
 
+// 2023.10.30 
+void CPncIpcClient::SendSaveFlash()
+{
+	pa::SIpcCommCommand cmd;
+
+	ASSERT( pIpcClient_ );
+
+	cmd.m_cmd                = pa::IPC_COMMAND_MANUAL;
+	cmd.param.sp.s_cmd        = pa::IPC_SUBCMD_SEND_SAVEFLASH;
+
+	pIpcClient_->Write( &cmd );
+}
+
 // void CPncIpcClient::SpindleRunError()
 // {
 // 	pa::SIpcCommCommand cmd;

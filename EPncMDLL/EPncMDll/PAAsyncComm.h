@@ -202,6 +202,9 @@ public:
 		CMD_WPAR, 
 		CMD_RPAR,
 
+		// 2023.10.30 
+		CMD_SAVEFLASH, 
+
 		CMD_NUM
 	};
 

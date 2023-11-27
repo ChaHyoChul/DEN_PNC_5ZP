@@ -24,7 +24,7 @@ private:
 	BOOL load_from_file_teaching_point( CString& strErrMsg );
 	BOOL load_from_file_tp_option( CString& strErrMsg );
 	BOOL load_from_file_sw_config_data( int& using_Autoloader, CString& strErrMsg );
-
+	BOOL load_flash_write(CString& strErrMsg);
 
 public:
 	SConfigData			*pConfig_;

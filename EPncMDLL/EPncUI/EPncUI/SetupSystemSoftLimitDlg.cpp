@@ -291,6 +291,7 @@ void CSetupSystemSoftLimitDlg::OnBnClickedButtonDownloadSave()
 
 	dwTime = GetTickCount();
 
+    pa::PPAStatus->SetIpcCommandComplete(FALSE);
 	PPNC_IPC_CLIENT->DownloadSoftLimit();
 	Sleep( 500 );
 	while( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) {
@@ -301,9 +302,27 @@ void CSetupSystemSoftLimitDlg::OnBnClickedButtonDownloadSave()
 			CMsgDlgThread::GetInstance()->Wait();
 			return ;
 		}
-		Sleep( 100 );
+		Sleep( 500 );
 	}
 	
+	// 2023.10.31 
+	pa::PPAStatus->SetIpcCommandComplete(FALSE);
+	PPNC_IPC_CLIENT->SendSaveFlash();
+	Sleep(500);
+	dwTime = GetTickCount();
+	while (pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE)
+	{
+		if ((GetTickCount() - dwTime) > (1000*10*6))
+		{
+			strMsg.Format(_T("timeout error: send save flash"));
+			CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg);
+			CMsgDlgThread::GetInstance()->Wait();
+			return; 
+		}
+
+		Sleep(500);
+	}
+
 	CMsgDlgThread::GetInstance()->Hide();
 }
 

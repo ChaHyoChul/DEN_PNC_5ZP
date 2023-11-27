@@ -466,7 +466,24 @@ void CSetupAutoLoaderDlg::OnBnClickedButtonDownloadToCtrl()
 	// 2016.02.25: 다운로드를 했을 경우, 블럭 개수 변수 값을 변경 한다 
 	int nTempNumBlock = pa::PAutoLoader->GetTeachingPoint( pa::AUTOLOADER_TP_NUM_BLOCK );
 	pa::PAutoLoader->pAutoLoaderConfig_->nNumBlock_ = nTempNumBlock;
+	
 	//////////////////////////////////////////////////////////////////////////
+	// 2023.10.31 
+    pa::PPAStatus->SetIpcCommandComplete(FALSE);
+    PPNC_IPC_CLIENT->SendSaveFlash();
+    Sleep(100);
+    dwTime = GetTickCount();
+    while (pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE)
+	{
+		if ((GetTickCount() - dwTime) > 10000)
+		{
+			strMsg.Format( _T("Timeout error: send save flash data") );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
+		Sleep(500);
+	}
 
 	//////////////////////////////////////////////////////////////////////////
 	// 저장 여부 확인 

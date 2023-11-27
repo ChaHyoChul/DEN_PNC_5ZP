@@ -2408,3 +2408,14 @@ void pa::CPAMotion::RND_WPAR( BOOL blocking, int purge_air_hold_time )
 	}
 }
 
+void pa::CPAMotion::RND_SAVEFLASH(BOOL blocking)
+{
+	if (pa::PConfig->pConfig_->bFlashWrite == TRUE)
+	{
+		PPAAsyncComm[0]->SendCommand(CPAAsyncComm::CMD_SAVEFLASH);
+		if (blocking)
+		{
+			PPAAsyncComm[0]->Wait(CPAAsyncComm::CMD_SAVEFLASH, 10*1000);
+		}
+	}
+}

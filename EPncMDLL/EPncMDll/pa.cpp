@@ -567,8 +567,22 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		//////////////////////////////////////////////////////////////////////////
 		// 2017.03.24 
 		// Select M28/M29 정보를 읽는다 
-		PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_GWVF );
-		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_GWVF );
+// 		PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_GWVF );
+// 		PPAAsyncComm[0]->Wait( CPAAsyncComm::CMD_GWVF );
+		// 2023.11.01. PA제어기 M28 정보를 초기화 한다 
+		int M28 = 0;
+		switch (pa::MODEL_INFO.GetM28Type()) {
+// 			case pa::MODEL_INFO::M28_TYPE_WET:		M28 = pa::MODEL_INFO::M28_TYPE_WET; break; 
+// 			case pa::MODEL_INFO::M28_TYPE_DRY:		M28 = pa::MODEL_INFO::M28_TYPE_DRY; break; 
+// 			case pa::MODEL_INFO::M28_TYPE_Z_WET:	M28 = pa::MODEL_INFO::M28_TYPE_Z_WET; break; 
+// 			case pa::MODEL_INFO::M28_TYPE_SELECT:	M28 = pa::PConfig->pConfig_->nSelectM28Operation; break; 
+			case 0: M28 = 0; break;
+			case 1: M28 = 1; break; 
+			case 2: M28 = 2; break; 
+			case 3: M28 = pa::PConfig->pConfig_->nSelectM28Operation; break; 
+		}
+		PAMotion->SWVF(TRUE, M28);
+
 		//////////////////////////////////////////////////////////////////////////
 		// TOOL 정보 전송 
 		int		tool_no = 0;

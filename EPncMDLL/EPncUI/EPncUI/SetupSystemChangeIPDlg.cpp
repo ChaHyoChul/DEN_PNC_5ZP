@@ -365,6 +365,24 @@ void CSetupSystemChangeIPDlg::OnBnClickedButtonChangeIp()
 		ChangeIpPAIO(pa::IO_IP);
 		ChangeIpPC();
 
+		// 2023.10.31 
+		pa::PPAStatus->SetIpcCommandComplete(FALSE);
+		PPNC_IPC_CLIENT->SendSaveFlash();
+		Sleep(100);
+		DWORD dwTime = GetTickCount();
+		while (pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE)
+		{
+			if ((GetTickCount() - dwTime) > 10000)
+			{
+				strMsg.Format( _T("Timeout error: send save flash data") );
+				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+				CMsgDlgThread::GetInstance()->Wait();
+				return ;
+			}
+			Sleep(500);
+		}
+		// 
+
 		if (pa::PPAStatus->GetThreadState()->isPAIPChanged || pa::PPAStatus->GetThreadState()->isIOIPChanged)
 		{
 			strMsg.Format( _T("ip change complete !\nPlease restart the machine.") );

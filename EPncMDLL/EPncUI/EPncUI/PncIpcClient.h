@@ -185,6 +185,8 @@ public:
 
 	void Move_ReadyPos_For_AutoCal();
 
+	void SendSaveFlash();
+
 public:
 	CPncIpcClient(void);
 	~CPncIpcClient(void);

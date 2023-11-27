@@ -524,26 +524,12 @@ void CSetupAutoLoaderManualOperDlg::update_SensorState()
 	static int PREV_STATE[SS_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 	static int* REF_DATA[SS_NUM] = 
 	{
-		// 		&(pmac::PState->GetPmacState()->nIn22_BlockLoader_PNC_Door_Open),
-		// 		&(pmac::PState->GetPmacState()->nIn23_BlockLoader_PNC_Door_Close),
-		// 		&(pmac::PState->GetPmacState()->nIn28_BlockLoader_Sensing_Block),	//nIn26_BlockLoader_Gripper_Grip),		
-		// 		&(pmac::PState->GetPmacState()->nIn27_BlockLoader_Gripper_Ungrip),	//nIn27_BlockLoader_Gripper_Ungrip),
-		// 		&(pmac::PState->GetPmacState()->nIn24_BlockLoader_EXT_ARM),
-		// 		&(pmac::PState->GetPmacState()->nIn25_BlockLoader_RET_ARM),
-		// 		&(pmac::PState->GetPmacState()->nIn29_BlockLoader_ROT_ARM_ToCassette),
-		// 		&(pmac::PState->GetPmacState()->nIn30_BlockLoader_ROT_ARM_ToPNC),
-		// 		&(pmac::PState->GetPmacState()->nIn18_BlockLoader_PNC_Gripper_Grip),
-		// 		&(pmac::PState->GetPmacState()->nIn19_BlockLoader_PNC_Gripper_Ungrip),
-		// 		&(pmac::PState->GetPmacState()->nIn20_BlockLoader_PNC_Gripper_Up),
-		// 		&(pmac::PState->GetPmacState()->nIn21_BlockLoader_PNC_Gripper_Down),
-		// 		&(pmac::PState->GetPmacState()->nIn26_BlockLoader_Gripper_Grip),	//nIn28_BlockLoader_Sensing_Block)
-
 		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20022_AutoLoader_PNC_Door_Open]), 
 		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20023_AutoLoader_PNC_Door_Close]), 
 		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_Sensing_Block]), 
 		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20027_AutoLoader_Gripper_Ungrip]), 
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20025_AutoLoader_EXT_ARM]),//	IN20024_AutoLoader_EXT_ARM]), 
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_RET_ARM]),// 
+		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_RET_ARM]),
+		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20025_AutoLoader_EXT_ARM]),
 		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ARM_ToCassette]), 
 		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20030_AutoLoader_ROT_ARM_ToPNC]), 
 		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20018_AutoLoader_PNC_Gripper_Grip]), 
@@ -909,6 +895,11 @@ void CSetupAutoLoaderManualOperDlg::writeLog( LPCTSTR log_msg )
 			return;	\
 		}	\
 		Sleep(100);	\
+	}	\
+	Sleep(500);	\
+	if( pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR ) {	\
+		HIDE_CONFIRM_DIALOG()	\
+		return;	\
 	}	\
 
 void CSetupAutoLoaderManualOperDlg::updateManualButton()

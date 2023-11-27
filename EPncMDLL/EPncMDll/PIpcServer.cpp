@@ -180,7 +180,8 @@ void pa::CPIpcServer::Execute()
 					cmd.param.sp.s_cmd == IPC_SUBCMD_SEND_WPAR || 
 					cmd.param.sp.s_cmd == IPC_SUBCMD_CHANGE_IP_ADDRESS ||
 					cmd.param.sp.s_cmd == IPC_SUBCMD_UPLOAD_IP_ADDRESS ||
-					cmd.param.sp.s_cmd == IPC_SUBCMD_MOVE_READYPOS_FOR_AUTOCAL)
+					cmd.param.sp.s_cmd == IPC_SUBCMD_MOVE_READYPOS_FOR_AUTOCAL ||
+					cmd.param.sp.s_cmd == IPC_SUBCMD_SEND_SAVEFLASH)
 				{
 					subCommandProc( cmd );
 				}
@@ -418,6 +419,7 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 			downloadFlowSensorData();
 			break;
 		}
+		pa::PAMotion->RND_SAVEFLASH(TRUE);	// 2023.10.30 Save Flash 
 		pa::PPAStatus->GetThreadState()->bIpcUpDownLoadComplete_ = TRUE;
 		pa::PPAStatus->GetThreadState()->bCheckStatus = TRUE;
 		break;
@@ -435,6 +437,7 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		strLog.Format( _T("IPC_SUBCMD_DOWNLOAD_SWLIMIT") );
 		writeLog_IPC( strLog );
 		pa::PAMotion->DownloadSoftLimit();
+		pa::PAMotion->RND_SAVEFLASH(TRUE);	// 2023.10.30 Save Flash 
 		break;
 
 	case IPC_SUBCMD_SAVE_TOOL_TOTAL_TIME:
@@ -670,6 +673,12 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		strLog.Format( _T("IPC_SUBCMD_MOVE_READYPOS_FOR_AUTOCAL") );
 		writeLog_IPC( strLog );
 		pa::PThread->DoMoveReadyPosForAutoCal();
+		break;
+
+	case IPC_SUBCMD_SEND_SAVEFLASH:		// 2023.10.30 
+		strLog.Format(_T("IPC_SUBCMD_SEND_SAVEFLASH"));
+		writeLog_IPC(strLog);
+		PAMotion->RND_SAVEFLASH(TRUE);
 		break;
 	}
 }

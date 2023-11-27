@@ -174,8 +174,40 @@ void CResetOriginDlg::OnBnClickedButtonOrigin()
 		//////////////////////////////////////////////////////////////////////////
 		// PPAStatus->GetThreadState()->bCompleteResetOrigin_ = FALSE;	
 		// ½ÃÀÛ 
+		pa::PPAStatus->SetIpcCommandComplete(FALSE);
 		PPNC_IPC_CLIENT->ResetOrigin(sel);
 		Sleep(500);
+		DWORD dwTime = GetTickCount();
+		while (pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE)
+		{
+			if ((GetTickCount() - dwTime) > (1000*10*6))
+			{
+				strMsg.Format(_T("timeout error: send reset origin"));
+				CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg);
+				CMsgDlgThread::GetInstance()->Wait();
+				return; 
+			}
+
+			Sleep(500);
+		}
+
+		// Save Flash 
+		pa::PPAStatus->SetIpcCommandComplete(FALSE);
+		PPNC_IPC_CLIENT->SendSaveFlash();
+		Sleep(500);
+		dwTime = GetTickCount();
+		while (pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE)
+		{
+			if ((GetTickCount() - dwTime) > (1000*10*6))
+			{
+				strMsg.Format(_T("timeout error: send save flash"));
+				CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg);
+				CMsgDlgThread::GetInstance()->Wait();
+				return; 
+			}
+
+			Sleep(500);
+		}
 	}
 }
 

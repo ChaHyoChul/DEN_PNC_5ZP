@@ -283,6 +283,9 @@ public:
 	// 2020.02.18 퍼지에어 홀딩 타임 파라메타를 전달 한다 
 	void RND_WPAR( BOOL blocking, int purge_air_hold_time );
 
+	//////////////////////////////////////////////////////////////////////////
+	// 2023.10.30 
+	void RND_SAVEFLASH(BOOL blocking);
 
 public:
 	CPAMotion(void);

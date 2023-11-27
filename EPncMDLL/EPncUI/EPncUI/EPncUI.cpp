@@ -378,7 +378,15 @@ BOOL CEPncUIApp::InitInstance()
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.3-work-upgrade-ui"));			// UI 업그레으드 
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.3"));				// UI 업그레으드 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.4"));				// TOOL Maximum 시간설정 안되는 버그 수정 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.5-test"));		// Stream socket 연결할 때, 실패시 retry 기능 추가 
+//	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.5-test"));		// Stream socket 연결할 때, 실패시 retry 기능 추가 
+
+
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.6-zirconia-water"));			// 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.6-multiorigin-new-holder"));	// 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.6-axsys-flashsave"));			// 
+//	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.6.1-axsys-flashsave"));			// Autoloader manual. step 5번 에러후 다음 명령 안나가도록 수정  
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.6.2-axsys"));					// Abutment holder. G61/60 적용 방법 수정  
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.6.3-axsys"));					// Abutment holder. G61/60 적용 방법 수정. Y축 측정시 X-Offset 적용 방법 수정   
 
 
 #ifdef _STANDARD_COORD_ 
