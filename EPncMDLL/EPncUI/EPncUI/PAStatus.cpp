@@ -76,8 +76,6 @@ BOOL pa::CPAStatus::Initialize( CString& strErrMsg )
 // 	int holderNumber = pMultiOriginHolderInfo_->GetSelectedHolderNumber();
 // 	pMultiOriginData_->Load(INI_MULTI_ORIGIN_CONFIG_PATH, strErrMsg, FALSE, holderNumber);
 	//
-	pMultiOriginHolderInfo_->SetRefMultiOriginData(pMultiOriginData_);
-	pMultiOriginHolderInfo_->LoadSelectedHolderData(strErrMsg, FALSE);
 
 	//////////////////////////////////////////////////////////////////////////
 	// 2. Auto Cal. CoordinateOffsetParam
@@ -104,6 +102,10 @@ BOOL pa::CPAStatus::Initialize( CString& strErrMsg )
 		strErrMsg.Format( _T("create shared memory error for pmac::SAutoTeachMultiOrgParam") );
 		return FALSE;
 	}
+
+	pMultiOriginHolderInfo_->SetRefMultiOriginData(pMultiOriginData_);
+	pMultiOriginHolderInfo_->SetRefAutoTeachMultiOrgParam(pAutoTeachMultiOrgParam_);
+	pMultiOriginHolderInfo_->LoadSelectedHolderData(strErrMsg);
 
 	//////////////////////////////////////////////////////////////////////////
 	// 6. Coordinate Offset Data Range 
@@ -229,7 +231,12 @@ BOOL pa::CPAStatus::ReloadMultiOriginDataWithHolderIndex(int holderIndex, CStrin
 		return FALSE;
 	}
 
-	return pMultiOriginHolderInfo_->LoadSelectedHolderData(strErrMsg, FALSE);
+	if (pMultiOriginHolderInfo_->LoadSelectedHolderData(strErrMsg))
+	{
+		return FALSE;
+	}
+
+	return TRUE;
 }
 
 // HolderNumber 번호를 사용해서 MultiOrigin 데이터를 Reload 한다

@@ -760,8 +760,20 @@ void CSetupMultiOriginDlg::OnBnClickedButtonSav()
 
 			// temp를 원본(original)에 저장 
 			((CSetupMultiOriginAutoTeachDlg*)(pDlgMap_->GetDialog(_T("AUTO_TEACH"))))->Copy_to_Original();
+			
+			CString strFilename = pa::PPAStatus->GetMultiOriginData()->GetFilenameForAutoTeachParam();
+			CString strFilepath;
+			strFilepath.Format(_T("C:\\PNC\\Data\\Epnc\\Config\\%s"), strFilename);
 
-			if( !pa::PPAStatus->GetAutoTeachMultiOrgParam()->Save( INI_AUTO_TEACH_MULTI_ORIGIN_PARAM_PATH, strMsg ) ) {
+			if (strFilename.IsEmpty()) {
+				strMsg.Format(_T("Teaching parameter file infomation could not be found"));
+				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+				CMsgDlgThread::GetInstance()->Wait();
+				return ;
+			}
+
+			// if( !pa::PPAStatus->GetAutoTeachMultiOrgParam()->Save( INI_AUTO_TEACH_MULTI_ORIGIN_PARAM_PATH, strMsg ) ) {
+			if( !pa::PPAStatus->GetAutoTeachMultiOrgParam()->Save( (TCHAR*)(LPCTSTR)strFilepath, strMsg ) ) {
 				CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
 				CMsgDlgThread::GetInstance()->Wait();
 			}
@@ -807,7 +819,7 @@ void CSetupMultiOriginDlg::OnBnClickedButtonLoad()
 			pa::SMultiOriginData hT;
 			CString strErrMsg;
 
-			if (pa::PPAStatus->GetMultiOriginHolderInfo()->LoadSelectedHolderData(strErrMsg, FALSE))
+			if (pa::PPAStatus->GetMultiOriginHolderInfo()->LoadSelectedHolderData(strErrMsg))
 			{
 				// 데이터를 읽다 에러가 난 경우, 원래 데이터로 돌린다 
 				pa::SMultiOriginData* p = pa::PPAStatus->GetMultiOriginData();

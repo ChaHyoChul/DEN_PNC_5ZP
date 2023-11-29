@@ -76,10 +76,6 @@ BOOL pa::CPAStatus::Initialize( CString& strErrMsg )
 // 	int holder_number = pMultiOriginHolderInfo_->GetSelectedHolderNumber();
 // 	pMultiOriginData_->Load(INI_MULTI_ORIGIN_CONFIG_PATH, strErrMsg, FALSE, holder_number);
 
-	// Holder Info에 MOD를 저장한다 
-	pMultiOriginHolderInfo_->SetRefMultiOriginData(pMultiOriginData_);
-	pMultiOriginHolderInfo_->LoadSelectedHolderData(strErrMsg, FALSE);
-
 	//////////////////////////////////////////////////////////////////////////
 	// 2. Auto Cal. CoordinateOffsetParam
 	pShMemForAutoCalCoordinateOffsetParam_ = new hcipc::CSharedMem();
@@ -107,7 +103,12 @@ BOOL pa::CPAStatus::Initialize( CString& strErrMsg )
 		strErrMsg.Format( _T("create shared memory error for pmac::SAutoTeachMultiOrgParam") );
 		return FALSE;
 	}
-	pAutoTeachMultiOrgParam_->Load( INI_AUTO_TEACH_MULTI_ORIGIN_PARAM_PATH, strErrMsg );
+//	pAutoTeachMultiOrgParam_->Load( INI_AUTO_TEACH_MULTI_ORIGIN_PARAM_PATH, strErrMsg );
+
+	// Holder Info에 MOD를 저장한다 
+	pMultiOriginHolderInfo_->SetRefMultiOriginData(pMultiOriginData_);
+	pMultiOriginHolderInfo_->SetRefAutoTeachMultiOrgParam(pAutoTeachMultiOrgParam_);
+	pMultiOriginHolderInfo_->LoadSelectedHolderData(strErrMsg);
 
 	//////////////////////////////////////////////////////////////////////////
 	// 6. Coordinate Offset Data Range 
@@ -485,7 +486,7 @@ void pa::CPAStatus::SAVE_RUNNING_TIME(BOOL b, TCHAR* pFilePath)
 
 
 // HolderIndex 번호를 사용해서 MultiOrigin 데이터를 Reload 한다
-BOOL pa::CPAStatus::ReloadMultiOriginDataWithHolderIndex(int holderIndex, CString& strErrMsg, BOOL bCheckError)
+BOOL pa::CPAStatus::ReloadMultiOriginDataWithHolderIndex(int holderIndex, CString& strErrMsg)
 {
 	pMultiOriginHolderInfo_->SetSelectIndex(holderIndex);
 	int holderNumber = pMultiOriginHolderInfo_->GetSelectedHolderNumber();
@@ -493,14 +494,14 @@ BOOL pa::CPAStatus::ReloadMultiOriginDataWithHolderIndex(int holderIndex, CStrin
 		return FALSE;
 	}
 	
-	return pMultiOriginHolderInfo_->LoadSelectedHolderData(strErrMsg, FALSE);
+	return pMultiOriginHolderInfo_->LoadSelectedHolderData(strErrMsg);
 }
 
 // HolderNumber 번호를 사용해서 MultiOrigin 데이터를 Reload 한다
-BOOL pa::CPAStatus::ReloadMultiOriginDataWithHolderNumber(int holderNumber, CString& strErrMsg, BOOL bCheckError)
+BOOL pa::CPAStatus::ReloadMultiOriginDataWithHolderNumber(int holderNumber, CString& strErrMsg)
 {
 	int holderIndex = pMultiOriginHolderInfo_->HolderIndex(holderNumber);
-	return ReloadMultiOriginDataWithHolderIndex(holderIndex, strErrMsg, bCheckError);
+	return ReloadMultiOriginDataWithHolderIndex(holderIndex, strErrMsg);
 }
 
 

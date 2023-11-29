@@ -325,11 +325,17 @@ SMultiOriginHolderInfo::SMultiOriginHolderInfo()
 	for (int i = 0; i<50; i++) { nHolderNumber[i] = 0; }
 	nSelectedIndex = -1;
 	pRefMOD_ = NULL;
+	pRefATMOP_ = NULL;
 }
 
 void SMultiOriginHolderInfo::SetRefMultiOriginData(SMultiOriginData* pMOD)
 {
 	pRefMOD_ = pMOD;
+}
+
+void SMultiOriginHolderInfo::SetRefAutoTeachMultiOrgParam(SAutoTeachMultiOrgParam* pATMOP)
+{
+	pRefATMOP_ = pATMOP;
 }
 
 SMultiOriginData* SMultiOriginHolderInfo::GetRefMultiOriginData()
@@ -463,15 +469,41 @@ BOOL SMultiOriginHolderInfo::SetSelectHolderNumber(int holder_number)
 }
 
 // 선택된 Holder의 정보를 파일에서 읽어 저장한다 
-BOOL SMultiOriginHolderInfo::LoadSelectedHolderData(CString& strErrMsg, BOOL bCheckError)
+BOOL SMultiOriginHolderInfo::LoadSelectedHolderData(CString& strErrMsg)
 {
 	CString strFileapth; 
+	BOOL b;
 
-	if (pRefMOD_ == NULL) return FALSE; 
+	if (pRefMOD_ == NULL || pRefATMOP_ == NULL) 
+	{
+		strErrMsg.Format(_T("not init Ref Object"));
+		return FALSE; 
+	}
 
 	strFileapth.Format(_T("C:\\PNC\\Data\\Epnc\\Config\\%s"), szHolderFileName[nSelectedIndex]);
 
-	return pRefMOD_->load((TCHAR*)(LPCTSTR)strFileapth, strErrMsg, bCheckError, 0);
+	b = pRefMOD_->load((TCHAR*)(LPCTSTR)strFileapth, strErrMsg, 0);
+
+	if (b)
+	{
+		strFileapth.Format(_T("C:\\PNC\\Data\\Epnc\\Config\\%s"), pRefMOD_->GetFilenameForAutoTeachParam());
+		b = pRefATMOP_->Load((TCHAR*)(LPCTSTR)strFileapth, strErrMsg);
+		if (b)
+		{
+			;
+		}
+		else 
+		{
+			return FALSE;
+		}
+	}
+	else 
+	{
+		pRefATMOP_->ResetData();
+		return FALSE;
+	}
+
+	return TRUE;
 }
 
 void SMultiOriginHolderInfo::SaveSelectedHolderData()
@@ -486,8 +518,8 @@ void SMultiOriginHolderInfo::SaveSelectedHolderData()
 }
 
 //////////////////////////////////////////////////////////////////////////
-
-BOOL SMultiOriginData::load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckError, int holder_number )
+// 파일이 없을 경우, False를 리턴한다 
+BOOL SMultiOriginData::load( TCHAR* pFilePath, CString& strErrMsg, int holder_number )
 {
 	CCEIniFile	hIniFile;
 	CString		strKeyName, strValueName;
@@ -499,7 +531,7 @@ BOOL SMultiOriginData::load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckEr
 	if( hcutil::IsExistFile( strFilePath ) == FALSE )
 	{
 		memset((void*)this, 0, sizeof(SMultiOriginData) );
-		return TRUE;
+		return FALSE;
 	}
 	//////////////////////////////////////////////////////////////////////////
 
@@ -523,7 +555,9 @@ BOOL SMultiOriginData::load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckEr
 	hIniFile.GetValue( _T("Offset"), _T("Min"), (double*)&fOffset_Min_ );
 	hIniFile.GetValue( _T("Offset"), _T("Max"), (double*)&fOffset_Max_ );
 
-	// TwoPointMeasureTolernace 값을 읽는다  ????
+	// AutoTeach Config Filename 8
+	memset((void*)szFilanameForAutoTeachParam, 0, sizeof(TCHAR)*512);
+	hIniFile.GetValue( _T("teaching_param"), _T("filename"), szFilanameForAutoTeachParam, 511);
 
 	for( int i = 0; i<nNumGCode; i++ )
 	{
@@ -533,31 +567,6 @@ BOOL SMultiOriginData::load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckEr
 		hIniFile.GetValue( strKeyName, strValueName, (int*)&gcode_no );
 
 		load_gcode_offset( &hIniFile, i, gcode_no, holder_number );
-
-		if( bCheckError == TRUE )
-		{
-			for (int j = 0; j<nNumAbutment; j++)
-			{
-				CString strTemp;
-
-				for( int k = 3; k<6; k++ )
-				{
-					double fVal = hMultiOrigin[i].fOffset[j][k];
-					if( fVal >= fOffset_Min_ && fVal <= fOffset_Max_ ) 
-					{
-						;
-					}
-					else
-					{
-						strTemp.Format( _T("coordinate(%d), offset_index(%d), offset_axis(%d), value(%.3f)\r\n"), i, j, k, fVal ); strErrMsg += strTemp;
-						strTemp.Format( _T("new value is out of range [%.3f ~ %.3f]\r\n"), fOffset_Min_, fOffset_Max_ ); strErrMsg += strTemp;
-
-						hIniFile.Close();
-						return FALSE;
-					}
-				}			
-			}
-		}
 
 		// 이미지 파일 경로와 
 		memset((void*)hMultiOrigin[i].szImageFilename, 0, sizeof(TCHAR)*64);
@@ -582,31 +591,34 @@ BOOL SMultiOriginData::load( TCHAR* pFilePath, CString& strErrMsg, BOOL bCheckEr
 			hMultiOrigin[i].nAbutmentArea[j][3] = _ttoi((LPCTSTR)strY2);
 		}
 	}
-	
-	// UI 데이터 로딩 
-// 	memset((void*)szImageFilename, 0, sizeof(TCHAR)*64);
-// 	hIniFile.GetValue(strKeyName, _T("image_filename"), szImageFilename, 63);
-// 
-// 	CString strTemp;
-// 	CString strX1, strY1, strX2, strY2;
-// 	for (int i = 0; i<nNumAbutment; i++)
-// 	{
-// 		strValueName.Format(_T("abutment_area_%d"), i);
-// 		hIniFile.GetValue(strKeyName, strValueName, &strTemp);
-// 
-// 		AfxExtractSubString(strX1, strTemp, 0, ',');
-// 		AfxExtractSubString(strY1, strTemp, 1, ',');
-// 		AfxExtractSubString(strX2, strTemp, 2, ',');
-// 		AfxExtractSubString(strY2, strTemp, 3, ',');
-// 	
-// 		nAbutmentArea[i][0] = _ttoi((LPCTSTR)strX1);
-// 		nAbutmentArea[i][1] = _ttoi((LPCTSTR)strY1);
-// 		nAbutmentArea[i][2] = _ttoi((LPCTSTR)strX2);
-// 		nAbutmentArea[i][3] = _ttoi((LPCTSTR)strY2);
-// 	}
 
 	hIniFile.Close();
 
+	return TRUE;
+}
+
+BOOL SMultiOriginData::CheckDataRange()
+{
+	for (int i = 0; i<nNumGCode; i++)
+	{
+		int gcode_no = 0;
+
+		for (int j = 0; j<nNumAbutment; j++)
+		{
+			for (int k = 0; k<3; k++)
+			{
+				double val = hMultiOrigin[i].fOffset[j][k];
+				if (val >= fOffset_Min_ && val <= fOffset_Max_) 
+				{
+					;
+				}
+				else 
+				{
+					return FALSE;
+				}
+			}
+		}
+	}
 	return TRUE;
 }
 
@@ -1154,6 +1166,7 @@ BOOL SAutoTeachMultiOrgParam::Load( TCHAR* pFilePath, CString& strErrMsg )
 
 	if( !hcutil::IsExistFile( strFilePath ) ) {
 		strErrMsg.Format( _T("file not found !") );
+		memset((void*)this, 0, sizeof(SAutoTeachMultiOrgParam) );
 		return FALSE;
 	}
 

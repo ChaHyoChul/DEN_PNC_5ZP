@@ -148,8 +148,8 @@ namespace pa
 		//////////////////////////////////////////////////////////////////////////
 		// MultiOrigin Holder 기능 
 		// 선택된 Index 번째 Holder의 데이터를 로딩한다 
-		BOOL ReloadMultiOriginDataWithHolderIndex(int holderIndex, CString& strErrMsg, BOOL bCheckError);
-		BOOL ReloadMultiOriginDataWithHolderNumber(int holderNumber, CString& strErrMsg, BOOL bCheckError);
+		BOOL ReloadMultiOriginDataWithHolderIndex(int holderIndex, CString& strErrMsg);
+		BOOL ReloadMultiOriginDataWithHolderNumber(int holderNumber, CString& strErrMsg);
 
 	public:
 		CPAStatus(void);
