@@ -24,6 +24,7 @@ class CSetupOptionDlg : public CDialogListPage
 
 	CRect CUIrectSO;
 
+	void init_m28_option();
 	void updateState();
 	void updateControlState();
 	void updateState_MenuButton();

@@ -267,12 +267,42 @@ BOOL CSetupOptionDlg::OnInitDialog()
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_AIR_PRESSURE_INTERVAL), this, &recbutton, &CUIrectSO);
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL2), this, &recbutton, &CUIrectSO);
 
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET), this, &recbutton, &CUIrectSO);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY), this, &recbutton, &CUIrectSO);
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET), this, &recbutton, &CUIrectSO);
+	CRect rcM28[3];
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET), this, &recbutton, &CUIrectSO);	rcM28[0] = recbutton; 
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY), this, &recbutton, &CUIrectSO);	rcM28[1] = recbutton; 
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET), this, &recbutton, &CUIrectSO);	rcM28[2] = recbutton; 
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_STATIC_FLOW_SENSOR_TIMEOUT), this, &recbutton, &CUIrectSO);
 
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_USING_LOGGING), this, &recbutton, &CUIrectSO);
+
+	//////////////////////////////////////////////////////////////////////////
+	// 2023/11/29 
+	// M28 Option을 적용 한다  
+	int m28_index = 0;
+	pa::SModelInfo2::EN_M28_OPTION m28_option =	pa::MODEL_INFO.GetM28Option();
+	if (m28_option & pa::SModelInfo2::M28_OPTION_WET) {
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->MoveWindow(&rcM28[m28_index++]);
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->ShowWindow(SW_SHOW);
+	}
+	else {
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->ShowWindow(SW_HIDE);
+	}
+
+	if (m28_option & pa::SModelInfo2::M28_OPTION_DRY) {
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->MoveWindow(&rcM28[m28_index++]);
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->ShowWindow(SW_SHOW);
+	}
+	else {
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->ShowWindow(SW_HIDE);
+	}
+
+	if (m28_option & pa::SModelInfo2::M28_OPTION_Z_WET) {
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->MoveWindow(&rcM28[m28_index++]);
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->ShowWindow(SW_SHOW);
+	} else {
+		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->ShowWindow(SW_HIDE);
+	}
+	//////////////////////////////////////////////////////////////////////////
 
 	fntEditBox_.CreateFont(
 		20, 0, 

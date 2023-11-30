@@ -1405,6 +1405,7 @@ void SModelInfo2::Load()
 	CString		strFilePath(INI_MODEL_INFO_PATH);
 	CCEIniFile	hIniFile;
 	CString		strKeyName;
+	CString		strTemp;
 	int			num = 0;
 	int			model_no = 0;
 	int			ntemp;
@@ -1436,7 +1437,26 @@ void SModelInfo2::Load()
 
 	hIniFile.GetValue( strKeyName, _T("input_filename"), (LPTSTR)szInputFileName, 128 );
 	hIniFile.GetValue( strKeyName, _T("output_filename"), (LPTSTR)szOutputFileName, 128 );
-	
+
+ 	hM28Option = M28_OPTION_NONE;
+	hIniFile.GetValue(strKeyName, _T("m28_option"), &strTemp);
+
+	int index = 0;
+	while (TRUE)
+	{
+		CString str;
+		if (AfxExtractSubString(str, strTemp, index, _T(',')) == FALSE) { 
+			break;
+		}
+		index += 1;
+
+		str.TrimLeft();
+		str.TrimRight();
+		if (str == _T("WET")) { hM28Option = (EN_M28_OPTION)(hM28Option | M28_OPTION_WET); }
+		if (str == _T("DRY")) { hM28Option = (EN_M28_OPTION)(hM28Option | M28_OPTION_DRY); }
+		if (str == _T("Z_WET")) { hM28Option = (EN_M28_OPTION)(hM28Option | M28_OPTION_Z_WET); }
+	}
+
 	hIniFile.GetValue( strKeyName, _T("m28_type"), (int*)&ntemp ); hM28Type = (EN_M28_TYPE)ntemp;
 	hIniFile.GetValue( strKeyName, _T("pa_ctrl_type"), (int*)&ntemp ); hPaCtrlType = (EN_PA_CTRL_TYPE)ntemp;
 	hIniFile.GetValue( strKeyName, _T("tool_pocket_type"), (int*)&ntemp); hToolPocketType = (EN_TOOL_POCKET_TYPE)ntemp;
