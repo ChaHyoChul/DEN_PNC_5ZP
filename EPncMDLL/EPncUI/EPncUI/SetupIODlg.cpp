@@ -182,8 +182,8 @@ void CSetupIODlg::initialzie_titlebar()
 	hcutil::GetControlPos2( IDC_STATIC_TITLE, this, &rcTemp, &CUIrectSIO, TRUE );
 	pTitleBarWnd_ = new CTitleBarWnd();
 	ASSERT( pTitleBarWnd_ );
-	pTitleBarWnd_->InitResource( CString(_T("I/O State")), pa::CLR_SETUP_IO, RGB(32, 32, 32), RGB(32, 32, 32), CSize(0, 14) );
-	pTitleBarWnd_->InitResourceEx( nNumRow, strRowName, nRowWidth, 24 );
+	pTitleBarWnd_->InitResource( CString(_T("I/O State")), pa::CLR_SETUP_IO, RGB(32, 32, 32), RGB(32, 32, 32), CSize(0, 24) );
+	pTitleBarWnd_->InitResourceEx( nNumRow, strRowName, nRowWidth, 32 );
 	pTitleBarWnd_->Create( this, rcTemp, IDC_STATIC_TEACHING_OTION_TITLE_AREA );
 	pTitleBarWnd_->SetWindowPos( &wndTop, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE );
 
@@ -207,8 +207,8 @@ void CSetupIODlg::initialize_inputlistbox()
 	pInputListBox_ = new CIOListBoxEx( (CIOListBoxEx::EN_TYPE)0 ); //CIOListBoxEx::TYPE_INPUT );
 	ASSERT( pInputListBox_ );
 	pInputListBox_->SetBackgroundColor( pa::CLR_SETUP_IO );
-	pInputListBox_->SetFontSize( 8, 16 );
-	pInputListBox_->SetItemHeight( 40 );
+	pInputListBox_->SetFontSize(12, 20); //( 8, 16 );
+	pInputListBox_->SetItemHeight(60); //( 40 );
 	pInputListBox_->Create( WS_CHILD | WS_VISIBLE, rcTemp, this, IDC_SETUP_IOLISTBOX_INPUT );
 
 	//////////////////////////////////////////////////////////////////////////
@@ -263,8 +263,8 @@ void CSetupIODlg::initialize_outputlistbox()
 	pOutputListBox_ = new CIOListBoxEx( (CIOListBoxEx::EN_TYPE)1 ); //CIOListBoxEx::TYPE_OUTPUT );
 	ASSERT( pOutputListBox_ );
 	pOutputListBox_->SetBackgroundColor( pa::CLR_SETUP_IO );
-	pOutputListBox_->SetFontSize( 8, 16 );
-	pOutputListBox_->SetItemHeight( 40 );
+	pOutputListBox_->SetFontSize(12, 20); //( 8, 16 );
+	pOutputListBox_->SetItemHeight(60); //( 40 );
 	pOutputListBox_->Create( WS_CHILD | WS_VISIBLE, rcTemp, this, IDC_SETUP_IOLISTBOX_INPUT );
 
 	//////////////////////////////////////////////////////////////////////////

@@ -388,7 +388,8 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.6.2-axsys"));					// Abutment holder. G61/60 적용 방법 수정  
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.16.6.3-axsys"));					// Abutment holder. G61/60 적용 방법 수정. Y축 측정시 X-Offset 적용 방법 수정   
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.0.0-holderinfo-with-teachingparam"));	// multiorigin-info 파일 정보에 teaching param 파일 정보 포함하록 수정 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.1.0-add-m28-option"));		// wet/dry/z_wet 을 선택할 수 있도록 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.1.0-add-m28-option"));		// wet/dry/z_wet 을 선택할 수 있도록 
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.2.0-io-scrn-upgrade"));		// io 화면 업그레이트 (문자 크게) 
 
 
 #ifdef _STANDARD_COORD_ 

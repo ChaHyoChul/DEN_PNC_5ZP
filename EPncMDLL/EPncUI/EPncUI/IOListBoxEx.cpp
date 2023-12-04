@@ -146,12 +146,16 @@ void CIOListBoxEx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 	rect = lpDrawItemStruct->rcItem;
 
 	rcIndex = rcBit = rcMessage = rcBitBorder = rect;
-	rcIndex.right	= 32;
+	rcIndex.right	= 48; //32;
+
 	rcBitBorder.left = rcIndex.right + 1;
-	rcBitBorder.right = rcBitBorder.left + 24;
+	rcBitBorder.right = rcBitBorder.left + 40; //24;
+	
 	rcBit.left		= rcIndex.right + 5;
-	rcBit.right		= rcBit.left + 16;
-	rcMessage.left	= rcBit.right + 5;
+	rcBit.right		= rcBit.left + 32; //16;
+	rcBit.DeflateRect(4, 4, 4, 4);
+	
+	rcMessage.left	= rcBitBorder.right + 1; //rcBit.right + 5;
 
 	//////////////////////////////////////////////////////////////////////////
 	// draw background 
@@ -174,7 +178,7 @@ void CIOListBoxEx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 
 	//////////////////////////////////////////////////////////////////////////
 	// draw message 
-	rcMessage.DeflateRect( 2, 0, 2, 0 );
+	rcMessage.DeflateRect( 5, 0, 2, 0 );
 	hDC.DrawText( pItem->strMessage, &rcMessage, DT_LEFT|DT_VCENTER|DT_SINGLELINE );
 
 	//////////////////////////////////////////////////////////////////////////
@@ -214,8 +218,8 @@ void CIOListBoxEx::OnLButtonUp(UINT nFlags, CPoint point)
 		{
 			CRect	rcItem;
 			GetItemRect( nCurSel, rcItem );
-//			rcItem.right = 32+24;	// 체크박스 부분 클릭시에만 반응하도록
 			rcItem.right = 32+64;	// 체크박스 부분 클릭시에만 반응하도록 2023.01.13 
+//			rcItem.DeflateRect(4, 4, 4, 4);
 			
 			if( rcItem.PtInRect( point ) == TRUE )
 			{
@@ -241,6 +245,7 @@ void CIOListBoxEx::OnLButtonUp(UINT nFlags, CPoint point)
 					// log 
 					strLog.Format( _T("output signal change. P%d=%d"), bitno, (int)( *(pItem->pBit) == 0 ? 1 : 0 ) );					
 					WriteLog_EXT( strLog );
+					TRACE(strLog); TRACE(_T("\n"));
 					//////////////////////////////////////////////////////////////////////////
 				}
 			}
