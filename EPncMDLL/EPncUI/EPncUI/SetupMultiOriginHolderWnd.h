@@ -1,6 +1,5 @@
 #pragma once
 
-
 // CSetupMultiOriginHolderWnd
 
 class CSetupMultiOriginHolderWnd : public CWnd

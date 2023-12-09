@@ -438,6 +438,18 @@
 				>
 			</File>
 			<File
+				RelativePath=".\SetupOptionDlg2.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupOptionPage1.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupOptionPage2.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\SetupSystemATCTestDlg.cpp"
 				>
 			</File>
@@ -853,6 +865,18 @@
 			</File>
 			<File
 				RelativePath=".\SetupOptionDlg.h"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupOptionDlg2.h"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupOptionPage1.h"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupOptionPage2.h"
 				>
 			</File>
 			<File

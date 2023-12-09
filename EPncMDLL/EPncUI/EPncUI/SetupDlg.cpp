@@ -18,6 +18,8 @@
 #include "SetupUserModeAutoCalDlg.h"
 #include "SetupUserModeAutoTeachDlg.h"
 
+#include "SetupOptionDlg2.h"
+
 //////////////////////////////////////////////////////////////////////////
 // CSetupDlg 대화 상자입니다.
 //////////////////////////////////////////////////////////////////////////
@@ -82,6 +84,7 @@ BOOL CSetupDlg::OnInitDialog()
 	hDlgMap_.AddDialog( _T("Tool"), RUNTIME_CLASS(CSetupToolDlg), IDD_DIALOG_SETUP_TOOL, rcWnd );
 	hDlgMap_.AddDialog( _T("AutoLoader"), RUNTIME_CLASS(CSetupAutoLoaderDlg), IDD_DIALOG_SETUP_AUTOLOADER, rcWnd );
 	hDlgMap_.AddDialog( _T("Option"), RUNTIME_CLASS(CSetupOptionDlg), IDD_DIALOG_SETUP_OPTION, rcWnd );
+	hDlgMap_.AddDialog( _T("Option2"), RUNTIME_CLASS(CSetupOptionDlg2), IDD_DIALOG_SETUP_OPTION2, rcWnd );
 	hDlgMap_.AddDialog( _T("IO"), RUNTIME_CLASS(CSetupIODlg), IDD_DIALOG_SETUP_IO, rcWnd );
 	hDlgMap_.AddDialog( _T("Term"), RUNTIME_CLASS(CSetupTerminalDlg), IDD_DIALOG_SETUP_TERMINAL, rcWnd );
 	hDlgMap_.AddDialog( _T("Log"), RUNTIME_CLASS(CSetupLogDlg), IDD_DIALOG_SETUP_LOG, rcWnd );
@@ -96,6 +99,7 @@ BOOL CSetupDlg::OnInitDialog()
 	((CSetupToolDlg*)hDlgMap_.GetDialog(_T("Tool")))->SetParentWnd( this );
 	((CSetupAutoLoaderDlg*)hDlgMap_.GetDialog(_T("AutoLoader")))->SetParentWnd( this );
 	((CSetupOptionDlg*)hDlgMap_.GetDialog(_T("Option")))->SetParentWnd( this );
+	((CSetupOptionDlg2*)hDlgMap_.GetDialog(_T("Option2")))->SetParentWnd( this );
 	((CSetupIODlg*)hDlgMap_.GetDialog(_T("IO")))->SetParentWnd( this );
 	((CSetupTerminalDlg*)hDlgMap_.GetDialog(_T("Term")))->SetParentWnd( this );
 	((CSetupLogDlg*)hDlgMap_.GetDialog(_T("Log")))->SetParentWnd( this );
@@ -187,7 +191,11 @@ LRESULT CSetupDlg::OnSetup(WPARAM wparam, LPARAM lparam)
 		break;
 	case SETUP_OPTION:
 		hDlgMap_.HideAll();
+#ifndef _USE_SETUP_OPTION_PAGE
 		hDlgMap_.Show( _T("Option") );
+#else
+		hDlgMap_.Show( _T("Option2") );
+#endif
 		break;
 	case SETUP_IO:
 		hDlgMap_.HideAll();
