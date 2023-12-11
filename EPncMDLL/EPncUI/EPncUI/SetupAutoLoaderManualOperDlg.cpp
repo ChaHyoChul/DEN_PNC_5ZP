@@ -1556,6 +1556,10 @@ BOOL CSetupAutoLoaderManualOperDlg::checkIfValidState(MANUAL_STEP manualStep)
 	BOOL AutoLoader_PNC_Gripper_Ungrip = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20019_AutoLoader_PNC_Gripper_Ungrip];
 	BOOL DetectedBlock = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock];
 
+	BOOL bUsingAutoloaderHandExtendSensor = (pa::MODEL_INFO.IsUsingAutoloaderHandExtendSensor() == 0) ? FALSE : TRUE;
+
+	//AutoLoader_PNC_Sensing_Item = !AutoLoader_PNC_Sensing_Item;
+
 	CString strMsg;
 
 	switch (manualStep) {
@@ -1610,7 +1614,8 @@ BOOL CSetupAutoLoaderManualOperDlg::checkIfValidState(MANUAL_STEP manualStep)
 				strMsg = getManualErrorMessage(AL_HAND_BACKWARD);
 			} else if (!AutoLoader_PNC_Gripper_Up) {
 				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
-			} else if (!AutoLoader_Sensing_Block) {
+			//} else if (!AutoLoader_Sensing_Block) {
+			} else if (bUsingAutoloaderHandExtendSensor && !AutoLoader_Sensing_Block) {
 				strMsg = getManualErrorMessage(AL_HAND_NOT_SENSING_ITEM);
 			} else if (!AutoLoader_PNC_Sensing_Item) {
 				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
@@ -1619,7 +1624,9 @@ BOOL CSetupAutoLoaderManualOperDlg::checkIfValidState(MANUAL_STEP manualStep)
 			}
 			break;
 		case MANUAL_STEP_05:
-			if (!AutoLoader_PNC_Sensing_Item) {
+			// 2023.12.09 
+			//if (!AutoLoader_PNC_Sensing_Item) {
+			if (AutoLoader_PNC_Sensing_Item) {
 				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
 			} else if (!AutoLoader_PNC_Gripper_Up) {
 				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
@@ -1641,7 +1648,9 @@ BOOL CSetupAutoLoaderManualOperDlg::checkIfValidState(MANUAL_STEP manualStep)
 			}
 			break;
 		case MANUAL_STEP_07:
-			if (!AutoLoader_PNC_Sensing_Item) {
+			// 2023.12.09 
+			//if (!AutoLoader_PNC_Sensing_Item) {
+			if (AutoLoader_PNC_Sensing_Item) {
 				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
 			} else if (!AutoLoader_PNC_Gripper_Up) {
 				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
@@ -1663,7 +1672,8 @@ BOOL CSetupAutoLoaderManualOperDlg::checkIfValidState(MANUAL_STEP manualStep)
 				strMsg = getManualErrorMessage(AL_HAND_FACE_WORKSPACE);
 			} else if (!AutoLoader_RET_ARM) {
 				strMsg = getManualErrorMessage(AL_HAND_FORWARD);
-			} else if (AutoLoader_Sensing_Block) {
+//			} else if (AutoLoader_Sensing_Block) {
+			} else if (bUsingAutoloaderHandExtendSensor && AutoLoader_Sensing_Block) {
 				strMsg = getManualErrorMessage(AL_HAND_SENSING_ITEM);
 			} else {
 				return TRUE;

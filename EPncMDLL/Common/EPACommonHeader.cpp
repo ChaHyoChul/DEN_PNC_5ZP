@@ -1463,6 +1463,9 @@ void SModelInfo2::Load()
 
 	hIniFile.GetValue(strKeyName, _T("splash_image_filename"), (LPTSTR)szSplashDisplayImageFilename, 256);
 
+	hIniFile.GetValue(strKeyName, _T("using_autoloader_hand_extend_sensor"), (int*)&nUsingAutoloaderHandExtendSensor);
+	nUsingAutoloaderHandExtendSensor = (nUsingAutoloaderHandExtendSensor == 0) ? 0 : 1; 
+
 	//////////////////////////////////////////////////////////////////////////
 
 	hIniFile.Close();

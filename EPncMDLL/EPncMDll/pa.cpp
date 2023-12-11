@@ -13,7 +13,7 @@ CString STR_ERROR_TYPE_FILEPATH	= CString( INI_PA_ERROR_TYPE_PATH );
 CString STR_ERROR_CODE_FILEPATH	= CString( INI_PA_ERROR_CODE_PATH );
 CString STR_ERROR_MESSAGE_FILEPATH	= CString( INI_PA_ERROR_MESSAGE_PATH );
 
-CPAAsyncComm*		PPAAsyncComm[2]	= { NULL, NULL };
+CPAAsyncComm*		PPAAsyncComm[3]	= { NULL, NULL, NULL };
 CPAStatus*			PPAStatus		= NULL;
 
 CPAMotion*			PAMotion		= NULL;
@@ -165,6 +165,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	// 1. PAComm 초기화 및 연결 
 	PPAAsyncComm[0] = NULL;
 	PPAAsyncComm[1] = NULL;
+	PPAAsyncComm[2] = NULL;
 
 	PPAAsyncComm[0] = new CPAAsyncComm(2048);
 	if( PPAAsyncComm[0] == NULL ) {
@@ -173,6 +174,10 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	PPAAsyncComm[1] = new CPAAsyncComm( 2048 );
 	if( PPAAsyncComm[1] == NULL ) {
 		strErrMsg.Format( _T("memory alloc error for pa::PAAsyncComm[1] object") );
+	}
+	PPAAsyncComm[2] = new CPAAsyncComm(2048);
+	if (PPAAsyncComm[2] == NULL) {
+		strErrMsg.Format( _T("memory alloc error for pa::PAAsyncComm[2] object") );
 	}
 
 	DWORD	dwErrCode = 0;
@@ -255,6 +260,47 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 			delete PPAAsyncComm[1];
 			PPAAsyncComm[1] = new CPAAsyncComm(2048);
 			PPAAsyncComm[1]->Connect( pIpAddr, nPortNo2 );
+		}
+
+		// 
+		Sleep( 1000 );	
+	}
+
+	dwTime = GetTickCount();
+	PPAAsyncComm[2]->Connect( pIpAddr,10200 );
+	Sleep( 1000 );
+	while( TRUE ) 
+	{
+		hcsock::ISocket::EN_CONNECT_STATE conn_status = PPAAsyncComm[2]->GetConnectState();
+
+		//////////////////////////////////////////////////////////////////////////
+		// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
+		if( (GetTickCount() - dwTime) > 60*1000 )
+		{
+			ShowConnectFailDialog( 2 );
+			return FALSE;
+
+		}
+		//////////////////////////////////////////////////////////////////////////
+
+		// 연결 될때까지 대기
+		if( conn_status == hcsock::ISocket::CONNECTED ) 
+		{
+			break;
+		}
+		else if( conn_status == hcsock::ISocket::PENDING_CONNECT ) 
+		{
+			;
+		}
+		else if( conn_status == hcsock::ISocket::NOT_CONNECT ) 
+		{
+			PPAAsyncComm[2]->Close();
+			Sleep(2000);
+
+			// 다시 연결 시도 
+			delete PPAAsyncComm[2];
+			PPAAsyncComm[2] = new CPAAsyncComm(2048);
+			PPAAsyncComm[2]->Connect( pIpAddr, 10200 );
 		}
 
 		// 
@@ -363,6 +409,8 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 	PPAAsyncComm[0]->SetRefThreadState( PPAStatus->GetThreadState() );
 	PPAAsyncComm[1]->SetRefPAStatus( PPAStatus->GetPAStatus() );
 	PPAAsyncComm[1]->SetRefThreadState( PPAStatus->GetThreadState() );
+	PPAAsyncComm[2]->SetRefPAStatus( PPAStatus->GetPAStatus() );
+	PPAAsyncComm[2]->SetRefThreadState( PPAStatus->GetThreadState() );
 #endif 
 
 	//////////////////////////////////////////////////////////////////////////
@@ -821,6 +869,10 @@ void pa::PA_DESTROY()
 	if( PPAAsyncComm[1] ) {
 		delete PPAAsyncComm[1];
 		PPAAsyncComm[1] = NULL;
+	}
+	if (PPAAsyncComm[2]) {
+		delete PPAAsyncComm[2];
+		PPAAsyncComm[2] = NULL;
 	}
 
 	if (PToolPocketAutoTeaching) {

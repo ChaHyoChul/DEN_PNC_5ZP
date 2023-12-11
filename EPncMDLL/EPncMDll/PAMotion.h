@@ -192,6 +192,9 @@ public:
 	void SendMotionCommand( pa::CPAAsyncComm::EN_COMMAND cmd, BOOL blocking );
 	void SendMotionCommand( pa::CPAAsyncComm::EN_COMMAND cmd, BOOL blocking, int param );
 
+	void SendMotionCommandEx(int portno, pa::CPAAsyncComm::EN_COMMAND cmd, BOOL blocking);
+	void SendMotionCommandEx(int portno, pa::CPAAsyncComm::EN_COMMAND cmd, BOOL blocking, int param);
+
 	void putItemToCassette_752( int slotIndex );
 	void autoLoaderHandGrip_777( );
 	void autoLoaderHandUngrip_778( );
@@ -199,9 +202,9 @@ public:
 	void itemPasserDown_780( );
 	void itemPasserGrip_781( );
 	void itemPasserUngrip_782( );
-	void moveItemPasserToExchangePosition_783( int isUnload );
+	void moveItemPasserToExchangePosition_783(int portNo, int isUnload);
 	void itemPasserMoveToWorkPosition_784( );
-	void autoLoaderHandToExchangePosition_785( int isUnload );
+	void autoLoaderHandToExchangePosition_785(int portNo, int isUnload);
 	void autoLoaderHandToCasettePosition_786( int isUnload );
 	void workSpaceClean_787( int isPostMill );
 	void workSpaceGrip_912( );

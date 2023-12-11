@@ -951,6 +951,43 @@ void pa::CPAMotion::ErrorReset()
 		}
 	}
 
+	dwTime = GetTickCount();
+	if( PPAAsyncComm[2]->GetConnectState() == pa::CONNECT_STATUS_NOT )
+	{
+		PPAAsyncComm[2]->Connect( theApp.szIpAddr, theApp.nPortNo2 );
+		Sleep( 5000 );
+		while( TRUE )
+		{
+			hcsock::ISocket::EN_CONNECT_STATE conn_status = PPAAsyncComm[2]->GetConnectState();
+
+			//////////////////////////////////////////////////////////////////////////
+			// Timeout Checking : 60초 안에 연결되지 않으면, 에러 처리 한다 
+			if( (GetTickCount() - dwTime) > 60*1000 )
+			{
+				// AfxMessageBox( _T("connect fail(2). power off !!!"), MB_OK|MB_ICONERROR );
+				return ;
+			}
+			//////////////////////////////////////////////////////////////////////////
+
+			// 연결 될때까지 대기
+			if( conn_status == hcsock::ISocket::CONNECTED ) 
+			{
+				break;
+			}
+			else if( conn_status == hcsock::ISocket::PENDING_CONNECT ) 
+			{
+				;	
+			}
+			else if( conn_status == hcsock::ISocket::NOT_CONNECT ) 
+			{
+				// 다시 연결 시도 
+				PPAAsyncComm[2]->Connect( theApp.szIpAddr, 10200 );
+				// 5초 대기 
+				Sleep( 5000 );	
+			}
+		}
+	}
+
 	if( pa::IS_SUCCESS_FIRST_CONNECT == FALSE )
 	{
 		//////////////////////////////////////////////////////////////////////////
@@ -979,6 +1016,7 @@ void pa::CPAMotion::ErrorReset()
 
 	PPAAsyncComm[0]->Reset();
 	PPAAsyncComm[1]->Reset();
+	PPAAsyncComm[2]->Reset();
 
 	PThread->changeRunMode( RUNMODE_STOP, TRUE );
 }
@@ -2146,9 +2184,10 @@ void pa::CPAMotion::putItemToCassette_752( int slotIndex )
 	SendMotionCommand( CPAAsyncComm::CMD_M752, FALSE, slotIndex + 1 );
 }
 
-void pa::CPAMotion::moveItemPasserToExchangePosition_783( int isUnload )
+void pa::CPAMotion::moveItemPasserToExchangePosition_783(int portNo, int isUnload)
 {
-	SendMotionCommand( CPAAsyncComm::CMD_M783, FALSE, isUnload );
+//	SendMotionCommand( CPAAsyncComm::CMD_M783, FALSE, isUnload );
+	SendMotionCommandEx(portNo, CPAAsyncComm::CMD_M783, FALSE, isUnload);
 }
 
 void pa::CPAMotion::autoLoaderHandGrip_777( )
@@ -2186,9 +2225,10 @@ void pa::CPAMotion::itemPasserMoveToWorkPosition_784( )
 	SendMotionCommand( CPAAsyncComm::CMD_M784, FALSE );
 }
 
-void pa::CPAMotion::autoLoaderHandToExchangePosition_785( int isUnload )
+void pa::CPAMotion::autoLoaderHandToExchangePosition_785(int portNo, int isUnload)
 {
-	SendMotionCommand( CPAAsyncComm::CMD_M785, FALSE, isUnload );
+// 	SendMotionCommand( CPAAsyncComm::CMD_M785, FALSE, isUnload );
+	SendMotionCommandEx(portNo, CPAAsyncComm::CMD_M785, FALSE, isUnload);
 }
 
 void pa::CPAMotion::autoLoaderHandToCasettePosition_786( int isUnload )
@@ -2247,6 +2287,30 @@ void pa::CPAMotion::SendMotionCommand( pa::CPAAsyncComm::EN_COMMAND cmd, BOOL bl
 	if( blocking ) 
 	{
 		PPAAsyncComm[0]->Wait( cmd, 0 );
+	}
+}
+
+void pa::CPAMotion::SendMotionCommandEx(int portno, pa::CPAAsyncComm::EN_COMMAND cmd, BOOL blocking)
+{
+	PPAAsyncComm[portno]->SendCommand( cmd );
+
+	if( blocking ) 
+	{
+		PPAAsyncComm[portno]->Wait( cmd, 0 );
+	}
+}
+
+void pa::CPAMotion::SendMotionCommandEx(int portno, pa::CPAAsyncComm::EN_COMMAND cmd, BOOL blocking, int param)
+{
+	char szParam[64];
+
+	sprintf_s( szParam, 64, "%d", param );
+
+	PPAAsyncComm[portno]->SendCommand( cmd, szParam );
+
+	if( blocking ) 
+	{
+		PPAAsyncComm[portno]->Wait( cmd, 0 );
 	}
 }
 

@@ -229,7 +229,7 @@ class CToolPocketAutoTeaching5A;
 class CToolPocketAutoTeaching4WG;
 class CExtComm;
 
-extern CPAAsyncComm*		PPAAsyncComm[2];
+extern CPAAsyncComm*		PPAAsyncComm[3];
 extern CPAStatus*			PPAStatus;
 extern CPNCFile*			PNCFile;
 extern CPAMotion*			PAMotion;
