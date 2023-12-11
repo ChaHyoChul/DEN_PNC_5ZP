@@ -20,6 +20,7 @@ class CSetupOptionDlg2 : public CDialogListPage
 
 	void writeLog(LPCTSTR msg);
 	void upload_to_pc();
+	void updateControlState();
 
 	BOOL downloadPage1Parameter(CString& strErrMsg);
 	BOOL downloadPage2Parameter(CString& strErrMsg);

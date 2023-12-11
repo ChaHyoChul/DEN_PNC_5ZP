@@ -23,6 +23,8 @@ class CSetupOptionPage1 : public CDialogListPage
 	void updateState();
 	void writeLog(LPCTSTR log_msg);
 
+	void updateControlState();
+
 public:
 	CSetupOptionPage1(CWnd* pParent = NULL);   // 표준 생성자입니다.
 	virtual ~CSetupOptionPage1();

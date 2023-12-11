@@ -392,7 +392,8 @@ BOOL CEPncUIApp::InitInstance()
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.2.0-io-scrn-upgrade"));		// io 화면 업그레이트 (문자 크게). 
 																			// Holder Type 변경 확인을 ModelID 관계없이, AL_TYPE_DISK일때 모두 적용    
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.3"));							// 배포 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.0-setup-option-scrn-upgrade"));	// setup -> option 화면 업그레이드 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.0-setup-option-scrn-upgrade"));	// setup -> option 화면 업그레이드 
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.1-setup-option-scrn-upgrade"));	// setup -> option 화면 업그레이드 완료. Demo mode 버튼 추가 완료 
 
 
 #ifdef _STANDARD_COORD_ 

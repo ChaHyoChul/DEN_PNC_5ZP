@@ -36,6 +36,7 @@ void CSetupOptionDlg2::StartPageWork()
 	hDlgMap_.HideAll();
 	hDlgMap_.Show(_T("Page1"));
 	upload_to_pc();
+	updateControlState();
 }
 
 void CSetupOptionDlg2::StopPageWork()
@@ -77,6 +78,25 @@ void CSetupOptionDlg2::upload_to_pc()
 	}
 
 	CMsgDlgThread::GetInstance()->Hide();
+}
+
+void CSetupOptionDlg2::updateControlState()
+{
+	static int PREV_STATE = -1;
+	int	curr_state = ( pa::PPAStatus->GetRunMode() == pa::RUNMODE_STOP ) ? 1 : 0;
+
+	//////////////////////////////////////////////////////////////////////////
+	//
+	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_MGR )
+	{
+		((CButton*)GetDlgItem(IDC_BUTTON_SAVE))->EnableWindow(FALSE);
+		((CButton*)GetDlgItem(IDC_BUTTON_LOAD_FROM_FILE))->EnableWindow(FALSE);
+	}
+	else 
+	{
+		((CButton*)GetDlgItem(IDC_BUTTON_SAVE))->EnableWindow(TRUE);
+		((CButton*)GetDlgItem(IDC_BUTTON_LOAD_FROM_FILE))->EnableWindow(TRUE);
+	}
 }
 
 void CSetupOptionDlg2::writeLog(LPCTSTR log_msg)

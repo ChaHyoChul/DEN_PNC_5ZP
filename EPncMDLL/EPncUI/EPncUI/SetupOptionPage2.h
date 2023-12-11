@@ -22,6 +22,7 @@ class CSetupOptionPage2 : public CDialogListPage
 	void upload_to_pc();
 	void updateState();
 	void initM28Option();
+	void updateControlState();
 
 public:
 	CSetupOptionPage2(CWnd* pParent = NULL);   // 표준 생성자입니다.
@@ -61,4 +62,5 @@ public:
 	CButton chkTransformCoord_;
 	CButton chkUseMoreReadyPos_;
 	CButton chkConfirmBeforeMoving_;
+	afx_msg void OnBnClickedCheckDemoMode();
 };
