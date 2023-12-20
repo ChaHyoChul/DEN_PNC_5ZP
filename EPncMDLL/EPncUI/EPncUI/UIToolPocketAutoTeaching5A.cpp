@@ -42,7 +42,7 @@ void pa::CUIToolPocketAutoTeaching5A::InitToolPocketLayout(CRect rcWnd)
 
 			rcErrMsg_[index].left	= rcTool_[index].right + 1;
 			rcErrMsg_[index].top	= rcTool_[index].bottom - 30; //20;
-			rcErrMsg_[index].right	= rcTool_[index].right + 55;
+			rcErrMsg_[index].right	= rcTool_[index].right + 52; //55;
 			rcErrMsg_[index].bottom = rcTool_[index].bottom;
 
 			index += 1;
@@ -71,7 +71,7 @@ void pa::CUIToolPocketAutoTeaching5A::InitToolPocketLayout(CRect rcWnd)
 
 		rcErrMsg_[i].left	= rcTool_[i].right + 5;
 		rcErrMsg_[i].top	= rcTool_[i].bottom - 30; //20;
-		rcErrMsg_[i].right	= rcTool_[i].right + 55;
+		rcErrMsg_[i].right	= rcTool_[i].right + 52; //55;
 		rcErrMsg_[i].bottom = rcTool_[i].bottom;
 	}
 }

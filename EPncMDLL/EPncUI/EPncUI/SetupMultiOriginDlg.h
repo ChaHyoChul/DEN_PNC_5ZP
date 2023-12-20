@@ -67,6 +67,8 @@ private:
 	void display_select_holder_number();
 
 	void update_atc_door_state();
+	void update_block_clamp_state();
+	void initialize_blockclamp_button();
 
 public:
 	CSetupMultiOriginDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.
@@ -109,4 +111,6 @@ public:
 	CListBox lbHolderList_;
 	afx_msg void OnBnClickedButtonSelectHolder();
 	afx_msg void OnBnClickedCheckAtcDoor();
+	CButton btnBlockClamp_;
+	afx_msg void OnBnClickedButtonBlockClamp();
 };

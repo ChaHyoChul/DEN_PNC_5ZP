@@ -33,11 +33,13 @@ void CSetupUserModeAutoCalDlg::DoDataExchange(CDataExchange* pDX)
 
 void CSetupUserModeAutoCalDlg::StartPageWork()
 {
+
 	// Page 번호를 초기화 한다 
 	nPrevWorkStepNo_ = -1;
 	nWorkStepNo_ = 0;
 	selectStepPage();
 	update_tool_number();
+	initialize_blockclamp_button();
 
 	SetTimer(1, 500, NULL);
 }
@@ -50,6 +52,56 @@ void CSetupUserModeAutoCalDlg::StopPageWork()
 void CSetupUserModeAutoCalDlg::UpdatePage()
 {
 
+}
+
+void CSetupUserModeAutoCalDlg::initialize_blockclamp_button()
+{
+	CButton* pBtn = ((CButton*)GetDlgItem(IDC_BUTTON_BLOCK_CLAMP)); 
+
+	if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE) {
+		pBtn->SetWindowText(_T(""));
+		pBtn->EnableWindow(FALSE);
+	}
+	else {
+		pBtn->SetWindowText(_T("Block\r\nClamp"));
+		pBtn->EnableWindow(TRUE);
+	} 
+}
+
+void CSetupUserModeAutoCalDlg::update_blockclamp_button()
+{
+	CButton* pBtn = ((CButton*)GetDlgItem(IDC_BUTTON_BLOCK_CLAMP)); 
+
+	if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE) {
+		;
+	}
+	else {
+		static int PREV_ENABLE = -1;
+		BOOL isMotorStop	= pa::PPAStatus->GetPAStatus()->nRunStatus == 0 ? TRUE : FALSE; 
+		BOOL isEnable		= (BOOL)( pa::PPAStatus->GetRunMode() == pa::RUNMODE_STOP && isMotorStop );
+
+		if (isEnable == TRUE && (nWorkStepNo_ != 1 && nWorkStepNo_ != 4)) { isEnable = FALSE; }
+
+		static int PREV_BLOCK_CLAMP = -1;
+		int block_clamp = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip];
+
+		if (PREV_ENABLE != isEnable) 
+		{
+			pBtn->EnableWindow(isEnable);
+			PREV_ENABLE = isEnable;
+		}
+		if (PREV_BLOCK_CLAMP != block_clamp)
+		{
+			PREV_BLOCK_CLAMP = block_clamp;
+			if (block_clamp == 0) {
+				// unclamp 
+				pBtn->SetWindowText(_T("Block Unclamp"));
+			} else {
+				// clamp 
+				pBtn->SetWindowText(_T("Block Clamp"));
+			}
+		}
+	} 
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -65,6 +117,7 @@ BEGIN_MESSAGE_MAP(CSetupUserModeAutoCalDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_GET_TOOL, &CSetupUserModeAutoCalDlg::OnBnClickedButtonGetTool)
 	ON_BN_CLICKED(IDC_BUTTON_START, &CSetupUserModeAutoCalDlg::OnBnClickedButtonStart)
 	ON_WM_DRAWITEM()
+	ON_BN_CLICKED(IDC_BUTTON_BLOCK_CLAMP, &CSetupUserModeAutoCalDlg::OnBnClickedButtonBlockClamp)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -206,9 +259,11 @@ BOOL CSetupUserModeAutoCalDlg::OnInitDialog()
 	((CButton*)GetDlgItem(IDC_BUTTON_CLOSE))->SetFont(&fntMoveButton_);
 	((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->SetFont(&fntOperButton_);
 	((CButton*)GetDlgItem(IDC_BUTTON_START))->SetFont(&fntMoveButton_);
+	((CButton*)GetDlgItem(IDC_BUTTON_BLOCK_CLAMP))->SetFont(&fntOperButton_);
 
 	((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
 	((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
+	((CButton*)GetDlgItem(IDC_BUTTON_BLOCK_CLAMP))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
 
 	//////////////////////////////////////////////////////////////////////////
 	// Step2의 ToolNo 영역 초기화 
@@ -219,6 +274,7 @@ BOOL CSetupUserModeAutoCalDlg::OnInitDialog()
 	reposbutton((CButton*)GetDlgItem(IDC_BUTTON_CLOSE));
 	reposbutton((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL));
 	reposbutton((CButton*)GetDlgItem(IDC_BUTTON_START));
+	reposbutton((CButton*)GetDlgItem(IDC_BUTTON_BLOCK_CLAMP));
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 예외: OCX 속성 페이지는 FALSE를 반환해야 합니다.
@@ -328,6 +384,7 @@ void CSetupUserModeAutoCalDlg::OnTimer(UINT_PTR nIDEvent)
 		KillTimer(1);
 
 		update_button_state();
+		update_blockclamp_button();
 		update_tool_touch_state();
 		update_tool_number();
 
@@ -531,14 +588,17 @@ void CSetupUserModeAutoCalDlg::updateStepPage()
 		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->SetWindowText(_T("Get Tool"));
 		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
 		((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_BLOCK_CLAMP))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
 		break;
 	case 1: 
 		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->EnableWindow(TRUE); //ShowWindow(SW_SHOW);
 		((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_BLOCK_CLAMP))->EnableWindow(TRUE); //ShowWindow(SW_SHOW);
 		break;
 	case 3: 
 		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
 		((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(TRUE); //ShowWindow(SW_SHOW);
+		((CButton*)GetDlgItem(IDC_BUTTON_BLOCK_CLAMP))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
 		break;
 	case 4: 
 		if (pa::PPAStatus->GetPAStatus()->nSpindleClamp == 0)
@@ -551,6 +611,7 @@ void CSetupUserModeAutoCalDlg::updateStepPage()
 		}
 		((CButton*)GetDlgItem(IDC_BUTTON_GET_TOOL))->EnableWindow(TRUE); //ShowWindow(SW_SHOW);
 		((CButton*)GetDlgItem(IDC_BUTTON_START))->EnableWindow(FALSE); //ShowWindow(SW_HIDE);
+		((CButton*)GetDlgItem(IDC_BUTTON_BLOCK_CLAMP))->EnableWindow(TRUE); //ShowWindow(SW_SHOW);
 		break;
 	}
 }
@@ -812,7 +873,6 @@ void CSetupUserModeAutoCalDlg::update_work_state_for(int selected_items[])
 	}
 }
 
-
 void CSetupUserModeAutoCalDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct)
 {
 	// TODO: 여기에 메시지 처리기 코드를 추가 및/또는 기본값을 호출합니다.
@@ -853,6 +913,11 @@ void CSetupUserModeAutoCalDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawIte
 		dc.FillSolidRect(&rctBtn, RGB(180, 180, 230));		//Setting the Text Background color
 		dc.SetBkColor(RGB(180, 180, 230));					//Setting the Text Background color
 		break;
+
+	case IDC_BUTTON_BLOCK_CLAMP:
+		dc.FillSolidRect(&rctBtn, RGB(180, 180, 230));		//Setting the Text Background color
+		dc.SetBkColor(RGB(180, 180, 230));					//Setting the Text Background color
+		break;
 	}
 
 	dc.SetTextColor(RGB(0, 0, 0));							//Setting the Text Color
@@ -870,4 +935,49 @@ void CSetupUserModeAutoCalDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawIte
 	dc.DrawText(buffer,&rctBtn,DT_CENTER|DT_VCENTER|DT_SINGLELINE);//Redraw the  Caption of Button Window 
 
 	dc.Detach();  // Detach the Button DC
+}
+
+void CSetupUserModeAutoCalDlg::OnBnClickedButtonBlockClamp()
+{
+	BOOL b = (BOOL)(pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip] == 0); 
+
+	CString strMsg;
+	if (b) {
+		strMsg.Format(_T("do you want to ungrip holder ?"));
+	} else {
+		strMsg.Format(_T("do you want to grip holder ?"));
+	}
+	CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg);
+	CMsgDlg::EN_RET ret = CMsgDlgThread::GetInstance()->Wait();
+
+	if (ret != CMsgDlg::RET_OK)
+	{
+		return ;
+	}
+
+	if (b)
+	{
+#ifdef _STANDARD_COORD_ 
+		// A축 이동 
+		PPNC_IPC_CLIENT->SendMDACommand("G00 G90 G54 A0");
+#else 
+		// B축 이동 
+		PPNC_IPC_CLIENT->SendMDACommand("G00 G90 G54 B0");
+#endif 
+		Sleep(500);
+		while (TRUE)
+		{
+			if (theApp.MotionDone(TRUE)) { break; }
+			if (pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR) { return; }
+			Sleep(100);
+		}
+		Sleep(100);
+		// 0이면 Ungrip 한다 
+		PPNC_IPC_CLIENT->BlockClamp(FALSE);
+	}
+	else 
+	{
+		// 1이면 Grip 한다 
+		PPNC_IPC_CLIENT->BlockClamp(TRUE);
+	}
 }

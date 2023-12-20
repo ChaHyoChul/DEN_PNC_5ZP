@@ -25,6 +25,7 @@ public:
 	CFont fntIndex_;
 
 	CRect rcAbutment_[20];
+	BOOL  isEnabledAbutment_[20];
 
 	BOOL bIsEnable_;
 

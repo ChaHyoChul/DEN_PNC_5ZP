@@ -2000,15 +2000,22 @@ void pa::CPAMotion::UploadIPAddress()
 //////////////////////////////////////////////////////////////////////////
 // 2017.06.13. Autoloader 
 
+void pa::CPAMotion::AL_MoveBlockSideDooPosition_M792(BOOL blocking)
+{
+	SendMotionCommandEx(2, CPAAsyncComm::CMD_M792, blocking);
+}
+
 // Index 번째 블록의 감지 위치로 이동
 void pa::CPAMotion::AL_MoveBlockSensingPosition_M753( BOOL blocking, int nIndex )
 {
-	SendMotionCommand( CPAAsyncComm::CMD_M753, blocking, nIndex + 1 );
+//	SendMotionCommand( CPAAsyncComm::CMD_M753, blocking, nIndex + 1 );
+	SendMotionCommandEx( 2, CPAAsyncComm::CMD_M753, blocking, nIndex + 1 );
 }
 
 void pa::CPAMotion::AL_MoveDiskBarcodeReadingPosition_M754( BOOL blocking, int nIndex )
 {
-	SendMotionCommand( CPAAsyncComm::CMD_M754, blocking, nIndex + 1 );
+//	SendMotionCommand( CPAAsyncComm::CMD_M754, blocking, nIndex + 1 );
+	SendMotionCommandEx( 2, CPAAsyncComm::CMD_M754, blocking, nIndex + 1 );
 }
 
 BOOL pa::CPAMotion::AL_IsBlockSensing()
@@ -2037,13 +2044,14 @@ BOOL pa::CPAMotion::IsItemInAutoLoaderHand()
 
 void pa::CPAMotion::AL_MoveBlockFromCassetteToPNC_M757( BOOL blocking, int nIndex )
 {
-	SendMotionCommand( CPAAsyncComm::CMD_M757, blocking, nIndex + 1 );
+// 	SendMotionCommand( CPAAsyncComm::CMD_M757, blocking, nIndex + 1 );
+	SendMotionCommandEx( 2, CPAAsyncComm::CMD_M757, blocking, nIndex + 1 );
 }
 
 void pa::CPAMotion::AL_MoveBlockFromPNCToCassette_M758( BOOL blocking, int nIndex )
 {
-	SendMotionCommand( CPAAsyncComm::CMD_M758, blocking, nIndex + 1 );
-
+// 	SendMotionCommand( CPAAsyncComm::CMD_M758, blocking, nIndex + 1 );
+	SendMotionCommandEx( 2, CPAAsyncComm::CMD_M758, blocking, nIndex + 1 );
 }
 
 BOOL pa::CPAMotion::AL_Init_Loader_ARM( BOOL bResetStep )
@@ -2058,7 +2066,8 @@ BOOL pa::CPAMotion::AL_Init_Loader_ARM( BOOL bResetStep )
 	case 0: break;
 	case 1:
 		//	MDA( FALSE, "M773" );
-		PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_M773 );		
+// 		PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_M773 );		
+		PPAAsyncComm[2]->SendCommand( CPAAsyncComm::CMD_M773 );		
 		Sleep( 500 );
 		step = 10;
 		break;
@@ -2066,20 +2075,23 @@ BOOL pa::CPAMotion::AL_Init_Loader_ARM( BOOL bResetStep )
 		//	if( MotionDone( pa::CPAAsyncComm::CMD_RND_MDA, TRUE ) == TRUE ) {
 		//		step = 20;
 		//	}
-		if( PPAAsyncComm[0]->IsComplete( CPAAsyncComm::CMD_M773 ) ) {
+// 		if( PPAAsyncComm[0]->IsComplete( CPAAsyncComm::CMD_M773 ) ) {
+		if( PPAAsyncComm[2]->IsComplete( CPAAsyncComm::CMD_M773 ) ) {
 			step = 20;
 		}
 		break;
 		// AutoLoader 팔을 카세트 방향으로..
 	case 20:
 		//	MDA( FALSE, "M775" );
-		PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_M775 );
+// 		PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_M775 );
+		PPAAsyncComm[2]->SendCommand( CPAAsyncComm::CMD_M775 );
 		Sleep( 500 );
 		step = 30;
 		break;
 	case 30:
 		//	if( MotionDone( pa::CPAAsyncComm::CMD_RND_MDA, TRUE ) == TRUE ) {
-		if( PPAAsyncComm[0]->IsComplete( CPAAsyncComm::CMD_M775 ) ) {
+// 		if( PPAAsyncComm[0]->IsComplete( CPAAsyncComm::CMD_M775 ) ) {
+		if( PPAAsyncComm[2]->IsComplete( CPAAsyncComm::CMD_M775 ) ) {
 			step = 40;
 		}
 		break;
@@ -2103,13 +2115,15 @@ BOOL pa::CPAMotion::AL_Init_PNC_ARM( BOOL bResetStep )
 	case 0: break;
 	case 1:
 		//	MDA( FALSE, "M779" );
-		PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_M779 );
+// 		PPAAsyncComm[0]->SendCommand( CPAAsyncComm::CMD_M779 );
+		PPAAsyncComm[2]->SendCommand( CPAAsyncComm::CMD_M779 );
 		Sleep( 500 );
 		step = 10;
 		break;
 	case 10:
 		//	if( MotionDone( pa::CPAAsyncComm::CMD_RND_MDA, TRUE ) == TRUE ) {
-		if( PPAAsyncComm[0]->IsComplete( CPAAsyncComm::CMD_M779 ) ) {
+// 		if( PPAAsyncComm[0]->IsComplete( CPAAsyncComm::CMD_M779 ) ) {
+		if( PPAAsyncComm[2]->IsComplete( CPAAsyncComm::CMD_M779 ) ) {
 			step = 0;
 		}
 		break;
@@ -2120,13 +2134,36 @@ BOOL pa::CPAMotion::AL_Init_PNC_ARM( BOOL bResetStep )
 
 void pa::CPAMotion::AL_GripperGrip_M777( BOOL blocking )
 {
-	SendMotionCommand( CPAAsyncComm::CMD_M777, blocking );
+// 	SendMotionCommand( CPAAsyncComm::CMD_M777, blocking );
+	SendMotionCommandEx( 2, CPAAsyncComm::CMD_M777, blocking );
 }
 
 void pa::CPAMotion::AL_GripperUngrip_M778( BOOL blocking )
 {
-	SendMotionCommand( CPAAsyncComm::CMD_M778, blocking );
+// 	SendMotionCommand( CPAAsyncComm::CMD_M778, blocking );
+	SendMotionCommandEx( 2, CPAAsyncComm::CMD_M778, blocking );
 }
+
+void pa::CPAMotion::AL_SideDoorOpen_M771(BOOL blocking)
+{
+	SendMotionCommandEx(2, CPAAsyncComm::CMD_M771, blocking);
+}
+
+void pa::CPAMotion::AL_SideDoorClose_M772(BOOL blocking)
+{
+	SendMotionCommandEx(2, CPAAsyncComm::CMD_M772, blocking);
+}
+
+void pa::CPAMotion::AL_HandToWorkSpace_M776(BOOL blocking)
+{
+	SendMotionCommandEx(2, CPAAsyncComm::CMD_M776, blocking);
+}
+
+void pa::CPAMotion::AL_HandToCassette_M751(BOOL blocking)
+{
+	SendMotionCommandEx(2, CPAAsyncComm::CMD_M751, blocking);
+}
+
 
 // AutoLoader TeachingPoint 데이터를 읽는다 
 void pa::CPAMotion::RALP()
@@ -2166,17 +2203,20 @@ void pa::CPAMotion::WALP()
 
 void pa::CPAMotion::getItemFromCassette_751( BOOL blocking, int slotIndex )
 {
-	SendMotionCommand( CPAAsyncComm::CMD_M751, blocking, slotIndex + 1 );
+// 	SendMotionCommand( CPAAsyncComm::CMD_M751, blocking, slotIndex + 1 );
+	SendMotionCommandEx( 2, CPAAsyncComm::CMD_M751, blocking, slotIndex + 1 );
 }
 
 void pa::CPAMotion::AL_M761( BOOL blocking, int param )
 {
-	SendMotionCommand( CPAAsyncComm::CMD_M761, blocking, param );
+// 	SendMotionCommand( CPAAsyncComm::CMD_M761, blocking, param );
+	SendMotionCommandEx( 2, CPAAsyncComm::CMD_M761, blocking, param );
 }
 
 void pa::CPAMotion::AL_M762( BOOL blocking, int param )
 {
-	SendMotionCommand( CPAAsyncComm::CMD_M762, blocking, param );
+// 	SendMotionCommand( CPAAsyncComm::CMD_M762, blocking, param );
+	SendMotionCommandEx( 2, CPAAsyncComm::CMD_M762, blocking, param );
 }
 
 void pa::CPAMotion::putItemToCassette_752( int slotIndex )

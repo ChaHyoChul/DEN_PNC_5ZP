@@ -393,7 +393,10 @@ BOOL CEPncUIApp::InitInstance()
 																			// Holder Type 변경 확인을 ModelID 관계없이, AL_TYPE_DISK일때 모두 적용    
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.3"));							// 배포 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.0-setup-option-scrn-upgrade"));	// setup -> option 화면 업그레이드 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.1-setup-option-scrn-upgrade"));	// setup -> option 화면 업그레이드 완료. Demo mode 버튼 추가 완료 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.1-setup-option-scrn-upgrade"));	// setup -> option 화면 업그레이드 완료. Demo mode 버튼 추가 완료 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.2"));						// setup -> option 화면 업그레이드 완료. Demo mode 버튼 추가 완료 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.3"));						// multi origin 측정시 autoloader에서 Holder 로딩/언로딩 하도록 수정, 수동공급 옵션  
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.4"));						// Autoloader 이송속도 개선 중 2013.12.16 으로 검색 
 
 
 #ifdef _STANDARD_COORD_ 

@@ -69,6 +69,9 @@
 #define IDD_DIALOG_SETUP_OPTION2        189
 #define IDD_DIALOG3                     190
 #define IDD_DIALOG_SETUP_OPTION_PAGE2   190
+#define IDD_DIALOG_SETUP_AUTOLOADER_MANUAL_PAGE1 191
+#define IDD_DIALOG4                     192
+#define IDD_DIALOG_SETUP_AUTOLOADER_MANUAL_PAGE2 192
 #define IDC_BUTTON_EMG_RESET            1000
 #define IDC_BUTTON_HOME                 1001
 #define IDC_BUTTON_SINGLE_BATCH         1002
@@ -287,6 +290,8 @@
 #define IDC_RADIO_MANUAL_OPERATION      1176
 #define IDC_STATIC_LB_AREA              1177
 #define IDC_COMBO_SEL_BLOCK_NO          1178
+#define IDC_RADIO_MANUAL_OPERATION2     1178
+#define IDC_RADIO_SEQUENCE_OPERATION    1178
 #define IDC_STATIC_AL_JOG               1179
 #define IDC_BUTTON_JOG_UP               1182
 #define IDC_BUTTON_JOG_DOWN             1183
@@ -744,6 +749,7 @@
 #define IDC_RADIO_USER2                 1488
 #define IDC_BUTTON_V2_READY_POS5        1489
 #define IDC_CHECK1                      1489
+#define IDC_CHECK_USE_AUTOLOADER        1489
 #define IDC_BUTTON_V2_READY_POS6        1490
 #define IDC_BUTTON_SU_AUTO_TEACHING     1490
 #define IDC_BUTTON_SU_AUTO_CALIBRATION  1491
@@ -763,14 +769,16 @@
 #define IDC_STATIC_PAGE_AREA            1506
 #define IDC_BUTTON_PAGE1                1507
 #define IDC_BUTTON_PAGE2                1508
+#define IDC_BUTTON_BLOCK_CLAMP          1509
+#define IDC_EDIT_ERROR_MESSAGE          1510
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        191
+#define _APS_NEXT_RESOURCE_VALUE        193
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1509
+#define _APS_NEXT_CONTROL_VALUE         1511
 #define _APS_NEXT_SYMED_VALUE           109
 #endif
 #endif

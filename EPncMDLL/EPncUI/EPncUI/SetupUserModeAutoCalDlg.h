@@ -46,6 +46,9 @@ class CSetupUserModeAutoCalDlg : public CDialogListPage
 
 	void reposbutton(CButton* Cbuttn);
 
+	void initialize_blockclamp_button();
+	void update_blockclamp_button();
+
 public:
 	CSetupUserModeAutoCalDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.
 	virtual ~CSetupUserModeAutoCalDlg();
@@ -79,4 +82,5 @@ public:
 	afx_msg void OnBnClickedButtonGetTool();
 	afx_msg void OnBnClickedButtonStart();
 	afx_msg void OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct);
+	afx_msg void OnBnClickedButtonBlockClamp();
 };

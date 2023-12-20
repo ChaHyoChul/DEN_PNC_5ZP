@@ -189,12 +189,23 @@ void CSetupMultiOriginHolderWnd::InitState(pa::SMultiOriginData* pMOD, int gcode
 		pCanvasCE_->GetCanvasCELayerMgr()->Get(0)->GetBitmapSizeRatio(&fWR, &fHR);
 		for (int i = 0; i<pMOD_->nNumAbutment; i++)
 		{
-			rcAbutment_[i].SetRect(
-				(int)((pMOD->hMultiOrigin[gcode_index_].nAbutmentArea[i][0] * fWR) + 0.5), 
-				(int)((pMOD->hMultiOrigin[gcode_index_].nAbutmentArea[i][1] * fHR) + 0.5), 
-				(int)((pMOD->hMultiOrigin[gcode_index_].nAbutmentArea[i][2] * fWR) + 0.5) + 1, 
-				(int)((pMOD->hMultiOrigin[gcode_index_].nAbutmentArea[i][3] * fHR) + 0.5) + 1);
-
+			if (pMOD->hMultiOrigin[gcode_index_].nAbutmentArea[i][0] == 0 ||
+				pMOD->hMultiOrigin[gcode_index_].nAbutmentArea[i][1] == 0 ||
+				pMOD->hMultiOrigin[gcode_index_].nAbutmentArea[i][2] == 0 ||
+				pMOD->hMultiOrigin[gcode_index_].nAbutmentArea[i][3] == 0)
+			{
+				rcAbutment_[i].SetRect(0, 0, 0, 0);
+				isEnabledAbutment_[i] = FALSE;
+			}
+			else 
+			{
+				rcAbutment_[i].SetRect(
+					(int)((pMOD->hMultiOrigin[gcode_index_].nAbutmentArea[i][0] * fWR) + 0.5), 
+					(int)((pMOD->hMultiOrigin[gcode_index_].nAbutmentArea[i][1] * fHR) + 0.5), 
+					(int)((pMOD->hMultiOrigin[gcode_index_].nAbutmentArea[i][2] * fWR) + 0.5) + 1, 
+					(int)((pMOD->hMultiOrigin[gcode_index_].nAbutmentArea[i][3] * fHR) + 0.5) + 1);
+				isEnabledAbutment_[i] = TRUE;
+			}
 			hAbutmentState_[i] = NOTSELECTED;
 		}
 
@@ -232,7 +243,11 @@ void CSetupMultiOriginHolderWnd::UpdateState()
 	{
 		for (int i = 0; i<pMOD_->nNumAbutment; i++)
 		{
-			UpdateState(i);
+			if (isEnabledAbutment_[i] == TRUE) {
+				UpdateState(i);
+			} else {
+				;
+			}
 		}
 	}
 }
@@ -251,8 +266,15 @@ CSetupMultiOriginHolderWnd::EM_ABUTMENT_STATE CSetupMultiOriginHolderWnd::GetAbu
 
 // 
 void CSetupMultiOriginHolderWnd::SetAbutmentState(int index, CSetupMultiOriginHolderWnd::EM_ABUTMENT_STATE state)
-{
-	hAbutmentState_[index] = state; 
+{ 
+	if (isEnabledAbutment_[index] == TRUE)
+	{
+		hAbutmentState_[index] = state; 
+	}
+	else 
+	{
+		hAbutmentState_[index] = NOTSELECTED;
+	}
 	UpdateState(index);
 }
 

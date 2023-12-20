@@ -139,8 +139,9 @@ void CSetupTeachingDlg::StartPageWork()
 	UpdateData( FALSE );
 
 	//////////////////////////////////////////////////////////////////////////
-	upload_to_pc();		// 제어기에서 데이터를 업로드한 후 화면에 표시 한다 
+	upload_to_pc();						// 제어기에서 데이터를 업로드한 후 화면에 표시 한다 
 	//////////////////////////////////////////////////////////////////////////
+	initialize_blockclamp_button();		// blockclamp 버튼의 상태를 초기화 한다 
 
 	SetTimer( 1, 500, NULL );
 
@@ -1099,8 +1100,8 @@ void CSetupTeachingDlg::updateState_ManualButton()
 
 	if( PREV_ENABLE != nEnable ) 
 	{
-		PREV_ENABLE = nEnable;
-		btnBlockClamp_.EnableWindow( nEnable );
+//		PREV_ENABLE = nEnable;
+//		btnBlockClamp_.EnableWindow( nEnable );
 		btnM28M29_.EnableWindow( nEnable );
 	}
 
@@ -1187,6 +1188,10 @@ void CSetupTeachingDlg::updateState_ManualButton()
 	}
 
 	//////////////////////////////////////////////////////////////////////////
+	// BlockClamp 
+	update_blockclamp_button(PREV_ENABLE, nEnable);
+
+	//////////////////////////////////////////////////////////////////////////
 	// Servo On/Off
 	static int PREV_SERVO_POWER = -1;
 	int servo_power = pa::PPAStatus->GetPAStatus()->nServoPower;
@@ -1198,6 +1203,8 @@ void CSetupTeachingDlg::updateState_ManualButton()
 			btnServoOnOff_.SetWindowText( _T("S-OFF") );
 		}
 	}
+
+	PREV_ENABLE = nEnable; 
 }
 
 /** 
@@ -1239,7 +1246,6 @@ void CSetupTeachingDlg::updateState_MenuButton()
 	{
 		PREV_ENABLE = nEnable;
 		btnSpindleClamp_.EnableWindow( nEnable );
-		btnBlockClamp_.EnableWindow( nEnable );
 	}
 
 	//////////////////////////////////////////////////////////////////////////
@@ -1405,6 +1411,47 @@ void CSetupTeachingDlg::update_atc_door_state()
 			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("") );
 		}
 	}
+}
+
+//////////////////////////////////////////////////////////////////////////
+
+void CSetupTeachingDlg::initialize_blockclamp_button()
+{
+	if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE) {
+		btnBlockClamp_.SetWindowText(_T(""));
+		btnBlockClamp_.EnableWindow(FALSE);
+	}
+	else {
+		btnBlockClamp_.SetWindowText(_T("Block\r\nClamp"));
+		btnBlockClamp_.EnableWindow(TRUE);
+	} 
+}
+
+void CSetupTeachingDlg::update_blockclamp_button(int prev_enable, int curr_enable)
+{
+	if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE) {
+		;
+	}
+	else {
+		static int PREV_BLOCK_CLAMP = -1;
+		int block_clamp = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip];
+
+		if (prev_enable != curr_enable) 
+		{
+			btnBlockClamp_.EnableWindow(curr_enable);
+		}
+		if (PREV_BLOCK_CLAMP != block_clamp)
+		{
+			PREV_BLOCK_CLAMP = block_clamp;
+			if (block_clamp == 0) {
+				// unclamp 
+				btnBlockClamp_.SetWindowText(_T("Block\r\nUnclamp"));
+			} else {
+				// clamp 
+				btnBlockClamp_.SetWindowText(_T("Block\r\nClamp"));
+			}
+		}
+	} 
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -1860,6 +1907,31 @@ void CSetupTeachingDlg::OnBnClickedButtonSpindleClamp()
 
 void CSetupTeachingDlg::OnBnClickedButtonBlockClmap()
 {
+	if (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip] == 0)
+	{
+#ifdef _STANDARD_COORD_ 
+		// A축 이동 
+		PPNC_IPC_CLIENT->SendMDACommand("G00 G90 G54 A0");
+#else 
+		// B축 이동 
+		PPNC_IPC_CLIENT->SendMDACommand("G00 G90 G54 B0");
+#endif 
+		Sleep(500);
+		while (TRUE)
+		{
+			if (theApp.MotionDone(TRUE)) { break; }
+			if (pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR) { return; }
+			Sleep(100);
+		}
+		Sleep(100);
+		// 0이면 Ungrip 한다 
+		PPNC_IPC_CLIENT->BlockClamp(FALSE);
+	}
+	else 
+	{
+		// 1이면 Grip 한다 
+		PPNC_IPC_CLIENT->BlockClamp(TRUE);
+	}
 }
 
 void CSetupTeachingDlg::OnBnClickedButtonM28()

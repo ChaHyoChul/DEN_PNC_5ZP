@@ -94,4 +94,6 @@ public:
 	CTouchSignalCheckBox chkTouchSignal_;
 	afx_msg void OnBnClickedButtonSelectDtype();
 	afx_msg void OnBnClickedButtonSelectRtype();
+	CButton chkNotUsedAL_;
+	afx_msg void OnBnClickedCheckUseAutoloader();
 };

@@ -127,11 +127,11 @@ public:
 		CMD_M777,			//		AL_GripperGrip
 		CMD_M778,			//		AL_GripperUngrip
 
-		CMD_M771,
-		CMD_M772,
+		CMD_M771,			// Side Door Open 2023.12.19 
+		CMD_M772,			// Side Door Close 
 		CMD_M774, 
-		CMD_M776, 
-		CMD_M751,
+		CMD_M776,			// AL Hand To WorkSpace 
+		CMD_M751,			// AL Hand to Cassette 
 		CMD_M752,
 		CMD_M785,
 		CMD_M786,
@@ -204,6 +204,9 @@ public:
 
 		// 2023.10.30 
 		CMD_SAVEFLASH, 
+
+		// 2023.12.16 
+		CMD_M792,			// Autoloader를 Slide Door 위치까지 이동한다 
 
 		CMD_NUM
 	};

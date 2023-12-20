@@ -111,6 +111,10 @@ private:
 	void reposstatic(CStatic* pstatic);
 
 	void JOG_START_STOP( int button_id, pa::EN_AXIS axis_no, BOOL dir, MSG *pMsg );
+
+	void initialize_blockclamp_button();
+	void update_blockclamp_button(int prev_enable, int curr_enable);
+
 public:
 	CSetupTeachingDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.
 	virtual ~CSetupTeachingDlg();

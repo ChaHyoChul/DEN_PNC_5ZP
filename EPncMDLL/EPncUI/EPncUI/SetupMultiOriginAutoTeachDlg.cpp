@@ -32,6 +32,7 @@ void CSetupMultiOriginAutoTeachDlg::DoDataExchange(CDataExchange* pDX)
 	CDialogListPage::DoDataExchange(pDX);
 	DDX_Control(pDX, IDC_COMBO_SEL_COORD, cboSelCoord_);
 	DDX_Control(pDX, IDC_CHECK_TOUCH_SIGNAL2, chkTouchSignal_);
+	DDX_Control(pDX, IDC_CHECK_USE_AUTOLOADER, chkNotUsedAL_);
 }
 
 void CSetupMultiOriginAutoTeachDlg::StartPageWork()
@@ -40,6 +41,21 @@ void CSetupMultiOriginAutoTeachDlg::StartPageWork()
 
 	pa::SAutoTeachMultiOrgParam* p = pa::PPAStatus->GetAutoTeachMultiOrgParam();
 	memcpy( (void*)&hTempAutoTeachMultiOrgParam_, (void*)p, sizeof(pa::SAutoTeachMultiOrgParam) );
+
+	// Autoloader를 사용할 경우, default로 Use A/L을 선택 한다 
+	BOOL using_autoloader = (BOOL)(pa::PAutoLoader && pa::PAutoLoader->IsUsingAutoLoader());
+	if (using_autoloader == FALSE || 
+		pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE) 
+	{
+		chkNotUsedAL_.ShowWindow(SW_HIDE); 
+	}
+	else 
+	{
+		chkNotUsedAL_.ShowWindow(SW_SHOW);
+	}
+
+	chkNotUsedAL_.SetCheck(FALSE);
+	chkNotUsedAL_.SetWindowText(_T("Use A/L"));
 
 	SetTimer( 1, 500, NULL );
 	SetTimer( 2, 100, NULL );
@@ -152,6 +168,7 @@ BEGIN_MESSAGE_MAP(CSetupMultiOriginAutoTeachDlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_CLEAR_ALL, &CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonClearAll)
 	ON_BN_CLICKED(IDC_BUTTON_SELECT_DTYPE, &CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonSelectDtype)
 	ON_BN_CLICKED(IDC_BUTTON_SELECT_RTYPE, &CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonSelectRtype)
+	ON_BN_CLICKED(IDC_CHECK_USE_AUTOLOADER, &CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckUseAutoloader)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -268,6 +285,8 @@ BOOL CSetupMultiOriginAutoTeachDlg::OnInitDialog()
 
 	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_SELECT_DTYPE), this, &recbutton, &CUIrectSTMOA);
 	hcutil::reposbutton((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE), this, &recbutton, &CUIrectSTMOA);
+
+	hcutil::reposbutton((CButton*)GetDlgItem(IDC_CHECK_USE_AUTOLOADER), this, &recbutton, &CUIrectSTMOA);
 
 	init_holder_wnd();
 	init_holder_info_wnd();
@@ -521,6 +540,11 @@ void CSetupMultiOriginAutoTeachDlg::update_control_state()
 		((CButton*)GetDlgItem(IDC_BUTTON_START_STOP))->EnableWindow( PREV_BTN_ENABLE );
 		((CButton*)GetDlgItem(IDC_BUTTON_SELECT_ALL))->EnableWindow( PREV_BTN_ENABLE );
 		((CButton*)GetDlgItem(IDC_BUTTON_CLEAR_ALL))->EnableWindow( PREV_BTN_ENABLE );
+
+		((CButton*)GetDlgItem(IDC_BUTTON_SELECT_DTYPE))->EnableWindow(PREV_BTN_ENABLE);
+		((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->EnableWindow(PREV_BTN_ENABLE);
+
+		((CButton*)GetDlgItem(IDC_CHECK_USE_AUTOLOADER))->EnableWindow(PREV_BTN_ENABLE);
 	}
 }
 
@@ -664,6 +688,10 @@ void CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonStartStop()
 			}
 
 			pHolderWnd_->SetEnable(FALSE);
+
+			// Autoloader에서 Holder를 가져올지 여부를 저장 
+			pa::PPAStatus->GetThreadState()->bNotUsedAutoloader_For_MultiOrg_ = (BOOL)chkNotUsedAL_.GetCheck();
+
 			PPNC_IPC_CLIENT->Start_AutoTeach_MultiOrigin();
 		}
 	}
@@ -798,4 +826,14 @@ void CSetupMultiOriginAutoTeachDlg::OnBnClickedButtonClearAll()
 {
 	pHolderWnd_->ClearAll();
 }
-  
+
+void CSetupMultiOriginAutoTeachDlg::OnBnClickedCheckUseAutoloader()
+{
+	BOOL b = chkNotUsedAL_.GetCheck();
+
+	if (b == TRUE) {
+		chkNotUsedAL_.SetWindowText(_T("Not used A/L"));
+	} else {
+		chkNotUsedAL_.SetWindowText(_T("Use A/L"));
+	}
+}

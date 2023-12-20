@@ -1,4 +1,5 @@
 #pragma once
+#include "afxwin.h"
 
 // CErrorDlg 대화 상자입니다.
 
@@ -50,6 +51,8 @@ public:
 	afx_msg void OnBnClickedButtonClose();
 	afx_msg LRESULT OnWindowMove(WPARAM wparam, LPARAM lparam);
 	CString strErrorComment_;
+	CEdit editErrorMessage_;
+	CString strEditErrorMessage_;
 };
 
 extern CErrorDlg* PERROR_DLG;

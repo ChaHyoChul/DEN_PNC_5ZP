@@ -26,6 +26,7 @@ void CSetupMultiOriginDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CDialogListPage::DoDataExchange(pDX);
 	DDX_Control(pDX, IDC_LIST_HOLDER_LIST, lbHolderList_);
+	DDX_Control(pDX, IDC_BUTTON_BLOCK_CLAMP, btnBlockClamp_);
 }
 
 void CSetupMultiOriginDlg::StartPageWork()
@@ -69,6 +70,9 @@ void CSetupMultiOriginDlg::StartPageWork()
 	//
 	reflash_max_min_data();
 
+	// 
+	initialize_blockclamp_button();
+
 	SetTimer( 1, 500, NULL );
 	SetTimer( 2, 100, NULL );
 }
@@ -105,8 +109,8 @@ BEGIN_MESSAGE_MAP(CSetupMultiOriginDlg, CDialog)
 	ON_STN_CLICKED(IDC_STATIC_TABLE2, &CSetupMultiOriginDlg::OnStnClickedStaticTable2)
 	ON_BN_CLICKED(IDC_BUTTON_SELECT_HOLDER, &CSetupMultiOriginDlg::OnBnClickedButtonSelectHolder)
 	ON_BN_CLICKED(IDC_CHECK_ATC_DOOR, &CSetupMultiOriginDlg::OnBnClickedCheckAtcDoor)
+	ON_BN_CLICKED(IDC_BUTTON_BLOCK_CLAMP, &CSetupMultiOriginDlg::OnBnClickedButtonBlockClamp)
 END_MESSAGE_MAP()
-
 
 // CSetupMultiOriginDlg 메시지 처리기입니다.
 
@@ -187,6 +191,8 @@ BOOL CSetupMultiOriginDlg::OnInitDialog()
 	((CButton*)GetDlgItem(IDC_BUTTON_AUTO_TEACH))->SetFont( &fntButton_, FALSE );
 	((CButton*)GetDlgItem(IDC_BUTTON_CLOSE))->SetFont( &fntButton_, FALSE );
 	((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetFont( &fntButton_, TRUE );
+	((CButton*)GetDlgItem(IDC_BUTTON_BLOCK_CLAMP))->SetFont( &fntButton_, TRUE );
+	btnBlockClamp_.SetFont(&fntButton_, TRUE);
 
 	CRect recbutton;
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_DOWNLOAD_TO_CTRL), this, &recbutton, &CUIrectSMO);
@@ -195,12 +201,12 @@ BOOL CSetupMultiOriginDlg::OnInitDialog()
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_AUTO_TEACH), this, &recbutton, &CUIrectSMO);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_CLOSE), this, &recbutton, &CUIrectSMO);
 
-	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON2), this, &recbutton, &CUIrectSMO);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON4), this, &recbutton, &CUIrectSMO);
 
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_MSG1), this, &recbutton, &CUIrectSMO);
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_MSG2), this, &recbutton, &CUIrectSMO);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR), this, &recbutton, &CUIrectSMO);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_BLOCK_CLAMP), this, &recbutton, &CUIrectSMO);
 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -562,6 +568,7 @@ void CSetupMultiOriginDlg::update_button_state()
 		((CButton*)GetDlgItem(IDC_BUTTON_LOAD))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_BUTTON_AUTO_TEACH))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->EnableWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_BUTTON_BLOCK_CLAMP))->EnableWindow(FALSE);
 		PREV_SAVE_BTN_STATE = -1;
 		PREV_BACK = -1;
 		return ;
@@ -620,6 +627,8 @@ void CSetupMultiOriginDlg::update_button_state()
 
 	// atc door state 
 	update_atc_door_state();
+	//
+	update_block_clamp_state();
 }
 
 void CSetupMultiOriginDlg::update_atc_door_state()
@@ -669,23 +678,50 @@ void CSetupMultiOriginDlg::update_atc_door_state()
 			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->SetWindowText( _T("") );
 		}
 	}
+}
 
-// 	static int PREV_STATE = -1;
-// 	pa::EN_RUNMODE hRunMode = pa::PPAStatus->GetRunMode();
-// 	int curr_back = ( hRunMode == pa::RUNMODE_RUN ) ? 1 : 0;
-// 	if( PREV_STATE != curr_back ) 
-// 	{
-// 		PREV_STATE = curr_back;
-// 
-// 		if( curr_back != 0 ) 
-// 		{
-// 			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->EnableWindow(FALSE);
-// 		}
-// 		else 
-// 		{
-// 			((CButton*)GetDlgItem(IDC_CHECK_ATC_DOOR))->EnableWindow(TRUE);
-// 		}
-// 	}
+void CSetupMultiOriginDlg::initialize_blockclamp_button()
+{
+	if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE) {
+		btnBlockClamp_.SetWindowText(_T(""));
+		btnBlockClamp_.EnableWindow(FALSE);
+	}
+	else {
+		// btnBlockClamp_.SetWindowText(_T("Block\r\nClamp"));
+		btnBlockClamp_.EnableWindow(TRUE);
+	} 
+}
+
+void CSetupMultiOriginDlg::update_block_clamp_state()
+{
+	if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE) {
+		;
+	}
+	else {
+		static int PREV_ENABLE = -1;
+		BOOL isMotorStop	= pa::PPAStatus->GetPAStatus()->nRunStatus == 0 ? TRUE : FALSE; 
+		BOOL isEnable		= (BOOL)( pa::PPAStatus->GetRunMode() == pa::RUNMODE_STOP && isMotorStop );
+
+		static int PREV_BLOCK_CLAMP = -1;
+		int block_clamp = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip] == FALSE) ? 0 : 1;
+
+		if (PREV_ENABLE != isEnable) 
+		{
+			btnBlockClamp_.EnableWindow(isEnable);
+			PREV_ENABLE = isEnable;
+		}
+		if (PREV_BLOCK_CLAMP != block_clamp)
+		{
+			PREV_BLOCK_CLAMP = block_clamp;
+			if (block_clamp == 0) {
+				// unclamp 
+				btnBlockClamp_.SetWindowText(_T("Block\r\nUnclamp"));
+			} else {
+				// clamp 
+				btnBlockClamp_.SetWindowText(_T("Block\r\nClamp"));
+			}
+		}
+	} 
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -1006,5 +1042,34 @@ void CSetupMultiOriginDlg::OnBnClickedCheckAtcDoor()
 			// close 되어 있으므로 close 한다 
 			PPNC_IPC_CLIENT->ATCDoor(FALSE);
 		}
+	}
+}
+
+void CSetupMultiOriginDlg::OnBnClickedButtonBlockClamp()
+{
+	if (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip] == 0)
+	{
+#ifdef _STANDARD_COORD_ 
+		// A축 이동 
+		PPNC_IPC_CLIENT->SendMDACommand("G00 G90 G54 A0");
+#else 
+		// B축 이동 
+		PPNC_IPC_CLIENT->SendMDACommand("G00 G90 G54 B0");
+#endif 
+		Sleep(500);
+		while (TRUE)
+		{
+			if (theApp.MotionDone(TRUE)) { break; }
+			if (pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR) { return; }
+			Sleep(100);
+		}
+		Sleep(100);
+		// 0이면 Ungrip 한다 
+		PPNC_IPC_CLIENT->BlockClamp(FALSE);
+	}
+	else 
+	{
+		// 1이면 Grip 한다 
+		PPNC_IPC_CLIENT->BlockClamp(TRUE);
 	}
 }

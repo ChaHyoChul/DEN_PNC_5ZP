@@ -117,7 +117,7 @@ void CGeneralThread::SetThreadType( DefThreadType hThreadType )
 void CGeneralThread::SetCycleTime( DWORD dwCycleTime ) 
 { 
 	if( dwCycleTime_ == dwCycleTime ) return ; 
-	if( dwCycleTime <= 0 ) dwCycleTime = 1; 
+	if( dwCycleTime <= 0 ) dwCycleTime = 10; 
 	dwCycleTime_ = dwCycleTime; 
 }
 

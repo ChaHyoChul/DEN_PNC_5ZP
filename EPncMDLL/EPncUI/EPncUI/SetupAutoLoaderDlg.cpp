@@ -6,6 +6,8 @@
 #include "SetupAutoLoaderDlg.h"
 #include "SetupAutoLoaderTeachingDlg.h"
 #include "SetupAutoLoaderManualOperDlg.h"
+#include "SetupAutoLoaderManualPage1Dlg.h"
+#include "SetupAutoLoaderManualPage2Dlg.h"
 #include "MsgDlgThread.h"
 
 // CSetupAutoLoaderDlg 대화 상자입니다.
@@ -115,13 +117,14 @@ BEGIN_MESSAGE_MAP(CSetupAutoLoaderDlg, CDialogListPage)
 	ON_WM_PAINT()
 //	ON_BN_CLICKED(IDC_BUTTON_UPOAD_TO_PC, &CSetupAutoLoaderDlg::OnBnClickedButtonUpoadToPc)
 	ON_BN_CLICKED(IDC_BUTTON_LOAD_FROM_FILE, &CSetupAutoLoaderDlg::OnBnClickedButtonLoadFromFile)
+	ON_BN_CLICKED(IDC_RADIO_SEQUENCE_OPERATION, &CSetupAutoLoaderDlg::OnBnClickedRadioSequenceOperation)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
 // CSetupAutoLoaderDlg 메시지 처리기입니다.
 //////////////////////////////////////////////////////////////////////////
 
-#define WM_POINTERENTER                 0x0249
+#define WM_POINTERENTER               0x0249
 #define WM_POINTERUP                  0x0247
 
 void CSetupAutoLoaderDlg::JOG_START_STOP( int button_id, int axis_no, BOOL dir, MSG *pMsg ) {
@@ -139,13 +142,13 @@ void CSetupAutoLoaderDlg::JOG_START_STOP( int button_id, int axis_no, BOOL dir, 
 		}
 	} else {
 		if( GetDlgItem(button_id)->GetSafeHwnd() == pMsg->hwnd) {
-			if (pMsg->message == WM_LBUTTONDOWN) {
+			if (pMsg->message == WM_LBUTTONDOWN || pMsg->message == WM_POINTERENTER) {
 				if (nJogMode_ == 1 && !isJogging) {
 					isJogging = TRUE;
 					startJog( axis_no, dir );
 				}
 			}
-			else if (pMsg->message == WM_LBUTTONUP) {
+			else if (pMsg->message == WM_LBUTTONUP || pMsg->message == WM_POINTERUP) {
 				if( nJogMode_ == 1 ) {
 					isJogging = FALSE;
 					stopJog( axis_no, dir );
@@ -200,10 +203,17 @@ BOOL CSetupAutoLoaderDlg::OnInitDialog()
 
 	((CButton*)GetDlgItem(IDC_RADIO_TEACHING_POINT2))->SetFont( &fntMenuButton_,TRUE );
 	((CButton*)GetDlgItem(IDC_RADIO_MANUAL_OPERATION))->SetFont( &fntMenuButton_,TRUE );
+	((CButton*)GetDlgItem(IDC_RADIO_SEQUENCE_OPERATION))->SetFont( &fntMenuButton_,TRUE );
 
 	CRect recbutton;
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_RADIO_TEACHING_POINT2), this, &recbutton, &PCUIrectSAL);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_RADIO_MANUAL_OPERATION), this, &recbutton, &PCUIrectSAL);
+#ifdef _USE_SETUP_AL_PAGE
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_RADIO_SEQUENCE_OPERATION), this, &recbutton, &PCUIrectSAL);
+	((CButton*)GetDlgItem(IDC_RADIO_SEQUENCE_OPERATION))->ShowWindow(SW_SHOW);
+#else
+	((CButton*)GetDlgItem(IDC_RADIO_SEQUENCE_OPERATION))->ShowWindow(SW_HIDE);
+#endif 
 
 	//////////////////////////////////////////////////////////////////////////
 	//
@@ -260,7 +270,13 @@ BOOL CSetupAutoLoaderDlg::OnInitDialog()
 	ASSERT( pDlgMap_ );
 	pDlgMap_->Initialize( this );
 	pDlgMap_->AddDialog( _T("TEACHING"), RUNTIME_CLASS(CSetupAutoLoaderTeachingDlg), IDD_DIALOG_SETUP_AUTOLOADER_TEACHING, rcTemp );
+#ifdef _USE_SETUP_AL_PAGE
+	pDlgMap_->AddDialog( _T("MANUAL_PAGE1"), RUNTIME_CLASS(CSetupAutoLoaderManualPage1Dlg), IDD_DIALOG_SETUP_AUTOLOADER_MANUAL_PAGE1, rcTemp );
+	pDlgMap_->AddDialog( _T("MANUAL_PAGE2"), RUNTIME_CLASS(CSetupAutoLoaderManualPage2Dlg), IDD_DIALOG_SETUP_AUTOLOADER_MANUAL_PAGE2, rcTemp );
+#else 
 	pDlgMap_->AddDialog( _T("MANUAL_OPER"), RUNTIME_CLASS(CSetupAutoLoaderManualOperDlg), IDD_DIALOG_SETUP_AUTOLOADER_MANUAL_OPER, rcTemp );
+#endif 
+
 	pDlgMap_->HideAll();
 	pDlgMap_->Show( _T("TEACHING") );
 
@@ -374,7 +390,26 @@ void CSetupAutoLoaderDlg::OnBnClickedRadioManualOperation()
 	btnLoad_.EnableWindow( FALSE );
 
 	pDlgMap_->HideAll();
+#ifdef _USE_SETUP_AL_PAGE
+	pDlgMap_->Show( _T("MANUAL_PAGE1") );
+#else 
 	pDlgMap_->Show( _T("MANUAL_OPER") );
+#endif 
+}
+
+void CSetupAutoLoaderDlg::OnBnClickedRadioSequenceOperation()
+{
+	UpdateData( TRUE );
+	btnDownLoadToController_.EnableWindow( FALSE );
+	btnSave_.EnableWindow( FALSE );
+	btnLoad_.EnableWindow( FALSE );
+
+	pDlgMap_->HideAll();
+#ifdef _USE_SETUP_AL_PAGE
+	pDlgMap_->Show( _T("MANUAL_PAGE2") );
+#else 
+	pDlgMap_->Show( _T("MANUAL_OPER") );
+#endif 
 }
 
 
@@ -602,6 +637,9 @@ void CSetupAutoLoaderDlg::updateState_MenuButton()
 
 		((CButton*)GetDlgItem(IDC_RADIO_TEACHING_POINT2))->EnableWindow(FALSE);
 		((CButton*)GetDlgItem(IDC_RADIO_MANUAL_OPERATION))->EnableWindow(FALSE);
+#ifdef _USE_SETUP_AL_PAGE
+		((CButton*)GetDlgItem(IDC_RADIO_SEQUENCE_OPERATION))->EnableWindow(FALSE);
+#endif 
 		return ;
 	}
 
@@ -611,7 +649,7 @@ void CSetupAutoLoaderDlg::updateState_MenuButton()
 		( hRunMode != pa::RUNMODE_STOP ) ||
 		( pa::PPAStatus->GetPAStatus()->nRunStatus != pa::PA_RUN_STATUS_IDLE ) ||
 		( pa::PPAStatus->GetThreadState()->bIpcCmdComplete_ == FALSE ) ||
-		( nSelMode_ == 1 ) )
+		( nSelMode_ == 1 || nSelMode_ == 2) )
 	{
 		nEnable = 0;
 	}
@@ -630,6 +668,9 @@ void CSetupAutoLoaderDlg::updateState_MenuButton()
 
 	((CButton*)GetDlgItem(IDC_RADIO_TEACHING_POINT2))->EnableWindow(TRUE);
 	((CButton*)GetDlgItem(IDC_RADIO_MANUAL_OPERATION))->EnableWindow(TRUE);
+#ifdef _USE_SETUP_AL_PAGE
+	((CButton*)GetDlgItem(IDC_RADIO_SEQUENCE_OPERATION))->EnableWindow(TRUE);
+#endif 
 }
 
 void CSetupAutoLoaderDlg::updateState_JobButton()
@@ -1076,3 +1117,4 @@ void CSetupAutoLoaderDlg::OnBnClickedButtonLoadFromFile()
 		CMsgDlgThread::GetInstance()->Wait();
 	}
 }
+

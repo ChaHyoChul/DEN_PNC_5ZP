@@ -2555,7 +2555,7 @@ void CEPncUIDlg2::doButtonBlock()
 	{
 		pa::SModelInfo2::EN_M28_TYPE	hM28Type = pa::SModelInfo2::M28_TYPE_DRY;
 
-		// M28 TYpe 결정 
+		// M28 Type 결정 
 		switch (pa::MODEL_INFO.GetM28Type())
 		{
 		case pa::SModelInfo2::M28_TYPE_WET:

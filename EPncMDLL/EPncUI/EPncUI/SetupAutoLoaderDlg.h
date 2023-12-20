@@ -127,4 +127,5 @@ public:
 //	afx_msg void OnBnClickedButtonUpoadToPc();
 	CButton btnLoad_;
 	afx_msg void OnBnClickedButtonLoadFromFile();
+	afx_msg void OnBnClickedRadioSequenceOperation();
 };

@@ -242,6 +242,7 @@ public:
 	//////////////////////////////////////////////////////////////////////////
 	// AutoLoader 제어 
 	//////////////////////////////////////////////////////////////////////////
+	void AL_MoveBlockSideDooPosition_M792( BOOL blocking );							// 오토로더를 Slide Door 위치까지 이동한다 
 	void AL_MoveBlockSensingPosition_M753( BOOL blocking, int nIndex );				// Index 번째 블록의 감지 위치로 이동 
 	void AL_MoveDiskBarcodeReadingPosition_M754( BOOL blocking, int nIndex );		// index 번째 디스크의 바코드 리딩 위치로 이동 
 	BOOL AL_IsBlockSensing();														// 블록이 감지 되는지 확인 
@@ -258,6 +259,11 @@ public:
 	void getItemFromCassette_751( BOOL blocking, int slotIndex );
 	void AL_M761( BOOL blocking, int param );
 	void AL_M762( BOOL blocking, int param );
+
+	void AL_SideDoorOpen_M771(BOOL blocking);
+	void AL_SideDoorClose_M772(BOOL blocking);
+	void AL_HandToWorkSpace_M776(BOOL blocking);
+	void AL_HandToCassette_M751(BOOL blocking);
 
 	//////////////////////////////////////////////////////////////////////////
 	// Select M28/M29 

@@ -394,6 +394,14 @@
 				>
 			</File>
 			<File
+				RelativePath=".\SetupAutoLoaderManualPage1Dlg.cpp"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupAutoLoaderManualPage2Dlg.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\SetupAutoLoaderTeachingDlg.cpp"
 				>
 			</File>
@@ -821,6 +829,14 @@
 			</File>
 			<File
 				RelativePath=".\SetupAutoLoaderManualOperDlg.h"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupAutoLoaderManualPage1Dlg.h"
+				>
+			</File>
+			<File
+				RelativePath=".\SetupAutoLoaderManualPage2Dlg.h"
 				>
 			</File>
 			<File
