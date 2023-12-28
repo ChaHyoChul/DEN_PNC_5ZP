@@ -249,7 +249,7 @@ public:
 	};
 
 	static char*	STR_COMMAND[CMD_NUM];
-	static BOOL		B_IS_RUNNING_COMPLETE[CMD_NUM];				// 동작중이면 TRUE, 그렇지 않으면 FALSE
+//	static BOOL		B_IS_RUNNING_COMPLETE[CMD_NUM];				// 동작중이면 TRUE, 그렇지 않으면 FALSE
 	static DWORD	DW_SEND_RUNNING_COMMAND[CMD_NUM];			// 2017.05.22 
 	static DWORD	DW_RECV_RUNNING_COMMAND[CMD_NUM];			//	명령을 보낸시간과 응답을 받은 시간을 저장하고, 에러 났을때 로그에 남긴다 
 	static DWORD	DW_SEND_RECV_MAX[CMD_NUM];					//	명령의 응답시간 중 Max 값을 저장한다 
@@ -285,7 +285,7 @@ private:
 
 	void reset_running_command() 
 	{
-		memset((void*)B_IS_RUNNING_COMPLETE, 0, sizeof(BOOL)*CMD_NUM);
+		memset((void*)pRefPAStatus_->B_IS_RUNNING_COMPLETE, 0, sizeof(BOOL)*CMD_NUM);
 		memset((void*)DW_SEND_RUNNING_COMMAND, 0, sizeof(DWORD)*CMD_NUM);
 		memset((void*)DW_RECV_RUNNING_COMMAND, 0, sizeof(DWORD)*CMD_NUM);
 		memset((void*)DW_SEND_RECV_MAX, 0, sizeof(DWORD)*CMD_NUM);
@@ -326,7 +326,7 @@ public:
 	BOOL IsComplete( EN_COMMAND hCommand )
 	{
 		// B_IS_RUNNING_COMPLETE[]는 동작 중 TRUE
-		return !B_IS_RUNNING_COMPLETE[hCommand];
+		return !pRefPAStatus_->B_IS_RUNNING_COMPLETE[hCommand];
 	}
 
 	//////////////////////////////////////////////////////////////////////////

@@ -181,7 +181,7 @@ char* pa::CPAAsyncComm::STR_COMMAND[] =
 	"M792"
 };
 
-BOOL pa::CPAAsyncComm::B_IS_RUNNING_COMPLETE[CMD_NUM];						// 동작중이면 TRUE, 그렇지 않으면 FALSE
+// BOOL pa::CPAAsyncComm::B_IS_RUNNING_COMPLETE[CMD_NUM];						// 동작중이면 TRUE, 그렇지 않으면 FALSE
 DWORD pa::CPAAsyncComm::DW_SEND_RUNNING_COMMAND[CMD_NUM];					// 2017.05.22 
 DWORD pa::CPAAsyncComm::DW_RECV_RUNNING_COMMAND[CMD_NUM];					//	명령을 보낸시간과 응답을 받은 시간을 저장하고, 에러 났을때 로그에 남긴다 
 DWORD pa::CPAAsyncComm::DW_SEND_RECV_MAX[CMD_NUM];							// 
@@ -425,7 +425,7 @@ void pa::CPAAsyncComm::process_response( char* pResponse )
 				// 예외 처리 
 				if( nErrorCode != 0 ) 
 				{
-					B_IS_RUNNING_COMPLETE[response_command] = FALSE;
+					pRefPAStatus_->B_IS_RUNNING_COMPLETE[response_command] = FALSE;
 					if( response_command == CMD_SMCT ) {
 						CPAAsyncComm::N_ERRORCODE_SMCT_CMD = nErrorCode;
 						CPAAsyncComm::DW_RESPONSE_SMCT_CMD = 99999;		// 에러 리턴 
@@ -829,7 +829,7 @@ void pa::CPAAsyncComm::process_response( char* pResponse )
 			break;
 		}
 
-		B_IS_RUNNING_COMPLETE[response_command] = FALSE;
+		pRefPAStatus_->B_IS_RUNNING_COMPLETE[response_command] = FALSE;
 	}
 	else 
 	{
@@ -1460,7 +1460,7 @@ void pa::CPAAsyncComm::SendCommand( pa::CPAAsyncComm::EN_COMMAND hCommand )
 	write_log( hCommand, szTemp );
 #endif 
 
-	if( B_IS_RUNNING_COMPLETE[hCommand] == TRUE )
+	if( pRefPAStatus_->B_IS_RUNNING_COMPLETE[hCommand] == TRUE )
 	{
 #ifdef _WRITE_LOG_PA_COMMAND_
 		write_log( hCommand, _T("==> already running") );
@@ -1478,7 +1478,7 @@ void pa::CPAAsyncComm::SendCommand( pa::CPAAsyncComm::EN_COMMAND hCommand )
 
 	if( errcode != 0 ) 
 	{
-		B_IS_RUNNING_COMPLETE[hCommand] = TRUE;
+		pRefPAStatus_->B_IS_RUNNING_COMPLETE[hCommand] = TRUE;
 	}
 	else 
 	{
@@ -1509,7 +1509,7 @@ void pa::CPAAsyncComm::SendCommand( pa::CPAAsyncComm::EN_COMMAND hCommand, char*
 	write_log( hCommand, szTemp );
 #endif 
 
-	if( B_IS_RUNNING_COMPLETE[hCommand] == TRUE )
+	if( pRefPAStatus_->B_IS_RUNNING_COMPLETE[hCommand] == TRUE )
 	{
 #ifdef _WRITE_LOG_PA_COMMAND_
 		write_log( hCommand, _T("==> already running") );
@@ -1527,7 +1527,7 @@ void pa::CPAAsyncComm::SendCommand( pa::CPAAsyncComm::EN_COMMAND hCommand, char*
 
 	if( errcode != 0 ) 
 	{
-		B_IS_RUNNING_COMPLETE[hCommand] = TRUE;
+		pRefPAStatus_->B_IS_RUNNING_COMPLETE[hCommand] = TRUE;
 	}
 	else 
 	{
@@ -1582,7 +1582,7 @@ void pa::CPAAsyncComm::SendCommand( char* p )
 	int errcode = Send( p, strlen(p) );
 	if( errcode != 0 )
 	{
-		B_IS_RUNNING_COMPLETE[command_index] = TRUE;
+		pRefPAStatus_->B_IS_RUNNING_COMPLETE[command_index] = TRUE;
 	}
 	else 
 	{
@@ -1610,13 +1610,13 @@ void pa::CPAAsyncComm::Wait( pa::CPAAsyncComm::EN_COMMAND hCommand, DWORD dwTime
 	}
 	//////////////////////////////////////////////////////////////////////////
 
-	while( B_IS_RUNNING_COMPLETE[hCommand] == TRUE )
+	while( pRefPAStatus_->B_IS_RUNNING_COMPLETE[hCommand] == TRUE )
 	{
 		// checking timeout 
 		if( ( dwTimeout != 0 ) && ( GetTickCount() - dwTime > dwTimeout ) )
 		{
 			// Timeout 에러 
-			B_IS_RUNNING_COMPLETE[hCommand] = FALSE;
+			pRefPAStatus_->B_IS_RUNNING_COMPLETE[hCommand] = FALSE;
 			// 예외 처리 
 			if( ( PPAStatus->GetThreadState()->hRunMode != pa::RUNMODE_ERROR ) )
 			{

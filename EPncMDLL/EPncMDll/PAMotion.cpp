@@ -812,7 +812,7 @@ void pa::CPAMotion::EMO( EN_PNC_ERR hErrCode )
 
 	//////////////////////////////////////////////////////////////////////////
 	// RST 명령이 실행중이면 리턴 한다 
-	if( CPAAsyncComm::B_IS_RUNNING_COMPLETE[CPAAsyncComm::CMD_RND_RST] == TRUE ) 
+	if (PPAStatus->GetPAStatus()->B_IS_RUNNING_COMPLETE[CPAAsyncComm::CMD_RND_RST] == TRUE)
 	{
 		return ;
 	}
