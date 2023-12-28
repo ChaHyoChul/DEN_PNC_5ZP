@@ -111,6 +111,7 @@ public:
 	void ALR_BlockSensingPosition( int nBlockNo );
 	void ALR_BlockBarcodeReadPosition( int nBlockNo );
 	void ALR_ReadBarcode();
+	void ALR_BlockExchangePosition();
 
 	void XYS_Gripper_Grip();
 	void XYS_Geipper_Ungrip();
@@ -118,6 +119,8 @@ public:
 	void XYS_Gripper_Donw();
 	void XYS_MoveBlockLoadPos( int nLoadUnload );
 	void XYS_MoveBlockWorkPos();
+	void XYS_Gripper_To_Cassette();
+	void XYS_Gripper_To_Worksapce();
 
 	//////////////////////////////////////////////////////////////////////////
 	//

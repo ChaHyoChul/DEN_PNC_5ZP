@@ -706,6 +706,14 @@ void CPncIpcClient::ALR_ReadBarcode()
 	pIpcClient_->Write( &cmd );
 }
 
+void CPncIpcClient::ALR_BlockExchangePosition()
+{
+	// M792
+	char szCmd[64];
+	sprintf_s(szCmd, 64, "M792");
+	SendCommand(szCmd, 0);
+}
+
 //////////////////////////////////////////////////////////////////////////
 
 void CPncIpcClient::XYS_Gripper_Grip()
@@ -745,6 +753,18 @@ void CPncIpcClient::XYS_MoveBlockWorkPos()
 {
 // 	MacroCommand( "M784" );
 	SendCommand( "M784", 0 );
+}
+
+void CPncIpcClient::XYS_Gripper_To_Cassette()
+{
+	SendCommand( "M793 1", 0 );
+// 	SendMDACommand("M793 1");
+}
+
+void CPncIpcClient::XYS_Gripper_To_Worksapce()
+{
+	SendCommand( "M793 0", 0 );
+// 	SendMDACommand("M793 0");
 }
 
 void CPncIpcClient::MoveReadyPosition()
