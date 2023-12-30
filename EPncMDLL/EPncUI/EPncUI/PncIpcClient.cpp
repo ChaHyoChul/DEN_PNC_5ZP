@@ -158,7 +158,7 @@ void CPncIpcClient::SendCommand( char* p, DWORD dwTimeout )
 	pa::SIpcCommCommand cmd;
 
 	ASSERT( pIpcClient_ );
-	ASSERT( p );
+// 	ASSERT( p );
 
 	cmd.m_cmd			= pa::IPC_COMMAND_MANUAL;
 	cmd.param.sp.s_cmd	= pa::IPC_SUBCMD_SEND_COMMAND;
@@ -185,6 +185,32 @@ void CPncIpcClient::SendMDACommand( char* p )
 	memcpy_s((void*)(cmd.param.sp.param), 61, (const void*)p, sizeof(char)*strlen(p));
 
 	pIpcClient_->Write( &cmd );
+}
+
+void CPncIpcClient::SendMacroCommand(pa::EN_COMMAND macro_no, char* param, DWORD dwTimeout)
+{
+// 	pa::SIpcCommCommand cmd; 
+// 	DWORD	dwMacroNo = (DWORD)macro_no;
+// 	int		index = 0;
+// 
+// 	ASSERT(pIpcClient_);
+// 
+// 	cmd.m_cmd			= pa::IPC_COMMAND_MANUAL;
+// 	cmd.param.sp.s_cmd	= pa::IPC_SUBCMD_SEND_MACRO_COMMAND;
+// 	
+// 	memset((void*)(cmd.param.sp.param),0, sizeof(char)*62);
+// 
+// 	// macro_no : DWORD 
+// 	memcpy_s((void*)(cmd.param.sp.param+index), (void*)&dwMacroNo, sizeof(DWORD));
+// 	index += sizeof(DWORD);
+// 	// timeout : DWORD 
+// 	memcpy_s((void*)(cmd.param.sp.param+index), (void*)&dwTimeout, sizeof(DWORD));
+// 	index += sizeof(DWORD);
+// 	// param : string 
+// 	memcpy_s((void*)(cmd.param.sp.param+index), (const char*)param, sizeof(char)*strlen(param));
+// 	
+// 	// 
+// 	pIpcClient_->Write(&cmd);
 }
 
 //////////////////////////////////////////////////////////////////////////

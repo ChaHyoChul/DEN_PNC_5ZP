@@ -26,6 +26,7 @@ public:
 
     BOOL    bNoNeedEnterPassword_;
 
+	BOOL MotionDone(int macro_no, BOOL checking_motor_stop);
     BOOL MotionDone( BOOL checkingMotorStop );
 	BOOL IsManualMoving();
 

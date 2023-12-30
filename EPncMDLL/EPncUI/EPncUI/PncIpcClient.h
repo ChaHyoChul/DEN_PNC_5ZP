@@ -35,6 +35,8 @@ public:
 
 	void SendMDACommand( char* p );
 
+	void SendMacroCommand(pa::EN_COMMAND macro_no, char* param, DWORD dwTimeout);
+
 	void Servo( pa::EN_AXIS axis, BOOL bOnOff );
 
 	void StartJog( pa::EN_AXIS axis, BOOL dir, BOOL cnt, double dist );

@@ -208,6 +208,8 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 	double	ftemp;
 	DWORD	dwtemp;
 	DWORD	dwTimeout;
+	DWORD	dwMacroNo;
+	int		index = 0;
 	CString strTemp;
 
 	switch( cmd.param.sp.s_cmd )
@@ -240,6 +242,20 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		writeLog_IPC( strLog );
 		// line command 
 		pa::PAMotion->SendMDACommand( cmd.param.sp.param );
+		break;
+
+	case IPC_SUBCMD_SEND_MACRO_COMMAND:
+		{
+// 			index = 0; 
+// 			memcpy((void*)&dwMacroNo, (void*)cmd.param.sp.param, sizeof(DWORD));
+// 			index += sizeof(DWORD);
+// 			memcpy((void*)&dwTimeout, (void*)(cmd.param.sp.param+index), sizeof(DWORD));
+// 			index += sizeof(DWORD);
+// 			memset((void*)sztemp, 0, sizeof(char)*32);
+// 			memcpy((void*)sztemp, (void*)(cmd.param.sp.param+index), sizeof(char)*30);
+// 			// 
+// 			pa::PAMotion->SendMotionCommand((pa::CPAAsyncComm::EN_COMMAND)dwMacroNo, FALSE, )
+		}
 		break;
 
 	case IPC_SUBCMD_SERVO:			

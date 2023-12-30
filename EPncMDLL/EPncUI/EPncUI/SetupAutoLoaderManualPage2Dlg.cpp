@@ -19,22 +19,39 @@
 #define HIDE_CONFIRM_DIALOG()				\
 	CMsgDlgThread::GetInstance()->Hide();	\
 
-#define MOTION_DONE_OR_ERR_CHECK()			\
-	while( TRUE ) {							\
-		if( theApp.MotionDone(TRUE) ) {		\
-			break;							\
-		}									\
+#define MOTION_DONE_OR_ERR_CHECK()	\
+	while( TRUE ) {										\
+		if( theApp.MotionDone(TRUE) ) {					\
+			break;										\
+		}												\
 		if( pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR ) {	\
-			HIDE_CONFIRM_DIALOG()	\
-			return;	\
-		}	\
-		Sleep(100);	\
-	}	\
-	Sleep(500);	\
+			HIDE_CONFIRM_DIALOG()		\
+			return;						\
+		}								\
+		Sleep(200);						\
+	}									\
+	Sleep(500);							\
 	if( pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR ) {	\
-		HIDE_CONFIRM_DIALOG()	\
-		return;	\
-	}	\
+		HIDE_CONFIRM_DIALOG()			\
+		return;							\
+	}		
+
+#define MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(macro_no)	\
+	while( TRUE ) {										\
+		if( theApp.MotionDone(macro_no, TRUE) ) {		\
+			break;										\
+		}												\
+		if( pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR ) {	\
+			HIDE_CONFIRM_DIALOG()		\
+			return;						\
+		}								\
+		Sleep(200);						\
+	}									\
+	Sleep(500);							\
+	if( pa::PPAStatus->GetRunMode() == pa::RUNMODE_ERROR ) {	\
+		HIDE_CONFIRM_DIALOG()			\
+		return;							\
+	}									\
 
 //////////////////////////////////////////////////////////////////////////
 // CSetupAutoLoaderManualPage2Dlg 대화 상자입니다.
@@ -294,9 +311,9 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep01()
 	Sleep( 500 );
 
 	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M751)
 
 	HIDE_CONFIRM_DIALOG()
-
 }
 
 void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep02()
@@ -333,7 +350,7 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep02()
 	Sleep( 500 );
 	MOTION_DONE_OR_ERR_CHECK()
 
-		PPNC_IPC_CLIENT->XYS_Geipper_Ungrip();
+	PPNC_IPC_CLIENT->XYS_Geipper_Ungrip();
 	Sleep( 500 );
 	MOTION_DONE_OR_ERR_CHECK()
 
@@ -758,7 +775,8 @@ BOOL CSetupAutoLoaderManualPage2Dlg::checkIfValidState(MANUAL_STEP manualStep)
 	BOOL AutoLoader_ROT_ARM_ToCassette = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ARM_ToCassette];
 	BOOL AutoLoader_RET_ARM = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_RET_ARM];
 	BOOL AutoLoader_Sensing_Block = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_Sensing_Block];
-	BOOL AutoLoader_PNC_Sensing_Item = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item];
+// 	BOOL AutoLoader_PNC_Sensing_Item = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item];
+	BOOL AutoLoader_PNC_Sensing_Item = !pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item];
 	BOOL AutoLoader_PNC_Gripper_Up = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up];
 	BOOL AutoLoader_PNC_Gripper_Ungrip = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20019_AutoLoader_PNC_Gripper_Ungrip];
 	BOOL DetectedBlock = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock];
@@ -857,7 +875,9 @@ BOOL CSetupAutoLoaderManualPage2Dlg::checkIfValidState(MANUAL_STEP manualStep)
 		case MANUAL_STEP_07:
 			// 2023.12.09 
 			//if (!AutoLoader_PNC_Sensing_Item) {
-			if (AutoLoader_PNC_Sensing_Item) {
+			//if (AutoLoader_PNC_Sensing_Item) {
+			// 2023.12.28 
+			if (!AutoLoader_PNC_Sensing_Item) {
 				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
 			} else if (!AutoLoader_PNC_Gripper_Up) {
 				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);

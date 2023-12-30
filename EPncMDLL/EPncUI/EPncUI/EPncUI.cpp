@@ -451,6 +451,17 @@ BOOL CEPncUIApp::InitInstance()
 	return FALSE;
 }
 
+BOOL CEPncUIApp::MotionDone(int macro_no, BOOL checking_motor_stop)
+{
+	BOOL b = (pa::PPAStatus->GetPAStatus()->B_IS_RUNNING_COMPLETE[macro_no] == TRUE) ? FALSE : TRUE;
+	
+	if (checking_motor_stop) {
+		b &= IsMotorStop();
+	}
+
+	return TRUE;
+}
+
 BOOL CEPncUIApp::MotionDone( BOOL checkingMotorStop )
 {
 	BOOL b = (BOOL)( pa::PPAStatus->GetPAStatus()->nRunStatus == pa::PA_RUN_STATUS_IDLE );
@@ -486,7 +497,8 @@ BOOL CEPncUIApp::IsMotorStop()
 // 
 // 	return b;
 
-	BOOL bRet = (pa::PPAStatus->GetPAStatus()->nMotorMovingFlag == 0) ? TRUE : FALSE;
+	BOOL bRet = (pa::PPAStatus->GetPAStatus()->nMotorMovingFlag == 0 && 
+				 pa::PPAStatus->GetPAStatus()->nMotorMovingFlagAutoloader == 0) ? TRUE : FALSE;
 
 	return bRet;
 }
