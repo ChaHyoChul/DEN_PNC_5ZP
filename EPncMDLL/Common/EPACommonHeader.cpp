@@ -1466,6 +1466,9 @@ void SModelInfo2::Load()
 	hIniFile.GetValue(strKeyName, _T("using_autoloader_hand_extend_sensor"), (int*)&nUsingAutoloaderHandExtendSensor);
 	nUsingAutoloaderHandExtendSensor = (nUsingAutoloaderHandExtendSensor == 0) ? 0 : 1; 
 
+	hIniFile.GetValue(strKeyName, _T("using_xystage_gripper_rotate"), (int*)&nUsingXYStageGripperRotate);
+	nUsingXYStageGripperRotate = (nUsingXYStageGripperRotate == 0) ? 0 : 1;
+
 	//////////////////////////////////////////////////////////////////////////
 
 	hIniFile.Close();

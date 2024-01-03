@@ -398,7 +398,7 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.3"));						// multi origin 측정시 autoloader에서 Holder 로딩/언로딩 하도록 수정, 수동공급 옵션  
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.4"));						// Autoloader 이송속도 개선 중 2013.12.16 으로 검색 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.5"));						// Autoloader 매뉴얼 화면 수정 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.5.0"));						// UI프로그램에서 B_IS_RUNNING_COMPLETE[]에 접근할수 있도록, PAStatus로 이동 
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.5"));						// UI프로그램에서 B_IS_RUNNING_COMPLETE[]에 접근할수 있도록, PAStatus로 이동 
 
 
 #ifdef _STANDARD_COORD_ 
@@ -453,12 +453,18 @@ BOOL CEPncUIApp::InitInstance()
 
 BOOL CEPncUIApp::MotionDone(int macro_no, BOOL checking_motor_stop)
 {
-	BOOL b = (pa::PPAStatus->GetPAStatus()->B_IS_RUNNING_COMPLETE[macro_no] == TRUE) ? FALSE : TRUE;
+// 	BOOL b = (pa::PPAStatus->GetPAStatus()->B_IS_RUNNING_COMPLETE[macro_no] == TRUE) ? FALSE : TRUE;
+// 	
+// 	TRACE(_T("%d is %d\n"), macro_no, b);
+// 
+// 	if (checking_motor_stop) {
+// 		b &= IsMotorStop();
+// 	}
+// 
+// 	return TRUE;
 	
-	if (checking_motor_stop) {
-		b &= IsMotorStop();
-	}
-
+	if (pa::PPAStatus->GetPAStatus()->B_IS_RUNNING_COMPLETE[macro_no]) return FALSE; 
+	if (checking_motor_stop && (IsMotorStop() == FALSE)) { return FALSE; }
 	return TRUE;
 }
 

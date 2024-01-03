@@ -285,7 +285,7 @@ private:
 
 	void reset_running_command() 
 	{
-		memset((void*)pRefPAStatus_->B_IS_RUNNING_COMPLETE, 0, sizeof(BOOL)*CMD_NUM);
+		// memset((void*)pRefPAStatus_->B_IS_RUNNING_COMPLETE, 0, sizeof(BOOL)*CMD_NUM);
 		memset((void*)DW_SEND_RUNNING_COMMAND, 0, sizeof(DWORD)*CMD_NUM);
 		memset((void*)DW_RECV_RUNNING_COMMAND, 0, sizeof(DWORD)*CMD_NUM);
 		memset((void*)DW_SEND_RECV_MAX, 0, sizeof(DWORD)*CMD_NUM);

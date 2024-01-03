@@ -443,8 +443,15 @@ void CSetupAutoLoaderManualPage1Dlg::update_button_state()
 		((CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_UNGRIP_))->EnableWindow(bEnable);
 		((CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_UP))->EnableWindow(bEnable);
 		((CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_DOWN))->EnableWindow(bEnable);
-		((CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_TO_CASSETTE))->EnableWindow(bEnable);
-		((CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_TO_WORKSPACE))->EnableWindow(bEnable);
+
+		if (pa::MODEL_INFO.IsUsingXYStageGripperRotate() == 1) {
+			((CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_TO_CASSETTE))->EnableWindow(bEnable);
+			((CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_TO_WORKSPACE))->EnableWindow(bEnable);
+		}
+		else {
+			((CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_TO_CASSETTE))->EnableWindow(FALSE);
+			((CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_TO_WORKSPACE))->EnableWindow(FALSE);
+		}
 		((CButton*)GetDlgItem(IDC_BUTTON_WORK_SPACE_BLOCK_CLAMP))->EnableWindow(bEnable);
 		((CButton*)GetDlgItem(IDC_BUTTON_WORK_SPACE_BLOCK_UNCLAMP))->EnableWindow(bEnable);
 	}

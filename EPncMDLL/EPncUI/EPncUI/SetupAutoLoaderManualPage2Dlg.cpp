@@ -238,25 +238,25 @@ HBRUSH CSetupAutoLoaderManualPage2Dlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCt
 			return (HBRUSH)brhBkgnd_;
 		}
 
-		int nID = pWnd->GetDlgCtrlID();
-		int nTemp = -1;
-		switch( nID ) 
-		{
-		case IDC_BUTTON_STEP_01: nTemp = 0; break; 
-		case IDC_BUTTON_STEP_02: nTemp = 1; break; 
-		case IDC_BUTTON_STEP_03: nTemp = 2; break; 
-		case IDC_BUTTON_STEP_04: nTemp = 3; break; 
-		case IDC_BUTTON_STEP_05: nTemp = 4; break; 
-		case IDC_BUTTON_STEP_06: nTemp = 5; break; 
-		case IDC_BUTTON_STEP_07: nTemp = 6; break; 
-		case IDC_BUTTON_STEP_08: nTemp = 7; break; 
-		case IDC_BUTTON_STEP_09: nTemp = 8; break; 
-		case IDC_BUTTON_STEP_10: nTemp = 9; break; 
-		}
-
-		if( nRecentRun_ManualButton_ == nTemp ) {
-			hbr = (HBRUSH)brhRecentRun_;
-		}
+// 		int nID = pWnd->GetDlgCtrlID();
+// 		int nTemp = -1;
+// 		switch( nID ) 
+// 		{
+// 		case IDC_BUTTON_STEP_01: nTemp = 0; break; 
+// 		case IDC_BUTTON_STEP_02: nTemp = 1; break; 
+// 		case IDC_BUTTON_STEP_03: nTemp = 2; break; 
+// 		case IDC_BUTTON_STEP_04: nTemp = 3; break; 
+// 		case IDC_BUTTON_STEP_05: nTemp = 4; break; 
+// 		case IDC_BUTTON_STEP_06: nTemp = 5; break; 
+// 		case IDC_BUTTON_STEP_07: nTemp = 6; break; 
+// 		case IDC_BUTTON_STEP_08: nTemp = 7; break; 
+// 		case IDC_BUTTON_STEP_09: nTemp = 8; break; 
+// 		case IDC_BUTTON_STEP_10: nTemp = 9; break; 
+// 		}
+// 
+// 		if( nRecentRun_ManualButton_ == nTemp ) {
+// 			hbr = (HBRUSH)brhRecentRun_;
+// 		}
 	}
 
 	return hbr;
@@ -310,7 +310,7 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep01()
 	PPNC_IPC_CLIENT->ALR_GetBlockFromCassette( nBlockNo+1 );	// M751
 	Sleep( 500 );
 
-	MOTION_DONE_OR_ERR_CHECK()
+// 	MOTION_DONE_OR_ERR_CHECK()
 	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M751)
 
 	HIDE_CONFIRM_DIALOG()
@@ -346,13 +346,15 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep02()
 		return ;
 	}
 
-	PPNC_IPC_CLIENT->XYS_MoveBlockLoadPos( 0 );		// Load 위치
+	PPNC_IPC_CLIENT->XYS_MoveBlockLoadPos( 0 );		// Load 위치 M783 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M783)
 
-	PPNC_IPC_CLIENT->XYS_Geipper_Ungrip();
+	PPNC_IPC_CLIENT->XYS_Geipper_Ungrip();			// M782 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M782)
 
 	HIDE_CONFIRM_DIALOG()
 }
@@ -402,11 +404,12 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep03()
 	}
 
 	if( !bError ) {
-		PPNC_IPC_CLIENT->ALR_LoadingBlockToXYStage( 0 );	// Load 위치
+		PPNC_IPC_CLIENT->ALR_LoadingBlockToXYStage( 0 );	// Load 위치 M785
 		Sleep( 500 );
 
-		MOTION_DONE_OR_ERR_CHECK()
-			HIDE_CONFIRM_DIALOG()
+//		MOTION_DONE_OR_ERR_CHECK()
+		MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M785)
+		HIDE_CONFIRM_DIALOG()
 	} 
 	else {
 		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
@@ -436,22 +439,23 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep04()
 
 	//////////////////////////////////////////////////////////////////////////
 	// xy-stage hand로 블록을 잡고
-	PPNC_IPC_CLIENT->XYS_Gripper_Grip();
+	PPNC_IPC_CLIENT->XYS_Gripper_Grip();	// M781 
 	Sleep( 500 );
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M781)
 
-	MOTION_DONE_OR_ERR_CHECK()
-
-		// autoloader hand를 풀어준다
-		PPNC_IPC_CLIENT->ALR_Gripper_Ungrip();
+	// autoloader hand를 풀어준다
+	PPNC_IPC_CLIENT->ALR_Gripper_Ungrip();	// M778 
 	Sleep( 500 );
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M778)
 
-	MOTION_DONE_OR_ERR_CHECK()
-
-		//////////////////////////////////////////////////////////////////////////
-		// autoloader hand를 cassette 방향으로 돌린다 
-		PPNC_IPC_CLIENT->ALR_ReturnArmToAcssette( 0 );	// Load 위치 
+	//////////////////////////////////////////////////////////////////////////
+	// autoloader hand를 cassette 방향으로 돌린다 
+	PPNC_IPC_CLIENT->ALR_ReturnArmToAcssette( 0 );	// Load 위치 M786
 	Sleep(500);
-	MOTION_DONE_OR_ERR_CHECK()
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M786)
 
 	HIDE_CONFIRM_DIALOG()
 }
@@ -488,7 +492,6 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep05()
 	// 가공 룸 ungrip
 	PPNC_IPC_CLIENT->BlockClamp( FALSE );
 	Sleep( 500 );
-
 	MOTION_DONE_OR_ERR_CHECK()
 
 	//////////////////////////////////////////////////////////////////////////
@@ -504,21 +507,25 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep05()
 
 	//////////////////////////////////////////////////////////////////////////
 	// 블록 이송 
-	PPNC_IPC_CLIENT->XYS_MoveBlockWorkPos();
+	PPNC_IPC_CLIENT->XYS_MoveBlockWorkPos();	// M784
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M784)
 
-	PPNC_IPC_CLIENT->XYS_Gripper_Donw();
+	PPNC_IPC_CLIENT->XYS_Gripper_Donw();		// M780 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M780)
 
-	PPNC_IPC_CLIENT->XYS_Geipper_Ungrip();
+	PPNC_IPC_CLIENT->XYS_Geipper_Ungrip();		// M782
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M782)
 
-	PPNC_IPC_CLIENT->XYS_Gripper_Up();
+	PPNC_IPC_CLIENT->XYS_Gripper_Up();			// M779 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+// 	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M779)
 
 	//////////////////////////////////////////////////////////////////////////
 	// 가공 룸 grip
@@ -578,25 +585,30 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep06()
 
 	//////////////////////////////////////////////////////////////////////////
 	// 블록 이송 
-	PPNC_IPC_CLIENT->XYS_Geipper_Ungrip();
+	PPNC_IPC_CLIENT->XYS_Geipper_Ungrip();		// M782 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M782)
 
-	PPNC_IPC_CLIENT->XYS_MoveBlockWorkPos();
+	PPNC_IPC_CLIENT->XYS_MoveBlockWorkPos();	// M784 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M784)
 
-	PPNC_IPC_CLIENT->XYS_Gripper_Donw();
+	PPNC_IPC_CLIENT->XYS_Gripper_Donw();		// M780 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M780)
 
-	PPNC_IPC_CLIENT->XYS_Gripper_Grip();
+	PPNC_IPC_CLIENT->XYS_Gripper_Grip();		// M781 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+// 	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M781)
 
-	PPNC_IPC_CLIENT->XYS_Gripper_Up();
+	PPNC_IPC_CLIENT->XYS_Gripper_Up();			// M779 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M779)
 
 	//////////////////////////////////////////////////////////////////////////
 	// 가공룸 Grip 
@@ -635,9 +647,10 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep07()
 		return ;
 	}
 
-	PPNC_IPC_CLIENT->XYS_MoveBlockLoadPos( 1 );		// Unload 위치 
+	PPNC_IPC_CLIENT->XYS_MoveBlockLoadPos( 1 );		// Unload 위치 M783 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+// 	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M783)
 
 	HIDE_CONFIRM_DIALOG();
 }
@@ -684,13 +697,15 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep08()
 		return ;
 	}
 
-	PPNC_IPC_CLIENT->ALR_Gripper_Ungrip();
+	PPNC_IPC_CLIENT->ALR_Gripper_Ungrip();			// M778 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+// 	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M778)
 
-	PPNC_IPC_CLIENT->ALR_ExtendArmToStage( 1 );		// Unload 위치 
+	PPNC_IPC_CLIENT->ALR_ExtendArmToStage( 1 );		// Unload 위치 M785 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+// 	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M785)
 
 	HIDE_CONFIRM_DIALOG()
 }
@@ -702,7 +717,7 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep09()
 	strMsg.Format( _T("do you want to moving to STEP #09 ?\nrotate arm to cassette") );
 	SHOW_CONFIRM_DIALOG( strMsg )
 
-		nRecentRun_ManualButton_ = 8;
+	nRecentRun_ManualButton_ = 8;
 	updateManualButton();
 
 	//////////////////////////////////////////////////////////////////////////
@@ -716,21 +731,24 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep09()
 
 	//////////////////////////////////////////////////////////////////////////
 	// xy-stage hand로 블록을 놓고
-	PPNC_IPC_CLIENT->XYS_Geipper_Ungrip();
+	PPNC_IPC_CLIENT->XYS_Geipper_Ungrip();		// M782 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+// 	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M782)
 
 	//////////////////////////////////////////////////////////////////////////
 	// autoloader gripper... grip
-	PPNC_IPC_CLIENT->ALR_Gripper_Grip();
+	PPNC_IPC_CLIENT->ALR_Gripper_Grip();		// M777
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M777)
 
 	//////////////////////////////////////////////////////////////////////////
 	// autoloader hand를 cassette 방향으로 돌린다 
-	PPNC_IPC_CLIENT->ALR_ReturnArmToAcssette( 1 );		// Unload 위치 
+	PPNC_IPC_CLIENT->ALR_ReturnArmToAcssette( 1 );		// Unload 위치 M786 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M786)
 
 	HIDE_CONFIRM_DIALOG()
 }
@@ -761,9 +779,10 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep10()
 		return;
 	}
 
-	PPNC_IPC_CLIENT->ALR_PutBlockToCassette( nBlockNo+1 );
+	PPNC_IPC_CLIENT->ALR_PutBlockToCassette( nBlockNo+1 );		// M752 
 	Sleep( 500 );
-	MOTION_DONE_OR_ERR_CHECK()
+//	MOTION_DONE_OR_ERR_CHECK()
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M752)
 
 	HIDE_CONFIRM_DIALOG()
 }
@@ -775,16 +794,12 @@ BOOL CSetupAutoLoaderManualPage2Dlg::checkIfValidState(MANUAL_STEP manualStep)
 	BOOL AutoLoader_ROT_ARM_ToCassette = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ARM_ToCassette];
 	BOOL AutoLoader_RET_ARM = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_RET_ARM];
 	BOOL AutoLoader_Sensing_Block = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_Sensing_Block];
-// 	BOOL AutoLoader_PNC_Sensing_Item = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item];
-	BOOL AutoLoader_PNC_Sensing_Item = !pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item];
+	BOOL AutoLoader_PNC_Sensing_Item = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item];
+//	BOOL AutoLoader_PNC_Sensing_Item = !pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item];
 	BOOL AutoLoader_PNC_Gripper_Up = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up];
 	BOOL AutoLoader_PNC_Gripper_Ungrip = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20019_AutoLoader_PNC_Gripper_Ungrip];
 	BOOL DetectedBlock = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock];
-
 	BOOL bUsingAutoloaderHandExtendSensor = (pa::MODEL_INFO.IsUsingAutoloaderHandExtendSensor() == 0) ? FALSE : TRUE;
-
-	//AutoLoader_PNC_Sensing_Item = !AutoLoader_PNC_Sensing_Item;
-
 	CString strMsg;
 
 	switch (manualStep) {
@@ -873,11 +888,9 @@ BOOL CSetupAutoLoaderManualPage2Dlg::checkIfValidState(MANUAL_STEP manualStep)
 			}
 			break;
 		case MANUAL_STEP_07:
-			// 2023.12.09 
-			//if (!AutoLoader_PNC_Sensing_Item) {
-			//if (AutoLoader_PNC_Sensing_Item) {
 			// 2023.12.28 
-			if (!AutoLoader_PNC_Sensing_Item) {
+			//if (!AutoLoader_PNC_Sensing_Item) {
+			if (AutoLoader_PNC_Sensing_Item) {
 				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
 			} else if (!AutoLoader_PNC_Gripper_Up) {
 				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);

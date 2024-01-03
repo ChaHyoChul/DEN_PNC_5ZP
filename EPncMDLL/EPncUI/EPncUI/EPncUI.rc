@@ -1305,18 +1305,18 @@ IDD_DIALOG_SETUP_AUTOLOADER_MANUAL_PAGE2 DIALOGEX 0, 0, 586, 361
 STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_SYSMENU
 FONT 9, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
-    COMBOBOX        IDC_COMBO_SLOT_INDEX,165,25,109,301,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_COMBO_SLOT_INDEX,165,25,109,301,CBS_DROPDOWNLIST | WS_VSCROLL
     RTEXT           "Slot Index :",IDC_STATIC_SLOT_INDEX,23,28,109,18
-    PUSHBUTTON      "1. Get item from cassette",IDC_BUTTON_STEP_01,55,63,219,30,BS_MULTILINE
-    PUSHBUTTON      "2. Move X-Y gripper to exchanging position",IDC_BUTTON_STEP_02,55,110,219,30,BS_MULTILINE
-    PUSHBUTTON      "3. Move A.L hand to exchanging position",IDC_BUTTON_STEP_03,55,157,219,30,BS_MULTILINE
-    PUSHBUTTON      "4. Move item from A.L hand to X-Y gripper \r\n Return A.L hand to cassette",IDC_BUTTON_STEP_04,55,206,219,30,BS_MULTILINE
-    PUSHBUTTON      "5. Put item into work space",IDC_BUTTON_STEP_05,55,255,219,30,BS_MULTILINE
-    PUSHBUTTON      "6. Get item from work space",IDC_BUTTON_STEP_06,314,63,219,30,BS_MULTILINE
-    PUSHBUTTON      "7. Move X-Y gripper to exchanging position",IDC_BUTTON_STEP_07,314,110,219,30,BS_MULTILINE
-    PUSHBUTTON      "8. Move A.L hand to exchanging position",IDC_BUTTON_STEP_08,314,157,219,30,BS_MULTILINE
-    PUSHBUTTON      "9. Move item from X-Y gripper to A.L hand \r\n Return A.L hand to cassette",IDC_BUTTON_STEP_09,314,206,219,30,BS_MULTILINE
-    PUSHBUTTON      "10.Put item into cassette",IDC_BUTTON_STEP_10,314,255,219,30,BS_MULTILINE
+    PUSHBUTTON      "1. Get item from cassette",IDC_BUTTON_STEP_01,55,63,219,30,BS_MULTILINE | NOT WS_TABSTOP
+    PUSHBUTTON      "2. Move X-Y gripper to exchanging position",IDC_BUTTON_STEP_02,55,110,219,30,BS_MULTILINE | NOT WS_TABSTOP
+    PUSHBUTTON      "3. Move A.L hand to exchanging position",IDC_BUTTON_STEP_03,55,157,219,30,BS_MULTILINE | NOT WS_TABSTOP
+    PUSHBUTTON      "4. Move item from A.L hand to X-Y gripper \r\n Return A.L hand to cassette",IDC_BUTTON_STEP_04,55,206,219,30,BS_MULTILINE | NOT WS_TABSTOP
+    PUSHBUTTON      "5. Put item into work space",IDC_BUTTON_STEP_05,55,255,219,30,BS_MULTILINE | NOT WS_TABSTOP
+    PUSHBUTTON      "6. Get item from work space",IDC_BUTTON_STEP_06,314,63,219,30,BS_MULTILINE | NOT WS_TABSTOP
+    PUSHBUTTON      "7. Move X-Y gripper to exchanging position",IDC_BUTTON_STEP_07,314,110,219,30,BS_MULTILINE | NOT WS_TABSTOP
+    PUSHBUTTON      "8. Move A.L hand to exchanging position",IDC_BUTTON_STEP_08,314,157,219,30,BS_MULTILINE | NOT WS_TABSTOP
+    PUSHBUTTON      "9. Move item from X-Y gripper to A.L hand \r\n Return A.L hand to cassette",IDC_BUTTON_STEP_09,314,206,219,30,BS_MULTILINE | NOT WS_TABSTOP
+    PUSHBUTTON      "10.Put item into cassette",IDC_BUTTON_STEP_10,314,255,219,30,BS_MULTILINE | NOT WS_TABSTOP
 END
 
 
