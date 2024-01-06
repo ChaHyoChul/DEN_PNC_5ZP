@@ -413,6 +413,7 @@ BOOL pa::CPConfig::SaveNcFileChecker( CString& strErrMsg )
 	hIniFile.SetValue( strKeyName, _T("CheckInvalidNcCode"), (int)( pConfig_->bCheckInvalidNcCode == FALSE ) ? 0 : 1 );
 	hIniFile.SetValue( strKeyName, _T("TransformNcFile"), (int)( pConfig_->bTransformNcFile == FALSE ) ? 0 : 1 );
 	hIniFile.SetValue( strKeyName, _T("CheckNcFileTag"), (int)( pConfig_->bCheckNcFileTag == FALSE ) ? 0 : 1 );
+	hIniFile.SetValue( strKeyName, _T("AutoSelectM28Type"), (int)( pConfig_->bAutoSelectM28Type == FALSE) ? 0 : 1);
 
 	hIniFile.Close();
 
@@ -609,6 +610,9 @@ BOOL pa::CPConfig::load_from_file_sw_config_data( int& using_autoloader, CString
 	// 13. When NC-File Loading...
 	hIniFile.GetValue( strKeyName, _T("Check_InvalidNcCode"), (int*)&nTemp );
 	pConfig_->bCheckInvalidNcCode = nTemp == 0 ? FALSE : TRUE;
+
+	hIniFile.GetValue(strKeyName, _T("AutoSelectM28Type"), (int*)&nTemp);
+	pConfig_->bAutoSelectM28Type = nTemp == 0 ? FALSE : TRUE;
 
 	// 14. AirPurge Auto Off Time Minute
 	hIniFile.GetValue( strKeyName, _T("AirPurge_AutoOff_Time_Minute"), (int*)&nTemp );

@@ -90,6 +90,7 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 	int		nM14X_SecondLineNo= 0;
 	BOOL	bModelOK;
 
+	nM28Type_ = -1;
 	bModelOK = !(pa::PConfig->pConfig_->bCheckMachineID);
 
 	CTransformVPst hTransform;
@@ -190,6 +191,28 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 // #endif
 					return FALSE;
 				}
+			}
+		}
+
+		// Check M28 Code (MACHINE ID=5AW:ZW/MW/ZD) 
+		if (nM28Type_ == -1 && (nNumTotalLines_ <= 30) && (strstr(szTemp, "MACHINE ID") != NULL))
+		{
+			CString strTemp;
+			strTemp = (LPSTR)szTemp;
+			int colnum = strTemp.Find(':');
+			strTemp = strTemp.Mid(colnum+1, 2);
+
+			if (strTemp.CompareNoCase(_T("ZW")) == 0) {
+				// 지르코니아 WET
+				nM28Type_ =	pa::SModelInfo2::M28_TYPE_Z_WET; 
+			}
+			else if (strTemp.CompareNoCase(_T("MW")) == 0) {
+				// 메탈 WET
+				nM28Type_ =	pa::SModelInfo2::M28_TYPE_WET; 
+			}
+			else if (strTemp.CompareNoCase(_T("ZD")) == 0) {
+				// DRY 
+				nM28Type_ =	pa::SModelInfo2::M28_TYPE_DRY; 
 			}
 		}
 

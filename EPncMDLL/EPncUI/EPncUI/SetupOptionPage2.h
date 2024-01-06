@@ -63,4 +63,5 @@ public:
 	CButton chkUseMoreReadyPos_;
 	CButton chkConfirmBeforeMoving_;
 	afx_msg void OnBnClickedCheckDemoMode();
+	CButton chkAutoSelectM28Type_;
 };

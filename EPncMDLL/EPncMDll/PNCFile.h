@@ -24,6 +24,7 @@ private:
 
 	int		nNumTotalLines_;				// NC 파일의 라인 개수 
 	int		nWorkLine_;						// 현재 라인 번호 (0-base)
+	int		nM28Type_;						// 
 
 public:
 	BOOL Open( CString& strNcFilePath, CString& strErrMsg );
@@ -48,6 +49,8 @@ public:
 	BOOL GetLine( int index, BOOL bSetWorkLine, char* pNCCode );	// index 번째 NCCode를 리턴 한다. 문자열은 NULL로 끝난다  
 
 	BOOL GetNextLine( char* pNCCode );
+
+	int GetM28Type() { return nM28Type_; }
 
 public:
 	CPNCFile(void);

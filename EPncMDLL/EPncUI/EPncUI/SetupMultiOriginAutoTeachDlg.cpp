@@ -506,7 +506,8 @@ void CSetupMultiOriginAutoTeachDlg::update_control_state()
 		curr_btn_enable = 0;
 	}
 
-	if( PREV_BTN_MODE != curr_btn_mode ) {
+	if( PREV_BTN_MODE != curr_btn_mode ) 
+	{
 		PREV_BTN_MODE = curr_btn_mode;
 		if( PREV_BTN_MODE == 0 ) 
 		{
@@ -541,8 +542,8 @@ void CSetupMultiOriginAutoTeachDlg::update_control_state()
 		((CButton*)GetDlgItem(IDC_BUTTON_SELECT_ALL))->EnableWindow( PREV_BTN_ENABLE );
 		((CButton*)GetDlgItem(IDC_BUTTON_CLEAR_ALL))->EnableWindow( PREV_BTN_ENABLE );
 
-		((CButton*)GetDlgItem(IDC_BUTTON_SELECT_DTYPE))->EnableWindow(PREV_BTN_ENABLE);
-		((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->EnableWindow(PREV_BTN_ENABLE);
+		((CButton*)GetDlgItem(IDC_BUTTON_SELECT_DTYPE))->EnableWindow((bIsExistDType_ == TRUE) ? PREV_BTN_ENABLE : FALSE);
+		((CButton*)GetDlgItem(IDC_BUTTON_SELECT_RTYPE))->EnableWindow((bIsExistRType_ == TRUE) ? PREV_BTN_ENABLE : FALSE);
 
 		((CButton*)GetDlgItem(IDC_CHECK_USE_AUTOLOADER))->EnableWindow(PREV_BTN_ENABLE);
 	}

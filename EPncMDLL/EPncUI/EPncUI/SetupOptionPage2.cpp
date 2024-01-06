@@ -34,6 +34,7 @@ void CSetupOptionPage2::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_CHECK_TRANSFORM_COORDINATE, chkTransformCoord_);
 	DDX_Control(pDX, IDC_CHECK_USE_MULTIPLE_READY_POS, chkUseMoreReadyPos_);
 	DDX_Control(pDX, IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING, chkConfirmBeforeMoving_);
+	DDX_Control(pDX, IDC_CHECK_AUTO_SELECT_M28_TYPE, chkAutoSelectM28Type_);
 }
 
 void CSetupOptionPage2::StartPageWork()
@@ -85,6 +86,7 @@ void CSetupOptionPage2::updateState()
 	chkInvalidNcCode_.SetCheck( pa::PSWConfig->GetConfigData()->bCheckInvalidNcCode );
 	chkNcFileTag_.SetCheck( pa::PSWConfig->GetConfigData()->bCheckNcFileTag );
 	chkMachineID_.SetCheck( pa::PSWConfig->GetConfigData()->bCheckMachineID );	
+	chkAutoSelectM28Type_.SetCheck(pa::PSWConfig->GetConfigData()->bAutoSelectM28Type);
 	chkTransformCoord_.SetCheck( pa::PSWConfig->GetConfigData()->bTransformNcFile );
 
 	chkUseMoreReadyPos_.SetCheck( pa::PSWConfig->GetConfigData()->bUseMultipleReadyPos );	
@@ -138,6 +140,7 @@ void CSetupOptionPage2::updateControlState()
 		((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_USE_MULTIPLE_READY_POS))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING))->EnableWindow( FALSE );
+		((CButton*)GetDlgItem(IDC_CHECK_AUTO_SELECT_M28_TYPE))->EnableWindow(FALSE);
 		chkDemoMode_.EnableWindow( FALSE );
 // 		chkUsingFlowSensor_.EnableWindow( FALSE );
 // 		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_TIMEOUT))->EnableWindow( FALSE );
@@ -249,6 +252,7 @@ void CSetupOptionPage2::updateControlState()
 		((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->EnableWindow( curr_state );
 		((CButton*)GetDlgItem(IDC_CHECK_USE_MULTIPLE_READY_POS))->EnableWindow( curr_state );
 		((CButton*)GetDlgItem(IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING))->EnableWindow( curr_state );
+		((CButton*)GetDlgItem(IDC_CHECK_AUTO_SELECT_M28_TYPE))->EnableWindow(curr_state);
 
 //		((CButton*)GetDlgItem(IDC_CHECK_USING_LOGGING))->EnableWindow( curr_state );
 
@@ -364,6 +368,7 @@ HBRUSH CSetupOptionPage2::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 		case IDC_CHECK_INVALID_NC_CODE:
 		case IDC_CHECK_NC_FILE_TAG:
 		case IDC_CHECK_MACHINE_ID:
+		case IDC_CHECK_AUTO_SELECT_M28_TYPE:
 		case IDC_CHECK_TRANSFORM_COORDINATE:
 		case IDC_STATIC_READY_POSITIONS:
 		case IDC_CHECK_USE_MULTIPLE_READY_POS:
@@ -419,6 +424,7 @@ void CSetupOptionPage2::initControl()
 	((CStatic*)GetDlgItem(IDC_CHECK_INVALID_NC_CODE))->SetFont(&fntCheckBox_, TRUE);
 	((CStatic*)GetDlgItem(IDC_CHECK_NC_FILE_TAG))->SetFont(&fntCheckBox_, TRUE);
 	((CStatic*)GetDlgItem(IDC_CHECK_MACHINE_ID))->SetFont(&fntCheckBox_, TRUE);
+	((CStatic*)GetDlgItem(IDC_CHECK_AUTO_SELECT_M28_TYPE))->SetFont(&fntCheckBox_, TRUE);
 	((CStatic*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->SetFont(&fntCheckBox_, TRUE);
 
 	((CStatic*)GetDlgItem(IDC_STATIC_READY_POSITIONS))->SetFont(&fntCheckBox_, TRUE);
@@ -510,6 +516,10 @@ void CSetupOptionPage2::Save(LPCTSTR filename)
 	hIniFile.SetValue( strKeyName, _T("Check_MachineID"), (int)nTemp );
 	pa::PSWConfig->GetConfigData()->bCheckMachineID = (nTemp == 0) ? FALSE : TRUE;
 
+	nTemp = chkAutoSelectM28Type_.GetCheck();
+	hIniFile.SetValue(strKeyName, _T("AutoSelectM28Type"), (int)nTemp);
+	pa::PSWConfig->GetConfigData()->bAutoSelectM28Type = (nTemp == 0) ? FALSE : TRUE;
+
 	nTemp = chkTransformCoord_.GetCheck();
 	hIniFile.SetValue( strKeyName, _T("Check_TransformCoord"), (int)nTemp );
 	pa::PSWConfig->GetConfigData()->bTransformNcFile = (nTemp == 0) ? FALSE : TRUE;
@@ -589,6 +599,10 @@ void CSetupOptionPage2::Load(LPCTSTR filename)
 	hIniFile.GetValue( strKeyName, _T("Check_MachineID"), (int*)&nTemp );
 	chkMachineID_.SetCheck( nTemp );
 	pa::PSWConfig->GetConfigData()->bCheckMachineID = nTemp==0 ? FALSE : TRUE;
+
+	hIniFile.GetValue(strKeyName, _T("AutoSelectM28Type"), (int*)&nTemp);
+	chkAutoSelectM28Type_.SetCheck(nTemp);
+	pa::PSWConfig->GetConfigData()->bAutoSelectM28Type = nTemp==0 ? FALSE : TRUE;
 
 	hIniFile.GetValue( strKeyName, _T("Check_TransformCoord"), (int*)&nTemp );
 	chkTransformCoord_.SetCheck( nTemp );

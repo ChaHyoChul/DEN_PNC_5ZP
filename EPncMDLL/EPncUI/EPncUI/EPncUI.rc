@@ -1241,7 +1241,7 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,397,71,184,12
     CONTROL         " Checking. MACHINE-ID",IDC_CHECK_MACHINE_ID,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,397,93,184,12
     CONTROL         "Transform coordinate (for G57.1 ~ 10)",IDC_CHECK_TRANSFORM_COORDINATE,
-                    "Button",BS_AUTOCHECKBOX | WS_DISABLED | WS_TABSTOP,397,115,184,12
+                    "Button",BS_AUTOCHECKBOX | NOT WS_VISIBLE | WS_DISABLED | WS_TABSTOP,397,137,184,12
     CONTROL         " Use multiple ready position",IDC_CHECK_USE_MULTIPLE_READY_POS,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,397,194,201,10
     CONTROL         " Confirmation before moving to ready position",IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING,
@@ -1250,6 +1250,8 @@ BEGIN
     LTEXT           "If the tool error occurred ...",IDC_STATIC_TOOL_ERROR_MSG,42,29,206,12
     LTEXT           "When nc-file loading ... ",IDC_STATIC_NCFILE_LOADING,371,27,206,12
     LTEXT           "Ready positions ",IDC_STATIC_READY_POSITIONS,371,173,206,12
+    CONTROL         " Auto Select M28 operation type",IDC_CHECK_AUTO_SELECT_M28_TYPE,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,397,115,184,12
 END
 
 IDD_DIALOG_SETUP_AUTOLOADER_MANUAL_PAGE1 DIALOGEX 0, 0, 586, 361

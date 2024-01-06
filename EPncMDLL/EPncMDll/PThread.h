@@ -175,6 +175,10 @@ private:
 
 	void checkAutoloaderSensor();
 
+	// NC파일에 선택된 M28 Type으로 변경한다 
+	void select_m28type_in_ncfie();
+	void select_m28type_in_config();
+
 public:
 	void checkSpindleAirPurge();
 
