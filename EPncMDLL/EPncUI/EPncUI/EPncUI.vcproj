@@ -602,6 +602,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\UIToolPocketAutoTeaching5W.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\UIToolPocketAutoTeaching5Z.cpp"
 				>
 			</File>
@@ -1025,6 +1029,10 @@
 			</File>
 			<File
 				RelativePath=".\UIToolPocketAutoTeaching5A.h"
+				>
+			</File>
+			<File
+				RelativePath=".\UIToolPocketAutoTeaching5W.h"
 				>
 			</File>
 			<File

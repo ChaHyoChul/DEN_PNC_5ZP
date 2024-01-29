@@ -129,6 +129,7 @@
 #include "UIToolPocketAutoTeaching5Z.h"
 #include "UIToolPocketAutoTeaching5A.h"
 #include "UIToolPocketAutoTeaching4WG.h"
+#include "UIToolPocketAutoTeaching5W.h"
 
 //#include "NCFileMgrDlg.h"
 #include "FileListBox.h"

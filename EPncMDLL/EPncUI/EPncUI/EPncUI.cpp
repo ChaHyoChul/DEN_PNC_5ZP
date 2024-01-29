@@ -398,9 +398,13 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.3"));						// multi origin 측정시 autoloader에서 Holder 로딩/언로딩 하도록 수정, 수동공급 옵션  
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.4"));						// Autoloader 이송속도 개선 중 2013.12.16 으로 검색 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.4.5"));						// Autoloader 매뉴얼 화면 수정 
-// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.5"));						// UI프로그램에서 B_IS_RUNNING_COMPLETE[]에 접근할수 있도록, PAStatus로 이동 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.5"));							// UI프로그램에서 B_IS_RUNNING_COMPLETE[]에 접근할수 있도록, PAStatus로 이동 
 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.5.x"));						// M28. Auto select 기능 추가 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.6.x"));							// M28. Auto select 기능 추가 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.7.0-test"));		//-atc-5w"));	// ATC Tool Pocket 5W 추가 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.7.1-test"));		//-atc-5w"));	// ATC Tool Pocket 5W 툴 포켓 계산 버그 수정 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.7.2-test"));		// AutoCal 중 Z 축 측정 후 B축 Offset 변경 (Stanard)
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.7"));				// AutoCal 중 Z 축 측정 후 B축 Offset 변경 (Stanard)
 
 
 #ifdef _STANDARD_COORD_ 

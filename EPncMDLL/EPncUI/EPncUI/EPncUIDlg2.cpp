@@ -1531,6 +1531,10 @@ BOOL CEPncUIDlg2::initialize_ToolPocketObject()
 		pa::PUIToolPocketAutoTeaching = (pa::CUIToolPocketAutoTeachingBase*) new pa::CUIToolPocketAutoTeaching4WG();
 		pa::PUIToolPocketAutoTeaching->Initialize(INI_AT_TOOL_POCKET_PARAM_PATH);
 		break;
+	case pa::SModelInfo2::TOOL_POCKET_5W:
+		pa::PUIToolPocketAutoTeaching = (pa::CUIToolPocketAutoTeachingBase*) new pa::CUIToolPocketAutoTeaching5W();
+		pa::PUIToolPocketAutoTeaching->Initialize(INI_AT_TOOL_POCKET_PARAM_PATH);
+		break; 
 	}
 
 	return TRUE;

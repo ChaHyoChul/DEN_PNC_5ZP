@@ -8,6 +8,7 @@ class CToolDrawIndexWnd : public CWnd
 {
 	DECLARE_DYNAMIC(CToolDrawIndexWnd)
 
+	CString strFilepath_;
 	hcutil::CCanvasCE	*pCanvas_;
 	int nObj_Pos[2];
 

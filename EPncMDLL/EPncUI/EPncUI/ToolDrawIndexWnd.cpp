@@ -11,6 +11,7 @@ IMPLEMENT_DYNAMIC(CToolDrawIndexWnd, CWnd)
 
 CToolDrawIndexWnd::CToolDrawIndexWnd()
 {
+	strFilepath_.Format(_T("%s\\%s"), RESOURCE_2_PATH, _T("tool_status_explain.bmp"));
 	pCanvas_ = NULL;
 }
 
@@ -31,47 +32,88 @@ END_MESSAGE_MAP()
 
 // CToolDrawIndexWnd 메시지 처리기입니다.
 
+// int CToolDrawIndexWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
+// {
+// 	if (CWnd::OnCreate(lpCreateStruct) == -1)
+// 		return -1;
+// 
+// 	CDC* pDC = GetDC();
+// 	CRect rcWmd;
+// 	GetClientRect( &rcWmd );
+// 
+// 	pCanvas_ = new hcutil::CCanvasCE();
+// 	ASSERT( pCanvas_ );
+// 	pCanvas_->Create( this, pDC->GetSafeHdc(), rcWmd.Width(), rcWmd.Height(), RGB(250, 250, 250) );
+// 	pCanvas_->GetCanvasCELayerMgr()->Add( TRUE, RGB(1, 1, 0) );
+// 	pCanvas_->GetCanvasCELayerMgr()->Add( TRUE, RGB(1, 1, 0) );
+// 
+// 	nObj_Pos[0] = rcWmd.Width() / 3;	
+// 	nObj_Pos[1] = rcWmd.Height() / 6;
+// 	
+// 	fntText_.CreateFont( 
+// 		20, 0, 
+// 		0, 0, FW_BOLD, //FW_NORMAL, 
+// 		FALSE, FALSE, FALSE, 
+// 		ANSI_CHARSET, 
+// 		OUT_DEFAULT_PRECIS, 
+// 		CLIP_DEFAULT_PRECIS, 
+// 		DEFAULT_QUALITY, 
+// 		DEFAULT_PITCH, _T("Arial") ); //_T("MS Sans Serif") );
+// 
+// 	hPen.CreatePen( PS_SOLID, 2, RGB(0, 0, 0) );
+// 	hBrh.CreateSolidBrush( RGB(250, 250, 250) );
+// 	hBrhSel.CreateSolidBrush( RGB(128, 128, 220) );
+// 	hBrhErr.CreateSolidBrush( RGB(220, 128, 128) );
+// 
+// 	ReleaseDC( pDC );
+// 	pDC = NULL;
+// 
+// 	draw_Layout();
+// 	draw_object();
+// 
+// 	return 0;
+// }
 int CToolDrawIndexWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
 	if (CWnd::OnCreate(lpCreateStruct) == -1)
 		return -1;
 
 	CDC* pDC = GetDC();
-	CRect rcWmd;
-	GetClientRect( &rcWmd );
+	CRect rcWnd;
+	GetClientRect( &rcWnd );
 
 	pCanvas_ = new hcutil::CCanvasCE();
 	ASSERT( pCanvas_ );
-	pCanvas_->Create( this, pDC->GetSafeHdc(), rcWmd.Width(), rcWmd.Height(), RGB(250, 250, 250) );
-	pCanvas_->GetCanvasCELayerMgr()->Add( TRUE, RGB(1, 1, 0) );
-	pCanvas_->GetCanvasCELayerMgr()->Add( TRUE, RGB(1, 1, 0) );
+	pCanvas_->Create( this, pDC->GetSafeHdc(), rcWnd.Width(), rcWnd.Height(), RGB(250, 250, 250) );
+						int nBackgndIndex = pCanvas_->GetCanvasCELayerMgr()->Add(TRUE, RGB(1, 1, 0));
 
-	nObj_Pos[0] = rcWmd.Width() / 3;	
-	nObj_Pos[1] = rcWmd.Height() / 6;
-	
-	fntText_.CreateFont( 
-		20, 0, 
-		0, 0, FW_BOLD, //FW_NORMAL, 
-		FALSE, FALSE, FALSE, 
-		ANSI_CHARSET, 
-		OUT_DEFAULT_PRECIS, 
-		CLIP_DEFAULT_PRECIS, 
-		DEFAULT_QUALITY, 
-		DEFAULT_PITCH, _T("Arial") ); //_T("MS Sans Serif") );
-
-	hPen.CreatePen( PS_SOLID, 2, RGB(0, 0, 0) );
-	hBrh.CreateSolidBrush( RGB(250, 250, 250) );
-	hBrhSel.CreateSolidBrush( RGB(128, 128, 220) );
-	hBrhErr.CreateSolidBrush( RGB(220, 128, 128) );
+	pCanvas_->GetCanvasCELayerMgr()->Get(0)->LoadImageFormFile(
+		strFilepath_, 
+		CPoint(0, 0), 
+		CSize(pCanvas_->GetWidth(), pCanvas_->GetHeight()));
 
 	ReleaseDC( pDC );
 	pDC = NULL;
 
-	draw_Layout();
-	draw_object();
-
 	return 0;
 }
+
+// void CToolDrawIndexWnd::OnDestroy()
+// {
+// 	if( pCanvas_ ) {
+// 		delete pCanvas_;
+// 		pCanvas_ = NULL;
+// 	}
+// 
+// 	fntText_.DeleteObject();
+// 
+// 	hPen.DeleteObject();
+// 	hBrh.DeleteObject();
+// 	hBrhSel.DeleteObject();
+// 	hBrhErr.DeleteObject();
+// 
+// 	CWnd::OnDestroy();
+// }
 
 void CToolDrawIndexWnd::OnDestroy()
 {
@@ -79,13 +121,6 @@ void CToolDrawIndexWnd::OnDestroy()
 		delete pCanvas_;
 		pCanvas_ = NULL;
 	}
-
-	fntText_.DeleteObject();
-
-	hPen.DeleteObject();
-	hBrh.DeleteObject();
-	hBrhSel.DeleteObject();
-	hBrhErr.DeleteObject();
 
 	CWnd::OnDestroy();
 }

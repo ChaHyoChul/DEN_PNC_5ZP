@@ -66,6 +66,7 @@
 #include "ToolPocketAutoTeaching5ZC2.h"
 #include "ToolPocketAutoTeaching5A.h"
 #include "ToolPocketAutoTeaching4WG.h"
+#include "ToolPocketAutoTeaching5W.h"
 
 #include "EPncMDlg.h"
 #include "EPncMDllApp.h"

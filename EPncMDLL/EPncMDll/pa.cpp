@@ -553,6 +553,10 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		PToolPocketAutoTeaching = (CToolPocketAutoTeachingBase*)(new pa::CToolPocketAutoTeaching4WG());
 		PToolPocketAutoTeaching->Initialize(INI_AT_TOOL_POCKET_PARAM_PATH);
 		break;
+	case pa::SModelInfo2::TOOL_POCKET_5W:
+		PToolPocketAutoTeaching = (CToolPocketAutoTeachingBase*)(new pa::CToolPocketAutoTeaching5W());
+		PToolPocketAutoTeaching->Initialize(INI_AT_TOOL_POCKET_PARAM_PATH);
+		break;
 	}
 
 	// 9. AutoLoader √ ±‚»≠ 
