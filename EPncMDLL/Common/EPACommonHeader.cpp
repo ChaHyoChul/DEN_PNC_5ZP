@@ -1469,6 +1469,9 @@ void SModelInfo2::Load()
 	hIniFile.GetValue(strKeyName, _T("using_xystage_gripper_rotate"), (int*)&nUsingXYStageGripperRotate);
 	nUsingXYStageGripperRotate = (nUsingXYStageGripperRotate == 0) ? 0 : 1;
 
+	hIniFile.GetValue(strKeyName, _T("block_position_sensor_type"), (int*)&nBlockPositionSensorType);
+	nBlockPositionSensorType = (nBlockPositionSensorType == 0) ? 0 : 1;
+
 	//////////////////////////////////////////////////////////////////////////
 
 	hIniFile.Close();
