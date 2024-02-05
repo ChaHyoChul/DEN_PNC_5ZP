@@ -863,17 +863,45 @@ BOOL CSetupAutoLoaderManualPage2Dlg::checkIfValidState(MANUAL_STEP manualStep)
 				return TRUE;
 			}
 			break;
+// 		case MANUAL_STEP_05:
+// 			// 2023.12.09 
+// 			//if (!AutoLoader_PNC_Sensing_Item) {
+// 			if (AutoLoader_PNC_Sensing_Item) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
+// 			} else if (!AutoLoader_PNC_Gripper_Up) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
+// 			} else if (DetectedBlock) {
+// 				strMsg = getManualErrorMessage(WS_SENSING_ITEM);
+// 			} else {
+// 				return TRUE;
+// 			}
+// 			break;
 		case MANUAL_STEP_05:
 			// 2023.12.09 
-			//if (!AutoLoader_PNC_Sensing_Item) {
-			if (AutoLoader_PNC_Sensing_Item) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
-			} else if (!AutoLoader_PNC_Gripper_Up) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
-			} else if (DetectedBlock) {
-				strMsg = getManualErrorMessage(WS_SENSING_ITEM);
-			} else {
-				return TRUE;
+			// if (!AutoLoader_PNC_Sensing_Item) {
+			if (pa::MODEL_INFO.GetBlockPositionSensorType() == 0)
+			{
+				if (AutoLoader_PNC_Sensing_Item) {
+					strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
+				} else if (!AutoLoader_PNC_Gripper_Up) {
+					strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
+				} else if (DetectedBlock) {
+					strMsg = getManualErrorMessage(WS_SENSING_ITEM);
+				} else {
+					return TRUE;
+				}
+			}
+			else 
+			{
+				if (!AutoLoader_PNC_Sensing_Item) {
+					strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
+				} else if (!AutoLoader_PNC_Gripper_Up) {
+					strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
+				} else if (DetectedBlock) {
+					strMsg = getManualErrorMessage(WS_SENSING_ITEM);
+				} else {
+					return TRUE;
+				}
 			}
 			break;
 		case MANUAL_STEP_06:
@@ -887,15 +915,38 @@ BOOL CSetupAutoLoaderManualPage2Dlg::checkIfValidState(MANUAL_STEP manualStep)
 				return TRUE;
 			}
 			break;
+// 		case MANUAL_STEP_07:
+// 			// 2023.12.28 
+// 			//if (!AutoLoader_PNC_Sensing_Item) {
+// 			if (AutoLoader_PNC_Sensing_Item) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
+// 			} else if (!AutoLoader_PNC_Gripper_Up) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
+// 			} else {
+// 				return TRUE;
+// 			}
+// 			break;
 		case MANUAL_STEP_07:
 			// 2023.12.28 
-			//if (!AutoLoader_PNC_Sensing_Item) {
-			if (AutoLoader_PNC_Sensing_Item) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
-			} else if (!AutoLoader_PNC_Gripper_Up) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
-			} else {
-				return TRUE;
+			if (pa::MODEL_INFO.GetBlockPositionSensorType() == 0)
+			{
+				if (AutoLoader_PNC_Sensing_Item) {
+					strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
+				} else if (!AutoLoader_PNC_Gripper_Up) {
+					strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
+				} else {
+					return TRUE;
+				}
+			}
+			else 
+			{
+				if (!AutoLoader_PNC_Sensing_Item) {
+					strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
+				} else if (!AutoLoader_PNC_Gripper_Up) {
+					strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
+				} else {
+					return TRUE;
+				}
 			}
 			break;
 		case MANUAL_STEP_08: {

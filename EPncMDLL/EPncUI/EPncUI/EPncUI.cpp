@@ -404,7 +404,8 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.7.0-test"));		//-atc-5w"));	// ATC Tool Pocket 5W 추가 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.7.1-test"));		//-atc-5w"));	// ATC Tool Pocket 5W 툴 포켓 계산 버그 수정 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.7.2-test"));		// AutoCal 중 Z 축 측정 후 B축 Offset 변경 (Stanard)
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.7"));				// AutoCal 중 Z 축 측정 후 B축 Offset 변경 (Stanard)
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.7"));				// AutoCal 중 Z 축 측정 후 B축 Offset 변경 (Stanard)
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.8"));				// Autoloader의 block position type 옵션을 model info에 추가 
 
 
 #ifdef _STANDARD_COORD_ 
