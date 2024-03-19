@@ -71,14 +71,9 @@ void CSetupOptionPage1::updateState()
 	CString strTemp;
 	BOOL bUsingAutolaoder = pa::PAutoLoader->IsUsingAutoLoader();
 
-// 	chkUsingAutoloader_.SetCheck( pa::PAutoLoader->IsUsingAutoLoader() );
-// 	chkUsingAutoloaderSensor_.SetCheck(pa::PSWConfig->GetConfigData()->bUsingAutoloaderSensor);
-// 	chkUsingAutoloaderAirBlow_.SetCheck(pa::PSWConfig->GetConfigData()->bUsingAutoloaderAirBlow);
 	chkUsingAutoloader_.SetCheck(bUsingAutolaoder);
 	chkUsingAutoloaderSensor_.SetCheck(pa::PSWConfig->GetConfigData()->bUsingAutoloaderSensor);
 	chkUsingAutoloaderAirBlow_.SetCheck(pa::PSWConfig->GetConfigData()->bUsingAutoloaderAirBlow);
-	//chkUsingAutoloaderSensor_.EnableWindow(bUsingAutolaoder);
-	//chkUsingAutoloaderAirBlow_.EnableWindow(bUsingAutolaoder);
 
 	chkUsingOpPanel_.SetCheck( pa::PSWConfig->GetConfigData()->bUsingOpPanel );
 
@@ -127,6 +122,15 @@ void CSetupOptionPage1::updateControlState()
 	int	curr_state = ( pa::PPAStatus->GetRunMode() == pa::RUNMODE_STOP ) ? 1 : 0;
 
 	//////////////////////////////////////////////////////////////////////////
+	// M28 Type에 따라 컨트롤 상태를 변경한다 
+	pa::SModelInfo2::EN_M28_TYPE hM28Type = theApp.GetSelectedM28Type();
+	int isShow = (hM28Type == pa::SModelInfo2::M28_TYPE_DRY) ? SW_HIDE : SW_SHOW;
+	GetDlgItem(IDC_CHECK_USING_FLOW_SENSOR)->ShowWindow(isShow); 
+	GetDlgItem(IDC_STATIC_FLOW_SENSOR_TIMEOUT)->ShowWindow(isShow);
+	GetDlgItem(IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT)->ShowWindow(isShow);
+	GetDlgItem(IDC_BUTTON_FLOW_SENSOR_TIMEOUT)->ShowWindow(isShow);
+
+	//////////////////////////////////////////////////////////////////////////
 	//
 	if( pa::GET_CURRENT_USERMODE() < pa::USER_MODE_MGR )
 	{
@@ -139,43 +143,22 @@ void CSetupOptionPage1::updateControlState()
 		btnBlockGripInterval_.EnableWindow( FALSE );
 		chkUsingFlowSensor_.EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_TIMEOUT))->EnableWindow( FALSE );
-//		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->EnableWindow( FALSE );
 		chkUsingAirPressureLimit_.EnableWindow( FALSE );
 		btnPurgeAirHoldTime_.EnableWindow(FALSE);
 		chkUsingOpPanel_.EnableWindow( FALSE );
 		btnAirPressureInterval_.EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_BUTTON_SAVE))->EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_BUTTON_LOAD_FROM_FILE))->EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_STOP))->EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_RESTART_FROM_TOOL_CHANGE_LINE))->EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_RESTART_FROM_BEGIN))->EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_START_NEXT_NC_FILE))->EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_USER_CONFIRM))->EnableWindow( FALSE );
 		chkUsingSpindleAirPurge_.EnableWindow( FALSE );
 		((CStatic*)GetDlgItem(IDC_STATIC_PURGE_AIR_HOLD_TIME))->EnableWindow(FALSE);
-//		((CButton*)GetDlgItem(IDC_CHECK_INVALID_NC_CODE))->EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_CHECK_NC_FILE_TAG))->EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_CHECK_USE_MULTIPLE_READY_POS))->EnableWindow( FALSE );
-// 		((CButton*)GetDlgItem(IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING))->EnableWindow( FALSE );
-// 		chkDemoMode_.EnableWindow( FALSE );
 		chkUsingFlowSensor_.EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_TIMEOUT))->EnableWindow( FALSE );
 		((CStatic*)GetDlgItem(IDC_STATIC_FLOW_SENSOR_TIMEOUT))->EnableWindow( FALSE );
 		((CButton*)GetDlgItem(IDC_CHECK_USING_LOGGING))->EnableWindow( FALSE );
 
 		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT))->EnableWindow(FALSE);
-// 		((CButton*)GetDlgItem(IDC_CHECK_MACHINE_ID))->EnableWindow(FALSE);
 
 		// 나머지 Static Control 
 		((CStatic*)GetDlgItem(IDC_STATIC_AIR_PRESSURE_INTERVAL))->EnableWindow(FALSE);
 		((CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL))->EnableWindow(FALSE);
-//		((CStatic*)GetDlgItem(IDC_STATIC_SELECT_M28_OPERATION))->EnableWindow(FALSE);
-//		((CStatic*)GetDlgItem(IDC_STATIC_TOOL_ERROR_MSG))->EnableWindow(FALSE);
-// 		((CStatic*)GetDlgItem(IDC_STATIC_NCFILE_LOADING))->EnableWindow(FALSE);
-// 		((CStatic*)GetDlgItem(IDC_STATIC_READY_POSITIONS))->EnableWindow(FALSE);
 
 		PREV_STATE = -1;
 		return ;
@@ -215,32 +198,6 @@ void CSetupOptionPage1::updateControlState()
 
 		btnBlockGripInterval_.EnableWindow( curr_state );
 		((CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL))->EnableWindow( curr_state );
-
-//		((CStatic*)GetDlgItem(IDC_STATIC_SELECT_M28_OPERATION))->EnableWindow( curr_state );	//
-// 		switch( pa::MODEL_INFO.GetM28Type() )
-// 		{
-// 		case pa::SModelInfo2::M28_TYPE_WET:
-// 			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->EnableWindow( curr_state );			// WET
-// 			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->EnableWindow( FALSE );				// DRY
-// 			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->EnableWindow( FALSE );				// Zirconia WET 
-// 			break;
-// 		case pa::SModelInfo2::M28_TYPE_DRY:
-// 			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->EnableWindow( FALSE );				// WET
-// 			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->EnableWindow( curr_state );			// DRY
-// 			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->EnableWindow( FALSE );				// Zirconia WET 
-// 			break;
-// 		case pa::SModelInfo2::M28_TYPE_Z_WET:
-// 			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->EnableWindow( FALSE );				// WET
-// 			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->EnableWindow( FALSE );				// DRY
-// 			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->EnableWindow( curr_state );		// Zirconia WET 
-// 			break; 
-// 		case pa::SModelInfo2::M28_TYPE_SELECT:
-// 		default:
-// 			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_WET))->EnableWindow( curr_state );			// WET
-// 			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_DRY))->EnableWindow( curr_state );			// DRY
-// 			((CButton*)GetDlgItem(IDC_RADIO_SELECT_OPER_M28_Z_WET))->EnableWindow( curr_state );		// Zirconia WET 
-// 			break;
-// 		}
 #else 
 		chkUsingAutoloader_.EnableWindow( FALSE );
 		chkUsingDetectBlockSensor_.EnableWindow( FALSE );
@@ -257,27 +214,9 @@ void CSetupOptionPage1::updateControlState()
 
 		btnAirPressureInterval_.EnableWindow( curr_state );
 
-// 		((CButton*)GetDlgItem(IDC_BUTTON_SAVE))->EnableWindow( curr_state );
-// 		((CButton*)GetDlgItem(IDC_BUTTON_LOAD_FROM_FILE))->EnableWindow( curr_state );
-
-//		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_STOP))->EnableWindow( curr_state );
-// 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_RESTART_FROM_TOOL_CHANGE_LINE))->EnableWindow( curr_state );
-//		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_RESTART_FROM_BEGIN))->EnableWindow( curr_state );
-// 		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_START_NEXT_NC_FILE))->EnableWindow( curr_state );
-//		((CButton*)GetDlgItem(IDC_RADIO_TOOL_ERR_OCCURED_USER_CONFIRM))->EnableWindow( curr_state );
-
-//		((CButton*)GetDlgItem(IDC_CHECK_INVALID_NC_CODE))->EnableWindow( curr_state );
-// 		((CButton*)GetDlgItem(IDC_CHECK_NC_FILE_TAG))->EnableWindow( curr_state );
-// 		((CButton*)GetDlgItem(IDC_CHECK_TRANSFORM_COORDINATE))->EnableWindow( curr_state );
-// 		((CButton*)GetDlgItem(IDC_CHECK_USE_MULTIPLE_READY_POS))->EnableWindow( curr_state );
-// 		((CButton*)GetDlgItem(IDC_CHECK_USE_CONFIRMATION_BEFORE_MOVING))->EnableWindow( curr_state );
-
 		((CButton*)GetDlgItem(IDC_CHECK_USING_LOGGING))->EnableWindow( curr_state );
 
-// 		chkDemoMode_.EnableWindow( curr_state );
-
 		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT))->EnableWindow(curr_state);
-// 		((CButton*)GetDlgItem(IDC_CHECK_MACHINE_ID))->EnableWindow(curr_state);
 
 		//////////////////////////////////////////////////////////////////////////
 		// Flow Sensor 옵션
@@ -301,10 +240,6 @@ void CSetupOptionPage1::updateControlState()
 		// 나머지 Static Control 
 		((CStatic*)GetDlgItem(IDC_STATIC_AIR_PRESSURE_INTERVAL))->EnableWindow(TRUE);
 		((CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL))->EnableWindow(TRUE);
-// 		((CStatic*)GetDlgItem(IDC_STATIC_SELECT_M28_OPERATION))->EnableWindow(TRUE);
-//		((CStatic*)GetDlgItem(IDC_STATIC_TOOL_ERROR_MSG))->EnableWindow(TRUE);
-//		((CStatic*)GetDlgItem(IDC_STATIC_NCFILE_LOADING))->EnableWindow(TRUE);
-// 		((CStatic*)GetDlgItem(IDC_STATIC_READY_POSITIONS))->EnableWindow(TRUE);
 	}	
 }
 
@@ -744,27 +679,10 @@ void CSetupOptionPage1::OnBnClickedCheckUsingBlockAutoloader()
 	{
 		UpdateData(TRUE);
 
-		// AutoLoader 사용 
-		//chkUsingDetectBlockSensor_.EnableWindow(TRUE);
-		//chkUsingAutoloaderSensor_.EnableWindow(TRUE);
-		//chkUsingDetectBlockSensor_.SetCheck( TRUE );
-		//chkUsingAutoloaderSensor_.SetCheck(TRUE);
-
 		chkUsingAutoloaderSensor_.EnableWindow(TRUE);
 		chkUsingAutoloaderAirBlow_.EnableWindow(TRUE);
 		chkUsingAutoloaderSensor_.SetCheck(TRUE);
 		chkUsingAutoloaderAirBlow_.SetCheck(TRUE);
-
-
-// 		// Air Blow는 WET Type일때만 선택, DRY일 경우 FALSE 
-// 		if (nSelectOperationM28_ == 0) 
-// 		{
-// 			chkUsingAutoloaderAirBlow_.SetCheck(TRUE);
-// 		} 
-// 		else 
-// 		{
-// 			chkUsingAutoloaderAirBlow_.SetCheck(FALSE);
-// 		}
 
 		// 2017.06.19 
 		//	- NC 파일 정렬 확인 
@@ -796,11 +714,6 @@ void CSetupOptionPage1::OnBnClickedCheckUsingBlockAutoloader()
 	}
 	else 
 	{
-// 		chkUsingDetectBlockSensor_.EnableWindow(FALSE);
-// 		chkUsingAutoloaderSensor_.EnableWindow(FALSE);
-// 		// chkUsingDetectBlockSensor_.SetCheck( FALSE );
-// 		chkUsingAutoloaderSensor_.SetCheck(FALSE);
-// 		chkUsingAutoloaderAirBlow_.SetCheck(FALSE);
 		chkUsingAutoloaderSensor_.EnableWindow(FALSE);
 		chkUsingAutoloaderAirBlow_.EnableWindow(FALSE);
 		chkUsingAutoloaderSensor_.SetCheck(FALSE);

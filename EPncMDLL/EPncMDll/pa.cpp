@@ -470,6 +470,7 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		Sleep(10);
 		pa::PAMotion->RTPPO();	//	OPTION_TOOL_POCKET_PUT_OFFSET	// double 
 		Sleep(10);
+
 		//////////////////////////////////////////////////////////////////////////
 		// teaching point 데이터를 읽고...
 		for( int i = 0; i<pa::TEACHING_POINT_NUM; i++ ) 
@@ -499,15 +500,17 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		dwCleanTimeout = dwCleanTimeout * 60 * 60;												// -> 분 -> 초 
 		DWORD dwCurrCleanTime = pa::PPAStatus->GetThreadState()->dwCLEAN_SPINDLE_RUN_TIME;		// 초 단위 
 		cleaning_timeout = (dwCleanTimeout < dwCurrCleanTime) ? TRUE : FALSE;
+		
 		//////////////////////////////////////////////////////////////////////////
 		// 응답에 에러가 있는지 확인 
 		// 에러가 있다면, 에러 정보를 표시해 주고 계속 진행 여부를 확인 한다 
+		// cleaning timeout을 사용하지 않는다 
 		if( ShowPowerOnTestFailDialog( 
 			dwErr, dwSysErr, nRespErrCode, nRespSysErrCode, 
 			coord_offset, strCoordErrMsg, 
 			teaching_point, strTeachErrMsg, 
 			multi_origin, strMultiOrgMsg, 
-			cleaning_timeout ) == IDCANCEL )
+			FALSE ) == IDCANCEL )	
 		{
 			// Turn off power 메시지 출력 
 			// ShowPowerOffDialog();

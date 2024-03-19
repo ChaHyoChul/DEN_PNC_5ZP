@@ -28,6 +28,7 @@ public:
 
 	int Initialize();					// App 객체를 초기화 한다 
 	void Destory();						// App 객체를 해제 한다
+
 };
 
 extern EPNCMDLL_API CEPncMDllApp theApp;

@@ -137,6 +137,8 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 	pLines_[nNumTotalLines_] = pFile_;
 	nNumTotalLines_++;
 
+	pa::CGCodeHelper::ResetBetweenG01andG00();
+
 	while( !feof( pf ) )
 	{
 		memset( (void *)szTemp, 0, sizeof(char)*256 );
@@ -246,9 +248,11 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 		// 1. NC-FILE checking 
 		if( pa::PConfig->pConfig_->bCheckInvalidNcCode == TRUE ) 
 		{
-			if( pa::CGCodeHelper::CheckNcFile( szTemp ) == FALSE ) 
+			CString strTemp; 
+			if( pa::CGCodeHelper::CheckNcFile( szTemp, strTemp ) == FALSE ) 
 			{
-				strErrMsg.Format( _T("nc code error : line number is %d"), nNumTotalLines_ );
+				strErrMsg.Format( _T("nc code error (line number is %d)\r\n"), nNumTotalLines_ );
+				strErrMsg += strTemp;
 				Close();
 				fclose( pf );
 				return FALSE;
@@ -356,6 +360,26 @@ BOOL pa::CPNCFile::Open2( CString& strNcFilePath, CString& strErrMsg )
 	// tool change 라인번호를 저장 
 	pa::PPAStatus->GetThreadState()->nNCFileInfo_FirstToolChageLine = nM14X_FirstLineNo;
 	pa::PPAStatus->GetThreadState()->nNCFileInfo_SecondToolChageLine= nM14X_SecondLineNo;
+	//////////////////////////////////////////////////////////////////////////
+
+
+	//////////////////////////////////////////////////////////////////////////
+	// 2024.04.22 테스트 코드 
+// 	CTransformVPst	hTransformVPst;
+// 	PContinueRunInfo->StartCheckingRunInfo(130000, &hTransformVPst);
+// 	Sleep(500);
+// 	while (PContinueRunInfo->IsComplete() == FALSE) {
+// 		Sleep(1000);
+// 		break;
+// 	}
+// 
+// 	if (PContinueRunInfo->IsError() == TRUE) {
+// 		TRACE(_T("ERROR !!!"));
+// 	}
+
+// 	for (int i = 0; i<3; i++ ) {
+// 		TRACE(_T("DWELL Value [%d] : %d\n"), i,  PContinueRunInfo->nDwellValues_[i]);
+// 	}
 	//////////////////////////////////////////////////////////////////////////
 
 	return TRUE;

@@ -240,7 +240,7 @@ void CSetupSystemSoftLimitDlg::UploadData()
 			return ;
 		}
 		Sleep(100);
-	}
+	}   
 
 	for( int i = 0; i<pa::AXIS_NUM; i++ ) {
 		fSoftLimitData_[i][0] = fSoftLimitData_[i][1] = 0.0;

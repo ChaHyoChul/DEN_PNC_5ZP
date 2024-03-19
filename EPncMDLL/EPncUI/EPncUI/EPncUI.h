@@ -39,6 +39,9 @@ public:
 
     BOOL isRunningProgram();
 
+	//int GetSelectedM28Type();	
+	pa::SModelInfo2::EN_M28_TYPE GetSelectedM28Type();	// 현재 선택된 M28 타입을 리턴한다 
+
 // 재정의입니다.
 public:
     virtual BOOL InitInstance();

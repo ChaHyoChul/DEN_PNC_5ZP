@@ -25,9 +25,10 @@ private:
 	BOOL	bTerminate_;					// 강제 종료 
 	BOOL	bIsError_;						// 에러 여부 
 
+public:
 	int nTemp_P_Data;				// P 데이터의 최종값을 저장한다 
-	int nSpindleSpeedValues_[10];	// S명령의 데이터 
-	int nDwellValues_[10];			// P명령의 데이타 
+	int nSpindleSpeedValues_[100];	// S명령의 데이터 
+	int nDwellValues_[100];			// P명령의 데이타 
 	int	nNumSpindleDwell_;			// S명령과 P명령 Set의 개수 
 
 	CTransformVPst*	pTransform_;

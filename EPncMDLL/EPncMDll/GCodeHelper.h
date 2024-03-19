@@ -21,9 +21,19 @@ private:
 	static double	fCheckCommandData[2][32];		// 검사할 명령의 데이터 상/하한 
 	//////////////////////////////////////////////////////////////////////////
 
+	static BOOL		bIsBetweenG01andG00;			// NC 파일 체크중 G01 ~ G00 사이면 TRUE (G01이면 True, G00이면 False) 
+	static double	A_Position;						// A위치 저장 
+	static double	B_Position;						// B위치 저장 
+	static BOOL		bIsSubCoord;					// Sub Coordinate 저장 
+
 public:
 
 public:
+	/** 
+	 *
+	 */ 
+	static void ResetBetweenG01andG00();
+
 	/** 
 	 * Replace 명령을 파일에서 읽는다 
 	 */
@@ -69,7 +79,7 @@ public:
 	/** 
 	 * Nc File Check 함수 
 	 */
-	static BOOL CheckNcFile( char* pNCCode );
+	static BOOL CheckNcFile( char* pNCCode, CString& refErrorMsg );
 
 	/** 
 	 *

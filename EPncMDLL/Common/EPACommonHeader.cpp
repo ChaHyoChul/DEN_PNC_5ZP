@@ -1014,7 +1014,7 @@ BOOL SMeasureParamEtc::Load( TCHAR* pFilePath, CString& strErrMsg )
 
 	// [Tool]
 	strKeyname.Format( _T("Tool") );
-	for( int i = 0; i<8; i++ )
+	for( int i = 0; i<16; i++ )
 	{
 		strValuename.Format( _T("No%d"), i );
 		hIniFile.GetValue( strKeyname, strValuename, (int*)&nUsingTool[i] );
@@ -1037,8 +1037,10 @@ BOOL SMeasureParamEtc::Load( TCHAR* pFilePath, CString& strErrMsg )
 BOOL SMeasureParamEtc::CheckToolNo( int nToolNo, CString& strErrMsg )
 {
 	BOOL bRet = TRUE; 
+	
+	int numTools = pa::MODEL_INFO.GetNumTool();
 
-	if( nToolNo >=1 && nToolNo <= 8 ) 
+	if (nToolNo >= 1 && nToolNo <= numTools)
 	{
 		if( pa::PPAStatus->GetMeasureParamEtc()->nUsingTool[nToolNo-1] == 0 ) 
 		{

@@ -11,6 +11,23 @@ int	pa::CGCodeHelper::nNumCheckCommand = 0;
 char pa::CGCodeHelper::szCheckCommands[32];				// 검사할 명령 코드 
 double pa::CGCodeHelper::fCheckCommandData[2][32];		// 검사할 명령의 데이터 상/하한 
 
+BOOL pa::CGCodeHelper::bIsBetweenG01andG00 = FALSE;		// 
+double pa::CGCodeHelper::A_Position = 0.0;
+double pa::CGCodeHelper::B_Position = 0.0;
+BOOL pa::CGCodeHelper::bIsSubCoord = FALSE;
+
+/** 
+ *
+ */
+void pa::CGCodeHelper::ResetBetweenG01andG00()
+{
+	bIsBetweenG01andG00 = FALSE;
+	A_Position = 45.0;
+	B_Position = 45.0;
+	bIsSubCoord = FALSE;
+}
+
+
 /** 
 * Replace 명령을 파일에서 읽는다 
 */
@@ -598,7 +615,7 @@ void pa::CGCodeHelper::CheckReplaceCommand( char* pGCode )
 * Nc File Check 함수
 * 라인 단위로 입력되기 때문에 코드 단위로 파싱 해야함 
 */
-BOOL pa::CGCodeHelper::CheckNcFile( char* pNCCode )
+BOOL pa::CGCodeHelper::CheckNcFile( char* pNCCode, CString& refErrorMsg )
 {
 	char sztemp[64];
 	int tempIndex = 0;
@@ -617,7 +634,7 @@ BOOL pa::CGCodeHelper::CheckNcFile( char* pNCCode )
 	}
 	//////////////////////////////////////////////////////////////////////////
 	// 2023.04.28. "("가 있으면 스킵한다 
-	if (strstr(pNCCode, "(") || strstr(pNCCode, ")"))
+	if (strstr(pNCCode, "(") || strstr(pNCCode, ")") || strstr(pNCCode, ";"))
 	{
 		return TRUE;	
 	}
@@ -628,7 +645,7 @@ BOOL pa::CGCodeHelper::CheckNcFile( char* pNCCode )
 	for( int i = 0; i<len; i++ )
 	{
 		char c = pNCCode[i];		
-		if( c == ' ' ) continue;	// skip space 
+		if (c == ' ') continue;	// skip space 
 
 		BOOL bIsValue = ( ( c >= '0' && c <= '9' ) || ( c == '.' ) || ( c == '-') || ( c == '+' ) );
 
@@ -642,40 +659,113 @@ BOOL pa::CGCodeHelper::CheckNcFile( char* pNCCode )
 				BOOL	bFind = FALSE;
 				int		index_command = 0;
 
-				if( cCode != '%' )
+				if (cCode == '%') continue; 
+				else if (cCode == 'G' || cCode == 'g') 
 				{
-					// 					//////////////////////////////////////////////////////////////////////////
-					// 					// 2016.07.26 profile 명령 추가 
-					// 					if( strstr(sztemp, "profile") || strstr(sztemp, "PROFILE") ) 
-					// 					{
-					// 						// OK
-					// 					}
-					// 					//////////////////////////////////////////////////////////////////////////
-					// 					else 
-					// 					{
+// 					int nData = atoi(sztemp + 1);
+// 					// bIsBetweenG01andG00 = (nData == 0) ? FALSE : TRUE;	// TRUE일 때만, Z축 범위 검사를 한다 
+// 					if (nData == 1) { bIsBetweenG01andG00 = TRUE; }
+// 					else if (nData == 0) { bIsBetweenG01andG00 = FALSE; }
+// 					SubCoord 검사 기능 추가 필요 
+
+					// G 명령일 경우, 00,01 G54.1 처럼 SubCoord가 있는지 확인 해야 함 
+					char* point_ptr = strstr(sztemp+1, ".");
+					if (point_ptr != NULL) 
+					{
+						char szGcode[32]; memset((void*)szGcode, 0, 32);
+						char szSubCoord[32]; memset((void*)szSubCoord, 0, 32);
+						memcpy((void*)szGcode, (void*)(sztemp+1), (point_ptr - (sztemp + 1)));
+						memcpy((void*)szSubCoord, (void*)(point_ptr+1), strlen(point_ptr + 1));
+
+						int nGCode = atoi(szGcode);
+						int nSubCoord = atoi(szSubCoord);
+
+						if (nGCode >= 53 && nGCode <= 61) 
+						{
+							if (nSubCoord >= 0 && nSubCoord <= 10) 
+							{
+								bIsSubCoord = TRUE;
+							}
+						}
+					}
+					else 
+					{
+						int val = atoi(sztemp+1);
+						if (val == 1) { bIsBetweenG01andG00 = TRUE; }
+						else if (val == 0) { bIsBetweenG01andG00 = FALSE; }
+					}
+
+				}
+				else if (cCode == 'A' || cCode == 'a') 
+				{
+					A_Position = atof(sztemp+1);
+				}
+				else if (cCode == 'B' || cCode == 'b')
+				{
+					B_Position = atof(sztemp+1);
+				}
+				else 
+				{
 					for( index_command = 0; index_command<nNumCheckCommand; index_command++ )
 					{
 						if( cCode == szCheckCommands[index_command] ) {
 							bFind = TRUE;
+							if (cCode == 'Z') 
+							{
+								// Z축만 G01-G00 사이에 있을때, 
+								// 좌표계가 Sub 좌표계를 사용하고 있을 때, 
+								// A, B축이 0, 180, -180 일 때, 검사 한다 
+								if ((bIsBetweenG01andG00 == TRUE) && 
+									(bIsSubCoord == TRUE) && 
+									(fabs(A_Position) < 0.01 || fabs(A_Position-180) < 0.01 || fabs(A_Position + 180) < 0.01) && 
+									(fabs(B_Position) < 0.01 || fabs(B_Position-180) < 0.01 || fabs(B_Position + 180) < 0.01)) 
+								{ 
+									bFind = TRUE; 
+								}
+								else 
+								{
+									bFind = FALSE; 
+									//continue;
+								}
+							}
 							break;
 						}
 					}
+
 					if( bFind ) {
-						//	if( fData > fCheckCommandData[index_command][0] && fData < fCheckCommandData[index_command][1] ) {
 						if( (fData - fCheckCommandData[0][index_command]) > -0.1 &&
 							(fCheckCommandData[1][index_command] - fData) > -0.1 ) {
 								// OK
 						} 
 						else {
 							// ERROR. 데이터 범위 넘어섬
+							CString strTemp = hcutil::ASCII_TO_CSTRING(sztemp);
+							if (cCode == 'X' || cCode == 'Y' || cCode == 'Z' || 
+								cCode == 'A' || cCode == 'B' || cCode == 'C') 
+							{
+								refErrorMsg.Format(_T("Data out of range command \"%s\" : %.3f ~ %.3f"), 
+									strTemp, 
+									fCheckCommandData[0][index_command], 
+									fCheckCommandData[1][index_command]);
+							}
+							else 
+							{
+								refErrorMsg.Format(_T("Data out of range command \"%s\" : %d ~ %d"), 
+									strTemp, 
+									(int)fCheckCommandData[0][index_command], 
+									(int)fCheckCommandData[1][index_command]);
+							}
 							return FALSE;
 						}
 					}
 					else {
-						// ERROR. 알수 없는 명령어 
-						return FALSE;
+						// 등록되지 않은 명령도 에러를 발생한다 
+// 						CString strTemp = hcutil::ASCII_TO_CSTRING(sztemp);
+// 						refErrorMsg.Format(_T("Unregistered command \"%s\""), strTemp); 
+// 						return FALSE;
+						// 위 코드에 문제가 있어, 에러를 발생하지 않도록 수정 
+						return TRUE;
 					}
-					// 					}
 				}
 			}
 

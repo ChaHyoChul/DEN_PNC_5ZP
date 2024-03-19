@@ -406,7 +406,23 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.7.2-test"));		// AutoCal 중 Z 축 측정 후 B축 Offset 변경 (Stanard)
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.7"));				// AutoCal 중 Z 축 측정 후 B축 Offset 변경 (Stanard)
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.8"));				// Autoloader의 block position type 옵션을 model info에 추가 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.9"));				// Autoloader GetItem 중 washing 하는 동안 door 열지 않도록 수정 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.17.9"));				// Autoloader GetItem 중 washing 하는 동안 door 열지 않도록 수정 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.18.0.1-test"));		// NC 파일 로딩중 Z축 범위 체크기능 추가 
+//	_stprintf_s(P_VERSION, 128, _T("PNCx.1.18.0.2-test"));		// NC 파일 로딩중 Z축 범위 체크기능 추가 -> 조건 추가. G54.1, A/B 수평 위치  
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.18.0.3-test"));		// SoftLimit 화면에 들어갈때, 데이터를 없로드 한 후 화면에 표시 
+																// Auto Cal. 등 측정에 사용되는 툴 번호는 모든 툴을 사용할 수 있도록 수정 
+																// Multi origin subpage가 남는 현상 수정 
+																// Option 화면에서 DRY/WET 선택시 Flow sensor option 항목 Show/Hide 
+																// NC file 오픈할 때, 에러 발생 라인 번호 및 데이터 범위 표시 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.18.0.4-test"));		// NC file 오픈할 때, Check.ini 파일에 없는 명령이 들어와도 에러 처리  
+
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.18.0.5-test"));		// 이어가공시 S명령이 10개 이상들어올 경우, 이상 동작 수정 
+																// 측정용 툴 번호가 8까지 입력되는 현상 수정 (measure_param_etc.ini 파일도 수정 필요) 
+																// power on test 에서 cleaning timeout 기능 삭제 
+//  	_stprintf_s(P_VERSION, 128, _T("PNCx.1.18.0"));				// 보전명 변경. 5W Tool pocket 툴 개수 추가 (GetToolNum() 함수 수정)  
+
+  	_stprintf_s(P_VERSION, 128, _T("PNCx.1.18.1"));				// NC 파일 Check 기능에 버그가 있어, NC Check Config 파일에 등록되지 않은 명령은 에러 처리하지 않는다 
+
 
 
 #ifdef _STANDARD_COORD_ 
@@ -739,3 +755,28 @@ BOOL CEPncUIApp::isRunningProgram( void )
 
 	return bRtValue;
 }
+
+// 현재 선택된 M28 타입을 리턴한다 
+pa::SModelInfo2::EN_M28_TYPE CEPncUIApp::GetSelectedM28Type()
+{
+	pa::SModelInfo2::EN_M28_TYPE hM28Type = pa::SModelInfo2::M28_TYPE_SELECT;
+
+	switch (pa::MODEL_INFO.GetM28Type())
+	{
+	case pa::SModelInfo2::M28_TYPE_WET: 
+		hM28Type = pa::SModelInfo2::M28_TYPE_WET; 
+		break; 
+	case pa::SModelInfo2::M28_TYPE_DRY: 
+		hM28Type = pa::SModelInfo2::M28_TYPE_DRY; 
+		break; 
+	case pa::SModelInfo2::M28_TYPE_Z_WET: 
+		hM28Type = pa::SModelInfo2::M28_TYPE_Z_WET; 
+		break;
+	case pa::SModelInfo2::M28_TYPE_SELECT: 
+		hM28Type = (pa::SModelInfo2::EN_M28_TYPE)pa::PSWConfig->GetConfigData()->nSelectM28Operation;
+		break; 
+	}
+
+	return hM28Type;
+}
+

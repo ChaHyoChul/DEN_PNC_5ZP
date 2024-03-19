@@ -56,8 +56,9 @@ void pa::CPContinueRunInfo::init( DWORD dwTargetLineNo )
 
 	nProfileNo_			= 0;			// 
 
-	for( int i = 0; i<10; i++ ) {
-		nSpindleSpeedValues_[i] = 
+	for( int i = 0; i<100; i++ ) 
+	{
+		nSpindleSpeedValues_[i] = 0; 
 		nDwellValues_[i] = 0;
 	}
 	nNumSpindleDwell_ = 0;
@@ -135,6 +136,13 @@ void pa::CPContinueRunInfo::Execute()
 				bIsError_ = TRUE;
 			}
 		}
+	}
+
+	TRACE(_T("Num Spindle Dell : %d\n"), nNumSpindleDwell_);
+	for (int i = 0; i<nNumSpindleDwell_; i++) 
+	{
+		TRACE(_T("Spindle Value : %d\n"), nSpindleSpeedValues_[i]);
+		TRACE(_T("Dwell Value : %d\n"), nDwellValues_[i]);
 	}
 
 	bComplete_ = TRUE;
@@ -258,7 +266,7 @@ BOOL pa::CPContinueRunInfo::update( char* gcode, int line_no )
 				case 5: 
 					{
 						nSpindle_ = 5; 
-						for( int i = 0; i<10; i++ ) {
+						for( int i = 0; i<100; i++ ) {
 							nSpindleSpeedValues_[i] = nDwellValues_[i] = 0;
 						}
 						nNumSpindleDwell_ = 0;
@@ -305,7 +313,7 @@ BOOL pa::CPContinueRunInfo::update( char* gcode, int line_no )
 					nToolNo_ = nTCode; break;
 				}
 				break;
-				if (num_tools != -1)
+// 				if (num_tools != -1)
 // 				{
 // 					if (nTCode <= num_tools)
 // 					{
@@ -316,7 +324,7 @@ BOOL pa::CPContinueRunInfo::update( char* gcode, int line_no )
 // 				{
 // 					// ERROR !
 // 				}
-				break;
+// 				break;
 				// S명령. S0000(Spindle 속도) 
 			case 's':
 			case 'S':
@@ -351,8 +359,15 @@ BOOL pa::CPContinueRunInfo::update( char* gcode, int line_no )
 					}
 					else {
 						nTemp_P_Data = (int)atoi( szTemp + 1 );
+						// TRACE(_T("Temp P Data : %d\n"), nTemp_P_Data);
+						//if (isExist_G04 == TRUE) {
+						//	isExist_G04 = FALSE;
+						//	nDwellValues_[nNumSpindleDwell_-1] = nTemp_P_Data;
+						//	nLastDwellValue_ = nTemp_P_Data;
+						//}
 					}
 				}
+
 				//////////////////////////////////////////////////////////////////////////
 			}
 			memset( (void*)szTemp, 0, sizeof(char)*64 );
@@ -363,6 +378,7 @@ BOOL pa::CPContinueRunInfo::update( char* gcode, int line_no )
 	// G04 다음에 P명령이 올수 있기 때문에, 지연 처리 한다 
 	// S명령 다음 3라인 이내에 G04가 올 경우에만 처리 한다 
 	if( nNumSpindleDwell_>=1 && isExist_G04 == TRUE ) {
+		isExist_G04 = FALSE;
 		int nTemp = G04_COMMAND_LINE - S_COMMAND_LINE;
 		if( nTemp > 0 && nTemp <= 3 ) {
 			nDwellValues_[nNumSpindleDwell_-1] = nTemp_P_Data;

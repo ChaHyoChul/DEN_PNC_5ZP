@@ -79,6 +79,8 @@ void CSetupMultiOriginDlg::StartPageWork()
 
 void CSetupMultiOriginDlg::StopPageWork()
 {
+	pDlgMap_->HideAll();
+
 	bIsModify_ = TRUE;
 	bIsModifyAutoTeach_ = TRUE;
 
