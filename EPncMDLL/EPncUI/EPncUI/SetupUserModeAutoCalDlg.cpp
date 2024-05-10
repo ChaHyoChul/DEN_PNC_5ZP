@@ -564,6 +564,18 @@ void CSetupUserModeAutoCalDlg::selectStepPage()
 			pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[6] = 0;			// ((CButton*)GetDlgItem(IDC_CHECK_AB_DISTANCE))->GetCheck();
 			pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[7] = 0;			// ((CButton*)GetDlgItem(IDC_CHECK_XY_ROTATION))->GetCheck();
 
+#ifdef _STANDARD_COORD_
+			if (nNumAxis_ == 4) 
+			{
+				pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[3] = 0;
+				pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[4] = 0;
+				pa::PPAStatus->GetThreadState()->hAutoCal_RotateAxis = pa::AXIS_B;
+			} 
+			else 
+			{
+				pa::PPAStatus->GetThreadState()->hAutoCal_RotateAxis = pa::AXIS_A;
+			}
+#else 
 			if (nNumAxis_ == 4) 
 			{
 				pa::PPAStatus->GetThreadState()->nAutoCal_CheckingItem[3] = 0;
@@ -574,6 +586,7 @@ void CSetupUserModeAutoCalDlg::selectStepPage()
 			{
 				pa::PPAStatus->GetThreadState()->hAutoCal_RotateAxis = pa::AXIS_B;
 			}
+#endif 
 		}
 	}
 }

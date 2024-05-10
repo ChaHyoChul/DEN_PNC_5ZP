@@ -421,7 +421,8 @@ BOOL CEPncUIApp::InitInstance()
 																// power on test 에서 cleaning timeout 기능 삭제 
 //  	_stprintf_s(P_VERSION, 128, _T("PNCx.1.18.0"));				// 보전명 변경. 5W Tool pocket 툴 개수 추가 (GetToolNum() 함수 수정)  
 
-  	_stprintf_s(P_VERSION, 128, _T("PNCx.1.18.1"));				// NC 파일 Check 기능에 버그가 있어, NC Check Config 파일에 등록되지 않은 명령은 에러 처리하지 않는다 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.18.1"));				// NC 파일 Check 기능에 버그가 있어, NC Check Config 파일에 등록되지 않은 명령은 에러 처리하지 않는다 
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.18.2"));				// User mode에서 Autocal 일 경우, AutoCal_RotateAxis 반전 시키는 기능 누락된 것 수정(추가) 
 
 
 
