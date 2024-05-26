@@ -725,7 +725,6 @@ BOOL pa::CGCodeHelper::CheckNcFile( char* pNCCode, CString& refErrorMsg )
 								else 
 								{
 									bFind = FALSE; 
-									//continue;
 								}
 							}
 							break;

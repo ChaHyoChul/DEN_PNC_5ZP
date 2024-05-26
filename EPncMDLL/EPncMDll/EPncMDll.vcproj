@@ -337,6 +337,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\ToolPocketAutoTeaching5ZP.cpp"
+				>
+			</File>
+			<File
 				RelativePath=".\ToolPocketAutoTeachingBase.cpp"
 				>
 			</File>
@@ -504,6 +508,10 @@
 			</File>
 			<File
 				RelativePath=".\ToolPocketAutoTeaching5ZC2.h"
+				>
+			</File>
+			<File
+				RelativePath=".\ToolPocketAutoTeaching5ZP.h"
 				>
 			</File>
 			<File

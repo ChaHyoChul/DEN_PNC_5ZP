@@ -1049,14 +1049,14 @@ void CSetupTeachingDlg::updateState_JogButton()
 			else if ((btnID[i] == IDC_BUTTON_JOG_AP) || (btnID[i] == IDC_BUTTON_JOG_AM))
 			{
 				// A축 JOG 버튼
-				if (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip] == FALSE)
-				{
-					((CButton*)GetDlgItem(btnID[i]))->EnableWindow(nEnable);
-				}
-				else
-				{
-					((CButton*)GetDlgItem(btnID[i]))->EnableWindow(FALSE);
-				}
+// 				if (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip] == FALSE)
+// 				{
+// 					((CButton*)GetDlgItem(btnID[i]))->EnableWindow(nEnable);
+// 				}
+// 				else
+// 				{
+// 					((CButton*)GetDlgItem(btnID[i]))->EnableWindow(FALSE);
+// 				}
 			}
 			else 
 			{
@@ -1168,13 +1168,13 @@ void CSetupTeachingDlg::updateState_ManualButton()
 	switch (nType)
 	{
 	case 0: // 
-		m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal];
+		m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_];
 		break; 
 	case 1: // 
 		m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal];
 		break;
 	case 2: //
-		m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20043_WaterPumpOnSignal_Zirconia];
+		m28_m29_state = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20043_];
 		break; 
 	}
 
@@ -1386,7 +1386,7 @@ void CSetupTeachingDlg::update_atc_door_state()
 
 	if( PREV_ATCDOOR_OPEN != 0 )
 	{
-		int curr_name_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_];
+		int curr_name_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_];
 		if( PREV_NAME_ATC_DOOR != curr_name_atc_door )
 		{
 			PREV_NAME_ATC_DOOR = curr_name_atc_door;
@@ -1940,7 +1940,7 @@ void CSetupTeachingDlg::OnBnClickedButtonM28()
 
 	if( pa::MODEL_INFO.GetM28Type() == pa::SModelInfo2::M28_TYPE_WET ) 
 	{
-		bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal];
+		bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_];
 	}
 	else if( pa::MODEL_INFO.GetM28Type() == pa::SModelInfo2::M28_TYPE_DRY ) 
 	{
@@ -1948,20 +1948,20 @@ void CSetupTeachingDlg::OnBnClickedButtonM28()
 	}
 	else if (pa::MODEL_INFO.GetM28Type() == pa::SModelInfo2::M28_TYPE_Z_WET)
 	{
-		bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20043_WaterPumpOnSignal_Zirconia];
+		bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20043_];
 	}
 	else if( pa::MODEL_INFO.GetM28Type() == pa::SModelInfo2::M28_TYPE_SELECT ) 
 	{
 		if( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 0 ) {
-			bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal];
+			bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_];
 		} 
 		else if ( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 1 ) {
 			bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal];
 		}
 		else if ( pa::PSWConfig->GetConfigData()->nSelectM28Operation == 2 ) {
-			bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20043_WaterPumpOnSignal_Zirconia];
+			bSignal = pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20043_];
 		}
-	}
+ 	}
 
 	if( bSignal == FALSE ) 
 	{
@@ -3206,7 +3206,7 @@ void CSetupTeachingDlg::OnBnClickedCheckAtcDoor()
 			isATCOpened_ = FALSE;
 		}
 
-		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_] == FALSE ) 
+		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_] == FALSE ) 
 		{
 			// open 되어 있으므로, open 한다 
 			PPNC_IPC_CLIENT->ATCDoor(TRUE);

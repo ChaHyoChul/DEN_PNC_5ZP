@@ -93,4 +93,6 @@ public:
 	afx_msg void OnBnClickedButtonXysGripperToWorkspace();
 	afx_msg void OnBnClickedButtonWorkSpaceBlockClamp();
 	afx_msg void OnBnClickedButtonWorkSpaceBlockUnclamp();
+	afx_msg void OnBnClickedButtonAlrArmForward();
+	afx_msg void OnBnClickedButtonAlrArmBackward2();
 };

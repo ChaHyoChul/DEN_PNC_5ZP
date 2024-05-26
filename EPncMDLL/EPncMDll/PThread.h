@@ -245,6 +245,24 @@ public:
 // 	static void READ_TOOL_INFO( int* tool_no, double* tool_length );
 	static void READ_TOOL_INF0( int* tool_no, double* tool_length, int* tool_length_update_flag );
 
+
+	//////////////////////////////////////////////////////////////////////////
+	// 5ZP µ¥¸ð 
+	BOOL doItemLoading5ZPDemo(BOOL bResetStep);
+	BOOL doItemUnloading5ZPDemo(BOOL bResetStep);
+	//////////////////////////////////////////////////////////////////////////
+	// 5ZP 
+	BOOL doItemLoading5ZP(BOOL bResetStep);
+	BOOL GetItem5ZP(BOOL bResetStep, int itemNumber);
+	BOOL GetItemFromAutoLoaderHand5ZP(BOOL bResetStep);
+	BOOL GetItemFromAutoLoaderSlot5ZP(BOOL bResetStep, int itemNumber);
+
+	BOOL doItemUnloading5ZP(BOOL bResetStep);
+	BOOL ReturnItem5ZP(BOOL bResetStep);
+	BOOL ReturnItemFromAutoLoaderHand5ZP(BOOL bResetStep);
+	BOOL ReturnItemFromWorkspace5ZP(BOOL bResetStep);
+
+
 	// Virtual Method 
 public:
 	virtual void Execute();

@@ -521,22 +521,24 @@ void CSetupAutoLoaderManualOperDlg::update_ButtonState()
 
 void CSetupAutoLoaderManualOperDlg::update_SensorState()
 {
+	static int OFF = 0; 
 	static int PREV_STATE[SS_NUM] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 	static int* REF_DATA[SS_NUM] = 
 	{
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20022_AutoLoader_PNC_Door_Open]), 
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20023_AutoLoader_PNC_Door_Close]), 
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_Sensing_Block]), 
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20027_AutoLoader_Gripper_Ungrip]), 
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_RET_ARM]),
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20025_AutoLoader_EXT_ARM]),
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ARM_ToCassette]), 
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20030_AutoLoader_ROT_ARM_ToPNC]), 
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20018_AutoLoader_PNC_Gripper_Grip]), 
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20019_AutoLoader_PNC_Gripper_Ungrip]), 
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up]), 
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20021_AutoLoader_PNC_Gripper_Down]), 
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20026_]) 
+		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20022_SideDoorOpen]), 
+		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20023_SideDoorClose]), 
+		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck]), 
+		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20027_Autoloader_Hand_GripperUngrip]), 
+		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_Hand_Backword]),
+		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20025_AutoLoader_Hand_Forword]),
+		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ToCassette]), 
+		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20030_AutoLoader_ROT_ToPNC]), 
+		// 5ZP 에서는 사용 안함 
+		&OFF, // &(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20018_AutoLoader_PNC_Gripper_Grip]), 
+		&OFF, // &(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20019_AutoLoader_PNC_Gripper_Ungrip]), 
+		&OFF, // &(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up]), 
+		&OFF, // &(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20021_AutoLoader_PNC_Gripper_Down]), 
+		&OFF, // &(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20026_]) 
 	};
 	int curr_state[SS_NUM];
 
@@ -572,7 +574,7 @@ void CSetupAutoLoaderManualOperDlg::OnBnClickedButtonAlrDoorOpen()
 	writeLog( _T("door open button click") );
 	//////////////////////////////////////////////////////////////////////////
 	//	if( pmac::PState->GetPmacState()->nIn29_BlockLoader_ROT_ARM_ToCassette == 0 ) {
-	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ARM_ToCassette] == 0 ) 
+	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ToCassette] == 0 ) 
 	{
 		CString strMsg;
 		//		strMsg.Format( _T("Hand가 카세트를 향하고 있어야 합니다") );
@@ -593,7 +595,7 @@ void CSetupAutoLoaderManualOperDlg::OnBnClickedButtonAlrDoorClose()
 	writeLog( _T("door close button click") );
 	//////////////////////////////////////////////////////////////////////////
 	// 	if( pmac::PState->GetPmacState()->nIn29_BlockLoader_ROT_ARM_ToCassette == 0 ) {
-	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ARM_ToCassette] == 0 ) 
+	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ToCassette] == 0 ) 
 	{
 		CString strMsg;
 		// 		strMsg.Format( _T("Hand가 카세트를 향하고 있어야 합니다") );
@@ -662,14 +664,14 @@ void CSetupAutoLoaderManualOperDlg::OnBnClickedButtonAlrRotateCassette()
 		WriteLog_EXT( strMsg );
 		bError = TRUE;
 	}
-	else if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20022_AutoLoader_PNC_Door_Open] == 0 ) 
+	else if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20022_SideDoorOpen] == 0 ) 
 	{
 		//		strMsg.Format( _T("Door가 닫혀 있습니다") );
 		strMsg.Format( _T("door is close") );
 		WriteLog_EXT( strMsg );
 		bError = TRUE;
 	}
-	else if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_RET_ARM]==0 ) //	IN20025_AutoLoader_RET_ARM] == 0 ) 
+	else if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_Hand_Backword]==0 ) //	IN20025_AutoLoader_RET_ARM] == 0 ) 
 	{
 		//		strMsg.Format( _T("핸드가 Forward 상태 입니다") );
 		strMsg.Format( _T("the robot hand is forward state") );
@@ -727,14 +729,14 @@ void CSetupAutoLoaderManualOperDlg::OnBnClickedButtonAlrRotateXystate()
 		WriteLog_EXT( strMsg );
 		bError = TRUE;
 	}
-	else if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20022_AutoLoader_PNC_Door_Open] == 0 ) 
+	else if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20022_SideDoorOpen] == 0 ) 
 	{
 		// 		strMsg.Format( _T("Door가 닫혀 있습니다") );
 		strMsg.Format( _T("door is closed" ) );
 		WriteLog_EXT( strMsg );
 		bError = TRUE;
 	}
-	else if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_RET_ARM] == 0 )	//	IN20025_AutoLoader_RET_ARM] == 0 ) 
+	else if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_Hand_Backword] == 0 )	//	IN20025_AutoLoader_RET_ARM] == 0 ) 
 	{
 		//		strMsg.Format( _T("핸드가 Forward 상태 입니다") );
 		strMsg.Format( _T("robot hand is forward state") );
@@ -970,16 +972,16 @@ void CSetupAutoLoaderManualOperDlg::OnBnClickedButtonStep02()
 		return;
 	}
 
-	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up] == 0 ) 
-	{
-		//strMsg.Format( _T("XY Stage의 핸드가 Down 상태 입니다") );
-		strMsg.Format( _T("xy stage's hand is down. hand up and try again") );
-		WriteLog_EXT( strMsg );
-
-		CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_ERROR, strMsg );
-		CMsgDlgThread::GetInstance()->Wait();
-		return ;
-	}
+// 	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up] == 0 ) 
+// 	{
+// 		//strMsg.Format( _T("XY Stage의 핸드가 Down 상태 입니다") );
+// 		strMsg.Format( _T("xy stage's hand is down. hand up and try again") );
+// 		WriteLog_EXT( strMsg );
+// 
+// 		CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_ERROR, strMsg );
+// 		CMsgDlgThread::GetInstance()->Wait();
+// 		return ;
+// 	}
 
 	PPNC_IPC_CLIENT->XYS_MoveBlockLoadPos( 0 );		// Load 위치
 	Sleep( 500 );
@@ -1029,12 +1031,12 @@ void CSetupAutoLoaderManualOperDlg::OnBnClickedButtonStep03()
 		WriteLog_EXT( strMsg );
 		bError = TRUE;
 	}
-	else if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20019_AutoLoader_PNC_Gripper_Ungrip] != 1 ) {
-		//strMsg.Format( _T("XY State Robot의 Gripper가 Ungrip 상태가 아닙니다") );
-		strMsg.Format( _T("xy-stage robot's gripper is not upgrip") );
-		WriteLog_EXT( strMsg );
-		bError = TRUE;
-	}
+// 	else if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20019_AutoLoader_PNC_Gripper_Ungrip] != 1 ) {
+// 		//strMsg.Format( _T("XY State Robot의 Gripper가 Ungrip 상태가 아닙니다") );
+// 		strMsg.Format( _T("xy-stage robot's gripper is not upgrip") );
+// 		WriteLog_EXT( strMsg );
+// 		bError = TRUE;
+// 	}
 
 	if( !bError ) {
 		PPNC_IPC_CLIENT->ALR_LoadingBlockToXYStage( 0 );	// Load 위치
@@ -1112,12 +1114,12 @@ void CSetupAutoLoaderManualOperDlg::OnBnClickedButtonStep05()
 
 	//////////////////////////////////////////////////////////////////////////
 	// xy-stage의 hand가 down 되어 있는지 확인 
-	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up] == 0 ) {
-		strMsg.Format( _T("xy-stage's hand is down ! retry after hand up.") );
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-		CMsgDlgThread::GetInstance()->Wait();
-		return ;
-	}
+// 	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up] == 0 ) {
+// 		strMsg.Format( _T("xy-stage's hand is down ! retry after hand up.") );
+// 		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+// 		CMsgDlgThread::GetInstance()->Wait();
+// 		return ;
+// 	}
 
 	//////////////////////////////////////////////////////////////////////////
 	// 가공 룸 ungrip
@@ -1191,12 +1193,12 @@ void CSetupAutoLoaderManualOperDlg::OnBnClickedButtonStep06()
 
 	//////////////////////////////////////////////////////////////////////////
 	// xy-stage의 hand가 down 되어 있는지 확인 
-	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up] == 0 ) {
-		strMsg.Format( _T("xy-stage's hand is down ! retry after hand up.") );
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-		CMsgDlgThread::GetInstance()->Wait();
-		return ;
-	}
+// 	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up] == 0 ) {
+// 		strMsg.Format( _T("xy-stage's hand is down ! retry after hand up.") );
+// 		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+// 		CMsgDlgThread::GetInstance()->Wait();
+// 		return ;
+// 	}
 
 	//////////////////////////////////////////////////////////////////////////
 	// 가공 룸 ungrip
@@ -1266,13 +1268,13 @@ void CSetupAutoLoaderManualOperDlg::OnBnClickedButtonStep07()
 		return;
 	}
 
-	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up] == 0 ) {
-		strMsg.Format( _T("XY-Stage's hand is down") );
-		writeLog( strMsg );
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_ERROR, strMsg );
-		CMsgDlgThread::GetInstance()->Wait();
-		return ;
-	}
+// 	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up] == 0 ) {
+// 		strMsg.Format( _T("XY-Stage's hand is down") );
+// 		writeLog( strMsg );
+// 		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_WAIT, CMsgDlg::ICON_ERROR, strMsg );
+// 		CMsgDlgThread::GetInstance()->Wait();
+// 		return ;
+// 	}
 
 	PPNC_IPC_CLIENT->XYS_MoveBlockLoadPos( 1 );		// Unload 위치 
 	Sleep( 500 );
@@ -1426,16 +1428,16 @@ void CSetupAutoLoaderManualOperDlg::OnBnClickedButtonXysMoveExchangingPos()
 	writeLog( _T("exchanging position button click") );
 	//////////////////////////////////////////////////////////////////////////
 
-	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up] == 0 ) 
-	{
-		strMsg.Format( _T("xy-stage's hand is down. retry after hand up") );
-		WriteLog_EXT( strMsg );
-
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-		CMsgDlgThread::GetInstance()->Wait();
-
-		return ;
-	}
+// 	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up] == 0 ) 
+// 	{
+// 		strMsg.Format( _T("xy-stage's hand is down. retry after hand up") );
+// 		WriteLog_EXT( strMsg );
+// 
+// 		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+// 		CMsgDlgThread::GetInstance()->Wait();
+// 
+// 		return ;
+// 	}
 
 	PPNC_IPC_CLIENT->XYS_MoveBlockLoadPos( 0 );		// Load 위치 
 }
@@ -1449,16 +1451,16 @@ void CSetupAutoLoaderManualOperDlg::OnBnClickedButtonXysMoveMachiningPos()
 	writeLog( _T("machining position button click") );
 	//////////////////////////////////////////////////////////////////////////
 
-	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up] == 0 ) 
-	{
-		strMsg.Format( _T("xy-stage's hand is down. retry after hand up") );
-		WriteLog_EXT( strMsg );
-
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-		CMsgDlgThread::GetInstance()->Wait();
-
-		return ;
-	}
+// 	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up] == 0 ) 
+// 	{
+// 		strMsg.Format( _T("xy-stage's hand is down. retry after hand up") );
+// 		WriteLog_EXT( strMsg );
+// 
+// 		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+// 		CMsgDlgThread::GetInstance()->Wait();
+// 
+// 		return ;
+// 	}
 
 	PPNC_IPC_CLIENT->XYS_MoveBlockWorkPos();
 }
@@ -1548,12 +1550,12 @@ void CSetupAutoLoaderManualOperDlg::OnBnClickedButtonBlockUnclamp()
 
 BOOL CSetupAutoLoaderManualOperDlg::checkIfValidState(MANUAL_STEP manualStep)
 {
-	BOOL AutoLoader_ROT_ARM_ToCassette = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ARM_ToCassette];
-	BOOL AutoLoader_RET_ARM = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_RET_ARM];
-	BOOL AutoLoader_Sensing_Block = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_Sensing_Block];
-	BOOL AutoLoader_PNC_Sensing_Item = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item];
-	BOOL AutoLoader_PNC_Gripper_Up = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up];
-	BOOL AutoLoader_PNC_Gripper_Ungrip = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20019_AutoLoader_PNC_Gripper_Ungrip];
+	BOOL AutoLoader_ROT_ARM_ToCassette = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ToCassette]; 
+	BOOL AutoLoader_RET_ARM = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_Hand_Backword];
+	BOOL AutoLoader_Sensing_Block = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck];
+// 	BOOL AutoLoader_PNC_Sensing_Item = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item];
+// 	BOOL AutoLoader_PNC_Gripper_Up = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up];
+// 	BOOL AutoLoader_PNC_Gripper_Ungrip = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20019_AutoLoader_PNC_Gripper_Ungrip];
 	BOOL DetectedBlock = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock];
 
 	BOOL bUsingAutoloaderHandExtendSensor = (pa::MODEL_INFO.IsUsingAutoloaderHandExtendSensor() == 0) ? FALSE : TRUE;
@@ -1576,13 +1578,14 @@ BOOL CSetupAutoLoaderManualOperDlg::checkIfValidState(MANUAL_STEP manualStep)
 			}
 			break;
 		case MANUAL_STEP_02:
-			if (AutoLoader_PNC_Sensing_Item) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_SENSING_ITEM);
-			} else if (!AutoLoader_PNC_Gripper_Up) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
-			} else {
-				return TRUE;
-			}
+// 			if (AutoLoader_PNC_Sensing_Item) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_SENSING_ITEM);
+// 			} else if (!AutoLoader_PNC_Gripper_Up) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
+// 			} else {
+// 				return TRUE;
+// 			}
+			return TRUE;
 			break;
 		case MANUAL_STEP_03: {
 			double	xpos = pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_X];
@@ -1600,10 +1603,10 @@ BOOL CSetupAutoLoaderManualOperDlg::checkIfValidState(MANUAL_STEP manualStep)
 				strMsg = getManualErrorMessage(AL_HAND_FORWARD);
 			} else if (!AutoLoader_Sensing_Block) {
 				strMsg = getManualErrorMessage(AL_HAND_NOT_SENSING_ITEM);
-			} else if (!AutoLoader_PNC_Gripper_Ungrip) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_GRIP);
-			} else if (AutoLoader_PNC_Sensing_Item) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_SENSING_ITEM);
+// 			} else if (!AutoLoader_PNC_Gripper_Ungrip) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_GRIP);
+// 			} else if (AutoLoader_PNC_Sensing_Item) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_SENSING_ITEM);
 			} else {
 				return TRUE;
 			}
@@ -1612,13 +1615,13 @@ BOOL CSetupAutoLoaderManualOperDlg::checkIfValidState(MANUAL_STEP manualStep)
 		case MANUAL_STEP_04:
 			if ( AutoLoader_RET_ARM) {
 				strMsg = getManualErrorMessage(AL_HAND_BACKWARD);
-			} else if (!AutoLoader_PNC_Gripper_Up) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
-			//} else if (!AutoLoader_Sensing_Block) {
+// 			} else if (!AutoLoader_PNC_Gripper_Up) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
+// 			//} else if (!AutoLoader_Sensing_Block) {
 			} else if (bUsingAutoloaderHandExtendSensor && !AutoLoader_Sensing_Block) {
 				strMsg = getManualErrorMessage(AL_HAND_NOT_SENSING_ITEM);
-			} else if (!AutoLoader_PNC_Sensing_Item) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
+// 			} else if (!AutoLoader_PNC_Sensing_Item) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
 			} else {
 				return TRUE;
 			}
@@ -1626,11 +1629,12 @@ BOOL CSetupAutoLoaderManualOperDlg::checkIfValidState(MANUAL_STEP manualStep)
 		case MANUAL_STEP_05:
 			// 2023.12.09 
 			//if (!AutoLoader_PNC_Sensing_Item) {
-			if (AutoLoader_PNC_Sensing_Item) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
-			} else if (!AutoLoader_PNC_Gripper_Up) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
-			} else if (DetectedBlock) {
+// 			if (AutoLoader_PNC_Sensing_Item) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
+// 			} else if (!AutoLoader_PNC_Gripper_Up) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
+// 			} else if (DetectedBlock) {
+			if (DetectedBlock) {
 				strMsg = getManualErrorMessage(WS_SENSING_ITEM);
 			} else {
 				return TRUE;
@@ -1639,10 +1643,10 @@ BOOL CSetupAutoLoaderManualOperDlg::checkIfValidState(MANUAL_STEP manualStep)
 		case MANUAL_STEP_06:
 			if (!DetectedBlock) {
 				strMsg = getManualErrorMessage(WS_NOT_SENSING_ITEM);
-			} else if (AutoLoader_PNC_Sensing_Item) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_SENSING_ITEM);
-			} else if (!AutoLoader_PNC_Gripper_Up) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
+// 			} else if (AutoLoader_PNC_Sensing_Item) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_SENSING_ITEM);
+// 			} else if (!AutoLoader_PNC_Gripper_Up) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
 			} else {
 				return TRUE;
 			}
@@ -1650,13 +1654,14 @@ BOOL CSetupAutoLoaderManualOperDlg::checkIfValidState(MANUAL_STEP manualStep)
 		case MANUAL_STEP_07:
 			// 2023.12.09 
 			//if (!AutoLoader_PNC_Sensing_Item) {
-			if (AutoLoader_PNC_Sensing_Item) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
-			} else if (!AutoLoader_PNC_Gripper_Up) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
-			} else {
-				return TRUE;
-			}
+// 			if (AutoLoader_PNC_Sensing_Item) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
+// 			} else if (!AutoLoader_PNC_Gripper_Up) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
+// 			} else {
+// 				return TRUE;
+// 			}
+			return TRUE;
 			break;
 		case MANUAL_STEP_08: {
 			double	xpos = pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_X];
@@ -1683,10 +1688,10 @@ BOOL CSetupAutoLoaderManualOperDlg::checkIfValidState(MANUAL_STEP manualStep)
 		case MANUAL_STEP_09:
 			if ( AutoLoader_RET_ARM) {
 				strMsg = getManualErrorMessage(AL_HAND_BACKWARD);
-			} else if (!AutoLoader_PNC_Sensing_Item) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
-			} else if (!AutoLoader_PNC_Gripper_Up) {
-				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
+// 			} else if (!AutoLoader_PNC_Sensing_Item) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_NOT_SENSING_ITEM);
+// 			} else if (!AutoLoader_PNC_Gripper_Up) {
+// 				strMsg = getManualErrorMessage(XY_GRIPPER_DOWN);
 			} else if (AutoLoader_Sensing_Block) {
 				strMsg = getManualErrorMessage(AL_HAND_SENSING_ITEM);
 			} else {

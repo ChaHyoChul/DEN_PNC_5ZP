@@ -1091,7 +1091,7 @@ void pa::CPAMotion::ClearRoom( BOOL bOn )
 		if( pa::MODEL_INFO.IsUsingCleanRoomSol() ) 
 		{
 			// DS200-5Z老 版快,
-			IOT( pa::OUT20041_RoomCleaning, 1 );
+			IOT(pa::OUT20041_, 1);
 		}
 		Sleep( 500 );
 		// M28
@@ -1105,7 +1105,7 @@ void pa::CPAMotion::ClearRoom( BOOL bOn )
 		if( pa::MODEL_INFO.IsUsingCleanRoomSol() ) 
 		{
 			// DS200-5Z老 版快,
-			IOT( pa::OUT20041_RoomCleaning, 0 );
+			IOT( pa::OUT20041_, 0 );
 		}
 	}
 }
@@ -2032,14 +2032,18 @@ BOOL pa::CPAMotion::IsItemInWorkSpace()
 
 BOOL pa::CPAMotion::IsItemInItemPasser()
 {
-	BOOL bRet = PPAStatus->GetPAStatus()->bInput[IN20016_AutoLoader_PNC_Sensing_Item];
-	return bRet;
+// 	BOOL bRet = PPAStatus->GetPAStatus()->bInput[IN20016_];
+// 	return bRet;
+	return FALSE;
 }
 
 BOOL pa::CPAMotion::IsItemInAutoLoaderHand()
 {
-	BOOL bRet = PPAStatus->GetPAStatus()->bInput[IN20028_AutoLoader_Sensing_Block];
+	BOOL bRet = PPAStatus->GetPAStatus()->bInput[IN20028_AutoLoader_BlockExitCheck];
 	return bRet;
+
+// 	BOOL bRet = PPAStatus->GetPAStatus()->bInput[IN20026_Autoloader_Hand_GripperGrip];
+// 	return bRet;
 }
 
 void pa::CPAMotion::AL_MoveBlockFromCassetteToPNC_M757( BOOL blocking, int nIndex )
@@ -2521,5 +2525,51 @@ void pa::CPAMotion::RND_SAVEFLASH(BOOL blocking)
 		{
 			PPAAsyncComm[0]->Wait(CPAAsyncComm::CMD_SAVEFLASH, 10*1000);
 		}
+	}
+}
+
+void pa::CPAMotion::AL_BlockExchangePosiiton_M892(BOOL blocking)
+{
+	PPAAsyncComm[0]->SendCommand(CPAAsyncComm::CMD_M892); 
+	if (blocking)
+	{
+		PPAAsyncComm[0]->Wait(CPAAsyncComm::CMD_M892, 10*1000); 	
+	}
+}
+
+void pa::CPAMotion::AL_Hand_Forward_M774(BOOL blocking)
+{
+	PPAAsyncComm[0]->SendCommand(CPAAsyncComm::CMD_M774);
+	if (blocking) 
+	{
+		PPAAsyncComm[0]->Wait(CPAAsyncComm::CMD_M774, 10*1000);
+	}
+}
+
+void pa::CPAMotion::AL_Hand_Retrect_M883(BOOL blocking, char* param) 
+{
+	// PPAAsyncComm[0]->SendCommand(CPAAsyncComm::CMD_M883);
+	PPAAsyncComm[0]->SendCommand(CPAAsyncComm::CMD_M883, param);
+	if (blocking)
+	{
+		PPAAsyncComm[0]->Wait(CPAAsyncComm::CMD_M883, 10*1000);
+	}
+}
+
+void pa::CPAMotion::AL_Rotate_Cassette_M775(BOOL blocking)
+{
+	PPAAsyncComm[0]->SendCommand(CPAAsyncComm::CMD_M775);
+	if (blocking)
+	{
+		PPAAsyncComm[0]->Wait(CPAAsyncComm::CMD_M775, 10*1000);
+	}
+}
+
+void pa::CPAMotion::AL_Hand_Backward_M773(BOOL blocking)
+{
+	PPAAsyncComm[0]->SendCommand(CPAAsyncComm::CMD_M773);
+	if (blocking)
+	{
+		PPAAsyncComm[0]->Wait(CPAAsyncComm::CMD_M773, 10*1000);
 	}
 }

@@ -5,7 +5,7 @@
 #include "EPncUI.h"
 #include "AutoLoaderStateWnd.h"
 
-#define AL_STATE_NUM 3		// There are three states of AL to keep track of
+#define AL_STATE_NUM	2 //3		// There are three states of AL to keep track of
 
 //////////////////////////////////////////////////////////////////////////
 // CAutoLoaderStateWnd
@@ -280,8 +280,9 @@ void CAutoLoaderStateWnd::drawBackground()
 	}
 
 	pLayer->DrawText( CString("WORK"), alStateBlockNames_[0], DT_VCENTER|DT_SINGLELINE );
-	pLayer->DrawText( CString("GRIP"), alStateBlockNames_[1], DT_VCENTER|DT_SINGLELINE );
-	pLayer->DrawText( CString("HAND"), alStateBlockNames_[2], DT_VCENTER|DT_SINGLELINE );
+// 	pLayer->DrawText( CString("GRIP"), alStateBlockNames_[1], DT_VCENTER|DT_SINGLELINE );
+// 	pLayer->DrawText( CString("HAND"), alStateBlockNames_[2], DT_VCENTER|DT_SINGLELINE );
+	pLayer->DrawText( CString("HAND"), alStateBlockNames_[1], DT_VCENTER|DT_SINGLELINE );
 
 	pCanvasCE_->SelectObject( pOldFont );
 	pCanvasCE_->SetBkMode( prevBkMode );
@@ -346,22 +347,27 @@ void CAutoLoaderStateWnd::drawAutoLoaderStates( BOOL bRedraw )
 			case 0:
 				itemNumber = pa::PAutoLoader->GetWorkSpaceItemNumber();
 				break;
+// 			case 1:
+// 				itemNumber = pa::PAutoLoader->GetItemPasserItemNumber();
+// 				break;
 			case 1:
-				itemNumber = pa::PAutoLoader->GetItemPasserItemNumber();
-				break;
-			case 2:
 				itemNumber = pa::PAutoLoader->GetAutoLoaderHandItemNumber();
 				break;
 		}
 	
-		if ( itemNumber < 0 ) {
+		if ( itemNumber < 0 ) 
+		{
 			BOOL isEmpty =
-				( i == 0 ) && ( !pa::PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock] ) ||
-				( i == 1 ) && ( !pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item] ) ||
-				( i == 2 ) && ( !pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_Sensing_Block] );
+				((i == 0) && (!pa::PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock])) ||
+// 			//	(i == 1) && (!pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item]) ||
+// 				((i == 1) && (TRUE)) ||
+				(i == 1) && (!pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck]);
+// 				(i == 1) && (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20027_Autoloader_Hand_GripperUngrip]);
 
 			itemNumberStr = isEmpty ? CString("empty") : CString("unknown");
-		} else {
+		} 
+		else 
+		{
 			itemNumberStr.Format( _T("%d"), itemNumber );
 		}
 

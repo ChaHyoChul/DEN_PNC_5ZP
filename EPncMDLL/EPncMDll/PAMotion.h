@@ -265,6 +265,12 @@ public:
 	void AL_HandToWorkSpace_M776(BOOL blocking);
 	void AL_HandToCassette_M751(BOOL blocking);
 
+	void AL_BlockExchangePosiiton_M892(BOOL blocking);
+	void AL_Hand_Forward_M774(BOOL blocking);
+	void AL_Hand_Retrect_M883(BOOL blocking, char* param); 
+	void AL_Rotate_Cassette_M775(BOOL blocking);
+	void AL_Hand_Backward_M773(BOOL blocking);
+
 	//////////////////////////////////////////////////////////////////////////
 	// Select M28/M29 
 	//////////////////////////////////////////////////////////////////////////

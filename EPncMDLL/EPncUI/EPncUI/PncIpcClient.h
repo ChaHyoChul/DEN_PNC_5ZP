@@ -114,6 +114,10 @@ public:
 	void ALR_BlockBarcodeReadPosition( int nBlockNo );
 	void ALR_ReadBarcode();
 	void ALR_BlockExchangePosition();
+	void ALR_BlockExchangePosiiton_M892();	// for put 
+	void ALR_BlockEXchangePosition_M792();	// for get  
+	void ALR_HandRetrect_M883();
+	void ALR_HandExtend_M883();
 
 	void XYS_Gripper_Grip();
 	void XYS_Geipper_Ungrip();

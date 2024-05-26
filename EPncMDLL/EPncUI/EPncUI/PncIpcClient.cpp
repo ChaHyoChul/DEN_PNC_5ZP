@@ -740,6 +740,28 @@ void CPncIpcClient::ALR_BlockExchangePosition()
 	SendCommand(szCmd, 0);
 }
 
+// for put 
+void CPncIpcClient::ALR_BlockExchangePosiiton_M892()
+{
+	SendCommand("M892", 0);
+}
+
+// for get  
+void CPncIpcClient::ALR_BlockEXchangePosition_M792()
+{
+	SendCommand("M792", 0);
+}
+
+void CPncIpcClient::ALR_HandRetrect_M883()
+{
+	SendCommand("M883 0", 0);
+}
+
+void CPncIpcClient::ALR_HandExtend_M883()
+{
+	SendCommand("M883 1", 0);
+}
+
 //////////////////////////////////////////////////////////////////////////
 
 void CPncIpcClient::XYS_Gripper_Grip()

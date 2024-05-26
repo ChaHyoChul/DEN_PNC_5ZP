@@ -207,6 +207,8 @@ public:
 
 		// 2023.12.16 
 		CMD_M792,			// Autoloader를 Slide Door 위치까지 이동한다 
+		CMD_M892, 
+		CMD_M883, 
 
 		CMD_NUM
 	};

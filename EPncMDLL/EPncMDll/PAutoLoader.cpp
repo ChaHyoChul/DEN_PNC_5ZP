@@ -283,7 +283,8 @@ int pa::ACAutoLoader::GetAutoLoaderHandItemNumber()
 
 int pa::ACAutoLoader::GetItemPasserItemNumber()
 {
-	return pItemLocationState_->itemPasserItemNumber;
+//	return pItemLocationState_->itemPasserItemNumber;
+	return -1;
 }
 
 int pa::ACAutoLoader::GetWorkSpaceItemNumber()
@@ -302,6 +303,7 @@ void pa::ACAutoLoader::SetAutoLoaderHandItemNumber( int itemNumber )
 
 void pa::ACAutoLoader::SetItemPasserItemNumber( int itemNumber )
 {
+	itemNumber = -1;
 	if( pItemLocationState_ ) {
 		pItemLocationState_->itemPasserItemNumber = itemNumber;
 		// 파일에 저장 (Flush) 

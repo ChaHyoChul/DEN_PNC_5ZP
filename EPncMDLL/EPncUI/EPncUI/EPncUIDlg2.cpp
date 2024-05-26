@@ -1535,6 +1535,10 @@ BOOL CEPncUIDlg2::initialize_ToolPocketObject()
 		pa::PUIToolPocketAutoTeaching = (pa::CUIToolPocketAutoTeachingBase*) new pa::CUIToolPocketAutoTeaching5W();
 		pa::PUIToolPocketAutoTeaching->Initialize(INI_AT_TOOL_POCKET_PARAM_PATH);
 		break; 
+	case pa::SModelInfo2::TOOL_POCKET_5ZP:
+		pa::PUIToolPocketAutoTeaching = (pa::CUIToolPocketAutoTeachingBase*) new pa::CUIToolPocketAutoTeaching5ZP();
+		pa::PUIToolPocketAutoTeaching->Initialize(INI_AT_TOOL_POCKET_PARAM_PATH);
+		break;
 	}
 
 	return TRUE;
@@ -2580,14 +2584,14 @@ void CEPncUIDlg2::doButtonBlock()
 		if (hM28Type == pa::SModelInfo2::M28_TYPE_WET)
 		{
 			// DS200-4W/A/S
-			if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal] == FALSE ) {
-				// start water pump 
-				PPNC_IPC_CLIENT->CleanRoom( TRUE );
-			}
-			else {
-				// stop water pump
-				PPNC_IPC_CLIENT->CleanRoom( FALSE );
-			}
+// 			if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_] == FALSE ) {
+// 				// start water pump 
+// 				PPNC_IPC_CLIENT->CleanRoom( TRUE );
+// 			}
+// 			else {
+// 				// stop water pump
+// 				PPNC_IPC_CLIENT->CleanRoom( FALSE );
+// 			}
 		}
 		else if (hM28Type == pa::SModelInfo2::M28_TYPE_DRY)
 		{
@@ -2604,14 +2608,14 @@ void CEPncUIDlg2::doButtonBlock()
 		else if (hM28Type == pa::SModelInfo2::M28_TYPE_Z_WET)
 		{
 			// DS200-5AW 개발장비 
-			if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20043_WaterPumpOnSignal_Zirconia] == FALSE ) {
-				// start room clearning 
-				PPNC_IPC_CLIENT->CleanRoom( TRUE );
-			}
-			else {
-				// stop romm clearning 
-				PPNC_IPC_CLIENT->CleanRoom( FALSE );
-			}
+// 			if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20043_] == FALSE ) {
+// 				// start room clearning 
+// 				PPNC_IPC_CLIENT->CleanRoom( TRUE );
+// 			}
+// 			else {
+// 				// stop romm clearning 
+// 				PPNC_IPC_CLIENT->CleanRoom( FALSE );
+// 			}
 		}
 	}
 	else
@@ -2845,7 +2849,7 @@ void CEPncUIDlg2::doButtonToolATCDoor()
 
 	if (pa::MODEL_INFO.IsUsingATCDoor())
 	{
-		if (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_] == FALSE)
+		if (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_] == FALSE)
 		{
 			// open 되어 있으므로, open 한다 
 			PPNC_IPC_CLIENT->ATCDoor(TRUE);
@@ -3059,18 +3063,26 @@ void CEPncUIDlg2::doButtonReturnItems()
 	if( ret == CMsgDlg::RET_OK ) 
 	{
 		
-		if (! (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock] ||
-			pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item] ||
-			pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_Sensing_Block])
-		) {
+// 		if (!(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock] ||
+// // 			pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item] ||
+// 			FALSE || 
+// 			pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck])
+
+		if (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock] == FALSE && 
+			pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck] == FALSE)
+		//	pa::PPAStatus->GetPAStatus()->bInput[pa::IN20027_Autoloader_Hand_GripperUngrip] == TRUE)
+		{
 			strMsg.Format( _T("There is no item to return.") );
 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_QUEST, strMsg );
 			CMsgDlg::EN_RET ret = CMsgDlgThread::GetInstance()->Wait();
 
-			if ( ret == CMsgDlg::RET_OK ) {
+			if ( ret == CMsgDlg::RET_OK ) 
+			{
 				return;
 			}
-		} else {
+		} 
+		else 
+		{
 			strMsg.Format( _T("Please wait for return to complete...") );
 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg );
 
@@ -3380,7 +3392,7 @@ void CEPncUIDlg2::updateButtonState()
 		{
 		case pa::SModelInfo2::EN_M28_TYPE::M28_TYPE_WET:
 			btn_ena[OPER_BTN_BLOCK] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-			btn_sel[OPER_BTN_BLOCK] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_WaterPumpOnSignal] != FALSE ) ? 1 : 0;
+			btn_sel[OPER_BTN_BLOCK] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_] != FALSE ) ? 1 : 0;
 			break; 
 		case pa::SModelInfo2::EN_M28_TYPE::M28_TYPE_DRY:
 			btn_ena[OPER_BTN_BLOCK] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
@@ -3388,7 +3400,7 @@ void CEPncUIDlg2::updateButtonState()
 			break; 
 		case pa::SModelInfo2::EN_M28_TYPE::M28_TYPE_Z_WET:
 			btn_ena[OPER_BTN_BLOCK] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-			btn_sel[OPER_BTN_BLOCK] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20043_WaterPumpOnSignal_Zirconia] != FALSE ) ? 1 : 0;
+			btn_sel[OPER_BTN_BLOCK] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20043_] != FALSE ) ? 1 : 0;
 			break; 
 		}
 	}
@@ -3456,7 +3468,7 @@ void CEPncUIDlg2::updateButtonState()
 		if (pa::MODEL_INFO.IsUsingATCDoor())
 		{
 			btn_ena[OPER_BTN_TOOL_ATCDOOR] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-			btn_sel[OPER_BTN_TOOL_ATCDOOR] = ( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_] == TRUE ) ? 1 : 0;
+			btn_sel[OPER_BTN_TOOL_ATCDOOR] = ( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_] == TRUE ) ? 1 : 0;
 			btn_blk[OPER_BTN_TOOL_ATCDOOR] = 0;
 		}
 		else

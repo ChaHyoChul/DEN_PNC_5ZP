@@ -658,7 +658,7 @@ void CSetupToolDlg::updateState_MenuButton()
 	static int PREV_NAME_ATC_DOOR = -1;
 	if( PREV_ATCDOOR_OPEN != 0 )
 	{
-		int curr_name_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_];
+		int curr_name_atc_door = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_];
 		if( PREV_NAME_ATC_DOOR != curr_name_atc_door )
 		{
 			PREV_NAME_ATC_DOOR = curr_name_atc_door;
@@ -925,7 +925,7 @@ void CSetupToolDlg::OnBnClickedCheckAtcDoor()
 			isATCOpened_ = FALSE;
 		}
 
-		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_AtcDoorOpenCheck_] == FALSE ) 
+		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20013_] == FALSE ) 
 		{
 			// open 되어 있으므로, open 한다 
 			PPNC_IPC_CLIENT->ATCDoor(TRUE);

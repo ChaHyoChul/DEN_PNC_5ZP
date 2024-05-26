@@ -178,7 +178,9 @@ char* pa::CPAAsyncComm::STR_COMMAND[] =
 
 	"SAVEFLASH", 	// 2023.10.30. Saveflash 
 
-	"M792"
+	"M792", 
+	"M892", 
+	"M883"
 };
 
 // BOOL pa::CPAAsyncComm::B_IS_RUNNING_COMPLETE[CMD_NUM];						// 동작중이면 TRUE, 그렇지 않으면 FALSE
