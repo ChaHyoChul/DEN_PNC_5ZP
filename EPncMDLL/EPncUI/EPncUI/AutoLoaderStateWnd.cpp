@@ -361,8 +361,8 @@ void CAutoLoaderStateWnd::drawAutoLoaderStates( BOOL bRedraw )
 				((i == 0) && (!pa::PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock])) ||
 // 			//	(i == 1) && (!pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item]) ||
 // 				((i == 1) && (TRUE)) ||
-				(i == 1) && (!pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck]);
-// 				(i == 1) && (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20027_Autoloader_Hand_GripperUngrip]);
+// 				(i == 1) && (!pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck]);
+				(i == 1) && (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20027_Autoloader_Hand_GripperUngrip]);
 
 			itemNumberStr = isEmpty ? CString("empty") : CString("unknown");
 		} 

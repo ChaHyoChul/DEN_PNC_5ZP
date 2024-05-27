@@ -253,6 +253,7 @@ public:
 	//////////////////////////////////////////////////////////////////////////
 	// 5ZP 
 	BOOL doItemLoading5ZP(BOOL bResetStep);
+	BOOL doItemLoading5ZP(BOOL bResetStep, int nItemNumber);
 	BOOL GetItem5ZP(BOOL bResetStep, int itemNumber);
 	BOOL GetItemFromAutoLoaderHand5ZP(BOOL bResetStep);
 	BOOL GetItemFromAutoLoaderSlot5ZP(BOOL bResetStep, int itemNumber);

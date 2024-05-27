@@ -3069,8 +3069,8 @@ void CEPncUIDlg2::doButtonReturnItems()
 // 			pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck])
 
 		if (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock] == FALSE && 
-			pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck] == FALSE)
-		//	pa::PPAStatus->GetPAStatus()->bInput[pa::IN20027_Autoloader_Hand_GripperUngrip] == TRUE)
+		//	pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck] == FALSE)
+			pa::PPAStatus->GetPAStatus()->bInput[pa::IN20027_Autoloader_Hand_GripperUngrip] == TRUE)
 		{
 			strMsg.Format( _T("There is no item to return.") );
 			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_QUEST, strMsg );
