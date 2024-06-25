@@ -424,7 +424,11 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.18.1"));				// NC 파일 Check 기능에 버그가 있어, NC Check Config 파일에 등록되지 않은 명령은 에러 처리하지 않는다 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.18.2"));				// User mode에서 Autocal 일 경우, AutoCal_RotateAxis 반전 시키는 기능 누락된 것 수정(추가) 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.18.0.2-test"));		// NC 파일 로딩중 Z축 범위 체크기능 추가 -> 조건 추가. G54.1, A/B 수평 위치  
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.1-5zp-test"));	// 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.1-5zp-test"));	// 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.2-5zp-test"));	// 
+//	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.3-5zp-test"));	// checkAutoloaderSansor() 함수 주석 처리 -> 삭제 
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.4-5zp-test"));	// autoloader hand의 holder 감지 센서 사용하도록 수정 (센서 교체) 
+
 
 
 #ifdef _STANDARD_COORD_ 

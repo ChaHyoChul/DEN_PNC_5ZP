@@ -2039,11 +2039,12 @@ BOOL pa::CPAMotion::IsItemInItemPasser()
 
 BOOL pa::CPAMotion::IsItemInAutoLoaderHand()
 {
-// 	BOOL bRet = PPAStatus->GetPAStatus()->bInput[IN20028_AutoLoader_BlockExitCheck];
-// 	return bRet;
-
-	BOOL bRet = PPAStatus->GetPAStatus()->bInput[IN20026_Autoloader_Hand_GripperGrip];
+	// 2024.06.25 
+	BOOL bRet = PPAStatus->GetPAStatus()->bInput[IN20028_AutoLoader_BlockExitCheck];
 	return bRet;
+
+// 	BOOL bRet = PPAStatus->GetPAStatus()->bInput[IN20026_Autoloader_Hand_GripperGrip];
+// 	return bRet;
 }
 
 void pa::CPAMotion::AL_MoveBlockFromCassetteToPNC_M757( BOOL blocking, int nIndex )

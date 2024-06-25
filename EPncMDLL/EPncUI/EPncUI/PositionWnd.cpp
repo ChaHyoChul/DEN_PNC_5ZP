@@ -284,17 +284,28 @@ void CPositionWnd::Update()
 			if( bSensorState[i][1] ) {
 				clrMLimit = COLOR[COLOR_ERROR];
 			}
+
+			if (i == pa::AXIS_X || i == pa::AXIS_Y)
+			{
 #ifdef _STANDARD_COORD_
-			pLayer->SetTextColor( clrPLimit );
-			pLayer->DrawText( _T("-"), 1, rcSensorP_[i], DT_RIGHT|DT_VCENTER|DT_SINGLELINE );
-			pLayer->SetTextColor( clrMLimit );
-			pLayer->DrawText( _T("+"), 1, rcSensorM_[i], DT_LEFT|DT_VCENTER|DT_SINGLELINE );
+				pLayer->SetTextColor( clrPLimit );
+				pLayer->DrawText( _T("-"), 1, rcSensorP_[i], DT_RIGHT|DT_VCENTER|DT_SINGLELINE );
+				pLayer->SetTextColor( clrMLimit );
+				pLayer->DrawText( _T("+"), 1, rcSensorM_[i], DT_LEFT|DT_VCENTER|DT_SINGLELINE );
 #else 
- 			pLayer->SetTextColor( clrPLimit );
- 			pLayer->DrawText( _T("+"), 1, rcSensorP_[i], DT_RIGHT|DT_VCENTER|DT_SINGLELINE );
- 			pLayer->SetTextColor( clrMLimit );
- 			pLayer->DrawText( _T("-"), 1, rcSensorM_[i], DT_LEFT|DT_VCENTER|DT_SINGLELINE );
+				pLayer->SetTextColor( clrPLimit );
+				pLayer->DrawText( _T("+"), 1, rcSensorP_[i], DT_RIGHT|DT_VCENTER|DT_SINGLELINE );
+				pLayer->SetTextColor( clrMLimit );
+				pLayer->DrawText( _T("-"), 1, rcSensorM_[i], DT_LEFT|DT_VCENTER|DT_SINGLELINE );
 #endif
+			}
+			else if (i == pa::AXIS_Z)
+			{
+				pLayer->SetTextColor( clrPLimit );
+				pLayer->DrawText( _T("+"), 1, rcSensorP_[i], DT_RIGHT|DT_VCENTER|DT_SINGLELINE );
+				pLayer->SetTextColor( clrMLimit );
+				pLayer->DrawText( _T("-"), 1, rcSensorM_[i], DT_LEFT|DT_VCENTER|DT_SINGLELINE );
+			}
 		}
 	}
 	//////////////////////////////////////////////////////////////////////////
