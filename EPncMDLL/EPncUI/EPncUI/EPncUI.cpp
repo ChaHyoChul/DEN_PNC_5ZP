@@ -427,8 +427,8 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.1-5zp-test"));	// 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.2-5zp-test"));	// 
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.3-5zp-test"));	// checkAutoloaderSansor() 함수 주석 처리 -> 삭제 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.4-5zp-test"));	// autoloader hand의 holder 감지 센서 사용하도록 수정 (센서 교체) 
-
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.4-5zp-test"));	// autoloader hand의 holder 감지 센서 사용하도록 수정 (센서 교체) 
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.5-5zp-test"));	// 가공 완료후에도 Washing 동작 하도록 수정 (BOOL pa::CPThread::doItemUnloading5ZP(BOOL bResetStep) 함수) 
 
 
 #ifdef _STANDARD_COORD_ 
