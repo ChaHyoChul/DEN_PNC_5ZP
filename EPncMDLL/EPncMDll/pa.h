@@ -88,6 +88,8 @@ enum EN_PNC_ERR
 
 	PNC_ERR_MEASURE_RETURN_SAME_DATA			= 68,	// do_measure 함수가 같은 결과를 리턴함 
 
+	PCN_ERR_BARCODE_NOT_INIT					= 80,	// 바코드 리더기 초기화 안되어 있음 
+
 	PNC_ERR_STREAM_SOCKET_CONNECT_FAIL			= 90,	// Stream socket 연결 실폐 
 	PNC_ERR_STREAM_SOCKET_DISCONNECT			= 91,	// Stream socket 연결 끊김 (가공 코드 피딩 중 응답 에러) 
 	PNC_ERR_STREAM_SOCKET_TIMEOUT				= 92,	// Stream socket 응답 없음 
