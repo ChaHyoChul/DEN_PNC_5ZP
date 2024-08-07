@@ -429,8 +429,8 @@ BOOL CEPncUIApp::InitInstance()
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.3-5zp-test"));	// checkAutoloaderSansor() 함수 주석 처리 -> 삭제 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.4-5zp-test"));	// autoloader hand의 holder 감지 센서 사용하도록 수정 (센서 교체) 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.5-5zp-test"));	// 가공 완료후에도 Washing 동작 하도록 수정 (BOOL pa::CPThread::doItemUnloading5ZP(BOOL bResetStep) 함수) 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.6-5zp-test"));	// Main화면의 ReturnItem 버튼에서 이전 버전의 ReturnItem() 함수 사용하는 것을 ReturnItem5ZP() 사용하도록 수정 
-																// Barcode not init 에러 추가 
+//	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.6-5zp-test"));	// Main화면의 ReturnItem 버튼에서 이전 버전의 ReturnItem() 함수 사용하는 것을 ReturnItem5ZP() 사용하도록 수정 
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.7-5zp-test"));	// 이어 실행시 Standard/RND 좌표계 동작 구분, Barcode not init 에러 추가  
 
 
 #ifdef _STANDARD_COORD_ 

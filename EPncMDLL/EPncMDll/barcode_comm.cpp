@@ -354,7 +354,7 @@ int barcode_comm::SEND( char* cmd, bool isTrigger )
     {
 		if (bcomm == NULL) {
 			// exception 
-			throw pa::CPException(pa::ERR_PNC, pa::PCN_ERR_BARCODE_NOT_INIT, _T("Barcode do not initialized"));
+			throw pa::CPException(pa::ERR_PNC, pa::PCN_ERR_BARCODE_NOT_INIT, _T("Barcode is not initialized"));
 		}
         return bcomm->WriteCommBlock( szSend, 11 );
     }
@@ -399,7 +399,7 @@ bool barcode_comm::RECV(char* buffer, int leng)
 	{
 		if (bcomm == NULL) {
 			// exception 
-			throw pa::CPException(pa::ERR_PNC, pa::PCN_ERR_BARCODE_NOT_INIT, _T("Barcode do not initialized"));
+			throw pa::CPException(pa::ERR_PNC, pa::PCN_ERR_BARCODE_NOT_INIT, _T("Barcode is not initialized"));
 		}
 
 		char    sztemp[MAXSIZE];
