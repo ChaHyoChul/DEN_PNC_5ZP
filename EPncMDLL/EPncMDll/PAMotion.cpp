@@ -1292,15 +1292,16 @@ void pa::CPAMotion::doMovePosition(double x, double y, double z, double a, doubl
 		fAPos = -180.0;
 	}
 
-	if( fTempPosB < 90 && fTempPosB > -90 ) {
-		fBPos = 0.0;
-	}
-	else if( fTempPosB >= 90 ) {
-		fBPos = 180.0;
-	}
-	else {
-		fBPos = -180.0;
-	}
+// 	if( fTempPosB < 90 && fTempPosB > -90 ) {
+// 		fBPos = 0.0;
+// 	}
+// 	else if( fTempPosB >= 90 ) {
+// 		fBPos = 180.0;
+// 	}
+// 	else {
+// 		fBPos = -180.0;
+// 	}
+	fBPos = 0.0;
 
 	//////////////////////////////////////////////////////////////////////////
 	// ZUp & AB ¼öÆò 
