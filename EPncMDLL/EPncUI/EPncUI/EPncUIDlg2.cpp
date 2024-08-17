@@ -817,19 +817,12 @@ BOOL CEPncUIDlg2::PreTranslateMessage(MSG* pMsg)
 			pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->update();
 		}
 
-// 		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_PROGRAM_COLLAPSE]->GetSafeHwnd())
-// 		{
-// 			pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->bIsPress_ = TRUE;
-// 			pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->update();
-// 		}
-// 
-// 		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_PROGRAM_CLOSE]->GetSafeHwnd())
-// 		{
-// 			pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->bIsPress_ = TRUE;
-// 			pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->update();
-// 		}
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_AL_INIT_POS]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_AL_INIT_POS]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_AL_INIT_POS]->update();
+		}
 	}
-
 	else if (pMsg->message == WM_POINTERUP)
 	{
 		for (int j = 0; j < OPER_BTN_NUM - (6-nNumManualButton_); j++)
@@ -858,6 +851,7 @@ void CEPncUIDlg2::initialize_OperButtons()
 		IDC_BUTTON_V2_EXPAND, IDC_BUTTON_V2_COLLAPSE, 
 		IDC_BUTTON_V2_FLV_COPY_TO_USB, IDC_BUTTON_V2_FLV_SELECT_ALL, IDC_BUTTON_V2_FLV_DESELECT_ALL,
 		IDC_BUTTON_V2_RESCAN_CASSETTE, IDC_BUTTON_V2_RETURN_ITEMS, 
+		IDC_BUTTON_V2_AL_INIT_POS,  
 //		IDC_BUTTON_MINIMIZE, IDC_BUTTON_CLOSE, 
 		IDC_BUTTON_V2_READY_POS1, IDC_BUTTON_V2_READY_POS2, IDC_BUTTON_V2_READY_POS3, IDC_BUTTON_V2_READY_POS4, IDC_BUTTON_V2_READY_POS5, IDC_BUTTON_V2_READY_POS6
 	};
@@ -1131,6 +1125,17 @@ void CEPncUIDlg2::initialize_OperButtons()
 			_T("btn_return_items"),
 			_T("btn_return_items_d"),
 			_T("btn_return_items_p"),
+			_T(""),
+			_T(""),
+			_T(""),
+			_T(""),
+			_T(""),
+		},
+		{
+			// RETURN ITEMS
+			_T("btn_autoloader_initial_pos"),
+			_T("btn_autoloader_initial_pos_d"),
+			_T("btn_autoloader_initial_pos_p"),
 			_T(""),
 			_T(""),
 			_T(""),
@@ -1948,6 +1953,10 @@ LRESULT CEPncUIDlg2::OnImgButtonExClicked(WPARAM wparam, LPARAM lparam)
 		case OPER_BTN_RETURN_ITEMS:
 			doButtonReturnItems();
 			break;
+		case OPER_BTN_AL_INIT_POS:
+			doButtonAutoloaderInitPos();
+			break;
+
 // 		case OPER_BTN_PROGRAM_COLLAPSE:
 // 			doButtonProgramCollapse();
 // 			break;
@@ -3112,6 +3121,49 @@ void CEPncUIDlg2::doButtonReturnItems()
 	}
 }
 
+void CEPncUIDlg2::doButtonAutoloaderInitPos()
+{
+	CString strMsg;
+
+	strMsg.Format( _T("Do you want to move the autoloader to inital position ?") );
+
+	CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_OKCANCEL, CMsgDlg::ICON_QUEST, strMsg );
+	CMsgDlg::EN_RET ret = CMsgDlgThread::GetInstance()->Wait();
+	CMsgDlgThread::GetInstance()->Hide();
+
+	if( ret == CMsgDlg::RET_OK ) 
+	{
+		strMsg.Format(_T("Please wait until movement is complete !"));
+		CMsgDlgThread::GetInstance()->Show(CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_INFO, strMsg);
+
+		PPNC_IPC_CLIENT->AutoloaderInitPos();
+		Sleep(500);
+
+		CMsgDlg* pDlg = CMsgDlgThread::GetInstance()->GetDlg();
+
+		while (pa::PPAStatus->GetRunMode() != pa::RUNMODE_STOP)
+		{
+			Sleep(1);
+
+			if (!pDlg->IsWindowVisible())
+			{
+				PPNC_IPC_CLIENT->Stop();
+				CMsgDlgThread::GetInstance()->Hide();
+				break; 
+			}
+
+			theApp.MsgPump();
+
+			if (pa::PPAStatus->GetThreadState()->hRunMode == pa::RUNMODE_ERROR)
+			{
+				CMsgDlgThread::GetInstance()->Hide();
+				break;
+			}
+		}
+		CMsgDlgThread::GetInstance()->Hide();
+	}
+}
+
 // void CEPncUIDlg2::doButtonProgramCollapse()
 // {
 // 	this->ShowWindow(SW_MINIMIZE);
@@ -3143,12 +3195,12 @@ LRESULT CEPncUIDlg2::OnAutoLoaderRefill(WPARAM wparam, LPARAM lparam)
 void CEPncUIDlg2::updateButtonState()
 {
 	static BOOL PrevToolError = TRUE;
-	static int PREV_BTN_ENA[OPER_BTN_NUM+1] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1 };	// enable
-	static int PREV_BTN_BLK[OPER_BTN_NUM+1] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1 };	// blink
-	static int PREV_BTN_SEL[OPER_BTN_NUM+1] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1 };	// select
-	int btn_ena[OPER_BTN_NUM+1] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0 };
-	int btn_blk[OPER_BTN_NUM+1] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0 };
-	int btn_sel[OPER_BTN_NUM+1] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0 };
+	static int PREV_BTN_ENA[OPER_BTN_NUM+1] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1 };	// enable
+	static int PREV_BTN_BLK[OPER_BTN_NUM+1] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1 };	// blink
+	static int PREV_BTN_SEL[OPER_BTN_NUM+1] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,  -1, -1, -1 };	// select
+	int btn_ena[OPER_BTN_NUM+1] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0 };
+	int btn_blk[OPER_BTN_NUM+1] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0 };
+	int btn_sel[OPER_BTN_NUM+1] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0 };
 
 	pa::EN_RUNMODE	hRunMode = pa::PPAStatus->GetThreadState()->hRunMode;
 	BOOL	bOriginComplete = pa::PPAStatus->GetThreadState()->bIsOriginComplete_;
@@ -3529,20 +3581,24 @@ void CEPncUIDlg2::updateButtonState()
 
 		pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->ShowWindow( SW_SHOW );
 		pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->ShowWindow( SW_SHOW );
+		pOperButtonsEx_[OPER_BTN_AL_INIT_POS]->ShowWindow(SW_SHOW);
 
 		btn_ena[OPER_BTN_RESCAN_CASSETTE] = ( bOriginComplete && ( hRunMode == pa::RUNMODE_STOP ) ) ? 1 : 0;
 		btn_ena[OPER_BTN_RETURN_ITEMS] = ( bOriginComplete && ( hRunMode == pa::RUNMODE_STOP ) ) ? 1 : 0;
+		btn_ena[OPER_BTN_AL_INIT_POS] = ( bOriginComplete && ( hRunMode == pa::RUNMODE_STOP ) ) ? 1 : 0;
 	} 
 	else
 	{
 		btn_ena[OPER_BTN_RESCAN_CASSETTE] = 0;
 		btn_ena[OPER_BTN_RETURN_ITEMS] = 0;
+		btn_ena[OPER_BTN_AL_INIT_POS] = 0;
 
 		pOperButtonsEx_[OPER_BTN_NCFILE_UP]->ShowWindow( SW_SHOW );
 		pOperButtonsEx_[OPER_BTN_NCIFLE_DOWN]->ShowWindow( SW_SHOW );
 
 		pOperButtonsEx_[OPER_BTN_RESCAN_CASSETTE]->ShowWindow( SW_HIDE );
 		pOperButtonsEx_[OPER_BTN_RETURN_ITEMS]->ShowWindow( SW_HIDE );
+		pOperButtonsEx_[OPER_BTN_AL_INIT_POS]->ShowWindow( SW_HIDE );
 	}
 	//////////////////////////////////////////////////////////////////////////
 

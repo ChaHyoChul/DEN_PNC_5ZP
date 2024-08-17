@@ -43,6 +43,7 @@ public:
 		
 		OPER_BTN_RESCAN_CASSETTE,
 		OPER_BTN_RETURN_ITEMS,
+		OPER_BTN_AL_INIT_POS, 
 
 // 		OPER_BTN_PROGRAM_COLLAPSE,	// PC 버전 추가 
 // 		OPER_BTN_PROGRAM_CLOSE,		// PC 버전 추가 
@@ -211,6 +212,7 @@ private:
 	void doButtonFLVDeselectAll();
 	void doButtonRescanCassette();
 	void doButtonReturnItems();
+	void doButtonAutoloaderInitPos();
 // 	void doButtonProgramCollapse();
 // 	void doButtonProgramClose();
 

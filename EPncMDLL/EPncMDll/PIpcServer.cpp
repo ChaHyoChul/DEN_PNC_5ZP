@@ -650,6 +650,13 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		pa::PThread->DoReturnItems();
 		break;
 
+	case IPC_SUBCMD_AUTOLOADER_INIT_POS:
+		strLog.Format( _T("IPC_SUBCMD_AUTOLOADER_INIT_POS") );
+		writeLog_IPC( strLog );
+
+		pa::PThread->DoAutoloaderInitPos();
+		break;
+
 	case IPC_SUBCMD_SEND_SALF:
 		{
 			strLog.Format( _T("IPC_SUBCMD_SEND_SALF") );

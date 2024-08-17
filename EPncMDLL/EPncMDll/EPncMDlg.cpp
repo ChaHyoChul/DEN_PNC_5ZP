@@ -285,7 +285,7 @@ void CEPncMDlg::OnTimer(UINT_PTR nIDEvent)
 
 		// When not during a RUN mode and an item is not detected, update the item number to `-1`.
 		// This will handle the case where an user will unclamp an item from the work space and replace it with another item.
-		if ( hRunMode != pa::RUNMODE_RUN ) {
+		if ( hRunMode != pa::RUNMODE_RUN && hRunMode != pa::RUNMODE_TORUN) {
 			if ( !pa::PAMotion->IsItemInAutoLoaderHand() ) {
 				pa::PAutoLoader->SetAutoLoaderHandItemNumber(-1);
 			}

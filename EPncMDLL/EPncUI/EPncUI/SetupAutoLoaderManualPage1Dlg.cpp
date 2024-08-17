@@ -787,6 +787,12 @@ void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrRotateXystate()
 // 		bError = TRUE;
 // 	}
 
+	if (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20022_SideDoorOpen] == 0)
+	{
+		strMsg.Format( _T("door is closed" ) );
+		bError = TRUE;
+	}
+
 	if( !bError ) 
 	{
 		PPNC_IPC_CLIENT->ALR_Rotate_XYStage();

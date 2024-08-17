@@ -651,6 +651,8 @@
 #define IDC_BUTTON_V2_TOOL_ERROR        1403
 #define IDC_CHECK_TOOL3                 1404
 #define IDC_STATIC_ICON_                1404
+#define IDC_BUTTON_V2_NCFILE_DOWN2      1404
+#define IDC_BUTTON_V2_AL_INIT_POS       1404
 #define IDC_CHECK_TOOL4                 1405
 #define IDC_CHECK_TOOL5                 1406
 #define IDC_CHECK_TOOL6                 1407

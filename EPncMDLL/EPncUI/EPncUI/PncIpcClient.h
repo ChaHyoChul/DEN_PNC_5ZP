@@ -180,6 +180,8 @@ public:
 	
 	void ReturnItems();
 
+	void AutoloaderInitPos();					// Autoloader의 hand를 초기 위치로 이동 
+
 	//////////////////////////////////////////////////////////////////////////
 
 	void SendWPAR();

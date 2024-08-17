@@ -263,6 +263,8 @@ public:
 	BOOL ReturnItemFromAutoLoaderHand5ZP(BOOL bResetStep);
 	BOOL ReturnItemFromWorkspace5ZP(BOOL bResetStep);
 
+	void DoAutoloaderInitPos();
+	BOOL AutoLoadeHandInitPos(BOOL bResetStep);
 
 	// Virtual Method 
 public:
