@@ -22,7 +22,7 @@ CNotifyButton::~CNotifyButton()
 //////////////////////////////////////////////////////////////////////////
 
 BEGIN_MESSAGE_MAP(CNotifyButton, CButton)
-	ON_CONTROL_REFLECT(BN_CLICKED, &CNotifyButton::OnBnClicked)
+// 	ON_CONTROL_REFLECT(BN_CLICKED, &CNotifyButton::OnBnClicked)
 // 	ON_CONTROL_REFLECT(BN_DOUBLECLICKED, &CNotifyButton::OnBnDoubleclicked)
 	ON_WM_LBUTTONDOWN()
 	ON_WM_LBUTTONUP()
@@ -32,9 +32,9 @@ END_MESSAGE_MAP()
 // CNotifyButton 메시지 처리기입니다.
 //////////////////////////////////////////////////////////////////////////
 
-void CNotifyButton::OnBnClicked()
-{
-}
+// void CNotifyButton::OnBnClicked()
+// {
+// }
 
 // void CNotifyButton::OnBnDoubleclicked()
 // {

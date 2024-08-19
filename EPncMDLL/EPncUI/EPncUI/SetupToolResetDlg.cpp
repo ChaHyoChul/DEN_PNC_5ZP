@@ -270,12 +270,19 @@ void CSetupToolResetDlg::incBackupTool()
 
 	if (dwBackupTool_ < tool_num)
 	{
+// 		if (nToolNo_ - 1 == dwBackupTool_ )
+// 		{
+// 			if (dwBackupTool_ != 7 )
+// 				dwBackupTool_ += 2;
+// 		}
+
 		if (nToolNo_ - 1 == dwBackupTool_ )
 		{
-			if (dwBackupTool_ != 7 )
-				dwBackupTool_ += 2;
+			if (dwBackupTool_+2 <= tool_num)
+			{
+				dwBackupTool_ += 2; 
+			}
 		}
-
 		else
 		{
 			dwBackupTool_ += 1;
