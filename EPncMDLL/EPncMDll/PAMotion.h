@@ -302,6 +302,9 @@ public:
 	// 2023.10.30 
 	void RND_SAVEFLASH(BOOL blocking);
 
+	// 2024.08.22 
+	void AL_Abs_Move_Z(BOOL blocking, double pos);
+
 public:
 	CPAMotion(void);
 	~CPAMotion(void);

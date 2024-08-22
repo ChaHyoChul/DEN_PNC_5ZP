@@ -2575,3 +2575,18 @@ void pa::CPAMotion::AL_Hand_Backward_M773(BOOL blocking)
 		PPAAsyncComm[0]->Wait(CPAAsyncComm::CMD_M773, 10*1000);
 	}
 }
+
+// Autoloader Z축을 pos 위치로 이동 한다 
+void pa::CPAMotion::AL_Abs_Move_Z(BOOL blocking, double pos)
+{
+	char params[128];
+
+	sprintf_s(params, 128, ",,,,,%.3f", pos);
+	PPAAsyncComm[0]->SendCommand(CPAAsyncComm::CMD_MMA, params);
+	
+	if (blocking)
+	{
+		PPAAsyncComm[0]->Wait(CPAAsyncComm::CMD_MMA, 10*1000);
+	}
+}
+

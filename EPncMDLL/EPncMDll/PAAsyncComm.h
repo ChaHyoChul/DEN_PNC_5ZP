@@ -210,6 +210,9 @@ public:
 		CMD_M892, 
 		CMD_M883, 
 
+		// 2024.08.22 
+		CMD_MMA,			// 
+
 		CMD_NUM
 	};
 
