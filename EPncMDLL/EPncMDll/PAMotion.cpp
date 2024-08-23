@@ -1277,6 +1277,10 @@ void pa::CPAMotion::doMovePosition(double x, double y, double z, double a, doubl
 	double fAPos;
 	double fBPos;
 	BOOL bMoveAB  = pa::MODEL_INFO.IsUsingABMoveWhenReadyPosMove() == 0 ? FALSE : TRUE;	// 4WAS만 FALSE
+	CString strLog;
+
+	strLog.Format(_T("CPAMotion::doMovePosition(%.3f, %.3f, %.3f, %.3f, %.3f"), x, y, z, a, b);
+	P_LOG->WriteLog(CLog::TYPE_OPER, 0, strLog);
 
 	int fTempPosA = (int)(PPAStatus->GetPAStatus()->fPosition[pa::AXIS_A] + 0.5) % 360;
 	int fTempPosB = (int)(PPAStatus->GetPAStatus()->fPosition[pa::AXIS_B] + 0.5) % 360;
@@ -1292,6 +1296,9 @@ void pa::CPAMotion::doMovePosition(double x, double y, double z, double a, doubl
 		fAPos = -180.0;
 	}
 
+	strLog.Format(_T("TempA, TempB = %d, %d"), fTempPosA, fTempPosB);
+	P_LOG->WriteLog(CLog::TYPE_OPER, 0, strLog);
+
 // 	if( fTempPosB < 90 && fTempPosB > -90 ) {
 // 		fBPos = 0.0;
 // 	}
@@ -1305,20 +1312,30 @@ void pa::CPAMotion::doMovePosition(double x, double y, double z, double a, doubl
 
 	//////////////////////////////////////////////////////////////////////////
 	// ZUp & AB 수평 
-	sprintf_s( szCommand, 256, "G00 G90 G53 X%.3f Y%.3f Z%.3f",
+	sprintf_s( szCommand, 256, "G00 G90 G53 X%.3f Y%.3f Z%.3f A%.3f B%.3f",
 		PPAStatus->GetPAStatus()->fPosition[pa::AXIS_X],
 		PPAStatus->GetPAStatus()->fPosition[pa::AXIS_Y],
-		0.0 );
+		0.0,
+		PPAStatus->GetPAStatus()->fPosition[pa::AXIS_A],
+		PPAStatus->GetPAStatus()->fPosition[pa::AXIS_B]);
+
+	strLog = hcutil::ASCII_TO_CSTRING(szCommand);
+	P_LOG->WriteLog(CLog::TYPE_OPER, 0, strLog);
 
 	MDA( FALSE, szCommand );
+	Sleep(500);
 	PPAAsyncComm[0]->Wait( pa::CPAAsyncComm::CMD_RND_MDA, 10000 ); //0 );
-	Sleep( 100 );
+	Sleep(100);
 
 	//////////////////////////////////////////////////////////////////////////
 	// Block Clamp
+	strLog.Format(_T("Block Clamp"));
+	P_LOG->WriteLog(CLog::TYPE_OPER, 0, strLog);
+
 	PPAAsyncComm[0]->SendCommand( (CPAAsyncComm::EN_COMMAND)CPAAsyncComm::CMD_M912 );
+	Sleep(500);
 	PPAAsyncComm[0]->Wait((CPAAsyncComm::EN_COMMAND)CPAAsyncComm::CMD_M912);
-	Sleep( 100 );
+	Sleep(100);
 
 	//////////////////////////////////////////////////////////////////////////
 	// AB 수평 
@@ -1326,9 +1343,13 @@ void pa::CPAMotion::doMovePosition(double x, double y, double z, double a, doubl
 		PPAStatus->GetPAStatus()->fPosition[pa::AXIS_A],
 		PPAStatus->GetPAStatus()->fPosition[pa::AXIS_B] );
 
+	strLog = hcutil::ASCII_TO_CSTRING(szCommand);
+	P_LOG->WriteLog(CLog::TYPE_OPER, 0, strLog);
+
 	MDA( FALSE, szCommand );
+	Sleep(500);
 	PPAAsyncComm[0]->Wait( pa::CPAAsyncComm::CMD_RND_MDA, 10000 ); //0 );
-	Sleep( 100 );
+	Sleep(100);
 
 	if( bMoveAB == TRUE )
 	{
@@ -1341,9 +1362,13 @@ void pa::CPAMotion::doMovePosition(double x, double y, double z, double a, doubl
 			fAPos,
 			PPAStatus->GetPAStatus()->fPosition[pa::AXIS_B] );
 
+		strLog = hcutil::ASCII_TO_CSTRING(szCommand);
+		P_LOG->WriteLog(CLog::TYPE_OPER, 0, strLog);
+
 		MDA( FALSE, szCommand );
+		Sleep(500);
 		PPAAsyncComm[0]->Wait( pa::CPAAsyncComm::CMD_RND_MDA, 10000 ); //0 );
-		Sleep( 100 );
+		Sleep(100);
 
 		//////////////////////////////////////////////////////////////////////////
 		// B축 수평 
@@ -1354,24 +1379,36 @@ void pa::CPAMotion::doMovePosition(double x, double y, double z, double a, doubl
 			fAPos,
 			fBPos );
 
+		strLog = hcutil::ASCII_TO_CSTRING(szCommand);
+		P_LOG->WriteLog(CLog::TYPE_OPER, 0, strLog);
+
 		MDA( FALSE, szCommand );
+		Sleep(500);
 		PPAAsyncComm[0]->Wait( pa::CPAAsyncComm::CMD_RND_MDA, 10000 ); //0 );
-		Sleep( 100 );
+		Sleep(100);
 	}
 
 	//////////////////////////////////////////////////////////////////////////
 	// XY 이동 
 	sprintf_s( szCommand, 256, "G00 G90 G53 X%.3f Y%.3f Z%.3f",x, y, 0.0);
+	strLog = hcutil::ASCII_TO_CSTRING(szCommand);
+	P_LOG->WriteLog(CLog::TYPE_OPER, 0, strLog);
+
 	MDA( FALSE, szCommand );
+	Sleep(500);
 	PPAAsyncComm[0]->Wait( pa::CPAAsyncComm::CMD_RND_MDA, 10000 ); //0 );
-	Sleep( 100 );
+	Sleep(100);
 
 	if( bMoveAB == TRUE )
 	{
 		//////////////////////////////////////////////////////////////////////////
 		// AB 이동 
 		sprintf_s( szCommand, 256, "G00 G90 G53 A%.3f B%.3f", a, b);
+		strLog = hcutil::ASCII_TO_CSTRING(szCommand);
+		P_LOG->WriteLog(CLog::TYPE_OPER, 0, strLog);
+
 		MDA( FALSE, szCommand );
+		Sleep(500);
 		PPAAsyncComm[0]->Wait( pa::CPAAsyncComm::CMD_RND_MDA, 10000 ); //0 );
 	}
 }

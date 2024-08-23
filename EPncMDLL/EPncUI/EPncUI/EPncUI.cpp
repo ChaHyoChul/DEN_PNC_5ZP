@@ -433,8 +433,12 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.7-5zp-test"));	// 이어 실행시 Standard/RND 좌표계 동작 구분, Barcode not init 에러 추가  
 //	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.8-5zp-test"));	// Main 화면의 ReturnItem 버튼으로 동작 할 때, XY축 회피 (A축이 180도 일때, 0도로 이동하면서 충돌)  
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.9-5zp-test"));	// Ready pos. 버튼 동작 수정. B축은 0위치로 회피 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.10-5zp-test"));	// Autoloader Init 버튼 추가. 이어실행 기능 보완 (GetItem()을 ToRun()에서 실행하도록 수정) 
 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.10-5zp-test"));	// Autoloader Init 버튼 추가. 이어실행 기능 보완 (GetItem()을 ToRun()에서 실행하도록 수정) 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.11-5zp-test"));	// ReturnItem5ZP 동작중 AB축 회피 기능 추가 (기존 Z->XY 에서 Z->AB->XY->AB로 수정) 
+																// doMovePosition() 함수에서 MDA() 매크로 실행 후 Sleep() 추가 
+
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.12-5zp-test"));	// MoveReadyPosition() 함수에 로그 추가 
 
 
 #ifdef _STANDARD_COORD_ 
