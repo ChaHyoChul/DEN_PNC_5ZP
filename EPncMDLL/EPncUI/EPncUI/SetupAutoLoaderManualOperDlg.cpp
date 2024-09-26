@@ -1552,7 +1552,8 @@ BOOL CSetupAutoLoaderManualOperDlg::checkIfValidState(MANUAL_STEP manualStep)
 {
 	BOOL AutoLoader_ROT_ARM_ToCassette = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ToCassette]; 
 	BOOL AutoLoader_RET_ARM = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_Hand_Backword];
-	BOOL AutoLoader_Sensing_Block = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck];
+// 	BOOL AutoLoader_Sensing_Block = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck];
+	BOOL AutoLoader_Sensing_Block = !(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck]);
 // 	BOOL AutoLoader_PNC_Sensing_Item = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item];
 // 	BOOL AutoLoader_PNC_Gripper_Up = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up];
 // 	BOOL AutoLoader_PNC_Gripper_Ungrip = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20019_AutoLoader_PNC_Gripper_Ungrip];

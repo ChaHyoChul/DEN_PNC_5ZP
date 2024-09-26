@@ -438,7 +438,8 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.11-5zp-test"));	// ReturnItem5ZP 동작중 AB축 회피 기능 추가 (기존 Z->XY 에서 Z->AB->XY->AB로 수정) 
 																// doMovePosition() 함수에서 MDA() 매크로 실행 후 Sleep() 추가 
 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.12-5zp-test"));	// MoveReadyPosition() 함수에 로그 추가 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.12-5zp-test"));	// MoveReadyPosition() 함수에 로그 추가 
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.13-5zp-test"));	// Autoloader hand의 block 감지 센서 반전 
 
 
 #ifdef _STANDARD_COORD_ 
