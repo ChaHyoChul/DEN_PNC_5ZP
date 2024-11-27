@@ -20,6 +20,9 @@ class CSetupAutoLoaderManualPage1Dlg : public CDialogListPage
 		SS_XYS_GRIPPER_TO_CASSETTE, SS_XYS_GRIPPER_TO_WORKSPACE, 
 
 		SS_ALR_GRIP_EXIST_BLOCK,
+
+		SS_ALR_ARM_FORWORD, SS_ALR_ARM_BACKWARD, 
+
 		SS_NUM
 	};
 
@@ -95,4 +98,5 @@ public:
 	afx_msg void OnBnClickedButtonWorkSpaceBlockUnclamp();
 	afx_msg void OnBnClickedButtonAlrArmForward();
 	afx_msg void OnBnClickedButtonAlrArmBackward2();
+	afx_msg void OnBnClickedButtonAlrExchangePositionHolderReturn();
 };

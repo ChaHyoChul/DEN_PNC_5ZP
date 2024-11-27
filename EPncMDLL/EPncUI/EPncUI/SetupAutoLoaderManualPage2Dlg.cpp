@@ -463,6 +463,10 @@ void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep04()
 // 	Sleep(500);
 // 	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M786)
 
+	PPNC_IPC_CLIENT->BlockClamp( FALSE );
+	Sleep(500);
+	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M774)
+
 	PPNC_IPC_CLIENT->ALR_Hand_Forward();
 	Sleep(500);
 	MOTION_DONE_OR_ERR_CHECK_WITH_MACRO(pa::CMD_M774)
@@ -844,8 +848,11 @@ BOOL CSetupAutoLoaderManualPage2Dlg::checkIfValidState(MANUAL_STEP manualStep)
 {
 	BOOL AutoLoader_ROT_ARM_ToCassette = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ToCassette];
 	BOOL AutoLoader_RET_ARM = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_Hand_Backword];
-//	BOOL AutoLoader_Sensing_Block = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck];
-	BOOL AutoLoader_Sensing_Block = !(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck]);
+
+	// 20241126 아래 센서 반전 
+	BOOL AutoLoader_Sensing_Block = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck];
+// 	BOOL AutoLoader_Sensing_Block = !(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck]);
+
 // 	BOOL AutoLoader_PNC_Sensing_Item = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20016_AutoLoader_PNC_Sensing_Item];
 // 	BOOL AutoLoader_PNC_Gripper_Up = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_PNC_Gripper_Up];
 // 	BOOL AutoLoader_PNC_Gripper_Ungrip = pa::PPAStatus->GetPAStatus()->bInput[pa::IN20019_AutoLoader_PNC_Gripper_Ungrip];

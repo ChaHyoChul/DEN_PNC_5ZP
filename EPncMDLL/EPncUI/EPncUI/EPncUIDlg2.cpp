@@ -3457,7 +3457,9 @@ void CEPncUIDlg2::updateButtonState()
 	{
 		// BLOCK or DISK
 		btn_ena[OPER_BTN_BLOCK] = (bOriginComplete && bIsReady && hRunMode==pa::RUNMODE_STOP) ? 1 : 0;
-		btn_sel[OPER_BTN_BLOCK] = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip]==FALSE) ? 0 : 1;
+		// 20241125. Block Grip 상태 반전 
+// 		btn_sel[OPER_BTN_BLOCK] = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip]==FALSE) ? 0 : 1;
+		btn_sel[OPER_BTN_BLOCK] = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip]==TRUE) ? 0 : 1;
 	}
 	nIndex++;
 

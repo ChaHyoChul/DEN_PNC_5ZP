@@ -123,6 +123,7 @@ BEGIN_MESSAGE_MAP(CSetupAutoLoaderManualPage1Dlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_WORK_SPACE_BLOCK_UNCLAMP, &CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonWorkSpaceBlockUnclamp)
 	ON_BN_CLICKED(IDC_BUTTON_ALR_ARM_FORWARD, &CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrArmForward)
 	ON_BN_CLICKED(IDC_BUTTON_ALR_ARM_BACKWARD2, &CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrArmBackward2)
+	ON_BN_CLICKED(IDC_BUTTON_ALR_EXCHANGE_POSITION_HOLDER_RETURN, &CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrExchangePositionHolderReturn)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -232,6 +233,7 @@ void CSetupAutoLoaderManualPage1Dlg::init_repos_control()
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_ALR_ROTATE_XYSTAGE), this, &recbutton, &CUIrectSALM);
 
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_XYS_MOVE_EXCHANGING_POS), this, &recbutton, &CUIrectSALM);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_ALR_EXCHANGE_POSITION_HOLDER_RETURN), this, &recbutton, &CUIrectSALM);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_XYS_MOVE_MACHINING_POS), this, &recbutton, &CUIrectSALM);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_GRIP), this, &recbutton, &CUIrectSALM);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_UNGRIP_), this, &recbutton, &CUIrectSALM);
@@ -249,6 +251,10 @@ void CSetupAutoLoaderManualPage1Dlg::init_repos_control()
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_XYS_GRIPPER_TO_CASSETTE), this, &recbutton, &CUIrectSALM);
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_XYS_GRIPPER_TO_WORKSPACE), this, &recbutton, &CUIrectSALM);
 
+	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_ALR_ARM_FORWARD), this, &recbutton, &CUIrectSALM);	
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_ALR_ARM_FORWARD), this, &recbutton, &CUIrectSALM);
+	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_ALR_ARM_BACKWARD), this, &recbutton, &CUIrectSALM);	
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_ALR_ARM_BACKWARD2), this, &recbutton, &CUIrectSALM);
 }
 
 void CSetupAutoLoaderManualPage1Dlg::init_font_control()
@@ -258,6 +264,7 @@ void CSetupAutoLoaderManualPage1Dlg::init_font_control()
 
 	((CButton*)GetDlgItem(IDC_BUTTON_ALR_SLOT_POSITION))->SetFont(&fntOperButton_, TRUE);
 	((CButton*)GetDlgItem(IDC_BUTTON_ALR_EXCHANGE_POSITION))->SetFont(&fntOperButton_, TRUE);
+	((CButton*)GetDlgItem(IDC_BUTTON_ALR_EXCHANGE_POSITION_HOLDER_RETURN))->SetFont(&fntOperButton_, TRUE);
 	((CButton*)GetDlgItem(IDC_BUTTON_ALR_BLOCK_SENSING_POSITION))->SetFont(&fntOperButton_, TRUE);
 	((CButton*)GetDlgItem(IDC_BUTTON_BARCODE_SENSING_POSITION))->SetFont(&fntOperButton_, TRUE);
 	((CButton*)GetDlgItem(IDC_BUTTON_ALR_DOOR_OPEN))->SetFont(&fntOperButton_, TRUE);
@@ -282,6 +289,10 @@ void CSetupAutoLoaderManualPage1Dlg::init_font_control()
 	((CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_TO_WORKSPACE))->SetFont(&fntOperButton_, TRUE);
 	((CButton*)GetDlgItem(IDC_BUTTON_WORK_SPACE_BLOCK_CLAMP))->SetFont(&fntOperButton_, TRUE);
 	((CButton*)GetDlgItem(IDC_BUTTON_WORK_SPACE_BLOCK_UNCLAMP))->SetFont(&fntOperButton_, TRUE);
+
+	((CButton*)GetDlgItem(IDC_BUTTON_ALR_ARM_FORWARD))->SetFont(&fntOperButton_, TRUE);
+	((CButton*)GetDlgItem(IDC_BUTTON_ALR_ARM_BACKWARD2))->SetFont(&fntOperButton_, TRUE);
+
 }
 
 void CSetupAutoLoaderManualPage1Dlg::init_titlebar_wnd()
@@ -319,12 +330,15 @@ void CSetupAutoLoaderManualPage1Dlg::init_sensor_state_wnd()
 	nSS_ID[SS_XYS_GRIPPER_TO_WORKSPACE]= IDC_STATIC_XYS_GRIPPER_TO_WORKSPACE;
 	nSS_ID[SS_ALR_GRIP_EXIST_BLOCK]	= IDC_STATIC_ALR_EXIST_BLOCK; 
 
+	nSS_ID[SS_ALR_ARM_FORWORD] = IDC_STATIC_ALR_ARM_FORWARD; 
+	nSS_ID[SS_ALR_ARM_BACKWARD]= IDC_STATIC_ALR_ARM_BACKWARD;
 
 	CRect rcTemp;
 	BOOL bReverseSignal[] = {
 		FALSE, FALSE, FALSE, FALSE, FALSE, 
 		FALSE, FALSE, FALSE, FALSE, 
 		FALSE, FALSE, FALSE, FALSE, 
+		FALSE, FALSE, 
 		FALSE, FALSE
 	};
 
@@ -385,7 +399,7 @@ void CSetupAutoLoaderManualPage1Dlg::OnTimer(UINT_PTR nIDEvent)
 void CSetupAutoLoaderManualPage1Dlg::update_sensor_state()
 {
 	static int OFF = 0;
-	static int PREV_STATE[SS_NUM] = { -1, -1, -1, -1,  -1, -1, -1, -1,  -1, -1, -1, -1,  -1, -1, -1 };
+	static int PREV_STATE[SS_NUM] = { -1, -1, -1, -1,  -1, -1, -1, -1,  -1, -1, -1, -1,  -1, -1, -1, -1, -1 };
 	static int* REF_DATA[SS_NUM] = 
 	{
 		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20022_SideDoorOpen]), // _AutoLoader_PNC_Door_Open]), 
@@ -403,7 +417,9 @@ void CSetupAutoLoaderManualPage1Dlg::update_sensor_state()
 		&OFF, // &(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20021_AutoLoader_PNC_Gripper_Down]), 
 		&OFF, // &(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20012_VacuumSelectRoom_]),		// 5Z는 Vacuum select, 5AWC는 Z축 Rotate
 		&OFF, // &(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20011_VacuumSelectSpindle_]),	//
-		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck])
+		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck]), 
+		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20021_AutoLoader_Arm_Forword]), 
+		&(pa::PPAStatus->GetPAStatus()->bInput[pa::IN20020_AutoLoader_Arm_Backword]) 
 	};
 	int curr_state[SS_NUM];
 
@@ -487,6 +503,18 @@ void CSetupAutoLoaderManualPage1Dlg::update_button_state()
 				break;
 			}
 		}
+		
+		// 20241125 
+		if (bEnable == FALSE)
+		{
+			double fStart = pa::PAutoLoader->GetTeachingPoint(pa::AUTOLOADER_TP_ROTATION_POS);
+			double fGetPut_Down_Strock = pa::PAutoLoader->GetTeachingPoint(pa::AUTOLOADER_TP_GETPUT_DN_STROKE);
+			double	z_pos = pa::PPAStatus->GetPAStatus()->fAutoLoaderPosition;
+
+			if (z_pos < (fStart + 1.0) && z_pos > (fStart - fGetPut_Down_Strock - 1.0)) { 
+				bEnable = TRUE; 
+			}
+		}
 
 		((CButton*)GetDlgItem(IDC_BUTTON_ALR_HAND_FORWARD))->EnableWindow(bEnable);
 	}
@@ -521,28 +549,43 @@ void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrSlotPosition()
 }
 
 // workspace 교환 위치로 이동한다 
+// 20241126 
+//	- 현재 위치가 Exchange 위치이면, 방향과 핸드 상태에 관계 없이 이동한다 
 void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrExchangePosition()
 {
 	CString strMsg; 
 
-	// 핸드가 카세트를 향하고 있는지?
-	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ToCassette] == 0 ) 
+	double fStart = pa::PAutoLoader->GetTeachingPoint(pa::AUTOLOADER_TP_ROTATION_POS);
+	double fGetPut_Down_Strock = pa::PAutoLoader->GetTeachingPoint(pa::AUTOLOADER_TP_GETPUT_DN_STROKE);
+	double z_pos = pa::PPAStatus->GetPAStatus()->fAutoLoaderPosition;
+	BOOL flag = FALSE;
+
+	if (z_pos < (fStart + 1.0) && z_pos > (fStart - fGetPut_Down_Strock - 1.0)) 
 	{
-		strMsg.Format( _T("The robot's hand must face the cassette") );
-		WriteLog_EXT( strMsg );
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-		CMsgDlgThread::GetInstance()->Wait();
-		return ;
+		flag = TRUE;
 	}
-	//핸드가 접혀 있는지?
-	if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_Hand_Backword]==0 ) 
+
+	if (flag == FALSE)
 	{
-		// strMsg.Format( _T("핸드가 Forward 상태 입니다") );
-		strMsg.Format( _T("the robot hand is forward state") );
-		WriteLog_EXT( strMsg );
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-		CMsgDlgThread::GetInstance()->Wait();
-		return ;
+		// 핸드가 카세트를 향하고 있는지?
+		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ToCassette] == 0 ) 
+		{
+			strMsg.Format( _T("The robot's hand must face the cassette") );
+			WriteLog_EXT( strMsg );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
+		//핸드가 접혀 있는지?
+		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_Hand_Backword]==0 ) 
+		{
+			// strMsg.Format( _T("핸드가 Forward 상태 입니다") );
+			strMsg.Format( _T("the robot hand is forward state") );
+			WriteLog_EXT( strMsg );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
 	}
 
 	strMsg.Format( _T("do you want to move to block exchange position ?"));
@@ -558,6 +601,58 @@ void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrExchangePosition()
 	MOTION_DONE_OR_ERR_CHECK()
 	HIDE_CONFIRM_DIALOG()
 }
+
+void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrExchangePositionHolderReturn()
+{
+	CString strMsg; 
+
+	double fStart = pa::PAutoLoader->GetTeachingPoint(pa::AUTOLOADER_TP_ROTATION_POS);
+	double fGetPut_Down_Strock = pa::PAutoLoader->GetTeachingPoint(pa::AUTOLOADER_TP_GETPUT_DN_STROKE);
+	double z_pos = pa::PPAStatus->GetPAStatus()->fAutoLoaderPosition;
+	BOOL flag = FALSE;
+
+	if (z_pos < (fStart + 1.0) && z_pos > (fStart - fGetPut_Down_Strock - 1.0)) 
+	{
+		flag = TRUE;
+	}
+
+	if (flag == FALSE)
+	{
+		// 핸드가 카세트를 향하고 있는지?
+		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20029_AutoLoader_ROT_ToCassette] == 0 ) 
+		{
+			strMsg.Format( _T("The robot's hand must face the cassette") );
+			WriteLog_EXT( strMsg );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
+		//핸드가 접혀 있는지?
+		if( pa::PPAStatus->GetPAStatus()->bInput[pa::IN20024_AutoLoader_Hand_Backword]==0 ) 
+		{
+			// strMsg.Format( _T("핸드가 Forward 상태 입니다") );
+			strMsg.Format( _T("the robot hand is forward state") );
+			WriteLog_EXT( strMsg );
+			CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+			CMsgDlgThread::GetInstance()->Wait();
+			return ;
+		}
+	}
+
+	strMsg.Format( _T("do you want to move to block exchange position ?"));
+	SHOW_CONFIRM_DIALOG( strMsg )
+
+	CString strLog;
+	strLog.Format( _T("move to block exchange position"));
+	writeLog( strLog );
+
+	PPNC_IPC_CLIENT->ALR_BlockExchangePositionHolderReturn();	// M892 
+	Sleep( 500 );
+
+	MOTION_DONE_OR_ERR_CHECK()
+	HIDE_CONFIRM_DIALOG()
+}
+
 
 // 선택된 slot의 block sensing 위치로 이동한다 
 void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrBlockSensingPosition()
@@ -875,61 +970,61 @@ void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonXysMoveMachiningPos()
 
 void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonXysGripperGrip()
 {
-	writeLog( _T("xy stage gripper grip button click") );
-	PPNC_IPC_CLIENT->XYS_Gripper_Grip();
+// 	writeLog( _T("xy stage gripper grip button click") );
+// 	PPNC_IPC_CLIENT->XYS_Gripper_Grip();
 }
 
 void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonXysGripperUngrip()
 {
-	writeLog( _T("xy stage gripper ungrip button click") );
-	PPNC_IPC_CLIENT->XYS_Geipper_Ungrip();
+// 	writeLog( _T("xy stage gripper ungrip button click") );
+// 	PPNC_IPC_CLIENT->XYS_Geipper_Ungrip();
 }
 
 void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonXysGripperUp()
 {
-	writeLog( _T("xy stage gripper up button click") );
-	PPNC_IPC_CLIENT->XYS_Gripper_Up();
+// 	writeLog( _T("xy stage gripper up button click") );
+// 	PPNC_IPC_CLIENT->XYS_Gripper_Up();
 }
 
 void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonXysGripperDown()
 {
-	double	fTPosX = pa::PSWConfig->GetConfigData()->fTeachingPoint[pa::TEACHING_POINT_BLOCK_WORK][pa::AXIS_X];
-	double	fTPosY = pa::PSWConfig->GetConfigData()->fTeachingPoint[pa::TEACHING_POINT_BLOCK_WORK][pa::AXIS_Y];
-	double	fCPosX = pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_X];
-	double	fCPosY = pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_Y];
-	CString strMsg;
-	BOOL	bIsError = FALSE;
-
-	writeLog( _T("xy stage gripper down button click") );
-
-	if( fabs( fTPosX - fCPosX ) > 1.0 || fabs( fTPosY - fCPosY ) > 1.0 ) 
-	{
-		strMsg.Format( _T("xy stage position is not block loading position") );
-		WriteLog_EXT( strMsg );
-		bIsError = TRUE;
-	}
-
-	if( !bIsError ) 
-	{
-		PPNC_IPC_CLIENT->XYS_Gripper_Donw();
-	}
-	else
-	{
-		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
-		CMsgDlgThread::GetInstance()->Wait();
-	}
+// 	double	fTPosX = pa::PSWConfig->GetConfigData()->fTeachingPoint[pa::TEACHING_POINT_BLOCK_WORK][pa::AXIS_X];
+// 	double	fTPosY = pa::PSWConfig->GetConfigData()->fTeachingPoint[pa::TEACHING_POINT_BLOCK_WORK][pa::AXIS_Y];
+// 	double	fCPosX = pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_X];
+// 	double	fCPosY = pa::PPAStatus->GetPAStatus()->fPosition[pa::AXIS_Y];
+// 	CString strMsg;
+// 	BOOL	bIsError = FALSE;
+// 
+// 	writeLog( _T("xy stage gripper down button click") );
+// 
+// 	if( fabs( fTPosX - fCPosX ) > 1.0 || fabs( fTPosY - fCPosY ) > 1.0 ) 
+// 	{
+// 		strMsg.Format( _T("xy stage position is not block loading position") );
+// 		WriteLog_EXT( strMsg );
+// 		bIsError = TRUE;
+// 	}
+// 
+// 	if( !bIsError ) 
+// 	{
+// 		PPNC_IPC_CLIENT->XYS_Gripper_Donw();
+// 	}
+// 	else
+// 	{
+// 		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+// 		CMsgDlgThread::GetInstance()->Wait();
+// 	}
 }
 
 void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonXysGripperToCassette()
 {
-	writeLog( _T("xy stage gripper to cassette button click") );
-	PPNC_IPC_CLIENT->XYS_Gripper_To_Cassette();
+// 	writeLog( _T("xy stage gripper to cassette button click") );
+// 	PPNC_IPC_CLIENT->XYS_Gripper_To_Cassette();
 }
 
 void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonXysGripperToWorkspace()
 {
-	writeLog( _T("xy stage gripper to workspace button click") );
-	PPNC_IPC_CLIENT->XYS_Gripper_To_Worksapce();
+// 	writeLog( _T("xy stage gripper to workspace button click") );
+// 	PPNC_IPC_CLIENT->XYS_Gripper_To_Worksapce();
 }
 
 void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonWorkSpaceBlockClamp()
@@ -948,10 +1043,54 @@ void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonWorkSpaceBlockUnclamp()
 // autoloader arm이 pnc를 향하고 있는 경우에만 arm을 동작 한다 
 void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrArmForward()
 {
+	CString strMsg;
 
+	writeLog( _T("Autoloader arm forward") );
+
+	if (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20030_AutoLoader_ROT_ToPNC] != TRUE)
+	{
+		strMsg.Format(_T("The autoloader's hand is pointing towards the cassette."));
+		WriteLog_EXT( strMsg );
+		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+		CMsgDlgThread::GetInstance()->Wait();
+		return ;
+	}
+
+	strMsg.Format( _T("do you want to move to autoloader arm forward ?"));
+	SHOW_CONFIRM_DIALOG( strMsg )
+
+	int	bitno = pa::SPAStatus::OUTPUT_BIT_NO[pa::OUT20050_AutoLoader_Arm_Forword];
+	char szTemp[32];
+	memset((void*)szTemp, 0, sizeof(char)*32);
+	sprintf_s(szTemp, 32, "IOT %d,%d", bitno, 1);
+	PPNC_IPC_CLIENT->SendCommand(szTemp, 5000);
+	HIDE_CONFIRM_DIALOG()
 }
 
+// autoloader arm이 pnc를 향하고 있는 경우에만 arm을 동작 한다 
 void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrArmBackward2()
 {
+	CString strMsg;
 
+	writeLog( _T("Autoloader arm backward") );
+
+	if (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20030_AutoLoader_ROT_ToPNC] != TRUE)
+	{
+		strMsg.Format(_T("The autoloader's hand is pointing towards the cassette."));
+		WriteLog_EXT( strMsg );
+		CMsgDlgThread::GetInstance()->Show( CMsgDlg::TYPE_CLOSE, CMsgDlg::ICON_ERROR, strMsg );
+		CMsgDlgThread::GetInstance()->Wait();
+		return ;
+	}
+
+	strMsg.Format( _T("do you want to move to autoloader arm backward ?"));
+	SHOW_CONFIRM_DIALOG( strMsg )
+
+	int	bitno = pa::SPAStatus::OUTPUT_BIT_NO[pa::OUT20050_AutoLoader_Arm_Forword];
+	char szTemp[32];
+	memset((void*)szTemp, 0, sizeof(char)*32);
+	sprintf_s(szTemp, 32, "IOT %d,%d", bitno, 0);
+	PPNC_IPC_CLIENT->SendCommand(szTemp, 5000);
+	HIDE_CONFIRM_DIALOG()
 }
+

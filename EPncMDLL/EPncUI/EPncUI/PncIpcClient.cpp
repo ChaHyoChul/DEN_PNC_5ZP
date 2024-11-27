@@ -740,6 +740,14 @@ void CPncIpcClient::ALR_BlockExchangePosition()
 	SendCommand(szCmd, 0);
 }
 
+void CPncIpcClient::ALR_BlockExchangePositionHolderReturn()
+{
+	// M892 
+	char szCmd[64];
+	sprintf_s(szCmd, 64, "M892");
+	SendCommand(szCmd, 0);
+}
+
 // for put 
 void CPncIpcClient::ALR_BlockExchangePosiiton_M892()
 {
