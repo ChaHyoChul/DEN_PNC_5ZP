@@ -595,7 +595,9 @@ void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrExchangePosition()
 	strLog.Format( _T("move to block exchange position"));
 	writeLog( strLog );
 
-	PPNC_IPC_CLIENT->ALR_BlockExchangePosition();	// M792 
+// 	PPNC_IPC_CLIENT->ALR_BlockExchangePosition();	// M792 
+// 	Sleep( 500 );
+	PPNC_IPC_CLIENT->ALR_BlockExchangePositionHolderReturn();	// M892 
 	Sleep( 500 );
 
 	MOTION_DONE_OR_ERR_CHECK()
@@ -646,7 +648,9 @@ void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrExchangePositionHolderR
 	strLog.Format( _T("move to block exchange position"));
 	writeLog( strLog );
 
-	PPNC_IPC_CLIENT->ALR_BlockExchangePositionHolderReturn();	// M892 
+// 	PPNC_IPC_CLIENT->ALR_BlockExchangePositionHolderReturn();	// M892 
+// 	Sleep( 500 );
+	PPNC_IPC_CLIENT->ALR_BlockExchangePosition();	// M792 
 	Sleep( 500 );
 
 	MOTION_DONE_OR_ERR_CHECK()

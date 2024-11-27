@@ -127,6 +127,7 @@ BEGIN_MESSAGE_MAP(CSetupAutoLoaderManualPage2Dlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_STEP_09, &CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep09)
 	ON_BN_CLICKED(IDC_BUTTON_STEP_10, &CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonStep10)
 	ON_WM_TIMER()
+	ON_BN_CLICKED(IDC_BUTTON_AL_TEST, &CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonAlTest)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -206,6 +207,7 @@ void CSetupAutoLoaderManualPage2Dlg::init_repos_control()
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_STEP_08), this, &recbutton, &CUIrectSALM);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_STEP_09), this, &recbutton, &CUIrectSALM);
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_STEP_10), this, &recbutton, &CUIrectSALM);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_AL_TEST), this, &recbutton, &CUIrectSALM);
 }
 
 void CSetupAutoLoaderManualPage2Dlg::init_font_control()
@@ -223,6 +225,7 @@ void CSetupAutoLoaderManualPage2Dlg::init_font_control()
 	((CButton*)GetDlgItem(IDC_BUTTON_STEP_08))->SetFont(&fntOperButton_, TRUE);
 	((CButton*)GetDlgItem(IDC_BUTTON_STEP_09))->SetFont(&fntOperButton_, TRUE);
 	((CButton*)GetDlgItem(IDC_BUTTON_STEP_10))->SetFont(&fntOperButton_, TRUE);
+	((CButton*)GetDlgItem(IDC_BUTTON_AL_TEST))->SetFont(&fntOperButton_, TRUE);
 }
 
 HBRUSH CSetupAutoLoaderManualPage2Dlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
@@ -1132,5 +1135,14 @@ void CSetupAutoLoaderManualPage2Dlg::update_button_state()
 		((CButton *)GetDlgItem(IDC_BUTTON_STEP_09))->EnableWindow( bEnable );
 		((CButton *)GetDlgItem(IDC_BUTTON_STEP_10))->EnableWindow( bEnable );
 	}
+}
+
+//////////////////////////////////////////////////////////////////////////
+// Autoloader ·Õ·± Å×½ºÆ® p
+#include "AutoloaderLongRunTestDlg.h"
+void CSetupAutoLoaderManualPage2Dlg::OnBnClickedButtonAlTest()
+{
+	CAutoloaderLongRunTestDlg dlg;
+	dlg.DoModal();
 }
 

@@ -1208,3 +1208,25 @@ void CPncIpcClient::SendSaveFlash()
 // }
 
 
+void CPncIpcClient::Start_Autoloader_LongRun_Test()
+{
+	pa::SIpcCommCommand cmd;
+
+	ASSERT( pIpcClient_ );
+	cmd.m_cmd = pa::IPC_COMMAND_MANUAL;
+	cmd.param.sp.s_cmd = pa::IPC_SUBCMD_START_AUTOLOADER_LONGRUN_TEST;
+	pIpcClient_->Write( &cmd );
+}
+
+void CPncIpcClient::Stop_Autoloader_LongRun_Test()
+{
+	pa::SIpcCommCommand cmd;
+
+	ASSERT( pIpcClient_ );
+
+	cmd.m_cmd = pa::IPC_COMMAND_STOP;
+	cmd.param.sp.s_cmd = pa::IPC_SUBCMD_STOP_AUTOLOADER_LONGRUN_TEST;
+
+	pIpcClient_->Write( &cmd );
+}
+

@@ -104,6 +104,7 @@ private:
 
 	void doATCTest();											// step : 62000 ~ 62999
 	void doMoveReadyPosForAutoCal();							// step : 63000 ~ 63999 
+	void doAutoloadeLongRunTest();								// step : 65000 ~ 65999 
 
 	BOOL doAutoloaderRescan( BOOL bResetStep );
 	BOOL doAutoloaderExistanceScan( BOOL bResetStep );
@@ -248,8 +249,10 @@ public:
 
 	//////////////////////////////////////////////////////////////////////////
 	// 5ZP µ¥¸ð 
-	BOOL doItemLoading5ZPDemo(BOOL bResetStep);
-	BOOL doItemUnloading5ZPDemo(BOOL bResetStep);
+	BOOL doItemLoading5ZPDemo(BOOL bResetStep, int slotIndex);
+	BOOL doItemUnloading5ZPDemo(BOOL bResetStep, int slotIndex);
+	void RunStartAutoloaderLongRunTest();
+	void RunStopAutoloaderLongRunTest();
 	//////////////////////////////////////////////////////////////////////////
 	// 5ZP 
 	BOOL doItemLoading5ZP(BOOL bResetStep);

@@ -439,7 +439,8 @@ BOOL CEPncUIApp::InitInstance()
 																// doMovePosition() 함수에서 MDA() 매크로 실행 후 Sleep() 추가 
 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.12-5zp-test"));	// MoveReadyPosition() 함수에 로그 추가 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.13-5zp-test"));	// Autoloader hand의 block 감지 센서 반전 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.13-5zp-test"));	// Autoloader hand의 block 감지 센서 반전 
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.14-5zp-test"));	// Autoloader 매뉴얼 화면 수정 및 long run 테스트 기능 추가 
 
 
 #ifdef _STANDARD_COORD_ 

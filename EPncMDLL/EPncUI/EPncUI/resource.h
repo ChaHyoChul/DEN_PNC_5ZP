@@ -72,6 +72,7 @@
 #define IDD_DIALOG_SETUP_AUTOLOADER_MANUAL_PAGE1 191
 #define IDD_DIALOG4                     192
 #define IDD_DIALOG_SETUP_AUTOLOADER_MANUAL_PAGE2 192
+#define IDD_DIALOG_AL_LONGRUN_TEST      193
 #define IDC_BUTTON_EMG_RESET            1000
 #define IDC_BUTTON_HOME                 1001
 #define IDC_BUTTON_SINGLE_BATCH         1002
@@ -91,6 +92,7 @@
 #define IDC_BUTTON_START                1014
 #define IDC_BUTTON_MANUAL               1014
 #define IDC_BUTTON_CLOSE                1015
+#define IDC_BUTTON_STOP2                1015
 #define IDC_BUTTON_START2               1016
 #define IDC_BUTTON_COLLET               1016
 #define IDC_PROGRESS1                   1035
@@ -763,14 +765,22 @@
 #define IDC_BUTTON_V2_READY_POS5        1489
 #define IDC_CHECK1                      1489
 #define IDC_CHECK_USE_AUTOLOADER        1489
+#define IDC_CHECK_SLOT_1                1489
 #define IDC_BUTTON_V2_READY_POS6        1490
 #define IDC_BUTTON_SU_AUTO_TEACHING     1490
+#define IDC_CHECK_SLOT_2                1490
 #define IDC_BUTTON_SU_AUTO_CALIBRATION  1491
+#define IDC_CHECK_SLOT_3                1491
 #define IDC_BUTTON_SU_TOOL              1492
+#define IDC_CHECK_SLOT_4                1492
 #define IDC_BUTTON_SU_OPTION            1493
+#define IDC_CHECK_SLOT_5                1493
 #define IDC_BUTTON_SU_CLOSE             1494
+#define IDC_CHECK_SLOT_6                1494
 #define IDC_BUTTON_PREVIOUS             1495
+#define IDC_CHECK_SLOT_7                1495
 #define IDC_BUTTON_NEXT                 1496
+#define IDC_CHECK_SLOT_8                1496
 #define IDC_BUTTON_HIDE                 1497
 #define IDC_BUTTON_EXIT                 1498
 #define IDC_STATIC_HOLDER_WND           1499
@@ -788,16 +798,16 @@
 #define IDC_BUTTON_ALR_EXCHANGE_POSITION 1512
 #define IDC_BUTTON_ALR_BLOCK_SENSING_POSITION 1513
 #define IDC_BUTTON_BARCODE_SENSING_POSITION 1514
-#define IDC_BUTTON_ALR_EXCHANGE_POSITION2 1515
 #define IDC_BUTTON_ALR_EXCHANGE_POSITION_HOLDER_RETURN 1515
+#define IDC_BUTTON_AL_TEST              1515
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        193
+#define _APS_NEXT_RESOURCE_VALUE        194
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1515
+#define _APS_NEXT_CONTROL_VALUE         1516
 #define _APS_NEXT_SYMED_VALUE           109
 #endif
 #endif

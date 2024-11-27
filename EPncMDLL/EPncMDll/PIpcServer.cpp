@@ -703,6 +703,17 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		writeLog_IPC(strLog);
 		PAMotion->RND_SAVEFLASH(TRUE);
 		break;
+
+	case IPC_SUBCMD_START_AUTOLOADER_LONGRUN_TEST:	// 2024.11.27 
+		strLog.Format(_T("IPC_SUBCMD_START_AUTOLOADER_LONGRUN_TEST"));
+		writeLog_IPC(strLog);
+		pa::PThread->RunStartAutoloaderLongRunTest();
+		break;
+	case IPC_SUBCMD_STOP_AUTOLOADER_LONGRUN_TEST: // 2024.11.27 
+		strLog.Format(_T("IPC_SUBCMD_STOP_AUTOLOADER_LONGRUN_TEST"));
+		writeLog_IPC(strLog);
+		pa::PThread->RunStopAutoloaderLongRunTest();
+		break; 
 	}
 }
 

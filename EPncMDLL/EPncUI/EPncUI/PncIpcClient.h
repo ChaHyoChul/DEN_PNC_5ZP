@@ -199,6 +199,11 @@ public:
 
 	void SendSaveFlash();
 
+	//////////////////////////////////////////////////////////////////////////
+	// 20241127 
+	void Start_Autoloader_LongRun_Test();
+	void Stop_Autoloader_LongRun_Test();
+
 public:
 	CPncIpcClient(void);
 	~CPncIpcClient(void);
