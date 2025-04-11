@@ -1763,6 +1763,8 @@ void pa::CPAAsyncComm::parsing_rnd_cdt_data( char* pData, BOOL is_error )
 					// DM200-5A일 경우, 반전 시킨다
 					pRefPAStatus_->bInput[pa::IN20017_DetectedBlock] = pRefPAStatus_->bInput[pa::IN20017_DetectedBlock] == TRUE ? FALSE : TRUE;
 				}
+				// 2025.03.24
+				// pRefPAStatus_->bInput[pa::IN20028_AutoLoader_BlockExitCheck] = pRefPAStatus_->bInput[pa::IN20028_AutoLoader_BlockExitCheck] == TRUE ? FALSE : TRUE;
 				break;
 			case 18:	// cantops output
 				{

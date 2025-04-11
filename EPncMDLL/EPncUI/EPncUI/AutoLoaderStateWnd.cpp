@@ -360,8 +360,9 @@ void CAutoLoaderStateWnd::drawAutoLoaderStates( BOOL bRedraw )
 			BOOL isEmpty =
 				((i == 0) && (!pa::PPAStatus->GetPAStatus()->bInput[pa::IN20017_DetectedBlock])) ||
 				// 2024.06.25
-//				(i == 1) && (!pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck]);
-				(i == 1) && (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck]);
+				//(i == 1) && (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck]);
+				// 2025.03.24
+				(i == 1) && (!pa::PPAStatus->GetPAStatus()->bInput[pa::IN20028_AutoLoader_BlockExitCheck]);
 // 				(i == 1) && (pa::PPAStatus->GetPAStatus()->bInput[pa::IN20027_Autoloader_Hand_GripperUngrip]);
 
 			itemNumberStr = isEmpty ? CString("empty") : CString("unknown");
