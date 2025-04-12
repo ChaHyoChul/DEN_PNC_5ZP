@@ -182,7 +182,10 @@ char* pa::CPAAsyncComm::STR_COMMAND[] =
 	"M892", 
 	"M883", 
 
-	"RND_MMA"
+	"RND_MMA", 
+
+	"M755", 
+	"ALHOME"
 };
 
 // BOOL pa::CPAAsyncComm::B_IS_RUNNING_COMPLETE[CMD_NUM];						// 동작중이면 TRUE, 그렇지 않으면 FALSE
@@ -573,13 +576,13 @@ void pa::CPAAsyncComm::process_response( char* pResponse )
 
 			//////////////////////////////////////////////////////////////////////////
 		case CMD_RMAXL:
-			parsing_data( pDataPtr, ',', (double*)ftemp );
 			{
+				int num = parsing_data( pDataPtr, ',', (double*)ftemp );
 				int i = 0;
-				for( i = 0; i<pa::MODEL_INFO.GetNumAxis(); i++ ) {
+				for (i = 0; i<num; i++) {
 					pRefThreadState_->fSoftLimit_[i][0] = ftemp[i];
 				}
-				for( ; i<6; i++ ) {
+				for (; i<6; i++) {
 					pRefThreadState_->fSoftLimit_[i][0] = 0.0;
 				}
 			}
@@ -587,13 +590,13 @@ void pa::CPAAsyncComm::process_response( char* pResponse )
 		case CMD_WMAXL:
 			break;
 		case CMD_RMINL:
-			parsing_data( pDataPtr, ',', (double*)ftemp );
 			{
+				int num = parsing_data( pDataPtr, ',', (double*)ftemp );
 				int i = 0;
-				for( i = 0; i<pa::MODEL_INFO.GetNumAxis(); i++ ) {
+				for (i = 0; i<num; i++) {
 					pRefThreadState_->fSoftLimit_[i][1] = ftemp[i];
 				}
-				for( ; i<6; i++ ) {
+				for (; i<6; i++) {
 					pRefThreadState_->fSoftLimit_[i][1] = 0.0;
 				}
 			}

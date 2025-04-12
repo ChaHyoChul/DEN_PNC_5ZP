@@ -242,6 +242,7 @@ public:
 	//////////////////////////////////////////////////////////////////////////
 	// AutoLoader 제어 
 	//////////////////////////////////////////////////////////////////////////
+	void AL_ALHOME(BOOL blocking);													// 2025.04.12. ALHOME 명령 추가				
 	void AL_MoveBlockSideDooPosition_M792( BOOL blocking );							// 오토로더를 Slide Door 위치까지 이동한다 
 	void AL_MoveBlockSensingPosition_M753( BOOL blocking, int nIndex );				// Index 번째 블록의 감지 위치로 이동 
 	void AL_MoveDiskBarcodeReadingPosition_M754( BOOL blocking, int nIndex );		// index 번째 디스크의 바코드 리딩 위치로 이동 

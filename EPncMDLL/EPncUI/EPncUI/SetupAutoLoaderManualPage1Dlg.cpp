@@ -124,6 +124,8 @@ BEGIN_MESSAGE_MAP(CSetupAutoLoaderManualPage1Dlg, CDialogListPage)
 	ON_BN_CLICKED(IDC_BUTTON_ALR_ARM_FORWARD, &CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrArmForward)
 	ON_BN_CLICKED(IDC_BUTTON_ALR_ARM_BACKWARD2, &CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrArmBackward2)
 	ON_BN_CLICKED(IDC_BUTTON_ALR_EXCHANGE_POSITION_HOLDER_RETURN, &CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrExchangePositionHolderReturn)
+	ON_BN_CLICKED(IDC_BUTTON_ALR_FIRST_SLOT_POSITION, &CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrFirstSlotPosition)
+	ON_BN_CLICKED(IDC_BUTTON_ALR_AUTOKOADER_INIT_POSITION, &CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrAutokoaderInitPosition)
 END_MESSAGE_MAP()
 
 //////////////////////////////////////////////////////////////////////////
@@ -255,6 +257,9 @@ void CSetupAutoLoaderManualPage1Dlg::init_repos_control()
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_ALR_ARM_FORWARD), this, &recbutton, &CUIrectSALM);
 	hcutil::reposstatic( (CStatic*)GetDlgItem(IDC_STATIC_ALR_ARM_BACKWARD), this, &recbutton, &CUIrectSALM);	
 	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_ALR_ARM_BACKWARD2), this, &recbutton, &CUIrectSALM);
+
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_ALR_FIRST_SLOT_POSITION), this, &recbutton, &CUIrectSALM);
+	hcutil::reposbutton( (CButton*)GetDlgItem(IDC_BUTTON_ALR_AUTOKOADER_INIT_POSITION), this, &recbutton, &CUIrectSALM);
 }
 
 void CSetupAutoLoaderManualPage1Dlg::init_font_control()
@@ -293,6 +298,8 @@ void CSetupAutoLoaderManualPage1Dlg::init_font_control()
 	((CButton*)GetDlgItem(IDC_BUTTON_ALR_ARM_FORWARD))->SetFont(&fntOperButton_, TRUE);
 	((CButton*)GetDlgItem(IDC_BUTTON_ALR_ARM_BACKWARD2))->SetFont(&fntOperButton_, TRUE);
 
+	((CButton*)GetDlgItem(IDC_BUTTON_ALR_FIRST_SLOT_POSITION))->SetFont(&fntOperButton_, TRUE);
+	((CButton*)GetDlgItem(IDC_BUTTON_ALR_AUTOKOADER_INIT_POSITION))->SetFont(&fntOperButton_, TRUE);
 }
 
 void CSetupAutoLoaderManualPage1Dlg::init_titlebar_wnd()
@@ -454,6 +461,7 @@ void CSetupAutoLoaderManualPage1Dlg::update_button_state()
 		cboSelBlockNo_.EnableWindow(bEnable);
 		((CButton*)GetDlgItem(IDC_BUTTON_ALR_SLOT_POSITION))->EnableWindow(bEnable);
 		((CButton*)GetDlgItem(IDC_BUTTON_ALR_EXCHANGE_POSITION))->EnableWindow(bEnable);
+		((CButton*)GetDlgItem(IDC_BUTTON_ALR_EXCHANGE_POSITION_HOLDER_RETURN))->EnableWindow(bEnable);
 		((CButton*)GetDlgItem(IDC_BUTTON_ALR_BLOCK_SENSING_POSITION))->EnableWindow(bEnable);
 		((CButton*)GetDlgItem(IDC_BUTTON_BARCODE_SENSING_POSITION))->EnableWindow(bEnable);
 		((CButton*)GetDlgItem(IDC_BUTTON_ALR_DOOR_OPEN))->EnableWindow(bEnable);
@@ -472,6 +480,12 @@ void CSetupAutoLoaderManualPage1Dlg::update_button_state()
 		((CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_UNGRIP_))->EnableWindow(bEnable);
 		((CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_UP))->EnableWindow(bEnable);
 		((CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_DOWN))->EnableWindow(bEnable);
+
+		((CButton*)GetDlgItem(IDC_BUTTON_ALR_ARM_FORWARD))->EnableWindow(bEnable);
+		((CButton*)GetDlgItem(IDC_BUTTON_ALR_ARM_BACKWARD2))->EnableWindow(bEnable);
+
+		((CButton*)GetDlgItem(IDC_BUTTON_ALR_FIRST_SLOT_POSITION))->EnableWindow(bEnable);
+		((CButton*)GetDlgItem(IDC_BUTTON_ALR_AUTOKOADER_INIT_POSITION))->EnableWindow(bEnable);
 
 		if (pa::MODEL_INFO.IsUsingXYStageGripperRotate() == 1) {
 			((CButton*)GetDlgItem(IDC_BUTTON_XYS_GRIPPER_TO_CASSETTE))->EnableWindow(bEnable);
@@ -1098,3 +1112,42 @@ void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrArmBackward2()
 	HIDE_CONFIRM_DIALOG()
 }
 
+void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrFirstSlotPosition()
+{
+	CString strMsg;
+	CString strLog;
+
+	strMsg.Format( _T("Do you want to move the Autoloader Hand to the first slot ?") );
+	SHOW_CONFIRM_DIALOG( strMsg )
+
+	strLog.Format( _T("move the Autoloader Hand to the first slot"));
+	writeLog( strLog );
+
+	PPNC_IPC_CLIENT->AutoloaderInitPos();
+	Sleep( 500 );
+	MOTION_DONE_OR_ERR_CHECK()	// 에러 발생시 리턴 함 
+
+	PPNC_IPC_CLIENT->ALR_BlockGetPosition(1);
+	Sleep(500);
+	MOTION_DONE_OR_ERR_CHECK();
+
+	HIDE_CONFIRM_DIALOG()
+}
+
+void CSetupAutoLoaderManualPage1Dlg::OnBnClickedButtonAlrAutokoaderInitPosition()
+{
+	CString strMsg;
+	CString strLog;
+
+	strMsg.Format( _T("Do you want to move the Autoloader Hand to the initial position ?") );
+	SHOW_CONFIRM_DIALOG( strMsg )
+
+	strLog.Format( _T("move the Autoloader Hand to the initialize position"));
+	writeLog( strLog );
+
+	PPNC_IPC_CLIENT->AutoloaderInitPos();
+	Sleep( 500 );
+
+	MOTION_DONE_OR_ERR_CHECK()
+	HIDE_CONFIRM_DIALOG()
+}

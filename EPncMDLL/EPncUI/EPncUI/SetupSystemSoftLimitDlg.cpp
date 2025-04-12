@@ -60,7 +60,7 @@ BOOL CSetupSystemSoftLimitDlg::OnInitDialog()
 
 	//////////////////////////////////////////////////////////////////////////
 
-	for( int i = 0; i<pa::AXIS_NUM; i++ ) {
+	for( int i = 0; i<(pa::AXIS_NUM + 1); i++ ) {
 		fSoftLimitData_[i][0] = 0.0;
 		fSoftLimitData_[i][1] = 0.0;
 	}
@@ -114,7 +114,7 @@ BOOL CSetupSystemSoftLimitDlg::OnInitDialog()
 
 	//////////////////////////////////////////////////////////////////////////
 	TCHAR *pstrAxisName[] = { _T("X_Axis"), _T("Y_Axis"), _T("Z_Axis"), _T("A_Axis"), _T("B_Axis"), _T("C_Axis") };
-	for( int i = 0; i<pa::MODEL_INFO.GetNumAxis(); i++ )
+	for( int i = 0; i<(pa::AXIS_NUM + 1); i++ )
 	{
 		int index = pDataListBox_->AddString( pstrAxisName[i] );
 		void *p = (void *)(fSoftLimitData_[i]);
@@ -242,10 +242,10 @@ void CSetupSystemSoftLimitDlg::UploadData()
 		Sleep(100);
 	}   
 
-	for( int i = 0; i<pa::AXIS_NUM; i++ ) {
+	for( int i = 0; i<(pa::AXIS_NUM + 1); i++ ) {
 		fSoftLimitData_[i][0] = fSoftLimitData_[i][1] = 0.0;
 	}
-	for( int i = 0; i<pa::MODEL_INFO.GetNumAxis(); i++ ) {
+	for( int i = 0; i<(pa::AXIS_NUM + 1); i++ ) {
 		fSoftLimitData_[i][0] = pa::PPAStatus->GetThreadState()->fSoftLimit_[i][0];
 		fSoftLimitData_[i][1] = pa::PPAStatus->GetThreadState()->fSoftLimit_[i][1];
 	}
@@ -271,11 +271,11 @@ void CSetupSystemSoftLimitDlg::OnBnClickedButtonDownloadSave()
 		return ;
 	}
 
-	for( int i = 0; i<pa::AXIS_NUM; i++ ) {
+	for( int i = 0; i<(pa::AXIS_NUM + 1); i++ ) {
 		pa::PPAStatus->GetThreadState()->fSoftLimit_[i][0] = 0.0;
 		pa::PPAStatus->GetThreadState()->fSoftLimit_[i][1] = 0.0;
 	}
-	for( int i = 0; i<pa::MODEL_INFO.GetNumAxis(); i++ ) {
+	for( int i = 0; i<(pa::AXIS_NUM + 1); i++ ) {
 		pa::PPAStatus->GetThreadState()->fSoftLimit_[i][0] = fSoftLimitData_[i][0];
 		pa::PPAStatus->GetThreadState()->fSoftLimit_[i][1] = fSoftLimitData_[i][1];
 	}

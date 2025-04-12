@@ -673,6 +673,10 @@ BOOL pa::PA_INITIALIZE( char* pIpAddr, int nPortNo1, int nPortNo2, int nPortNoFo
 		int nPurgeAirHoldTime = (bUsingSpindleAirPurge == TRUE) ? PConfig->pConfig_->nPurgeAirHoldTime : 0;
 		PAMotion->RND_WPAR( TRUE, nPurgeAirHoldTime );
 
+		// 2025.03.11 Autoloader init during clean 정보를 제어기로 전달 한다 
+		// int nUsingAutoloaderInitDuringClean = PConfig->pConfig_->bUsingAutoloaderInitDuringClean_ == FALSE ? 0 : 1;
+		// PAMotion->RND_SUSEALHOMELC(TRUE, nUsingAutoloaderInitDuringClean);
+
 		//////////////////////////////////////////////////////////////////////////
 		// 2020.05.01 JoSpeed 설정 
 		PAMotion->WJSS(100);

@@ -441,7 +441,13 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.12-5zp-test"));	// MoveReadyPosition() 함수에 로그 추가 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.13-5zp-test"));	// Autoloader hand의 block 감지 센서 반전 
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.14-5zp-test"));	// Autoloader 매뉴얼 화면 수정 및 long run 테스트 기능 추가 
-	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.15-5zp-test"));	// Autoloader Hand의 Holder 감지 센서 데이터 반전  (// 2025.03.24 ) 
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx.1.19.0.15-5zp-test"));	// Autoloader Hand의 Holder 감지 센서 데이터 반전  (// 2025.03.24 ) 
+
+	_stprintf_s(P_VERSION, 128, _T("PNCx.1.20.0"));		// 20250402 - 전시회 요청 작업 
+														// - SoftLimit 화면에 C축 까지 표시 
+														// - Autoloader 매뉴얼 화면에 버튼 추가 
+														// - Auto Cal. 동작전에 G54 A0 B0 이동 후 확인 메시지 
+
 
 
 #ifdef _STANDARD_COORD_ 

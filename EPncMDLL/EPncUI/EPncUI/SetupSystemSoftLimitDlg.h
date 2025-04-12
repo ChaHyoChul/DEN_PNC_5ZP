@@ -13,7 +13,7 @@ class CSetupSystemSoftLimitDlg : public CDialog
 
 	CFont	fntButton_;
 
-	double	fSoftLimitData_[pa::AXIS_NUM][2];			// 각 축의 +/- soft-limit 
+	double	fSoftLimitData_[pa::AXIS_NUM+1][2];			// 각 축의 +/- soft-limit 
 
 	void writeLog( LPCTSTR log_msg );
 	void UploadData();

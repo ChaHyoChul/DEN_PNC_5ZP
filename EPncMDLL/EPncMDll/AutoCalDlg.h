@@ -17,8 +17,17 @@ class CAutoCalDlg : public CDialog
 	int		nRet_;
 
 public:
+	enum EN_TYPE {
+		TYPE_CONNECTED = 0,
+		TYPE_AB0 = 1
+	};
+
+public:
 	CAutoCalDlg(CWnd* pParent = NULL);   // 표준 생성자입니다.
 	virtual ~CAutoCalDlg();
+
+	void setDlgType(CAutoCalDlg::EN_TYPE type);
+
 
 // 대화 상자 데이터입니다.
 	enum { IDD = 103 }; //IDD_DIALOG_AUTOCAL };
@@ -48,4 +57,6 @@ public:
 	static BOOL IS_SHOW_DLG();
 	static int CAutoCalDlg::WAIT_FOR_SELECT();
 	static int CAutoCalDlg::WAIT_FOR_SELECT2();
+
+	static void SET_DLG_TYPE(CAutoCalDlg::EN_TYPE type);
 };

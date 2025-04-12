@@ -109,6 +109,31 @@ int CAutoCalDlg::WAIT_FOR_SELECT2()
 	return ret;
 }
 
+void CAutoCalDlg::SET_DLG_TYPE(CAutoCalDlg::EN_TYPE type)
+{
+	if (P_AUTO_CAL_DLG != NULL)
+	{
+		P_AUTO_CAL_DLG->setDlgType(type);
+	}
+}
+
+void CAutoCalDlg::setDlgType(CAutoCalDlg::EN_TYPE type)
+{
+	CStatic* pStatic = (CStatic*)GetDlgItem(IDC_STATIC_MSG);
+	CButton* pButton = (CButton*)GetDlgItem(IDC_BUTTON_CONNECTED);
+
+	if (type == CAutoCalDlg::TYPE_CONNECTED)
+	{
+		pStatic->SetWindowText(_T("Please connect the cable the tool."));
+		pButton->SetWindowText(_T("Connected"));
+	}
+	else if (type == CAutoCalDlg::TYPE_AB0)
+	{
+		pStatic->SetWindowText(_T("Is calibration disk roughly horizontal\r\n(within about 5 degree)?\r\nIf no, make the calibration disk horizontal\r\nusing command of “Setup/System/Set Home Offset A/B.\r\nThen please perform Auto Calibration.\r\n"));
+		pButton->SetWindowText(_T("Continue"));
+	}
+}
+
 //////////////////////////////////////////////////////////////////////////
 // CAutoCalDlg 대화 상자입니다.
 

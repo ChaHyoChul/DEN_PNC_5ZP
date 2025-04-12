@@ -704,6 +704,14 @@ void CPncIpcClient::ALR_ExtendArmToStage( int nLoadUnload )
 	SendCommand( szCmd, 0 );
 }
 
+void CPncIpcClient::ALR_BlockGetPosition(int nBlockNo)
+{
+	// M755 
+	char szCmd[64];
+	sprintf_s( szCmd, 64, "M755 %d", nBlockNo );
+	SendCommand( szCmd, 0 );
+}
+
 void CPncIpcClient::ALR_BlockSensingPosition( int nBlockNo )
 {
 	// M753 

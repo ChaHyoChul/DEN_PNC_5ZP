@@ -39,6 +39,7 @@ void CSetupOptionPage1::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT, btnFlowSensorStartTimeout_);
 	DDX_Control(pDX, IDC_BUTTON_FLOW_SENSOR_TIMEOUT, btnFlowSensorTimeout_);
 	DDX_Control(pDX, IDC_CHECK_USING_LOGGING, chkUsingLogging_);
+	DDX_Control(pDX, IDC_CHECK_USING_AUTOLOADER_INIT, chkUsingAutoloaderInit_);
 }
 
 void CSetupOptionPage1::StartPageWork()
@@ -100,6 +101,8 @@ void CSetupOptionPage1::updateState()
 
 	chkUsingLogging_.SetCheck(TRUE);
 
+	chkUsingAutoloaderInit_.SetCheck(pa::PSWConfig->GetConfigData()->bUsingAutoloaderInitDuringClean_);
+
 	UpdateData( FALSE );	
 }
 
@@ -156,6 +159,8 @@ void CSetupOptionPage1::updateControlState()
 
 		((CButton*)GetDlgItem(IDC_BUTTON_FLOW_SENSOR_START_TIMEOUT))->EnableWindow(FALSE);
 
+		chkUsingAutoloaderInit_.EnableWindow(FALSE);
+
 		// 나머지 Static Control 
 		((CStatic*)GetDlgItem(IDC_STATIC_AIR_PRESSURE_INTERVAL))->EnableWindow(FALSE);
 		((CStatic*)GetDlgItem(IDC_STATIC_BLOCK_GRIP_INTERVAL))->EnableWindow(FALSE);
@@ -178,6 +183,7 @@ void CSetupOptionPage1::updateControlState()
 
 			chkUsingAutoloaderSensor_.EnableWindow(FALSE);
 			chkUsingAutoloaderAirBlow_.EnableWindow(FALSE);
+			chkUsingAutoloaderInit_.EnableWindow(FALSE);
 		}
 		else 
 		{
@@ -188,11 +194,13 @@ void CSetupOptionPage1::updateControlState()
 			{
 				chkUsingAutoloaderSensor_.EnableWindow(FALSE);
 				chkUsingAutoloaderAirBlow_.EnableWindow(FALSE);
+				chkUsingAutoloaderInit_.EnableWindow(FALSE);
 			}
 			else 
 			{
 				chkUsingAutoloaderSensor_.EnableWindow(curr_state);
 				chkUsingAutoloaderAirBlow_.EnableWindow(curr_state);
+				chkUsingAutoloaderInit_.EnableWindow(curr_state);
 			}
 		}
 
@@ -387,6 +395,8 @@ void CSetupOptionPage1::initControl()
 	((CStatic*)GetDlgItem(IDC_STATIC_FLOW_SENSOR_TIMEOUT))->SetFont(&fntCheckBox_, TRUE);
 	btnFlowSensorStartTimeout_.SetFont(&fntButton_, TRUE);
 	btnFlowSensorTimeout_.SetFont(&fntButton_, TRUE);
+
+	chkUsingAutoloaderInit_.SetFont(&fntCheckBox_, TRUE);
 }
 
 void CSetupOptionPage1::OnBnClickedButtonPurgeAirHoldTime()
@@ -577,6 +587,10 @@ void CSetupOptionPage1::Save(LPCTSTR filename)
 	hIniFile.SetValue(strKeyName, _T("Using_AutoloaderAirBlow"), (int)nTemp);
 	pa::PSWConfig->GetConfigData()->bUsingAutoloaderAirBlow = (nTemp == 0) ? FALSE : TRUE;
 
+	nTemp = chkUsingAutoloaderInit_.GetCheck();
+	hIniFile.SetValue(strKeyName, _T("Using_AutoloaderInitDuringClean"), (int)nTemp);
+	pa::PSWConfig->GetConfigData()->bUsingAutoloaderInitDuringClean_ = (nTemp == 0) ? FALSE : TRUE;
+
 	hIniFile.Close();
 }
 
@@ -664,6 +678,10 @@ void CSetupOptionPage1::Load(LPCTSTR filename)
 	chkUsingAutoloaderAirBlow_.SetCheck(nTemp);
 	pa::PSWConfig->GetConfigData()->bUsingAutoloaderAirBlow = (nTemp == 0) ? FALSE : TRUE;
 
+	hIniFile.GetValue(strKeyName, _T("Using_AutoloaderInitDuringClean"), (int*)&nTemp);
+	chkUsingAutoloaderInit_.SetCheck(nTemp);
+	pa::PSWConfig->GetConfigData()->bUsingAutoloaderInitDuringClean_ = (nTemp == 0) ? FALSE : TRUE;
+
 	//
 	hIniFile.Close();
 
@@ -681,8 +699,10 @@ void CSetupOptionPage1::OnBnClickedCheckUsingBlockAutoloader()
 
 		chkUsingAutoloaderSensor_.EnableWindow(TRUE);
 		chkUsingAutoloaderAirBlow_.EnableWindow(TRUE);
+		chkUsingAutoloaderInit_.EnableWindow(TRUE);
 		chkUsingAutoloaderSensor_.SetCheck(TRUE);
 		chkUsingAutoloaderAirBlow_.SetCheck(TRUE);
+		chkUsingAutoloaderInit_.SetCheck(TRUE);
 
 		// 2017.06.19 
 		//	- NC 파일 정렬 확인 
@@ -716,8 +736,10 @@ void CSetupOptionPage1::OnBnClickedCheckUsingBlockAutoloader()
 	{
 		chkUsingAutoloaderSensor_.EnableWindow(FALSE);
 		chkUsingAutoloaderAirBlow_.EnableWindow(FALSE);
+		chkUsingAutoloaderInit_.EnableWindow(FALSE);
 		chkUsingAutoloaderSensor_.SetCheck(FALSE);
 		chkUsingAutoloaderAirBlow_.SetCheck(FALSE);
+		chkUsingAutoloaderInit_.SetCheck(FALSE);
 	}
 
 	UpdateData( FALSE );

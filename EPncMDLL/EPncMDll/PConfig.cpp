@@ -659,6 +659,9 @@ BOOL pa::CPConfig::load_from_file_sw_config_data( int& using_autoloader, CString
 	hIniFile.GetValue(strKeyName, _T("Using_AutoloaderAirBlow"), (int*)&nTemp);
 	pConfig_->bUsingAutoloaderAirBlow = nTemp;                
 
+	hIniFile.GetValue(strKeyName, _T("Using_AutoloaderInitDuringClean"), (int*)&nTemp);
+	pConfig_->bUsingAutoloaderInitDuringClean_ = nTemp;
+
 	//////////////////////////////////////////////////////////////////////////
 	// 청소 주기 Timeout 값 
 	nTemp = 0;

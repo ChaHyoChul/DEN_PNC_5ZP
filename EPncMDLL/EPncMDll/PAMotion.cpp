@@ -1177,7 +1177,7 @@ void pa::CPAMotion::UploadSoftLimit()
 void pa::CPAMotion::DownloadSoftLimit()
 {
 	double	ftemp[20][2];
-	int		nNumAxis = pa::MODEL_INFO.GetNumAxis();
+	int		nNumAxis = 6; //pa::MODEL_INFO.GetNumAxis();
 
 	NOT_CHECK_STATUS = TRUE;
 
@@ -2037,6 +2037,11 @@ void pa::CPAMotion::UploadIPAddress()
 
 //////////////////////////////////////////////////////////////////////////
 // 2017.06.13. Autoloader 
+
+void pa::CPAMotion::AL_ALHOME(BOOL blocking)
+{
+	SendMotionCommandEx(2, CPAAsyncComm::CMD_ALHOME, blocking);
+}
 
 void pa::CPAMotion::AL_MoveBlockSideDooPosition_M792(BOOL blocking)
 {

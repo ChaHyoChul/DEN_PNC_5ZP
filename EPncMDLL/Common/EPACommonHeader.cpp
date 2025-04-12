@@ -221,10 +221,10 @@ CString STR_RUNMODE[RUNMODE_NUM] =
 CString STR_AUTOLOADER_TEACHING_POINT_NAME[AUTOLOADER_TP_NUM] =
 {
 	_T("First_Block_Position"),
-	_T("Block_Exchinging_Position"),	//_T("Rotation_Position"),
+	_T("Block_Exchanging_Position"),	//_T("Rotation_Position"),
 	_T("Block_Pitch"),
-	_T("GetPut_Down_Strock"),	
-	_T("GetPut_Up_Strock"),
+	_T("GetPut_Down_Stroke"),	
+	_T("GetPut_Up_Stroke"),
 	_T("GetPut_Sensing_Offset"),
 	_T("GetPut_BarcodeSensing_Offset"),
 	_T("Gripper_Put_Offset"),

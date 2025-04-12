@@ -99,4 +99,6 @@ public:
 	afx_msg void OnBnClickedButtonAlrArmForward();
 	afx_msg void OnBnClickedButtonAlrArmBackward2();
 	afx_msg void OnBnClickedButtonAlrExchangePositionHolderReturn();
+	afx_msg void OnBnClickedButtonAlrFirstSlotPosition();
+	afx_msg void OnBnClickedButtonAlrAutokoaderInitPosition();
 };

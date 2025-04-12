@@ -120,6 +120,8 @@ public:
 	void ALR_HandRetrect_M883();
 	void ALR_HandExtend_M883();
 
+	void ALR_BlockGetPosition(int nBlockNo);
+
 	void XYS_Gripper_Grip();
 	void XYS_Geipper_Ungrip();
 	void XYS_Gripper_Up();

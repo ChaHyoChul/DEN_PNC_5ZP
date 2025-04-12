@@ -77,4 +77,5 @@ public:
 	afx_msg void OnBnClickedCheckUsingSpindleAirPurge();
 	afx_msg void OnBnClickedCheckUsingDetectBlockSensor();
 	afx_msg void OnBnClickedCheckUsingFlowSensor();
+	CButton chkUsingAutoloaderInit_;
 };

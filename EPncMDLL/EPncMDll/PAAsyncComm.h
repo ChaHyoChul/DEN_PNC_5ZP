@@ -212,6 +212,8 @@ public:
 
 		// 2024.08.22 
 		CMD_MMA,			// 
+		CMD_M755,			// AL의 Slot GET 위치로 이동 
+		CMD_ALHOME,			// AL HOME 명령 
 
 		CMD_NUM
 	};
