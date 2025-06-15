@@ -654,7 +654,8 @@ void pa::CPIpcServer::subCommandProc( SIpcCommCommand& cmd )
 		strLog.Format( _T("IPC_SUBCMD_AUTOLOADER_INIT_POS") );
 		writeLog_IPC( strLog );
 
-		pa::PThread->DoAutoloaderInitPos();
+		// pa::PThread->DoAutoloaderInitPos();
+		PAMotion->RND_InitPosALHand(TRUE);
 		break;
 
 	case IPC_SUBCMD_SEND_SALF:

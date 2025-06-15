@@ -306,6 +306,9 @@ public:
 	// 2024.08.22 
 	void AL_Abs_Move_Z(BOOL blocking, double pos);
 
+	// 2025.04.12 
+	void RND_InitPosALHand(BOOL blocking);	// AL 핸드를 초기 위치로 이동한다 
+
 public:
 	CPAMotion(void);
 	~CPAMotion(void);

@@ -2641,3 +2641,12 @@ void pa::CPAMotion::AL_Abs_Move_Z(BOOL blocking, double pos)
 	}
 }
 
+// AL 핸드를 초기 위치로 이동한다 
+void pa::CPAMotion::RND_InitPosALHand(BOOL blocking)
+{
+	PPAAsyncComm[0]->SendCommand(CPAAsyncComm::CMD_CLMAL);
+	if (blocking)
+	{
+		PPAAsyncComm[0]->Wait(CPAAsyncComm::CMD_CLMAL, 10000);
+	}
+}

@@ -185,7 +185,8 @@ char* pa::CPAAsyncComm::STR_COMMAND[] =
 	"RND_MMA", 
 
 	"M755", 
-	"ALHOME"
+	"ALHOME", 
+	"CLMAL"
 };
 
 // BOOL pa::CPAAsyncComm::B_IS_RUNNING_COMPLETE[CMD_NUM];						// 동작중이면 TRUE, 그렇지 않으면 FALSE

@@ -727,6 +727,12 @@ BOOL CEPncUIDlg2::PreTranslateMessage(MSG* pMsg)
 			pOperButtonsEx_[OPER_BTN_BLOCK]->update();
 		}
 
+		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_CLEAN]->GetSafeHwnd())
+		{
+			pOperButtonsEx_[OPER_BTN_CLEAN]->bIsPress_ = TRUE;
+			pOperButtonsEx_[OPER_BTN_CLEAN]->update();
+		}
+
 		else if (pMsg->hwnd == pOperButtonsEx_[OPER_BTN_NCFILE_ADD]->GetSafeHwnd())
 		{
 			pOperButtonsEx_[OPER_BTN_NCFILE_ADD]->bIsPress_ = TRUE;
@@ -843,7 +849,7 @@ void CEPncUIDlg2::initialize_OperButtons()
 {
 	UINT nID[] = {
 		IDC_BUTTON_V2_EMO, IDC_BUTTON_V2_SETUP, IDC_BUTTON_V2_START, IDC_BUTTON_V2_PAUSE, IDC_BUTTON_V2_STOP, 
-		IDC_BUTTON_V2_OPEN, IDC_BUTTON_V2_READY_POS, IDC_BUTTON_V2_TOOL, IDC_BUTTON_V2_TOOL_ERROR, IDC_BUTTON_V2_BLOCK,
+		IDC_BUTTON_V2_OPEN, IDC_BUTTON_V2_READY_POS, IDC_BUTTON_V2_TOOL, IDC_BUTTON_V2_TOOL_ERROR, IDC_BUTTON_V2_BLOCK, IDC_BUTTON_V2_CLEAN, 
 		IDC_BUTTON_V2_NCFILE_ADD, IDC_BUTTON_V2_NCFILE_DELETE, 
 		IDC_BUTTON_V2_NCFILE_UP, IDC_BUTTON_V2_NCFILE_DOWN,
 		IDC_BUTTON_V2_TOOL_COLLET, 
@@ -966,6 +972,16 @@ void CEPncUIDlg2::initialize_OperButtons()
 			_T(""),						// IMAGE_BLINK_1
 			_T(""),						// IMAGE_BLINK_2
 		},
+		{
+			_T("btn_clean"),			// IMAGE_NORMAL_ENABLE
+			_T("btn_clean_d"),			// IMAGE_NORMAL_DISABLE
+			_T("btn_clean_p"),			// IMAGE_NORMAL_PRESS
+			_T("btn_clean_p"),			// IMAGE_SELECT_ENABLE
+			_T("btn_clean_d"),			// IMAGE_SELECT_DISABLE
+			_T("btn_clean"),			// IMAFE_SELECT_DISABLE
+			_T(""),						// IMAGE_BLINK_1
+			_T(""),						// IMAGE_BLINK_2
+		}, 
 		{
 			// NCFILE ADD
 			_T("btn_add"),
@@ -1210,7 +1226,7 @@ void CEPncUIDlg2::initialize_OperButtons()
 			_T("btn_manual_button_d"),
 			_T("btn_manual_button_p"),
 			_T(""),_T(""),_T(""),_T(""),_T(""),
-		}
+		}, 
 	};
 
 	if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_BLOCK ||
@@ -1907,6 +1923,9 @@ LRESULT CEPncUIDlg2::OnImgButtonExClicked(WPARAM wparam, LPARAM lparam)
 			break;
 		case OPER_BTN_BLOCK:
 			doButtonBlock();
+			break;
+		case OPER_BTN_CLEAN:
+			doButtonClean();
 			break;
 		case OPER_BTN_NCFILE_ADD:
 			doButtonNcFileAdd();
@@ -2660,6 +2679,66 @@ void CEPncUIDlg2::doButtonBlock()
 	}
 }
 
+void CEPncUIDlg2::doButtonClean()
+{
+	pa::SModelInfo2::EN_M28_TYPE	hM28Type = pa::SModelInfo2::M28_TYPE_DRY;
+
+	// M28 Type 결정 
+	switch (pa::MODEL_INFO.GetM28Type())
+	{
+	case pa::SModelInfo2::M28_TYPE_WET:
+		hM28Type = pa::SModelInfo2::M28_TYPE_WET; 
+		break;
+	case pa::SModelInfo2::M28_TYPE_DRY:
+		hM28Type = pa::SModelInfo2::M28_TYPE_DRY; 
+		break;
+	case pa::SModelInfo2::M28_TYPE_Z_WET:
+		hM28Type = pa::SModelInfo2::M28_TYPE_Z_WET;
+		break; 
+	case pa::SModelInfo2::M28_TYPE_SELECT:
+		hM28Type = (pa::SModelInfo2::EN_M28_TYPE)(pa::PSWConfig->GetConfigData()->nSelectM28Operation);
+		break; 
+	}
+
+	// M28 Type에 따라 다른 동작 
+	if (hM28Type == pa::SModelInfo2::M28_TYPE_WET)
+	{
+		// DS200-4W/A/S
+		// 			if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_] == FALSE ) {
+		// 				// start water pump 
+		// 				PPNC_IPC_CLIENT->CleanRoom( TRUE );
+		// 			}
+		// 			else {
+		// 				// stop water pump
+		// 				PPNC_IPC_CLIENT->CleanRoom( FALSE );
+		// 			}
+	}
+	else if (hM28Type == pa::SModelInfo2::M28_TYPE_DRY)
+	{
+		// DS200-5Z 
+		if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal] == FALSE ) {
+			// start room clearning 
+			PPNC_IPC_CLIENT->CleanRoom( TRUE );
+		}
+		else {
+			// stop romm clearning 
+			PPNC_IPC_CLIENT->CleanRoom( FALSE );
+		}
+	}
+	else if (hM28Type == pa::SModelInfo2::M28_TYPE_Z_WET)
+	{
+		// DS200-5AW 개발장비 
+		// 			if( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20043_] == FALSE ) {
+		// 				// start room clearning 
+		// 				PPNC_IPC_CLIENT->CleanRoom( TRUE );
+		// 			}
+		// 			else {
+		// 				// stop romm clearning 
+		// 				PPNC_IPC_CLIENT->CleanRoom( FALSE );
+		// 			}
+	}
+}
+
 void CEPncUIDlg2::doButtonNcFileAdd()
 {
 // 	CFileDialog hOpenDlg( TRUE, NULL, NULL, OFN_HIDEREADONLY | OFN_ALLOWMULTISELECT | OFN_OVERWRITEPROMPT, _T("NC Files (*.nc)|*.nc|*.*|") );
@@ -3247,6 +3326,7 @@ void CEPncUIDlg2::updateButtonState()
 
 		pOperButtonsEx_[OPER_BTN_READY_POS]->ShowWindow( SW_HIDE );
 		pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_HIDE );
+		pOperButtonsEx_[OPER_BTN_CLEAN]->ShowWindow(SW_HIDE);
 
 		for (int i = OPER_BTN_MANUAL_1; i < OPER_BTN_MANUAL_1 + nNumManualButton_; i++) 
 		{
@@ -3363,6 +3443,7 @@ void CEPncUIDlg2::updateButtonState()
 		if( pOperButtonsEx_[OPER_BTN_OPEN]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_OPEN]->ShowWindow( SW_HIDE ); }
 		if( pOperButtonsEx_[OPER_BTN_TOOL]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_TOOL]->ShowWindow( SW_HIDE ); }
 		if( pOperButtonsEx_[OPER_BTN_BLOCK]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_HIDE ); }
+		if (pOperButtonsEx_[OPER_BTN_CLEAN]->IsWindowVisible()) { pOperButtonsEx_[OPER_BTN_CLEAN]->ShowWindow(SW_HIDE); }
 		for (int i = OPER_BTN_MANUAL_1; i < OPER_BTN_MANUAL_1 + nNumManualButton_; i++)
 		{
 			if (!pOperButtonsEx_[i]->IsWindowVisible()) { pOperButtonsEx_[i]->ShowWindow(SW_SHOW); }
@@ -3425,14 +3506,18 @@ void CEPncUIDlg2::updateButtonState()
 	// block 버튼 
 	if( bToolButtonPressed_ || bReadyPosButtonPressed_ ) {
 		if( pOperButtonsEx_[OPER_BTN_BLOCK]->IsWindowVisible() == TRUE ) { pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_HIDE ); }
+		if( pOperButtonsEx_[OPER_BTN_CLEAN]->IsWindowVisible() == TRUE ) { pOperButtonsEx_[OPER_BTN_CLEAN]->ShowWindow( SW_HIDE ); }
 	} else {
 		if( pOperButtonsEx_[OPER_BTN_BLOCK]->IsWindowVisible() == FALSE && !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_BLOCK]->ShowWindow( SW_SHOW ); }
+		if( pOperButtonsEx_[OPER_BTN_CLEAN]->IsWindowVisible() == FALSE && !pOperButtonsEx_[OPER_BTN_COLLAPSE]->IsWindowVisible() ) { pOperButtonsEx_[OPER_BTN_CLEAN]->ShowWindow( SW_SHOW ); }
 	}
 	//btn_ena[nIndex] = ( bOriginComplete && bIsReady && pa::PAutoLoader->IsUsingAutoLoader() && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
 	btn_blk[OPER_BTN_BLOCK] = 0;
 	btn_sel[OPER_BTN_BLOCK] = 0;
+	btn_blk[OPER_BTN_CLEAN] = 0;
+	btn_sel[OPER_BTN_CLEAN] = 0;
 
-	if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE)
+// 	if (pa::MODEL_INFO.GetAutoLoaderType() == pa::SModelInfo2::AL_TYPE_NONE)
 	{
 		pa::SModelInfo2::EN_M28_TYPE hType = pa::SModelInfo2::M28_TYPE_DRY;	// 0:WET, 1:DRY, 2:Z_WET
 		hType = pa::MODEL_INFO.GetM28Type();
@@ -3442,27 +3527,27 @@ void CEPncUIDlg2::updateButtonState()
 		switch (hType)
 		{
 		case pa::SModelInfo2::EN_M28_TYPE::M28_TYPE_WET:
-			btn_ena[OPER_BTN_BLOCK] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-			btn_sel[OPER_BTN_BLOCK] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_] != FALSE ) ? 1 : 0;
+			btn_ena[OPER_BTN_CLEAN] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+			btn_sel[OPER_BTN_CLEAN] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20048_] != FALSE ) ? 1 : 0;
 			break; 
 		case pa::SModelInfo2::EN_M28_TYPE::M28_TYPE_DRY:
-			btn_ena[OPER_BTN_BLOCK] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-			btn_sel[OPER_BTN_BLOCK] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal] != FALSE ) ? 1 : 0;
+			btn_ena[OPER_BTN_CLEAN] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+			btn_sel[OPER_BTN_CLEAN] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20047_VacuumPumpOnSignal] != FALSE ) ? 1 : 0;
 			break; 
 		case pa::SModelInfo2::EN_M28_TYPE::M28_TYPE_Z_WET:
-			btn_ena[OPER_BTN_BLOCK] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
-			btn_sel[OPER_BTN_BLOCK] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20043_] != FALSE ) ? 1 : 0;
+			btn_ena[OPER_BTN_CLEAN] = ( bOriginComplete && bIsReady && hRunMode == pa::RUNMODE_STOP ) ? 1 : 0;
+			btn_sel[OPER_BTN_CLEAN] = ( pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20043_] != FALSE ) ? 1 : 0;
 			break; 
 		}
 	}
-	else
+// 	else
 	{
 		// BLOCK or DISK
 		btn_ena[OPER_BTN_BLOCK] = (bOriginComplete && bIsReady && hRunMode==pa::RUNMODE_STOP) ? 1 : 0;
 		// 20241125. Block Grip 상태 반전 
-// 		btn_sel[OPER_BTN_BLOCK] = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip]==FALSE) ? 0 : 1;
 		btn_sel[OPER_BTN_BLOCK] = (pa::PPAStatus->GetPAStatus()->bOutput[pa::OUT20053_AB_Gripper_Ungrip]==TRUE) ? 0 : 1;
 	}
+
 	nIndex++;
 
 	//////////////////////////////////////////////////////////////////////////

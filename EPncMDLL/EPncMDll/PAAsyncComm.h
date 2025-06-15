@@ -215,6 +215,8 @@ public:
 		CMD_M755,			// AL의 Slot GET 위치로 이동 
 		CMD_ALHOME,			// AL HOME 명령 
 
+		CMD_CLMAL,			// Autoloader를 초기 위치로 이동 
+
 		CMD_NUM
 	};
 

@@ -656,6 +656,8 @@
 #define IDC_BUTTON_V2_NCFILE_DOWN2      1404
 #define IDC_BUTTON_V2_AL_INIT_POS       1404
 #define IDC_CHECK_TOOL4                 1405
+#define IDC_BUTTON_V2_BLOCK2            1405
+#define IDC_BUTTON_V2_CLEAN             1405
 #define IDC_CHECK_TOOL5                 1406
 #define IDC_CHECK_TOOL6                 1407
 #define IDC_CHECK_TOOL7                 1408
@@ -801,7 +803,6 @@
 #define IDC_BUTTON_ALR_EXCHANGE_POSITION_HOLDER_RETURN 1515
 #define IDC_BUTTON_AL_TEST              1515
 #define IDC_BUTTON_ALR_FIRST_SLOT_POSITION 1516
-#define IDC_BUTTON_ALR_FIRST_SLOT_POSITION2 1517
 #define IDC_BUTTON_ALR_AUTOKOADER_INIT_POSITION 1517
 
 // Next default values for new objects

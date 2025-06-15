@@ -23,6 +23,7 @@ public:
 		OPER_BTN_TOOL,
 		OPER_BTN_TOOL_ERROR,	// Tool에 Error가 있을 때, 버튼 전환
 		OPER_BTN_BLOCK,			// Vacuum 과 같이 사용 
+		OPER_BTN_CLEAN, 
 		OPER_BTN_NCFILE_ADD,
 		OPER_BTN_NCFILE_DELETE,
 		OPER_BTN_NCFILE_UP,
@@ -197,6 +198,7 @@ private:
 	void doButtonManual(int id);
 	void doButtonTool();
 	void doButtonBlock();
+	void doButtonClean();
 	void doButtonNcFileAdd();
 	void doButtonNcFileDelete();
 	void doButtonNcFileMoveUp();
