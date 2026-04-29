@@ -451,8 +451,12 @@ BOOL CEPncUIApp::InitInstance()
 // 	_stprintf_s(P_VERSION, 128, _T("PNCx-5ZP.1.20.2"));		// 20250402 - 전시회 요청 작업
 															//	- Autoloader Init Pos 기능 수정 (CMD_CLMAL 매크로 사용) 
 
-	_stprintf_s(P_VERSION, 128, _T("PNCx-5ZP.1.20.3"));		// 20250402 - 전시회 요청 작업
+// 	_stprintf_s(P_VERSION, 128, _T("PNCx-5ZP.1.20.3"));		// 20250402 - 전시회 요청 작업
 															//	- Auto Cal. 중 G54 A0 B0 이동 후 메시지 나오지 않는 현상 수정 
+
+	_stprintf_s(P_VERSION, 128, _T("PNCx-5ZP.1.20.4"));		// Autoloader 테스트 화면 수정 (크게) 
+															// Autoloader로 holder를 GET할 때, 들고 나온 후 Grip 하도록 수정 
+
 
 
 #ifdef _STANDARD_COORD_ 
